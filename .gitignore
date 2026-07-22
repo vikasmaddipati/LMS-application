@@ -39,3 +39,4 @@ build/
 # Docker
 .docker/
 docker-compose.override.yml
+LMS-Enterprise/

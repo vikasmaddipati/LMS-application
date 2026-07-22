@@ -1,0 +1,182 @@
+"use client";
+import React, { useState } from "react";
+import { BookOpen, Clock, CheckCircle2, AlertTriangle, FileText, Download, MessageSquare, BrainCircuit, Calendar } from "lucide-react";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, RadialBarChart, RadialBar, Legend } from 'recharts';
+
+export default function AssignmentsPage() {
+  const [activeTab, setActiveTab] = useState("pending");
+
+  const workloadData = [
+    { name: 'Math', workload: 8, fill: '#3b82f6' },
+    { name: 'Science', workload: 6, fill: '#8b5cf6' },
+    { name: 'History', workload: 4, fill: '#10b981' },
+    { name: 'English', workload: 5, fill: '#f59e0b' },
+  ];
+
+  const assignments = [
+    { id: 1, title: "Calculus Problem Set 4", subject: "Math", due: "Today, 11:59 PM", status: "pending", priority: "high", estTime: "2 hours" },
+    { id: 2, title: "Physics Lab Report", subject: "Science", due: "Tomorrow, 5:00 PM", status: "pending", priority: "medium", estTime: "1.5 hours" },
+    { id: 3, title: "WWII Essay Draft", subject: "History", due: "Oct 15", status: "submitted", grade: "Pending Grading" },
+    { id: 4, title: "Literature Review", subject: "English", due: "Oct 10", status: "graded", grade: "92/100", feedback: "Excellent analysis of the core themes." },
+    { id: 5, title: "Chemistry Worksheet", subject: "Science", due: "Yesterday", status: "late", priority: "high" },
+  ];
+
+  return (
+    <div className="max-w-7xl mx-auto space-y-8 pb-12">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-1">Assignments & Homework</h1>
+          <p className="text-gray-500">Monitor Emma's pending tasks, workload, and teacher feedback.</p>
+        </div>
+      </div>
+
+      {/* KPI Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <div className="bg-white dark:bg-gray-900 p-6 rounded-xl border border-gray-200 dark:border-gray-800 shadow-sm">
+          <div className="flex justify-between items-start mb-4">
+            <div className="w-10 h-10 bg-orange-100 text-orange-600 rounded-lg flex items-center justify-center">
+              <Clock size={20} />
+            </div>
+            <span className="text-orange-600 text-xs font-bold px-2 py-1 bg-orange-50 rounded">Action Needed</span>
+          </div>
+          <p className="text-sm font-bold text-gray-500 uppercase">Pending Tasks</p>
+          <p className="text-2xl font-bold text-gray-900 dark:text-white">4</p>
+        </div>
+        
+        <div className="bg-white dark:bg-gray-900 p-6 rounded-xl border border-gray-200 dark:border-gray-800 shadow-sm">
+          <div className="flex justify-between items-start mb-4">
+            <div className="w-10 h-10 bg-green-100 text-green-600 rounded-lg flex items-center justify-center">
+              <CheckCircle2 size={20} />
+            </div>
+          </div>
+          <p className="text-sm font-bold text-gray-500 uppercase">Completion Rate</p>
+          <p className="text-2xl font-bold text-gray-900 dark:text-white">92%</p>
+        </div>
+
+        <div className="bg-white dark:bg-gray-900 p-6 rounded-xl border border-gray-200 dark:border-gray-800 shadow-sm">
+          <div className="flex justify-between items-start mb-4">
+            <div className="w-10 h-10 bg-red-100 text-red-600 rounded-lg flex items-center justify-center">
+              <AlertTriangle size={20} />
+            </div>
+          </div>
+          <p className="text-sm font-bold text-gray-500 uppercase">Late / Overdue</p>
+          <p className="text-2xl font-bold text-gray-900 dark:text-white">1</p>
+        </div>
+
+        <div className="bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 p-6 rounded-xl border border-blue-100 dark:border-blue-900/30 shadow-sm">
+          <div className="flex justify-between items-start mb-4">
+            <div className="w-10 h-10 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center">
+              <BrainCircuit size={20} />
+            </div>
+          </div>
+          <p className="text-sm font-bold text-blue-800 dark:text-blue-300 uppercase">Est. Workload Today</p>
+          <p className="text-2xl font-bold text-gray-900 dark:text-white">3.5 hrs</p>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        {/* Main Content Area */}
+        <div className="lg:col-span-2 space-y-8">
+          
+          {/* Tabs */}
+          <div className="flex space-x-6 border-b border-gray-200 dark:border-gray-800">
+            {['Pending', 'Submitted', 'Graded'].map((tab) => (
+              <button 
+                key={tab}
+                onClick={() => setActiveTab(tab.toLowerCase())}
+                className={`pb-4 text-sm font-bold border-b-2 transition-colors ${
+                  activeTab === tab.toLowerCase() ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-900 dark:hover:text-white'
+                }`}
+              >
+                {tab}
+              </button>
+            ))}
+          </div>
+
+          <div className="space-y-4">
+            {assignments.filter(a => activeTab === 'pending' ? (a.status === 'pending' || a.status === 'late') : a.status === activeTab).map((assignment) => (
+              <div key={assignment.id} className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl p-5 shadow-sm hover:border-blue-300 transition-colors">
+                <div className="flex justify-between items-start mb-2">
+                  <div className="flex items-center gap-3">
+                    <span className={`text-xs font-bold px-2 py-1 rounded ${
+                      assignment.subject === 'Math' ? 'bg-blue-100 text-blue-700' :
+                      assignment.subject === 'Science' ? 'bg-purple-100 text-purple-700' :
+                      'bg-green-100 text-green-700'
+                    }`}>
+                      {assignment.subject}
+                    </span>
+                    {assignment.priority === 'high' && (
+                      <span className="text-xs font-bold text-red-600 flex items-center gap-1">
+                        <AlertTriangle size={12} /> High Priority
+                      </span>
+                    )}
+                  </div>
+                  <span className={`text-xs font-bold ${
+                    assignment.status === 'late' ? 'text-red-600' : 
+                    assignment.status === 'pending' ? 'text-orange-500' : 'text-green-600'
+                  }`}>
+                    {assignment.status === 'late' ? 'LATE' : assignment.due}
+                  </span>
+                </div>
+                
+                <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">{assignment.title}</h3>
+                
+                {assignment.status === 'graded' && (
+                  <div className="mt-4 p-4 bg-gray-50 dark:bg-gray-800/50 rounded-lg border border-gray-100 dark:border-gray-700">
+                    <div className="flex justify-between items-center mb-2">
+                      <span className="text-sm font-bold text-gray-900 dark:text-white">Grade: {assignment.grade}</span>
+                    </div>
+                    <p className="text-sm text-gray-600 dark:text-gray-400 flex items-start gap-2">
+                      <MessageSquare size={16} className="mt-0.5 text-blue-500 shrink-0" />
+                      {assignment.feedback}
+                    </p>
+                  </div>
+                )}
+                
+                {assignment.status === 'pending' && (
+                  <div className="flex items-center gap-4 mt-4 text-sm text-gray-500">
+                    <span className="flex items-center gap-1"><Clock size={16} /> Est. {assignment.estTime}</span>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+
+        </div>
+
+        {/* Sidebar Analytics */}
+        <div className="space-y-8">
+          
+          {/* Workload Distribution */}
+          <div className="bg-white dark:bg-gray-900 p-6 rounded-xl border border-gray-200 dark:border-gray-800 shadow-sm">
+            <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-4">Subject Workload</h2>
+            <div className="h-64 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <RadialBarChart cx="50%" cy="50%" innerRadius="20%" outerRadius="100%" barSize={10} data={workloadData}>
+                  <RadialBar background dataKey="workload" cornerRadius={10} />
+                  <Legend iconSize={10} layout="vertical" verticalAlign="middle" align="right" />
+                  <Tooltip />
+                </RadialBarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+
+          {/* AI Insights */}
+          <div className="bg-gradient-to-b from-blue-50 to-white dark:from-blue-900/20 dark:to-gray-900 p-6 rounded-xl border border-blue-100 dark:border-blue-900/30 shadow-sm">
+            <h2 className="text-sm font-bold text-blue-800 dark:text-blue-400 mb-4 flex items-center gap-2">
+              <BrainCircuit size={18} /> AI Workload Insights
+            </h2>
+            <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
+              Emma has a heavy Science workload this week. She usually completes Math assignments 2 days before the deadline, but her Chemistry assignments are frequently submitted on the due date.
+            </p>
+            <div className="p-3 bg-white dark:bg-gray-800 rounded-lg border border-gray-100 dark:border-gray-700 text-sm font-medium">
+              Suggestion: Encourage starting the Physics Lab Report tonight to avoid a backlog.
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  );
+}
