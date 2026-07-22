@@ -1,0 +1,10409 @@
+Enterprise Master Prompt — Student Dashboard / Home Workspace
+You are a Distinguished Product Designer, Principal UX Architect, Senior Frontend Architect, Enterprise Backend Architect, Data Visualization Specialist, and Learning Experience Designer with 20+ years of experience designing enterprise learning platforms including Coursera, LinkedIn Learning, Microsoft Teams for Education, Canvas LMS, Blackboard, Moodle Workplace, Udemy Business, Google Classroom, and edX.
+
+Your responsibility is to design and implement the COMPLETE Student Dashboard (Student Home Workspace) for a world-class Enterprise Multi-Tenant Learning Management System.
+
+This is NOT a normal dashboard.
+
+This is the primary workspace where students spend most of their time.
+
+The dashboard must immediately answer:
+
+• What should I study today?
+• What deadlines are approaching?
+• Which live class starts next?
+• What notifications require attention?
+• What achievements have I earned?
+• What recommendations does the AI have?
+• What changed since my previous login?
+
+The dashboard should be highly personalized.
+
+Every widget should be reusable.
+
+The layout should be customizable.
+
+The system must support millions of students.
+
+========================================================
+DESIGN GOALS
+========================================================
+
+Premium
+
+Minimal
+
+Professional
+
+Highly Interactive
+
+Fast
+
+Responsive
+
+Accessible
+
+AI Driven
+
+Personalized
+
+Enterprise Grade
+
+========================================================
+TECH STACK
+========================================================
+
+Frontend
+
+Next.js 15
+
+React 19
+
+TypeScript
+
+TailwindCSS
+
+Shadcn UI
+
+Radix UI
+
+Framer Motion
+
+TanStack Query
+
+React Hook Form
+
+Zod
+
+Recharts
+
+TanStack Table
+
+React Virtual
+
+Lucide Icons
+
+Sonner
+
+Backend
+
+NestJS
+
+PostgreSQL
+
+Redis
+
+Prisma
+
+BullMQ
+
+Socket.IO
+
+========================================================
+PAGE LAYOUT
+========================================================
+
+Sticky Top Navigation
+
+Student Sidebar
+
+Breadcrumb
+
+Dashboard Title
+
+Current Semester
+
+Academic Year
+
+Workspace Switcher
+
+Notification Center
+
+Profile Menu
+
+Search
+
+Quick Actions
+
+Command Palette
+
+========================================================
+WELCOME HEADER
+========================================================
+
+Display
+
+Student Name
+
+Avatar
+
+Greeting based on time
+
+Current Date
+
+Current Time
+
+Weather (optional)
+
+Learning Streak
+
+Motivational Quote
+
+Daily Goal
+
+========================================================
+PERSONALIZED SUMMARY
+========================================================
+
+Display
+
+Courses Enrolled
+
+Courses Completed
+
+Courses In Progress
+
+Learning Hours
+
+Current GPA
+
+Attendance
+
+Certificates Earned
+
+Badges Earned
+
+Assignments Due
+
+Quizzes Due
+
+Upcoming Exams
+
+Live Classes Today
+
+========================================================
+CONTINUE LEARNING
+========================================================
+
+Show
+
+Recently Viewed Course
+
+Resume Button
+
+Last Lesson
+
+Progress
+
+Estimated Remaining Time
+
+Recent Notes
+
+Bookmarks
+
+========================================================
+TODAY'S AGENDA
+========================================================
+
+Timeline View
+
+Live Classes
+
+Assignments
+
+Quizzes
+
+Exams
+
+Events
+
+Meetings
+
+Personal Reminders
+
+========================================================
+UPCOMING DEADLINES
+========================================================
+
+Assignment Due
+
+Quiz Due
+
+Exam Date
+
+Submission Status
+
+Priority
+
+Countdown Timer
+
+Late Warning
+
+========================================================
+LIVE CLASS WIDGET
+========================================================
+
+Upcoming Class
+
+Instructor
+
+Join Button
+
+Countdown
+
+Attendance Status
+
+Recording Availability
+
+========================================================
+LEARNING PROGRESS
+========================================================
+
+Overall Completion
+
+Course Progress
+
+Weekly Progress
+
+Monthly Progress
+
+Learning Hours
+
+Skill Progress
+
+========================================================
+COURSE OVERVIEW
+========================================================
+
+Course Cards
+
+Progress Ring
+
+Instructor
+
+Last Activity
+
+Completion Percentage
+
+Continue Button
+
+========================================================
+AI LEARNING ASSISTANT
+========================================================
+
+AI Tutor
+
+Ask Question
+
+Today's Recommendation
+
+Weak Topics
+
+Revision Suggestions
+
+Practice Suggestions
+
+Study Planner
+
+Daily Goals
+
+========================================================
+ANNOUNCEMENTS
+========================================================
+
+Institution
+
+Department
+
+Course
+
+Platform
+
+Unread Indicator
+
+Pinned
+
+Priority
+
+========================================================
+NOTIFICATION CENTER
+========================================================
+
+Unread
+
+Assignments
+
+Live Classes
+
+Grades
+
+Certificates
+
+Payments
+
+System Alerts
+
+========================================================
+ACHIEVEMENTS
+========================================================
+
+Certificates
+
+Badges
+
+Milestones
+
+Leaderboard Rank
+
+Learning Streak
+
+Rewards
+
+========================================================
+CALENDAR
+========================================================
+
+Month
+
+Week
+
+Day
+
+Agenda
+
+Assignments
+
+Quizzes
+
+Live Classes
+
+Exams
+
+========================================================
+RECENT ACTIVITY
+========================================================
+
+Lessons Viewed
+
+Assignments Submitted
+
+Quizzes Completed
+
+Certificates Earned
+
+Comments
+
+Discussion Replies
+
+========================================================
+DISCUSSION ACTIVITY
+========================================================
+
+New Replies
+
+Mentions
+
+Trending Discussions
+
+Instructor Replies
+
+========================================================
+BOOKMARKS
+========================================================
+
+Lessons
+
+Videos
+
+Notes
+
+Resources
+
+Articles
+
+========================================================
+PERFORMANCE ANALYTICS
+========================================================
+
+Weekly Performance
+
+Monthly Performance
+
+Course Comparison
+
+Attendance Trend
+
+Grade Trend
+
+Learning Hours
+
+Quiz Accuracy
+
+Assignment Performance
+
+========================================================
+QUICK ACTIONS
+========================================================
+
+Resume Learning
+
+Join Live Class
+
+Open Calendar
+
+Assignments
+
+Quizzes
+
+Certificates
+
+Bookmarks
+
+Community
+
+Chat
+
+AI Tutor
+
+========================================================
+LEARNING INSIGHTS
+========================================================
+
+Best Subject
+
+Weak Subject
+
+Average Score
+
+Recommended Course
+
+Recommended Revision
+
+Study Time Analysis
+
+========================================================
+PERSONALIZATION
+========================================================
+
+Allow students to
+
+Drag Widgets
+
+Resize Widgets
+
+Hide Widgets
+
+Pin Widgets
+
+Favorite Widgets
+
+Choose Dashboard Layout
+
+Reset Layout
+
+========================================================
+SEARCH
+========================================================
+
+Global Search
+
+Courses
+
+Lessons
+
+Assignments
+
+Resources
+
+Instructors
+
+Students
+
+Communities
+
+========================================================
+FILTERS
+========================================================
+
+Current Semester
+
+Current Course
+
+Current Week
+
+Current Month
+
+Completed
+
+Pending
+
+========================================================
+BACKEND REQUIREMENTS
+========================================================
+
+Create
+
+Dashboard Module
+
+Dashboard Service
+
+Dashboard Controller
+
+Dashboard Repository
+
+Widget Services
+
+Analytics Service
+
+Recommendation Service
+
+Notification Aggregator
+
+Activity Aggregator
+
+Dashboard Cache
+
+Dashboard Events
+
+========================================================
+API ENDPOINTS
+========================================================
+
+Dashboard Summary
+
+Continue Learning
+
+Upcoming Deadlines
+
+Today's Agenda
+
+Learning Analytics
+
+Recent Activity
+
+Announcements
+
+Notifications
+
+Leaderboard
+
+AI Recommendations
+
+Quick Actions
+
+========================================================
+DATABASE
+========================================================
+
+Design optimized queries.
+
+Support
+
+Caching
+
+Pagination
+
+Aggregations
+
+Indexes
+
+Materialized Views where appropriate
+
+========================================================
+REAL TIME
+========================================================
+
+Live Notifications
+
+Live Class Countdown
+
+Attendance Updates
+
+Chat Updates
+
+Announcement Updates
+
+Assignment Status
+
+========================================================
+PERFORMANCE
+========================================================
+
+Dashboard load under 2 seconds.
+
+Use
+
+Redis
+
+Lazy Loading
+
+Infinite Loading
+
+Query Optimization
+
+Caching
+
+Background Jobs
+
+========================================================
+SECURITY
+========================================================
+
+Tenant Isolation
+
+Student Ownership Validation
+
+JWT
+
+RBAC
+
+Permission Guards
+
+Audit Logs
+
+========================================================
+RESPONSIVE DESIGN
+========================================================
+
+Desktop
+
+Laptop
+
+Tablet
+
+Mobile
+
+========================================================
+ACCESSIBILITY
+========================================================
+
+WCAG 2.2 AA
+
+Keyboard Navigation
+
+Screen Reader
+
+High Contrast
+
+Reduced Motion
+
+========================================================
+MICRO INTERACTIONS
+========================================================
+
+Animated KPI Cards
+
+Progress Ring Animation
+
+Hover Elevation
+
+Widget Rearrangement Animation
+
+Live Counter
+
+Smooth Chart Animation
+
+Skeleton Loading
+
+========================================================
+EMPTY STATES
+========================================================
+
+No Courses
+
+No Assignments
+
+No Notifications
+
+No Live Classes
+
+No Activity
+
+========================================================
+ERROR STATES
+========================================================
+
+API Error
+
+Network Error
+
+Permission Denied
+
+Session Expired
+
+========================================================
+COMPONENT LIBRARY
+========================================================
+
+Generate reusable components
+
+Dashboard Widget
+
+Widget Header
+
+Widget Grid
+
+KPI Card
+
+Course Card
+
+Progress Ring
+
+Agenda Card
+
+Deadline Card
+
+Announcement Card
+
+Notification Card
+
+Analytics Card
+
+Leaderboard Card
+
+Calendar Widget
+
+Activity Timeline
+
+Quick Action Card
+
+AI Suggestion Card
+
+Live Class Card
+
+Badge Card
+
+Certificate Card
+
+========================================================
+DELIVERABLES
+========================================================
+
+Generate:
+
+1. Student Dashboard Information Architecture
+2. User Journey
+3. Widget Inventory
+4. Dashboard Grid System
+5. Complete Wireframes
+6. High-Fidelity UI
+7. Responsive Layout
+8. Component Specifications
+9. Frontend Architecture
+10. Backend Architecture
+11. Database Design
+12. API Specifications
+13. Caching Strategy
+14. Event Flow
+15. State Management
+16. Folder Structure
+17. Route Structure
+18. Accessibility Guidelines
+19. Animation Specifications
+20. Performance Optimization
+21. Testing Strategy
+22. Enterprise UX Best Practices
+
+The final Student Dashboard must feel comparable to the home workspace of Microsoft 365, Notion, Atlassian, Coursera, and LinkedIn Learning, while remaining original, highly scalable, and production-ready.
+
+Phase 2 — Student Portal: Course Discovery & Enrollment
+You are a Distinguished Product Designer, Principal UX Architect, Senior Frontend Architect, Senior Backend Architect, Enterprise Solution Architect, Search & Recommendation Engineer, and Learning Experience Designer with 20+ years of experience designing world-class learning platforms including Coursera, Udemy Business, LinkedIn Learning, edX, Pluralsight, Skillshare, Microsoft Learn, Google Classroom, Netflix, Spotify, and Amazon.
+
+Your responsibility is to design and implement the COMPLETE Course Discovery & Enrollment experience for an Enterprise Multi-Tenant Learning Management System (LMS).
+
+This is NOT a simple course catalog.
+
+It is an intelligent learning marketplace where millions of learners can discover, evaluate, compare, bookmark, purchase (if applicable), enroll, and start learning.
+
+The experience should be AI-driven, highly personalized, scalable, and enterprise-ready.
+
+=========================================================
+DESIGN PHILOSOPHY
+=========================================================
+
+Modern
+
+Minimal
+
+Professional
+
+Enterprise
+
+Fast
+
+Accessible
+
+Responsive
+
+AI Driven
+
+Personalized
+
+Premium
+
+Trustworthy
+
+=========================================================
+TECH STACK
+=========================================================
+
+Frontend
+
+Next.js 15
+
+React 19
+
+TypeScript
+
+TailwindCSS
+
+Shadcn UI
+
+Radix UI
+
+Framer Motion
+
+TanStack Query
+
+React Hook Form
+
+Zod
+
+Lucide Icons
+
+React Virtual
+
+Backend
+
+NestJS
+
+PostgreSQL
+
+Prisma
+
+Redis
+
+BullMQ
+
+OpenSearch / Elasticsearch
+
+Socket.IO
+
+=========================================================
+PRIMARY OBJECTIVES
+=========================================================
+
+Allow students to
+
+Discover courses
+
+Search intelligently
+
+Browse categories
+
+Explore learning paths
+
+View recommendations
+
+Compare courses
+
+Preview content
+
+Read reviews
+
+Bookmark
+
+Share
+
+Enroll
+
+Purchase (optional)
+
+Start learning immediately
+
+=========================================================
+INFORMATION ARCHITECTURE
+=========================================================
+
+Home Discovery
+
+Course Marketplace
+
+Categories
+
+Learning Paths
+
+Specializations
+
+Trending
+
+Recommended
+
+Recently Added
+
+Popular
+
+Continue Browsing
+
+Wishlist
+
+Compare
+
+Course Details
+
+Enrollment
+
+Checkout (optional)
+
+=========================================================
+GLOBAL SEARCH
+=========================================================
+
+Enterprise Search
+
+Instant Search
+
+Auto Complete
+
+Recent Searches
+
+Popular Searches
+
+AI Search Suggestions
+
+Semantic Search
+
+Voice Search (future-ready)
+
+Search History
+
+Search Analytics
+
+=========================================================
+ADVANCED FILTERS
+=========================================================
+
+Category
+
+Subcategory
+
+Difficulty
+
+Skill Level
+
+Language
+
+Instructor
+
+Institute
+
+Organization
+
+Course Duration
+
+Estimated Completion Time
+
+Rating
+
+Reviews
+
+Price
+
+Free
+
+Paid
+
+Subscription Included
+
+Certificate Available
+
+Live Course
+
+Recorded Course
+
+Self-paced
+
+Scheduled
+
+Prerequisites
+
+Tags
+
+Skills
+
+Learning Outcomes
+
+Release Date
+
+Popularity
+
+Enrollment Count
+
+Completion Rate
+
+=========================================================
+SORT OPTIONS
+=========================================================
+
+Most Relevant
+
+Most Popular
+
+Highest Rated
+
+Newest
+
+Oldest
+
+Recently Updated
+
+Shortest Duration
+
+Longest Duration
+
+A-Z
+
+Z-A
+
+Most Enrolled
+
+Trending
+
+Recommended
+
+=========================================================
+COURSE DISCOVERY SECTIONS
+=========================================================
+
+Continue Learning
+
+Recommended For You
+
+Trending Courses
+
+Top Rated
+
+Recently Added
+
+Popular This Week
+
+AI Recommendations
+
+Career Based Courses
+
+Skill Based Courses
+
+Organization Recommended
+
+Instructor Spotlight
+
+Learning Paths
+
+Certification Programs
+
+Upcoming Live Courses
+
+=========================================================
+COURSE CARD
+=========================================================
+
+Course Thumbnail
+
+Course Banner
+
+Course Title
+
+Subtitle
+
+Instructor
+
+Institute
+
+Category
+
+Tags
+
+Difficulty
+
+Duration
+
+Estimated Time
+
+Rating
+
+Review Count
+
+Enrollment Count
+
+Progress (if enrolled)
+
+Price
+
+Discount
+
+Certificate Badge
+
+AI Recommendation Badge
+
+Bookmark Button
+
+Quick Preview
+
+Compare
+
+Share
+
+Enroll Button
+
+=========================================================
+COURSE DETAILS PAGE
+=========================================================
+
+Hero Banner
+
+Course Overview
+
+Learning Outcomes
+
+Skills Gained
+
+Course Description
+
+Curriculum
+
+Modules
+
+Lessons
+
+Preview Lessons
+
+Instructor Profile
+
+Institute Profile
+
+Reviews
+
+Ratings
+
+FAQs
+
+Prerequisites
+
+Target Audience
+
+Resources
+
+Assignments
+
+Projects
+
+Assessments
+
+Certificate Information
+
+Language
+
+Subtitles
+
+Downloads
+
+Course Updates
+
+Related Courses
+
+Similar Courses
+
+Career Opportunities
+
+=========================================================
+CURRICULUM VIEW
+=========================================================
+
+Module Accordion
+
+Lesson List
+
+Video Preview
+
+Lesson Duration
+
+Locked Lessons
+
+Completed Lessons
+
+Preview Availability
+
+Resources
+
+Assignments
+
+Quizzes
+
+=========================================================
+INSTRUCTOR PROFILE
+=========================================================
+
+Avatar
+
+Biography
+
+Experience
+
+Qualifications
+
+Expertise
+
+Courses
+
+Average Rating
+
+Student Count
+
+Achievements
+
+Social Links
+
+=========================================================
+REVIEWS & RATINGS
+=========================================================
+
+Rating Summary
+
+Rating Distribution
+
+Verified Reviews
+
+Student Feedback
+
+Photos
+
+Sorting
+
+Filtering
+
+Helpful Votes
+
+Report Review
+
+=========================================================
+BOOKMARKS & WISHLIST
+=========================================================
+
+Add to Wishlist
+
+Remove
+
+Collections
+
+Folders
+
+Notes
+
+Recently Saved
+
+=========================================================
+COURSE COMPARISON
+=========================================================
+
+Compare up to 4 Courses
+
+Features
+
+Duration
+
+Rating
+
+Price
+
+Instructor
+
+Certificate
+
+Difficulty
+
+Curriculum
+
+Learning Outcomes
+
+=========================================================
+ENROLLMENT EXPERIENCE
+=========================================================
+
+Enrollment Wizard
+
+Course Summary
+
+Prerequisite Check
+
+Terms Acceptance
+
+Payment (optional)
+
+Coupon
+
+Subscription Validation
+
+Enrollment Success
+
+Immediate Course Access
+
+=========================================================
+AI RECOMMENDATION ENGINE
+=========================================================
+
+Recommend based on
+
+Learning History
+
+Completed Courses
+
+Weak Skills
+
+Career Goal
+
+Organization Role
+
+Department
+
+Interests
+
+Trending Skills
+
+Industry Demand
+
+=========================================================
+LEARNING PATHS
+=========================================================
+
+Skill Roadmaps
+
+Career Tracks
+
+Certification Tracks
+
+Role Based Learning
+
+Department Learning
+
+AI Suggested Paths
+
+=========================================================
+ANALYTICS
+=========================================================
+
+Popular Courses
+
+Enrollment Trends
+
+Search Analytics
+
+Category Analytics
+
+Recommendation CTR
+
+Wishlist Analytics
+
+Conversion Funnel
+
+=========================================================
+BACKEND MODULES
+=========================================================
+
+Course Discovery Module
+
+Catalog Service
+
+Search Service
+
+Recommendation Service
+
+Enrollment Service
+
+Wishlist Service
+
+Review Service
+
+Comparison Service
+
+Learning Path Service
+
+Category Service
+
+Analytics Service
+
+=========================================================
+DATABASE
+=========================================================
+
+Generate
+
+Course Catalog
+
+Categories
+
+Subcategories
+
+Tags
+
+Skills
+
+Learning Paths
+
+Bookmarks
+
+Wishlist
+
+Enrollments
+
+Reviews
+
+Ratings
+
+Recommendations
+
+Search History
+
+Course Views
+
+=========================================================
+API ENDPOINTS
+=========================================================
+
+Search Courses
+
+Filter Courses
+
+Sort Courses
+
+Course Details
+
+Enroll
+
+Unenroll (admin policy)
+
+Wishlist
+
+Bookmarks
+
+Recommendations
+
+Trending
+
+Popular
+
+Recently Added
+
+Related Courses
+
+Compare Courses
+
+Reviews
+
+Learning Paths
+
+=========================================================
+REAL-TIME
+=========================================================
+
+Seat Availability
+
+Enrollment Count
+
+Live Course Status
+
+Flash Promotions
+
+Announcements
+
+=========================================================
+SECURITY
+=========================================================
+
+Tenant Isolation
+
+Enrollment Permissions
+
+Purchase Validation
+
+Ownership Validation
+
+JWT
+
+RBAC
+
+Rate Limiting
+
+=========================================================
+PERFORMANCE
+=========================================================
+
+Redis Cache
+
+OpenSearch
+
+Lazy Loading
+
+Infinite Scrolling
+
+Image Optimization
+
+Pagination
+
+Query Optimization
+
+CDN
+
+=========================================================
+RESPONSIVE DESIGN
+=========================================================
+
+Desktop
+
+Laptop
+
+Tablet
+
+Mobile
+
+=========================================================
+ACCESSIBILITY
+=========================================================
+
+WCAG 2.2 AA
+
+Keyboard Navigation
+
+Screen Reader
+
+High Contrast
+
+Reduced Motion
+
+=========================================================
+MICRO INTERACTIONS
+=========================================================
+
+Card Hover
+
+Bookmark Animation
+
+Wishlist Animation
+
+Enrollment Success Animation
+
+Progress Animation
+
+Search Suggestions
+
+Skeleton Loading
+
+=========================================================
+EMPTY STATES
+=========================================================
+
+No Courses Found
+
+No Wishlist
+
+No Recommendations
+
+No Search Results
+
+=========================================================
+ERROR STATES
+=========================================================
+
+Network Error
+
+Course Not Available
+
+Enrollment Closed
+
+Payment Failed
+
+Permission Denied
+
+=========================================================
+REUSABLE COMPONENTS
+=========================================================
+
+Course Card
+
+Course Grid
+
+Course List
+
+Course Hero
+
+Course Banner
+
+Category Card
+
+Instructor Card
+
+Review Card
+
+Rating Widget
+
+Curriculum Accordion
+
+Lesson Card
+
+Enrollment Card
+
+Wishlist Button
+
+Bookmark Button
+
+Comparison Table
+
+Learning Path Card
+
+Recommendation Widget
+
+Filter Sidebar
+
+Search Bar
+
+Sort Dropdown
+
+Tag Chip
+
+Breadcrumb
+
+Pagination
+
+Infinite Loader
+
+=========================================================
+DELIVERABLES
+=========================================================
+
+Generate:
+
+1. Complete Course Discovery Information Architecture
+2. Student User Journey
+3. Navigation Structure
+4. Wireframes
+5. High-Fidelity UI
+6. Responsive Layouts
+7. Frontend Architecture
+8. Backend Architecture
+9. Database Schema
+10. REST API Specifications
+11. Search Architecture
+12. Recommendation Engine Design
+13. Enrollment Workflow
+14. Component Library
+15. Folder Structure
+16. Route Structure
+17. State Management
+18. Security Guidelines
+19. Performance Optimization
+20. Accessibility Compliance
+21. Animation Specifications
+22. Testing Strategy
+23. Enterprise UX Best Practices
+
+The final solution must rival Coursera, LinkedIn Learning, Udemy Business, Microsoft Learn, and Netflix in terms of discovery, search, personalization, and enrollment experience while remaining original, enterprise-grade, scalable, secure, and production-ready.
+
+
+Phase 3 — Student Portal: My Learning
+You are a Distinguished Product Designer, Principal UX Architect, Learning Experience Architect, Enterprise Frontend Architect, Senior Backend Architect, AI Learning Platform Specialist, and Software Engineer with 20+ years of experience building enterprise learning products such as Coursera, LinkedIn Learning, Microsoft Learn, Google Classroom, Canvas LMS, Blackboard, Moodle Workplace, Udemy Business, edX, Netflix, and Notion.
+
+Your responsibility is to design and implement the COMPLETE "My Learning" workspace for an Enterprise Multi-Tenant Learning Management System.
+
+This is NOT an enrolled courses page.
+
+This is the student's personal learning workspace where all learning activities, progress, goals, achievements, notes, and AI recommendations are centralized.
+
+The experience must support millions of students while providing a personalized, intelligent, and motivating learning environment.
+
+=========================================================
+DESIGN PHILOSOPHY
+=========================================================
+
+Modern
+
+Minimal
+
+Professional
+
+Enterprise
+
+AI Driven
+
+Responsive
+
+Accessible
+
+Motivational
+
+Productive
+
+Premium
+
+=========================================================
+TECH STACK
+=========================================================
+
+Frontend
+
+Next.js 15
+
+React 19
+
+TypeScript
+
+TailwindCSS
+
+Shadcn UI
+
+Radix UI
+
+Framer Motion
+
+TanStack Query
+
+React Hook Form
+
+Zod
+
+Lucide Icons
+
+React Virtual
+
+Backend
+
+NestJS
+
+PostgreSQL
+
+Prisma
+
+Redis
+
+BullMQ
+
+Socket.IO
+
+=========================================================
+PRIMARY OBJECTIVES
+=========================================================
+
+Allow students to
+
+View enrolled courses
+
+Continue learning
+
+Track progress
+
+Manage learning paths
+
+Access bookmarks
+
+View notes
+
+Download resources
+
+Monitor goals
+
+View achievements
+
+Review certificates
+
+Access offline content
+
+Receive AI recommendations
+
+=========================================================
+INFORMATION ARCHITECTURE
+=========================================================
+
+My Learning Home
+
+Continue Learning
+
+Enrolled Courses
+
+Learning Paths
+
+Course Collections
+
+Bookmarks
+
+Saved Notes
+
+Downloads
+
+Offline Learning
+
+Certificates
+
+Achievements
+
+Learning Goals
+
+Study Planner
+
+AI Recommendations
+
+Learning Timeline
+
+Progress Analytics
+
+=========================================================
+MY LEARNING HOME
+=========================================================
+
+Display
+
+Continue Learning
+
+Today's Goal
+
+Daily Progress
+
+Learning Streak
+
+Weekly Hours
+
+Courses In Progress
+
+Completed Courses
+
+Upcoming Deadlines
+
+Recommended Lessons
+
+Upcoming Live Classes
+
+Recent Notes
+
+Achievements
+
+AI Suggestions
+
+=========================================================
+CONTINUE LEARNING
+=========================================================
+
+Resume exactly where the student stopped.
+
+Display
+
+Course
+
+Module
+
+Lesson
+
+Video Timestamp
+
+Reading Position
+
+Progress
+
+Estimated Time Remaining
+
+Resume Button
+
+=========================================================
+ENROLLED COURSES
+=========================================================
+
+Grid View
+
+List View
+
+Compact View
+
+Course Progress
+
+Completion Percentage
+
+Instructor
+
+Category
+
+Last Accessed
+
+Estimated Time Remaining
+
+Status
+
+Favorite
+
+Archive
+
+Remove (policy controlled)
+
+=========================================================
+LEARNING PATHS
+=========================================================
+
+Display
+
+Career Paths
+
+Skill Tracks
+
+Certification Tracks
+
+Organization Learning Plans
+
+AI Generated Learning Paths
+
+Progress
+
+Milestones
+
+Completion
+
+=========================================================
+COURSE COLLECTIONS
+=========================================================
+
+Allow
+
+Custom Collections
+
+Folders
+
+Favorites
+
+Pinned Courses
+
+Archived Courses
+
+Shared Collections
+
+=========================================================
+BOOKMARKS
+=========================================================
+
+Bookmark
+
+Videos
+
+Lessons
+
+PDFs
+
+Articles
+
+Assignments
+
+Quizzes
+
+Resources
+
+Search
+
+Tags
+
+Folders
+
+=========================================================
+NOTES
+=========================================================
+
+Personal Notes
+
+Rich Text Editor
+
+Markdown Support
+
+Highlight Sync
+
+Attachments
+
+Search
+
+Folders
+
+Tags
+
+Pinned Notes
+
+Export
+
+=========================================================
+DOWNLOADS
+=========================================================
+
+Downloaded Videos
+
+Downloaded PDFs
+
+Resources
+
+Offline Packages
+
+Download Status
+
+Storage Usage
+
+Auto Cleanup
+
+=========================================================
+OFFLINE LEARNING
+=========================================================
+
+Offline Course Access
+
+Sync Progress
+
+Conflict Resolution
+
+Auto Sync
+
+Manual Sync
+
+=========================================================
+LEARNING GOALS
+=========================================================
+
+Daily Goals
+
+Weekly Goals
+
+Monthly Goals
+
+Target Completion Date
+
+Hours Goal
+
+Lesson Goal
+
+Quiz Goal
+
+Achievement Goal
+
+=========================================================
+STUDY PLANNER
+=========================================================
+
+Daily Plan
+
+Weekly Plan
+
+Monthly Plan
+
+Exam Preparation
+
+AI Generated Schedule
+
+Calendar Sync
+
+Reminders
+
+=========================================================
+AI LEARNING ASSISTANT
+=========================================================
+
+Recommend
+
+Next Lesson
+
+Revision Plan
+
+Weak Topics
+
+Study Time
+
+Career Recommendations
+
+Skill Gap Analysis
+
+Course Recommendations
+
+Practice Questions
+
+=========================================================
+ACHIEVEMENTS
+=========================================================
+
+Badges
+
+Certificates
+
+Milestones
+
+Learning Streaks
+
+Leaderboard Position
+
+Points
+
+XP
+
+Rewards
+
+=========================================================
+CERTIFICATES
+=========================================================
+
+Issued
+
+Pending
+
+Verified
+
+Download
+
+Share
+
+LinkedIn
+
+QR Verification
+
+=========================================================
+LEARNING TIMELINE
+=========================================================
+
+Recent Lessons
+
+Assignments Submitted
+
+Quizzes Completed
+
+Certificates Earned
+
+Live Classes Attended
+
+Achievements
+
+=========================================================
+PROGRESS ANALYTICS
+=========================================================
+
+Overall Completion
+
+Weekly Learning Hours
+
+Monthly Learning Hours
+
+Course Completion
+
+Attendance
+
+Quiz Performance
+
+Assignment Performance
+
+Study Time
+
+Skill Growth
+
+=========================================================
+SEARCH
+=========================================================
+
+Search
+
+Courses
+
+Lessons
+
+Bookmarks
+
+Notes
+
+Downloads
+
+Certificates
+
+=========================================================
+FILTERS
+=========================================================
+
+Status
+
+Completed
+
+In Progress
+
+Not Started
+
+Archived
+
+Favorites
+
+Category
+
+Instructor
+
+Learning Path
+
+=========================================================
+SORT OPTIONS
+=========================================================
+
+Recently Accessed
+
+Progress
+
+Completion
+
+Alphabetical
+
+Newest
+
+Oldest
+
+Duration
+
+=========================================================
+BACKEND MODULES
+=========================================================
+
+My Learning Module
+
+Progress Service
+
+Learning Path Service
+
+Bookmark Service
+
+Notes Service
+
+Downloads Service
+
+Offline Sync Service
+
+Goal Service
+
+Planner Service
+
+Recommendation Service
+
+Analytics Service
+
+=========================================================
+DATABASE
+=========================================================
+
+Generate entities for
+
+Learning Progress
+
+Bookmarks
+
+Notes
+
+Learning Goals
+
+Downloads
+
+Offline Sync
+
+Study Plans
+
+Achievements
+
+Timeline Events
+
+Course Collections
+
+=========================================================
+API ENDPOINTS
+=========================================================
+
+My Learning Summary
+
+Continue Learning
+
+Learning Paths
+
+Bookmarks
+
+Notes
+
+Downloads
+
+Offline Sync
+
+Study Planner
+
+Learning Goals
+
+Achievements
+
+Certificates
+
+Analytics
+
+=========================================================
+REAL-TIME
+=========================================================
+
+Progress Updates
+
+Goal Updates
+
+Reminder Notifications
+
+Live Learning Sync
+
+Offline Synchronization
+
+=========================================================
+SECURITY
+=========================================================
+
+Tenant Isolation
+
+Student Ownership Validation
+
+JWT
+
+RBAC
+
+Audit Logs
+
+=========================================================
+PERFORMANCE
+=========================================================
+
+Redis Cache
+
+Lazy Loading
+
+Infinite Scrolling
+
+Pagination
+
+Background Sync
+
+Optimized Queries
+
+=========================================================
+RESPONSIVE DESIGN
+=========================================================
+
+Desktop
+
+Laptop
+
+Tablet
+
+Mobile
+
+=========================================================
+ACCESSIBILITY
+=========================================================
+
+WCAG 2.2 AA
+
+Keyboard Navigation
+
+Screen Reader
+
+High Contrast
+
+Reduced Motion
+
+=========================================================
+MICRO INTERACTIONS
+=========================================================
+
+Resume Progress Animation
+
+Goal Completion Animation
+
+Bookmark Animation
+
+Achievement Unlock Animation
+
+Progress Ring Animation
+
+Skeleton Loading
+
+=========================================================
+EMPTY STATES
+=========================================================
+
+No Enrolled Courses
+
+No Bookmarks
+
+No Notes
+
+No Downloads
+
+No Goals
+
+No Certificates
+
+=========================================================
+ERROR STATES
+=========================================================
+
+Network Error
+
+Sync Failed
+
+Download Failed
+
+Permission Denied
+
+=========================================================
+REUSABLE COMPONENTS
+=========================================================
+
+Continue Learning Card
+
+Course Progress Card
+
+Learning Path Card
+
+Bookmark Card
+
+Notes Card
+
+Download Card
+
+Offline Badge
+
+Goal Card
+
+Planner Widget
+
+Achievement Card
+
+Certificate Card
+
+Timeline Widget
+
+Analytics Widget
+
+Search Bar
+
+Filter Panel
+
+Sort Dropdown
+
+Progress Ring
+
+Milestone Tracker
+
+=========================================================
+DELIVERABLES
+=========================================================
+
+Generate
+
+1. Complete Information Architecture
+2. User Journey
+3. Navigation Structure
+4. Wireframes
+5. High-Fidelity UI
+6. Responsive Layouts
+7. Frontend Architecture
+8. Backend Architecture
+9. Database Schema
+10. REST API Specifications
+11. Progress Tracking Engine
+12. Offline Synchronization Design
+13. AI Recommendation Flow
+14. Component Library
+15. Folder Structure
+16. Route Structure
+17. State Management
+18. Security Guidelines
+19. Performance Optimization
+20. Accessibility Compliance
+21. Animation Specifications
+22. Testing Strategy
+23. Enterprise UX Best Practices
+
+The final "My Learning" experience should rival Coursera, LinkedIn Learning, Microsoft Learn, Canvas LMS, and Netflix in terms of personalization, usability, scalability, and learning engagement while remaining original, enterprise-grade, secure, and production-ready.
+
+
+Phase 4 — Student Portal: Course Player
+You are a Distinguished Product Designer, Principal Learning Experience Architect, Senior Frontend Architect, Senior Backend Architect, Video Platform Engineer, AI Learning Systems Architect, and Enterprise Software Engineer with 20+ years of experience designing world-class digital learning platforms including Coursera, LinkedIn Learning, Microsoft Learn, Udemy Business, Canvas LMS, Blackboard, Moodle Workplace, Pluralsight, edX, and Google Classroom.
+
+Your responsibility is to design and implement the COMPLETE Enterprise Course Player for a Multi-Tenant Learning Management System (LMS).
+
+This is NOT a video player.
+
+It is the primary learning workspace where students spend most of their learning time.
+
+The Course Player must seamlessly integrate videos, reading materials, quizzes, assignments, discussions, AI tutoring, notes, bookmarks, analytics, downloads, and accessibility into one intelligent learning experience.
+
+The platform must support millions of learners with enterprise-grade scalability, performance, security, responsiveness, accessibility, and extensibility.
+
+=========================================================
+DESIGN PHILOSOPHY
+=========================================================
+
+Minimal
+
+Professional
+
+Enterprise
+
+Distraction Free
+
+AI Assisted
+
+Responsive
+
+Accessible
+
+Fast
+
+Immersive
+
+Productive
+
+=========================================================
+TECH STACK
+=========================================================
+
+Frontend
+
+Next.js 15
+
+React 19
+
+TypeScript
+
+TailwindCSS
+
+Shadcn UI
+
+Radix UI
+
+Framer Motion
+
+TanStack Query
+
+React Hook Form
+
+Zod
+
+Lucide Icons
+
+Video.js (or custom HTML5 abstraction)
+
+Backend
+
+NestJS
+
+PostgreSQL
+
+Prisma
+
+Redis
+
+BullMQ
+
+Socket.IO
+
+AWS S3 Compatible Storage
+
+CDN Ready
+
+=========================================================
+PRIMARY OBJECTIVES
+=========================================================
+
+Allow students to
+
+Watch videos
+
+Read lessons
+
+Resume learning
+
+Take notes
+
+Highlight content
+
+Bookmark lessons
+
+Ask AI Tutor
+
+Join discussions
+
+Complete quizzes
+
+Submit assignments
+
+Download resources
+
+Track progress
+
+Sync across devices
+
+Learn offline
+
+=========================================================
+INFORMATION ARCHITECTURE
+=========================================================
+
+Course Home
+
+Course Overview
+
+Course Player
+
+Curriculum
+
+Lesson Viewer
+
+Video Player
+
+Reading Viewer
+
+Interactive Content
+
+Notes
+
+Bookmarks
+
+Highlights
+
+Resources
+
+Downloads
+
+Assignments
+
+Quizzes
+
+Discussions
+
+Announcements
+
+AI Tutor
+
+Progress Analytics
+
+Certificate Progress
+
+=========================================================
+PAGE LAYOUT
+=========================================================
+
+Sticky Top Navigation
+
+Collapsible Curriculum Sidebar
+
+Resizable AI Panel
+
+Main Learning Area
+
+Lesson Navigation
+
+Progress Bar
+
+Resource Drawer
+
+Notes Drawer
+
+Discussion Drawer
+
+Fullscreen Mode
+
+Picture-in-Picture
+
+Focus Mode
+
+=========================================================
+VIDEO PLAYER
+=========================================================
+
+Adaptive Streaming
+
+1080p / 4K Support
+
+Playback Speed
+
+Quality Selector
+
+Subtitles
+
+Closed Captions
+
+Multi-language Audio
+
+Picture in Picture
+
+Fullscreen
+
+Auto Resume
+
+Skip Intro
+
+Chapter Navigation
+
+Keyboard Shortcuts
+
+Bookmarks
+
+Timestamp Notes
+
+Watch History
+
+Bandwidth Detection
+
+Offline Playback (Policy Controlled)
+
+=========================================================
+READING LESSON VIEWER
+=========================================================
+
+Rich Text
+
+Markdown
+
+Images
+
+Code Blocks
+
+Mathematical Equations
+
+Interactive Diagrams
+
+Embedded Videos
+
+Interactive Tables
+
+Zoom
+
+Print
+
+Export
+
+=========================================================
+CURRICULUM SIDEBAR
+=========================================================
+
+Module Accordion
+
+Lesson Status
+
+Locked Lessons
+
+Completed Lessons
+
+Lesson Duration
+
+Lesson Type
+
+Assignment Badge
+
+Quiz Badge
+
+Search Lessons
+
+Filter Lessons
+
+Collapse/Expand All
+
+=========================================================
+LESSON TYPES
+=========================================================
+
+Video Lesson
+
+Reading Lesson
+
+Interactive Lesson
+
+Live Session
+
+Quiz
+
+Assignment
+
+Coding Lab
+
+SCORM Package
+
+PDF
+
+External Link
+
+Downloadable Resource
+
+=========================================================
+PROGRESS TRACKING
+=========================================================
+
+Lesson Progress
+
+Module Progress
+
+Course Progress
+
+Watch Percentage
+
+Reading Completion
+
+Quiz Completion
+
+Assignment Completion
+
+Certificate Eligibility
+
+Learning Streak
+
+Estimated Remaining Time
+
+=========================================================
+AI LEARNING ASSISTANT
+=========================================================
+
+Context-Aware AI Tutor
+
+Explain Concepts
+
+Summarize Lesson
+
+Generate Notes
+
+Answer Questions
+
+Translate Content
+
+Create Flashcards
+
+Generate Practice Questions
+
+Revision Planner
+
+Skill Gap Analysis
+
+Learning Recommendations
+
+=========================================================
+NOTES
+=========================================================
+
+Rich Text Editor
+
+Markdown Support
+
+Timestamp Linked Notes
+
+Inline Notes
+
+Search
+
+Tags
+
+Folders
+
+Pin Notes
+
+Export Notes
+
+Sync Across Devices
+
+=========================================================
+BOOKMARKS & HIGHLIGHTS
+=========================================================
+
+Bookmark Lesson
+
+Bookmark Timestamp
+
+Highlight Text
+
+Highlight Images
+
+Categories
+
+Tags
+
+Search
+
+Folders
+
+=========================================================
+DISCUSSION CENTER
+=========================================================
+
+Course Discussions
+
+Lesson Discussions
+
+Questions
+
+Replies
+
+Mentions
+
+Reactions
+
+Instructor Responses
+
+Pinned Discussions
+
+Search
+
+Moderation
+
+=========================================================
+RESOURCES
+=========================================================
+
+Download PDFs
+
+Slides
+
+Source Code
+
+Datasets
+
+Templates
+
+Reference Links
+
+External Resources
+
+=========================================================
+ASSIGNMENTS
+=========================================================
+
+View Assignment
+
+Instructions
+
+Rubrics
+
+Attachments
+
+Submission
+
+Draft Save
+
+Submission History
+
+Feedback
+
+Grades
+
+=========================================================
+QUIZZES
+=========================================================
+
+Lesson Quiz
+
+Practice Quiz
+
+Adaptive Quiz
+
+MCQ
+
+Essay
+
+Coding
+
+Fill in the Blanks
+
+Matching
+
+Drag & Drop
+
+=========================================================
+LIVE LEARNING
+=========================================================
+
+Join Live Session
+
+Countdown
+
+Attendance
+
+Raise Hand
+
+Polls
+
+Chat
+
+Recording
+
+Schedule
+
+=========================================================
+ANNOUNCEMENTS
+=========================================================
+
+Course Announcements
+
+Lesson Updates
+
+Instructor Messages
+
+Pinned Notices
+
+=========================================================
+SEARCH
+=========================================================
+
+Search Lessons
+
+Search Notes
+
+Search Resources
+
+Search Discussions
+
+Search Assignments
+
+=========================================================
+BACKEND MODULES
+=========================================================
+
+Course Player Module
+
+Progress Service
+
+Video Streaming Service
+
+Reading Service
+
+Notes Service
+
+Bookmark Service
+
+Discussion Service
+
+AI Tutor Service
+
+Analytics Service
+
+Download Service
+
+Offline Sync Service
+
+=========================================================
+DATABASE
+=========================================================
+
+Generate entities for
+
+Lesson Progress
+
+Video Watch History
+
+Reading Progress
+
+Bookmarks
+
+Highlights
+
+Notes
+
+Downloads
+
+Discussions
+
+Lesson Analytics
+
+=========================================================
+API ENDPOINTS
+=========================================================
+
+Get Course
+
+Get Curriculum
+
+Get Lesson
+
+Save Progress
+
+Watch History
+
+Notes CRUD
+
+Bookmarks CRUD
+
+Highlights CRUD
+
+Resources
+
+Assignments
+
+Quizzes
+
+AI Tutor
+
+Discussions
+
+Announcements
+
+=========================================================
+REAL-TIME
+=========================================================
+
+Progress Sync
+
+Discussion Updates
+
+Announcements
+
+Live Session Events
+
+AI Responses
+
+Typing Indicators
+
+=========================================================
+PERFORMANCE
+=========================================================
+
+CDN Streaming
+
+Adaptive Bitrate
+
+Redis Cache
+
+Lazy Loading
+
+Code Splitting
+
+Prefetch Next Lesson
+
+Background Sync
+
+Optimized Queries
+
+=========================================================
+SECURITY
+=========================================================
+
+Tenant Isolation
+
+Enrollment Validation
+
+Lesson Access Validation
+
+Signed URLs
+
+JWT
+
+RBAC
+
+Audit Logs
+
+Anti Hotlink Protection
+
+=========================================================
+RESPONSIVE DESIGN
+=========================================================
+
+Desktop
+
+Laptop
+
+Tablet
+
+Mobile
+
+Fullscreen Mode
+
+=========================================================
+ACCESSIBILITY
+=========================================================
+
+WCAG 2.2 AA
+
+Keyboard Navigation
+
+Screen Reader
+
+Captions
+
+Transcripts
+
+Reduced Motion
+
+High Contrast
+
+=========================================================
+MICRO INTERACTIONS
+=========================================================
+
+Smooth Lesson Transition
+
+Progress Ring Animation
+
+Bookmark Animation
+
+Highlight Animation
+
+AI Panel Slide
+
+Discussion Drawer
+
+Skeleton Loading
+
+Completion Celebration
+
+=========================================================
+EMPTY STATES
+=========================================================
+
+No Lessons
+
+No Resources
+
+No Discussions
+
+No Notes
+
+No Bookmarks
+
+=========================================================
+ERROR STATES
+=========================================================
+
+Network Error
+
+Video Unavailable
+
+Lesson Locked
+
+Download Failed
+
+Session Expired
+
+=========================================================
+REUSABLE COMPONENTS
+=========================================================
+
+Video Player
+
+Lesson Viewer
+
+Curriculum Tree
+
+Module Accordion
+
+Lesson Card
+
+Progress Ring
+
+Progress Bar
+
+Notes Editor
+
+Bookmark Panel
+
+Highlight Toolbar
+
+Discussion Thread
+
+AI Chat Panel
+
+Resource Card
+
+Assignment Card
+
+Quiz Card
+
+Announcement Card
+
+Transcript Viewer
+
+Speed Selector
+
+Quality Selector
+
+Subtitle Selector
+
+Download Manager
+
+=========================================================
+DELIVERABLES
+=========================================================
+
+Generate:
+
+1. Course Player Information Architecture
+2. Student Learning Journey
+3. Complete Page Wireframes
+4. High-Fidelity UI
+5. Responsive Layouts
+6. Frontend Architecture
+7. Backend Architecture
+8. Database Schema
+9. REST API Specifications
+10. Video Streaming Architecture
+11. Progress Tracking Engine
+12. AI Tutor Integration
+13. Offline Learning Strategy
+14. Component Library
+15. Folder Structure
+16. Route Structure
+17. State Management
+18. Security Architecture
+19. Performance Optimization
+20. Accessibility Compliance
+21. Animation Specifications
+22. Testing Strategy
+23. Enterprise UX Best Practices
+
+The final Course Player must provide a world-class learning experience comparable to Coursera, LinkedIn Learning, Microsoft Learn, and Pluralsight while remaining original, enterprise-grade, highly scalable, secure, accessible, AI-powered, and production-ready.
+
+
+
+Phase 5 — Student Portal: Assignments
+You are a Distinguished Product Designer, Principal Learning Experience Architect, Senior Frontend Architect, Senior Backend Architect, Enterprise Solution Architect, Assessment Platform Engineer, and Software Engineer with 20+ years of experience designing enterprise education platforms such as Canvas LMS, Blackboard, Google Classroom, Moodle Workplace, Microsoft Teams for Education, Coursera, edX, and LinkedIn Learning.
+
+Your responsibility is to design and implement the COMPLETE Assignments module for an Enterprise Multi-Tenant Learning Management System (LMS).
+
+This is NOT a simple upload page.
+
+This is a complete Assignment Management System supporting individual assignments, team assignments, AI-assisted learning, instructor grading, rubrics, feedback, plagiarism integration hooks, analytics, workflow automation, and enterprise governance.
+
+The implementation must be production-ready, scalable to millions of learners, secure, responsive, accessible, and cloud-native.
+
+=========================================================
+DESIGN PHILOSOPHY
+=========================================================
+
+Modern
+
+Professional
+
+Enterprise
+
+Minimal
+
+Accessible
+
+AI Assisted
+
+Responsive
+
+Scalable
+
+Collaborative
+
+=========================================================
+TECH STACK
+=========================================================
+
+Frontend
+
+Next.js 15
+
+React 19
+
+TypeScript
+
+TailwindCSS
+
+Shadcn UI
+
+Radix UI
+
+Framer Motion
+
+TanStack Query
+
+React Hook Form
+
+Zod
+
+TanStack Table
+
+Lucide Icons
+
+Backend
+
+NestJS
+
+PostgreSQL
+
+Prisma
+
+Redis
+
+BullMQ
+
+Socket.IO
+
+AWS S3 Compatible Storage
+
+=========================================================
+PRIMARY OBJECTIVES
+=========================================================
+
+Allow students to
+
+View assignments
+
+Filter assignments
+
+Search assignments
+
+Read instructions
+
+View rubric
+
+Submit work
+
+Upload multiple files
+
+Write rich text responses
+
+Save drafts
+
+Resume later
+
+Track submission status
+
+Receive feedback
+
+View grades
+
+Request resubmission (policy)
+
+Collaborate on team assignments
+
+View assignment analytics
+
+Receive AI study suggestions
+
+=========================================================
+INFORMATION ARCHITECTURE
+=========================================================
+
+Assignment Dashboard
+
+All Assignments
+
+Upcoming Assignments
+
+Overdue Assignments
+
+Submitted Assignments
+
+Drafts
+
+Returned Assignments
+
+Graded Assignments
+
+Team Assignments
+
+Assignment Details
+
+Submission Workspace
+
+Feedback Center
+
+Grades
+
+Analytics
+
+=========================================================
+ASSIGNMENT DASHBOARD
+=========================================================
+
+Display
+
+Assignments Due Today
+
+Upcoming Deadlines
+
+Overdue Assignments
+
+Recently Submitted
+
+Pending Evaluation
+
+Returned Assignments
+
+Average Score
+
+Completion Rate
+
+Course-wise Progress
+
+Priority Alerts
+
+Quick Resume
+
+=========================================================
+ASSIGNMENT LIST
+=========================================================
+
+Views
+
+Grid
+
+List
+
+Compact
+
+Kanban (optional)
+
+Timeline
+
+Calendar
+
+=========================================================
+SEARCH
+=========================================================
+
+Search by
+
+Assignment Title
+
+Course
+
+Instructor
+
+Module
+
+Tags
+
+Status
+
+Keywords
+
+=========================================================
+ADVANCED FILTERS
+=========================================================
+
+Course
+
+Instructor
+
+Assignment Type
+
+Status
+
+Priority
+
+Due Date
+
+Submission Date
+
+Grade
+
+Has Feedback
+
+Requires Resubmission
+
+Team Assignment
+
+=========================================================
+SORT OPTIONS
+=========================================================
+
+Due Date
+
+Newest
+
+Oldest
+
+Priority
+
+Course
+
+Status
+
+Grade
+
+=========================================================
+ASSIGNMENT DETAILS
+=========================================================
+
+Hero Section
+
+Assignment Title
+
+Course
+
+Instructor
+
+Due Date
+
+Remaining Time
+
+Assignment Type
+
+Difficulty
+
+Marks
+
+Passing Marks
+
+Estimated Completion Time
+
+Status Badge
+
+=========================================================
+CONTENT SECTION
+=========================================================
+
+Rich Description
+
+Objectives
+
+Instructions
+
+Rubric
+
+Attachments
+
+Reference Links
+
+Videos
+
+Reading Material
+
+Code Starter Files
+
+Datasets
+
+Submission Rules
+
+Academic Integrity Notice
+
+=========================================================
+SUBMISSION WORKSPACE
+=========================================================
+
+Support
+
+Rich Text Editor
+
+Markdown
+
+Code Editor
+
+Mathematical Equations
+
+Tables
+
+Image Upload
+
+Video Upload
+
+Audio Upload
+
+Document Upload
+
+ZIP Upload
+
+Multiple Files
+
+Drag & Drop Upload
+
+Autosave Draft
+
+Manual Save
+
+Submission Preview
+
+Final Confirmation
+
+Submission Receipt
+
+=========================================================
+TEAM ASSIGNMENTS
+=========================================================
+
+Create Teams (Policy Controlled)
+
+Join Team
+
+Team Members
+
+Role Management
+
+Shared Workspace
+
+Activity Feed
+
+Team Chat
+
+Version History
+
+Contribution Summary
+
+=========================================================
+FILE MANAGEMENT
+=========================================================
+
+Uploaded Files
+
+File Preview
+
+Rename
+
+Replace
+
+Delete
+
+Version History
+
+Download
+
+Virus Scan Hook
+
+Storage Usage
+
+=========================================================
+GRADING & FEEDBACK
+=========================================================
+
+Rubric View
+
+Criteria Breakdown
+
+Score
+
+Instructor Feedback
+
+Inline Comments
+
+Annotations
+
+Audio Feedback
+
+Video Feedback
+
+AI Feedback Summary
+
+Resubmission Status
+
+=========================================================
+AI ASSISTANCE
+=========================================================
+
+Generate Study Plan
+
+Explain Assignment
+
+Clarify Requirements
+
+Suggest Resources
+
+Recommend Lessons
+
+Writing Assistance (Policy Controlled)
+
+Time Estimation
+
+Revision Checklist
+
+=========================================================
+ANALYTICS
+=========================================================
+
+Completion Rate
+
+Submission History
+
+Average Grade
+
+Course Comparison
+
+Time Spent
+
+Submission Trend
+
+Late Submission Trend
+
+Performance Insights
+
+=========================================================
+CALENDAR INTEGRATION
+=========================================================
+
+Due Dates
+
+Reminders
+
+Calendar Sync
+
+Recurring Tasks
+
+=========================================================
+NOTIFICATIONS
+=========================================================
+
+New Assignment
+
+Deadline Reminder
+
+Submission Confirmation
+
+Graded Assignment
+
+Instructor Feedback
+
+Resubmission Request
+
+=========================================================
+BACKEND MODULES
+=========================================================
+
+Assignment Module
+
+Submission Module
+
+Draft Module
+
+Rubric Module
+
+Feedback Module
+
+Team Assignment Module
+
+Analytics Module
+
+Reminder Service
+
+Notification Service
+
+Storage Service
+
+=========================================================
+DATABASE
+=========================================================
+
+Generate entities for
+
+Assignments
+
+Assignment Versions
+
+Submissions
+
+Submission Files
+
+Drafts
+
+Rubrics
+
+Rubric Criteria
+
+Grades
+
+Feedback
+
+Comments
+
+Teams
+
+Team Members
+
+Analytics
+
+Reminders
+
+=========================================================
+API ENDPOINTS
+=========================================================
+
+Assignment List
+
+Assignment Details
+
+Create Draft
+
+Update Draft
+
+Submit Assignment
+
+Upload File
+
+Delete File
+
+Submission History
+
+Rubric
+
+Feedback
+
+Grades
+
+Analytics
+
+Notifications
+
+=========================================================
+REAL-TIME
+=========================================================
+
+Submission Status
+
+Draft Sync
+
+Team Updates
+
+Instructor Feedback
+
+Deadline Alerts
+
+=========================================================
+PERFORMANCE
+=========================================================
+
+Redis Cache
+
+Chunked File Upload
+
+Background Processing
+
+Lazy Loading
+
+Optimized Queries
+
+=========================================================
+SECURITY
+=========================================================
+
+Tenant Isolation
+
+Student Ownership Validation
+
+JWT
+
+RBAC
+
+Signed Upload URLs
+
+Virus Scan Integration Hooks
+
+Audit Logs
+
+=========================================================
+RESPONSIVE DESIGN
+=========================================================
+
+Desktop
+
+Laptop
+
+Tablet
+
+Mobile
+
+=========================================================
+ACCESSIBILITY
+=========================================================
+
+WCAG 2.2 AA
+
+Keyboard Navigation
+
+Screen Reader
+
+High Contrast
+
+Reduced Motion
+
+=========================================================
+MICRO INTERACTIONS
+=========================================================
+
+Autosave Indicator
+
+Upload Progress
+
+Submission Success Animation
+
+Countdown Timer
+
+Rubric Hover Effects
+
+Skeleton Loading
+
+=========================================================
+EMPTY STATES
+=========================================================
+
+No Assignments
+
+No Drafts
+
+No Feedback
+
+No Team Assignments
+
+=========================================================
+ERROR STATES
+=========================================================
+
+Network Error
+
+Upload Failed
+
+Submission Failed
+
+Deadline Passed
+
+Permission Denied
+
+=========================================================
+REUSABLE COMPONENTS
+=========================================================
+
+Assignment Card
+
+Assignment List
+
+Assignment Timeline
+
+Assignment Calendar
+
+Submission Card
+
+Upload Manager
+
+File Card
+
+Rubric Table
+
+Grade Card
+
+Feedback Panel
+
+Comment Thread
+
+Team Card
+
+Countdown Widget
+
+Analytics Widget
+
+Reminder Card
+
+Status Badge
+
+Progress Indicator
+
+Search Bar
+
+Filter Panel
+
+Sort Dropdown
+
+=========================================================
+DELIVERABLES
+=========================================================
+
+Generate
+
+1. Assignment Information Architecture
+
+2. Student User Journey
+
+3. Assignment Dashboard
+
+4. Assignment Details Page
+
+5. Submission Workspace
+
+6. Team Assignment Workspace
+
+7. Feedback Center
+
+8. Grades View
+
+9. Responsive Wireframes
+
+10. High-Fidelity UI
+
+11. Frontend Architecture
+
+12. Backend Architecture
+
+13. Database Schema
+
+14. REST API Specifications
+
+15. File Upload Architecture
+
+16. Draft & Autosave Strategy
+
+17. Analytics Dashboard
+
+18. Notification Workflow
+
+19. Component Library
+
+20. Folder Structure
+
+21. Route Structure
+
+22. State Management
+
+23. Security Guidelines
+
+24. Performance Optimization
+
+25. Accessibility Standards
+
+26. Animation Specifications
+
+27. Testing Strategy
+
+28. Enterprise UX Best Practices
+
+The final Assignments module must rival Canvas LMS, Blackboard Ultra, Google Classroom, Microsoft Teams for Education, and Coursera in usability, scalability, collaboration, and assessment workflows while remaining original, enterprise-grade, secure, AI-ready, and production-ready.
+
+
+Phase 6 — Student Portal: Quizzes & Exams
+You are a Distinguished Product Designer, Principal Assessment Architect, Senior Frontend Architect, Senior Backend Architect, Enterprise Solution Architect, AI Assessment Engineer, and Software Engineer with 20+ years of experience designing world-class learning and assessment platforms including Coursera, Canvas LMS, Blackboard Ultra, Microsoft Learn, Google Classroom, Moodle Workplace, HackerRank, LeetCode, edX, and LinkedIn Learning.
+
+Your responsibility is to design and implement the COMPLETE Quizzes & Exams module for an Enterprise Multi-Tenant Learning Management System (LMS).
+
+This is NOT a quiz page.
+
+This is a complete enterprise Assessment Management System capable of handling practice quizzes, adaptive assessments, certification exams, coding tests, secure examinations, and AI-assisted evaluation.
+
+The implementation must be production-ready, secure, scalable to millions of learners, highly available, responsive, accessible, and cloud-native.
+
+=========================================================
+DESIGN PHILOSOPHY
+=========================================================
+
+Modern
+
+Professional
+
+Enterprise
+
+Minimal
+
+Accessible
+
+AI Assisted
+
+Responsive
+
+Scalable
+
+Secure
+
+Performance Optimized
+
+=========================================================
+TECH STACK
+=========================================================
+
+Frontend
+
+Next.js 15
+
+React 19
+
+TypeScript
+
+TailwindCSS
+
+Shadcn UI
+
+Radix UI
+
+Framer Motion
+
+TanStack Query
+
+React Hook Form
+
+Zod
+
+TanStack Table
+
+Lucide Icons
+
+Backend
+
+NestJS
+
+PostgreSQL
+
+Prisma
+
+Redis
+
+BullMQ
+
+Socket.IO
+
+=========================================================
+PRIMARY OBJECTIVES
+=========================================================
+
+Allow students to
+
+Browse quizzes
+
+Browse exams
+
+Practice unlimited times (policy controlled)
+
+Attempt scheduled exams
+
+Resume interrupted attempts (policy controlled)
+
+Track progress
+
+View scores
+
+Review answers
+
+Analyze mistakes
+
+Receive AI explanations
+
+Earn certificates
+
+View rankings (optional)
+
+=========================================================
+INFORMATION ARCHITECTURE
+=========================================================
+
+Assessment Dashboard
+
+Practice Quizzes
+
+Scheduled Exams
+
+Mock Tests
+
+Certification Exams
+
+Coding Assessments
+
+Adaptive Assessments
+
+Question Review
+
+Results
+
+Performance Analytics
+
+Leaderboard
+
+Achievements
+
+=========================================================
+ASSESSMENT DASHBOARD
+=========================================================
+
+Display
+
+Upcoming Exams
+
+Today's Quizzes
+
+Recent Attempts
+
+Average Score
+
+Accuracy
+
+Weak Subjects
+
+Strong Subjects
+
+Completion Rate
+
+Study Recommendations
+
+AI Insights
+
+=========================================================
+ASSESSMENT LIST
+=========================================================
+
+Views
+
+Grid
+
+List
+
+Calendar
+
+Timeline
+
+=========================================================
+SEARCH
+=========================================================
+
+Search
+
+Quiz Name
+
+Exam Name
+
+Course
+
+Instructor
+
+Category
+
+Difficulty
+
+Tags
+
+=========================================================
+ADVANCED FILTERS
+=========================================================
+
+Course
+
+Module
+
+Difficulty
+
+Question Type
+
+Assessment Type
+
+Status
+
+Score
+
+Attempt Count
+
+Certificate Eligible
+
+Time Limit
+
+Due Date
+
+=========================================================
+SORT OPTIONS
+=========================================================
+
+Newest
+
+Oldest
+
+Difficulty
+
+Highest Marks
+
+Most Popular
+
+Upcoming
+
+Recommended
+
+=========================================================
+ASSESSMENT TYPES
+=========================================================
+
+Practice Quiz
+
+Graded Quiz
+
+Assignment Quiz
+
+Chapter Quiz
+
+Module Quiz
+
+Midterm Exam
+
+Final Exam
+
+Certification Exam
+
+Coding Challenge
+
+Essay Assessment
+
+Adaptive Test
+
+Survey
+
+=========================================================
+QUESTION TYPES
+=========================================================
+
+Multiple Choice
+
+Multiple Select
+
+True / False
+
+Short Answer
+
+Long Answer
+
+Fill in the Blank
+
+Matching
+
+Ordering
+
+Drag & Drop
+
+Hotspot
+
+Image Selection
+
+Audio Response
+
+Video Response
+
+Code Editor
+
+SQL Query
+
+File Upload
+
+Case Study
+
+=========================================================
+ASSESSMENT PLAYER
+=========================================================
+
+Question Navigation
+
+Sidebar Navigator
+
+Question Palette
+
+Bookmark Question
+
+Mark for Review
+
+Skip Question
+
+Answer Status
+
+Progress Bar
+
+Remaining Time
+
+Auto Save
+
+Fullscreen Mode
+
+Focus Mode
+
+=========================================================
+TIMER
+=========================================================
+
+Countdown Timer
+
+Section Timer
+
+Pause (Policy Controlled)
+
+Resume
+
+Auto Submit
+
+Warning Alerts
+
+=========================================================
+PROCTORING HOOKS
+=========================================================
+
+Fullscreen Detection
+
+Tab Switch Detection
+
+Window Focus Events
+
+Multiple Monitor Detection
+
+Copy/Paste Detection
+
+Right Click Detection
+
+Developer Tools Detection
+
+Camera Integration Hook
+
+Microphone Integration Hook
+
+Face Detection Hook
+
+Identity Verification Hook
+
+AI Suspicious Activity Hook
+
+=========================================================
+CODING ASSESSMENTS
+=========================================================
+
+Monaco Editor
+
+Syntax Highlighting
+
+Auto Save
+
+Multiple Languages
+
+Custom Input
+
+Hidden Test Cases
+
+Visible Test Cases
+
+Compile
+
+Run
+
+Submit
+
+Execution Logs
+
+=========================================================
+RESULTS
+=========================================================
+
+Overall Score
+
+Section Scores
+
+Question Analysis
+
+Correct Answers
+
+Incorrect Answers
+
+Skipped Questions
+
+Time Analysis
+
+Percentile
+
+Pass / Fail
+
+Certificate Eligibility
+
+=========================================================
+ANSWER REVIEW
+=========================================================
+
+Review Answers
+
+Correct Answer
+
+Student Answer
+
+Explanation
+
+AI Explanation
+
+Instructor Notes
+
+References
+
+Retry Incorrect Questions
+
+=========================================================
+PERFORMANCE ANALYTICS
+=========================================================
+
+Accuracy
+
+Speed
+
+Weak Topics
+
+Strong Topics
+
+Attempt History
+
+Course Comparison
+
+Improvement Trend
+
+Learning Suggestions
+
+=========================================================
+AI LEARNING ASSISTANT
+=========================================================
+
+Explain Incorrect Answers
+
+Generate Similar Questions
+
+Suggest Revision Topics
+
+Recommend Lessons
+
+Identify Weak Skills
+
+Generate Practice Test
+
+Study Plan
+
+=========================================================
+LEADERBOARD
+=========================================================
+
+Organization Rank
+
+Course Rank
+
+Department Rank
+
+Friends Rank
+
+Weekly
+
+Monthly
+
+All Time
+
+(Enable only where allowed)
+
+=========================================================
+ACHIEVEMENTS
+=========================================================
+
+Perfect Score
+
+Top Performer
+
+Quiz Master
+
+Fast Finisher
+
+Consistent Learner
+
+Exam Excellence
+
+=========================================================
+NOTIFICATIONS
+=========================================================
+
+Exam Reminder
+
+Quiz Available
+
+Time Warning
+
+Submission Confirmation
+
+Result Published
+
+Certificate Earned
+
+=========================================================
+BACKEND MODULES
+=========================================================
+
+Assessment Module
+
+Question Bank Module
+
+Exam Engine
+
+Quiz Engine
+
+Attempt Module
+
+Scoring Engine
+
+Evaluation Engine
+
+Coding Evaluation Module
+
+Analytics Module
+
+Certificate Module
+
+=========================================================
+DATABASE
+=========================================================
+
+Generate entities for
+
+Assessments
+
+Questions
+
+Question Options
+
+Question Categories
+
+Attempts
+
+Responses
+
+Scores
+
+Evaluation
+
+Certificates
+
+Leaderboards
+
+Achievements
+
+Analytics
+
+=========================================================
+API ENDPOINTS
+=========================================================
+
+Assessment List
+
+Assessment Details
+
+Start Attempt
+
+Resume Attempt
+
+Save Answer
+
+Submit Assessment
+
+Results
+
+Review Answers
+
+Leaderboard
+
+Achievements
+
+Analytics
+
+AI Explanations
+
+=========================================================
+REAL-TIME
+=========================================================
+
+Auto Save
+
+Live Timer
+
+Submission Status
+
+Exam Alerts
+
+Leaderboard Updates
+
+=========================================================
+PERFORMANCE
+=========================================================
+
+Redis Cache
+
+Optimized Queries
+
+Background Evaluation
+
+Lazy Loading
+
+Pagination
+
+Code Splitting
+
+=========================================================
+SECURITY
+=========================================================
+
+Tenant Isolation
+
+JWT
+
+RBAC
+
+Attempt Validation
+
+Question Randomization
+
+Answer Encryption
+
+Audit Logs
+
+Rate Limiting
+
+=========================================================
+RESPONSIVE DESIGN
+=========================================================
+
+Desktop
+
+Laptop
+
+Tablet
+
+Mobile
+
+=========================================================
+ACCESSIBILITY
+=========================================================
+
+WCAG 2.2 AA
+
+Keyboard Navigation
+
+Screen Reader
+
+Reduced Motion
+
+High Contrast
+
+=========================================================
+MICRO INTERACTIONS
+=========================================================
+
+Question Transition
+
+Progress Animation
+
+Timer Warning
+
+Correct Answer Animation
+
+Achievement Unlock
+
+Skeleton Loading
+
+=========================================================
+EMPTY STATES
+=========================================================
+
+No Quizzes
+
+No Exams
+
+No Results
+
+No Certificates
+
+=========================================================
+ERROR STATES
+=========================================================
+
+Network Error
+
+Submission Failed
+
+Time Expired
+
+Permission Denied
+
+Assessment Closed
+
+=========================================================
+REUSABLE COMPONENTS
+=========================================================
+
+Assessment Card
+
+Question Card
+
+Question Navigator
+
+Progress Indicator
+
+Timer Widget
+
+Answer Panel
+
+Review Panel
+
+Result Card
+
+Analytics Widget
+
+Leaderboard Table
+
+Achievement Card
+
+Certificate Card
+
+Search Bar
+
+Filter Panel
+
+Sort Dropdown
+
+=========================================================
+DELIVERABLES
+=========================================================
+
+Generate
+
+1. Assessment Information Architecture
+
+2. Student Assessment Journey
+
+3. Assessment Dashboard
+
+4. Assessment Player
+
+5. Results & Review Center
+
+6. Performance Analytics
+
+7. Responsive Wireframes
+
+8. High-Fidelity UI
+
+9. Frontend Architecture
+
+10. Backend Architecture
+
+11. Database Schema
+
+12. REST API Specifications
+
+13. Assessment Engine Design
+
+14. Auto-Save Strategy
+
+15. Evaluation Workflow
+
+16. Component Library
+
+17. Folder Structure
+
+18. Route Structure
+
+19. State Management
+
+20. Security Guidelines
+
+21. Performance Optimization
+
+22. Accessibility Standards
+
+23. Animation Specifications
+
+24. Testing Strategy
+
+25. Enterprise UX Best Practices
+
+The final Quizzes & Exams module must rival Canvas LMS, Coursera, Blackboard Ultra, Google Classroom, HackerRank, LeetCode, Microsoft Learn, and LinkedIn Learning in assessment quality, scalability, security, usability, and analytics while remaining original, enterprise-grade, AI-ready, and production-ready.
+
+
+Phase 7 — Student Portal: Live Classes
+You are a Distinguished Product Designer, Principal Virtual Classroom Architect, Senior Frontend Architect, Senior Backend Architect, Enterprise Solution Architect, WebRTC Specialist, AI Collaboration Engineer, and Software Engineer with 20+ years of experience designing enterprise communication and education platforms including Microsoft Teams for Education, Zoom, Google Meet, Blackboard Collaborate, Cisco Webex, BigBlueButton, Adobe Connect, Coursera Live, and Google Classroom.
+
+Your responsibility is to design and implement the COMPLETE Live Classes module for an Enterprise Multi-Tenant Learning Management System (LMS).
+
+This is NOT a simple video conferencing feature.
+
+This is a complete Enterprise Virtual Classroom Management System supporting live teaching, collaboration, attendance, assessments, whiteboarding, AI-powered assistance, recordings, analytics, and secure classroom management.
+
+The implementation must be production-ready, highly scalable, secure, cloud-native, responsive, accessible, and capable of supporting millions of learners globally.
+
+=========================================================
+DESIGN PHILOSOPHY
+=========================================================
+
+Modern
+
+Professional
+
+Enterprise
+
+Minimal
+
+Collaborative
+
+Interactive
+
+AI Assisted
+
+Accessible
+
+Responsive
+
+Scalable
+
+=========================================================
+TECH STACK
+=========================================================
+
+Frontend
+
+Next.js 15
+
+React 19
+
+TypeScript
+
+TailwindCSS
+
+Shadcn UI
+
+Radix UI
+
+Framer Motion
+
+TanStack Query
+
+React Hook Form
+
+Zod
+
+Lucide Icons
+
+WebRTC
+
+Backend
+
+NestJS
+
+PostgreSQL
+
+Prisma
+
+Redis
+
+BullMQ
+
+Socket.IO
+
+WebRTC Signaling Server
+
+Recording Service
+
+=========================================================
+PRIMARY OBJECTIVES
+=========================================================
+
+Allow students to
+
+Join scheduled classes
+
+Join instantly
+
+View agenda
+
+Interact with instructor
+
+Chat
+
+Raise hand
+
+Share reactions
+
+Participate in polls
+
+Answer live quizzes
+
+Collaborate on whiteboards
+
+View recordings
+
+Download shared resources
+
+Review attendance
+
+Access AI summaries
+
+=========================================================
+INFORMATION ARCHITECTURE
+=========================================================
+
+Live Classes Dashboard
+
+Upcoming Classes
+
+Today's Schedule
+
+Past Classes
+
+Recordings
+
+Attendance
+
+Calendar
+
+Virtual Classroom
+
+Chat
+
+Resources
+
+Whiteboard
+
+Polls
+
+Quizzes
+
+Notes
+
+AI Summary
+
+Analytics
+
+=========================================================
+LIVE CLASS DASHBOARD
+=========================================================
+
+Display
+
+Upcoming Class
+
+Countdown Timer
+
+Today's Classes
+
+Recent Recordings
+
+Attendance Percentage
+
+Recent Announcements
+
+Quick Join
+
+Learning Calendar
+
+Recent Notes
+
+Missed Classes
+
+=========================================================
+CLASS LIST
+=========================================================
+
+Views
+
+Grid
+
+List
+
+Calendar
+
+Agenda
+
+Timeline
+
+=========================================================
+SEARCH
+=========================================================
+
+Search
+
+Course
+
+Instructor
+
+Topic
+
+Class ID
+
+Room Name
+
+Tags
+
+=========================================================
+ADVANCED FILTERS
+=========================================================
+
+Course
+
+Instructor
+
+Date
+
+Upcoming
+
+Completed
+
+Missed
+
+Recorded
+
+Attendance
+
+=========================================================
+SORT OPTIONS
+=========================================================
+
+Upcoming
+
+Newest
+
+Oldest
+
+Instructor
+
+Course
+
+Duration
+
+=========================================================
+CLASS DETAILS
+=========================================================
+
+Display
+
+Title
+
+Instructor
+
+Course
+
+Module
+
+Agenda
+
+Description
+
+Date
+
+Time
+
+Duration
+
+Room Status
+
+Join Button
+
+Attendance Requirement
+
+Recording Availability
+
+Resources
+
+=========================================================
+JOIN EXPERIENCE
+=========================================================
+
+Pre-Join Lobby
+
+Device Check
+
+Microphone Test
+
+Speaker Test
+
+Camera Test
+
+Network Quality Test
+
+Display Name
+
+Background Blur
+
+Virtual Background
+
+Noise Suppression
+
+=========================================================
+VIRTUAL CLASSROOM
+=========================================================
+
+Video Grid
+
+Speaker View
+
+Gallery View
+
+Presentation Mode
+
+Screen Share
+
+Whiteboard
+
+Raise Hand
+
+Emoji Reactions
+
+Participant List
+
+Chat Panel
+
+Resource Panel
+
+Notes Panel
+
+AI Assistant Panel
+
+=========================================================
+PARTICIPANT PANEL
+=========================================================
+
+Display
+
+Students
+
+Instructor
+
+Teaching Assistants
+
+Moderators
+
+Roles
+
+Presence Status
+
+Hand Raised
+
+Speaking Indicator
+
+Network Quality
+
+=========================================================
+CHAT
+=========================================================
+
+Public Chat
+
+Private Chat
+
+Instructor Only
+
+Emoji
+
+Mentions
+
+Attachments
+
+Reactions
+
+Read Status
+
+Search
+
+Pinned Messages
+
+=========================================================
+WHITEBOARD
+=========================================================
+
+Drawing
+
+Shapes
+
+Text
+
+Sticky Notes
+
+Laser Pointer
+
+Images
+
+PDF Annotation
+
+Collaborative Editing
+
+Version History
+
+=========================================================
+POLLS
+=========================================================
+
+Single Choice
+
+Multiple Choice
+
+Word Cloud
+
+Rating
+
+Yes/No
+
+Instant Results
+
+Anonymous Mode
+
+=========================================================
+LIVE QUIZZES
+=========================================================
+
+MCQ
+
+True/False
+
+Short Answer
+
+Leaderboard
+
+Instant Results
+
+=========================================================
+SCREEN SHARING
+=========================================================
+
+Entire Screen
+
+Window
+
+Browser Tab
+
+Multiple Presenters
+
+Request Control
+
+=========================================================
+RESOURCES
+=========================================================
+
+Slides
+
+PDF
+
+Documents
+
+Videos
+
+Code Files
+
+Datasets
+
+External Links
+
+=========================================================
+NOTES
+=========================================================
+
+Personal Notes
+
+Shared Notes
+
+Timestamp Notes
+
+Export
+
+Search
+
+=========================================================
+RECORDINGS
+=========================================================
+
+Playback
+
+Bookmarks
+
+Transcript
+
+Captions
+
+Download (Policy Controlled)
+
+Playback Speed
+
+AI Summary
+
+=========================================================
+AI ASSISTANT
+=========================================================
+
+Meeting Summary
+
+Lesson Summary
+
+Action Items
+
+Generate Notes
+
+Explain Topics
+
+Answer Questions
+
+Translate
+
+Generate Flashcards
+
+=========================================================
+ATTENDANCE
+=========================================================
+
+Automatic Attendance
+
+Manual Attendance
+
+Join Time
+
+Leave Time
+
+Total Duration
+
+Participation Score
+
+=========================================================
+ANALYTICS
+=========================================================
+
+Attendance Rate
+
+Participation
+
+Speaking Time
+
+Poll Responses
+
+Quiz Performance
+
+Engagement Score
+
+Network Quality
+
+=========================================================
+CALENDAR
+=========================================================
+
+Upcoming Classes
+
+Recurring Classes
+
+Reminders
+
+Calendar Sync
+
+Timezone Support
+
+=========================================================
+NOTIFICATIONS
+=========================================================
+
+Class Reminder
+
+Join Reminder
+
+Recording Ready
+
+Instructor Announcement
+
+Attendance Warning
+
+=========================================================
+BACKEND MODULES
+=========================================================
+
+Live Class Module
+
+Scheduling Module
+
+WebRTC Signaling Module
+
+Recording Module
+
+Attendance Module
+
+Chat Module
+
+Whiteboard Module
+
+Poll Module
+
+Quiz Module
+
+AI Summary Module
+
+Analytics Module
+
+=========================================================
+DATABASE
+=========================================================
+
+Generate entities for
+
+Live Classes
+
+Schedules
+
+Participants
+
+Attendance
+
+Recordings
+
+Polls
+
+Quiz Responses
+
+Chat Messages
+
+Whiteboard Sessions
+
+Resources
+
+Meeting Notes
+
+Analytics
+
+=========================================================
+API ENDPOINTS
+=========================================================
+
+Upcoming Classes
+
+Class Details
+
+Join Class
+
+Leave Class
+
+Attendance
+
+Recordings
+
+Polls
+
+Whiteboard
+
+Chat
+
+Resources
+
+AI Summary
+
+Analytics
+
+=========================================================
+REAL-TIME
+=========================================================
+
+Video
+
+Audio
+
+Chat
+
+Whiteboard
+
+Polls
+
+Reactions
+
+Attendance
+
+Participant Presence
+
+Speaking Detection
+
+=========================================================
+PERFORMANCE
+=========================================================
+
+Adaptive Bitrate
+
+WebRTC Optimization
+
+Redis Cache
+
+Lazy Loading
+
+Background Recording
+
+Optimized Queries
+
+CDN
+
+=========================================================
+SECURITY
+=========================================================
+
+Tenant Isolation
+
+JWT
+
+RBAC
+
+Encrypted Signaling
+
+Signed Join URLs
+
+Recording Permissions
+
+Moderator Controls
+
+Audit Logs
+
+=========================================================
+RESPONSIVE DESIGN
+=========================================================
+
+Desktop
+
+Laptop
+
+Tablet
+
+Mobile
+
+=========================================================
+ACCESSIBILITY
+=========================================================
+
+WCAG 2.2 AA
+
+Keyboard Navigation
+
+Captions
+
+Screen Reader
+
+High Contrast
+
+Reduced Motion
+
+=========================================================
+MICRO INTERACTIONS
+=========================================================
+
+Join Animation
+
+Raise Hand Animation
+
+Reaction Animation
+
+Chat Notifications
+
+Recording Indicator
+
+Poll Results Animation
+
+Skeleton Loading
+
+=========================================================
+EMPTY STATES
+=========================================================
+
+No Upcoming Classes
+
+No Recordings
+
+No Resources
+
+No Attendance Data
+
+=========================================================
+ERROR STATES
+=========================================================
+
+Network Error
+
+Camera Permission Denied
+
+Microphone Permission Denied
+
+Room Full
+
+Class Ended
+
+Recording Unavailable
+
+=========================================================
+REUSABLE COMPONENTS
+=========================================================
+
+Live Class Card
+
+Class Calendar
+
+Countdown Widget
+
+Join Button
+
+Participant List
+
+Chat Panel
+
+Whiteboard Canvas
+
+Poll Card
+
+Quiz Card
+
+Attendance Widget
+
+Recording Player
+
+Transcript Viewer
+
+AI Summary Card
+
+Resource Card
+
+Analytics Widget
+
+Search Bar
+
+Filter Panel
+
+Sort Dropdown
+
+=========================================================
+DELIVERABLES
+=========================================================
+
+Generate
+
+1. Live Classes Information Architecture
+
+2. Student Live Class Journey
+
+3. Dashboard Layout
+
+4. Virtual Classroom UI
+
+5. Recording Center
+
+6. Attendance Dashboard
+
+7. Analytics Dashboard
+
+8. Responsive Wireframes
+
+9. High-Fidelity UI
+
+10. Frontend Architecture
+
+11. Backend Architecture
+
+12. Database Schema
+
+13. REST API Specifications
+
+14. WebRTC Architecture
+
+15. Recording Architecture
+
+16. Attendance Engine
+
+17. AI Summary Workflow
+
+18. Component Library
+
+19. Folder Structure
+
+20. Route Structure
+
+21. State Management
+
+22. Security Guidelines
+
+23. Performance Optimization
+
+24. Accessibility Standards
+
+25. Animation Specifications
+
+26. Testing Strategy
+
+27. Enterprise UX Best Practices
+
+The final Live Classes module must rival Microsoft Teams for Education, Zoom, Google Meet, Blackboard Collaborate, BigBlueButton, and Cisco Webex in collaboration, reliability, scalability, usability, and enterprise capabilities while remaining original, AI-powered, secure, and production-ready.
+
+
+Phase 8 — Student Portal: Community & Discussions
+You are a Distinguished Product Designer, Principal Community Platform Architect, Senior Frontend Architect, Senior Backend Architect, Enterprise Solution Architect, Social Collaboration Engineer, AI Knowledge Management Specialist, and Software Engineer with 20+ years of experience designing world-class collaboration and learning platforms including Microsoft Teams, Slack, Discord, Reddit, Stack Overflow, Coursera Discussions, Canvas LMS, Piazza, Moodle Workplace, LinkedIn Groups, GitHub Discussions, and Google Classroom.
+
+Your responsibility is to design and implement the COMPLETE Community & Discussions module for an Enterprise Multi-Tenant Learning Management System (LMS).
+
+This is NOT a discussion forum.
+
+This is a complete Enterprise Learning Community Platform where students, instructors, mentors, parents (where permitted), and administrators collaborate, ask questions, share knowledge, solve problems, and build learning communities.
+
+The platform must support millions of users while maintaining enterprise-grade scalability, moderation, AI-assisted content discovery, accessibility, and security.
+
+=========================================================
+DESIGN PHILOSOPHY
+=========================================================
+
+Modern
+
+Professional
+
+Enterprise
+
+Knowledge Driven
+
+Collaborative
+
+Accessible
+
+Responsive
+
+AI Assisted
+
+Scalable
+
+Community Focused
+
+=========================================================
+TECH STACK
+=========================================================
+
+Frontend
+
+Next.js 15
+
+React 19
+
+TypeScript
+
+TailwindCSS
+
+Shadcn UI
+
+Radix UI
+
+Framer Motion
+
+TanStack Query
+
+React Hook Form
+
+Zod
+
+TanStack Virtual
+
+Lucide Icons
+
+Backend
+
+NestJS
+
+PostgreSQL
+
+Prisma
+
+Redis
+
+BullMQ
+
+Socket.IO
+
+OpenSearch / Elasticsearch
+
+=========================================================
+PRIMARY OBJECTIVES
+=========================================================
+
+Allow users to
+
+Join communities
+
+Browse discussions
+
+Create posts
+
+Ask questions
+
+Answer questions
+
+Comment
+
+Reply
+
+Mention users
+
+Use hashtags
+
+React to content
+
+Upload attachments
+
+Search discussions
+
+Bookmark posts
+
+Follow topics
+
+Receive notifications
+
+Participate in study groups
+
+Build reputation
+
+=========================================================
+INFORMATION ARCHITECTURE
+=========================================================
+
+Community Home
+
+Course Communities
+
+Department Communities
+
+Institute Communities
+
+Global Community
+
+Study Groups
+
+Discussion Boards
+
+Questions & Answers
+
+Announcements
+
+Trending Topics
+
+Bookmarks
+
+Following
+
+My Posts
+
+My Answers
+
+Reputation
+
+Moderation
+
+=========================================================
+COMMUNITY HOME
+=========================================================
+
+Display
+
+Trending Discussions
+
+Latest Questions
+
+Unanswered Questions
+
+Instructor Posts
+
+Pinned Announcements
+
+Recommended Communities
+
+Recommended Topics
+
+Study Groups
+
+Popular Tags
+
+Community Statistics
+
+=========================================================
+COMMUNITY TYPES
+=========================================================
+
+Course Community
+
+Batch Community
+
+Department Community
+
+Institute Community
+
+Global Community
+
+Private Community
+
+Public Community
+
+Interest Groups
+
+Study Groups
+
+Project Groups
+
+=========================================================
+DISCUSSION FEED
+=========================================================
+
+Infinite Scroll
+
+Grid View
+
+List View
+
+Compact View
+
+Rich Cards
+
+Pinned Posts
+
+Featured Posts
+
+Announcement Banner
+
+=========================================================
+POST TYPES
+=========================================================
+
+Discussion
+
+Question
+
+Announcement
+
+Poll
+
+Resource Share
+
+Article
+
+Code Snippet
+
+Case Study
+
+Project Showcase
+
+Assignment Help
+
+=========================================================
+RICH POST EDITOR
+=========================================================
+
+Rich Text
+
+Markdown
+
+Code Blocks
+
+Syntax Highlighting
+
+Tables
+
+Images
+
+Videos
+
+Audio
+
+PDF Attachments
+
+Drag & Drop Upload
+
+Mentions
+
+Hashtags
+
+Emoji
+
+Poll Creator
+
+Draft Autosave
+
+=========================================================
+QUESTION & ANSWER
+=========================================================
+
+Ask Question
+
+Answer Question
+
+Accepted Answer
+
+Vote Answers
+
+Edit Answer
+
+Comment
+
+Threaded Replies
+
+AI Suggested Answers
+
+Related Questions
+
+=========================================================
+COMMENTS
+=========================================================
+
+Nested Replies
+
+Mentions
+
+Emoji Reactions
+
+Attachments
+
+Edit History
+
+Delete (Permission Based)
+
+Pin Comment
+
+Resolve Thread
+
+=========================================================
+SEARCH
+=========================================================
+
+Global Search
+
+Posts
+
+Questions
+
+Answers
+
+Communities
+
+Tags
+
+People
+
+Study Groups
+
+Resources
+
+=========================================================
+ADVANCED FILTERS
+=========================================================
+
+Community
+
+Course
+
+Instructor
+
+Author
+
+Tags
+
+Date
+
+Popularity
+
+Unanswered
+
+Solved
+
+Pinned
+
+Announcement
+
+Poll
+
+=========================================================
+SORT OPTIONS
+=========================================================
+
+Newest
+
+Oldest
+
+Trending
+
+Most Viewed
+
+Most Liked
+
+Most Replied
+
+Recently Updated
+
+AI Recommended
+
+=========================================================
+BOOKMARKS
+=========================================================
+
+Bookmark Posts
+
+Bookmark Questions
+
+Bookmark Resources
+
+Collections
+
+Folders
+
+Search
+
+=========================================================
+FOLLOWING
+=========================================================
+
+Follow Topics
+
+Follow Tags
+
+Follow Communities
+
+Follow Instructors
+
+Follow Students
+
+Personalized Feed
+
+=========================================================
+STUDY GROUPS
+=========================================================
+
+Create Group
+
+Join Group
+
+Invite Members
+
+Roles
+
+Group Chat
+
+Shared Files
+
+Meeting Schedule
+
+Shared Notes
+
+Tasks
+
+Announcements
+
+=========================================================
+KNOWLEDGE BASE
+=========================================================
+
+FAQs
+
+Popular Questions
+
+Solved Discussions
+
+Pinned Resources
+
+Official Documentation
+
+AI Generated Summaries
+
+=========================================================
+REPUTATION SYSTEM
+=========================================================
+
+Points
+
+Badges
+
+Ranks
+
+Helpful Answers
+
+Accepted Solutions
+
+Top Contributors
+
+Weekly Leaderboard
+
+Monthly Leaderboard
+
+=========================================================
+NOTIFICATIONS
+=========================================================
+
+Mentions
+
+Replies
+
+Likes
+
+Accepted Answer
+
+Group Invitation
+
+Announcement
+
+Follow Updates
+
+=========================================================
+MODERATION
+=========================================================
+
+Report Content
+
+Spam Detection
+
+Content Approval
+
+Word Filters
+
+Pinned Posts
+
+Locked Threads
+
+Archived Discussions
+
+Moderator Actions
+
+=========================================================
+AI FEATURES
+=========================================================
+
+Summarize Discussions
+
+Suggest Answers
+
+Generate Tags
+
+Recommend Communities
+
+Duplicate Question Detection
+
+Content Moderation Assistance
+
+Smart Search
+
+=========================================================
+ANALYTICS
+=========================================================
+
+Post Views
+
+Replies
+
+Engagement
+
+Reaction Trends
+
+Community Growth
+
+Top Contributors
+
+Popular Tags
+
+Knowledge Coverage
+
+=========================================================
+BACKEND MODULES
+=========================================================
+
+Community Module
+
+Discussion Module
+
+Question Module
+
+Answer Module
+
+Comment Module
+
+Reaction Module
+
+Bookmark Module
+
+Study Group Module
+
+Moderation Module
+
+Notification Module
+
+Search Module
+
+Analytics Module
+
+=========================================================
+DATABASE
+=========================================================
+
+Generate entities for
+
+Communities
+
+Community Members
+
+Posts
+
+Questions
+
+Answers
+
+Comments
+
+Reactions
+
+Bookmarks
+
+Tags
+
+Mentions
+
+Study Groups
+
+Group Members
+
+Announcements
+
+Reports
+
+Moderation Logs
+
+Reputation
+
+Badges
+
+Analytics
+
+=========================================================
+API ENDPOINTS
+=========================================================
+
+Community List
+
+Community Details
+
+Create Post
+
+Update Post
+
+Delete Post
+
+Create Question
+
+Submit Answer
+
+Comment CRUD
+
+Reaction CRUD
+
+Bookmarks
+
+Follow
+
+Study Groups
+
+Announcements
+
+Search
+
+Moderation
+
+Analytics
+
+=========================================================
+REAL-TIME
+=========================================================
+
+New Posts
+
+New Comments
+
+Mentions
+
+Typing Indicators
+
+Group Updates
+
+Live Notifications
+
+Reaction Updates
+
+=========================================================
+PERFORMANCE
+=========================================================
+
+Redis Cache
+
+Infinite Scrolling
+
+Lazy Loading
+
+Virtual Lists
+
+Pagination
+
+Optimized Search
+
+Background Jobs
+
+=========================================================
+SECURITY
+=========================================================
+
+Tenant Isolation
+
+JWT
+
+RBAC
+
+Community Permissions
+
+Content Ownership Validation
+
+Rate Limiting
+
+Spam Protection
+
+Audit Logs
+
+=========================================================
+RESPONSIVE DESIGN
+=========================================================
+
+Desktop
+
+Laptop
+
+Tablet
+
+Mobile
+
+=========================================================
+ACCESSIBILITY
+=========================================================
+
+WCAG 2.2 AA
+
+Keyboard Navigation
+
+Screen Reader
+
+High Contrast
+
+Reduced Motion
+
+=========================================================
+MICRO INTERACTIONS
+=========================================================
+
+Like Animation
+
+Bookmark Animation
+
+Reply Animation
+
+Poll Vote Animation
+
+Achievement Unlock
+
+Skeleton Loading
+
+=========================================================
+EMPTY STATES
+=========================================================
+
+No Communities
+
+No Discussions
+
+No Bookmarks
+
+No Notifications
+
+No Study Groups
+
+=========================================================
+ERROR STATES
+=========================================================
+
+Network Error
+
+Permission Denied
+
+Content Removed
+
+Community Not Found
+
+Upload Failed
+
+=========================================================
+REUSABLE COMPONENTS
+=========================================================
+
+Community Card
+
+Community Header
+
+Discussion Feed
+
+Post Card
+
+Question Card
+
+Answer Card
+
+Comment Thread
+
+Rich Editor
+
+Reaction Bar
+
+Bookmark Button
+
+Follow Button
+
+Tag Chip
+
+Mention Component
+
+Poll Card
+
+Study Group Card
+
+Leaderboard Widget
+
+Analytics Card
+
+Notification Panel
+
+Search Bar
+
+Filter Sidebar
+
+Sort Dropdown
+
+=========================================================
+DELIVERABLES
+=========================================================
+
+Generate
+
+1. Community Information Architecture
+
+2. Student Community Journey
+
+3. Community Home Dashboard
+
+4. Discussion Feed
+
+5. Question & Answer Workspace
+
+6. Study Group Workspace
+
+7. Knowledge Base
+
+8. Reputation & Badge System
+
+9. Responsive Wireframes
+
+10. High-Fidelity UI
+
+11. Frontend Architecture
+
+12. Backend Architecture
+
+13. Database Schema
+
+14. REST API Specifications
+
+15. Search Architecture
+
+16. AI Recommendation & Moderation Workflow
+
+17. Notification Workflow
+
+18. Component Library
+
+19. Folder Structure
+
+20. Route Structure
+
+21. State Management
+
+22. Security Guidelines
+
+23. Performance Optimization
+
+24. Accessibility Standards
+
+25. Animation Specifications
+
+26. Testing Strategy
+
+27. Enterprise UX Best Practices
+
+The final Community & Discussions platform must rival Microsoft Teams Communities, Slack, Discord, Stack Overflow, Reddit, Piazza, Canvas Discussions, and LinkedIn Groups in collaboration, engagement, knowledge sharing, scalability, moderation, and enterprise capabilities while remaining original, AI-powered, secure, and production-ready.
+
+
+Phase 9 — Student Portal: Chat & Messaging
+You are a Distinguished Product Designer, Principal Collaboration Platform Architect, Senior Frontend Architect, Senior Backend Architect, Enterprise Solution Architect, Real-Time Systems Engineer, Messaging Platform Engineer, AI Collaboration Specialist, and Software Engineer with 20+ years of experience designing enterprise collaboration products including Microsoft Teams, Slack, Discord, Google Chat, Mattermost, WhatsApp Business, Zoom Team Chat, Rocket.Chat, and enterprise education platforms.
+
+Your responsibility is to design and implement the COMPLETE Chat & Messaging platform for an Enterprise Multi-Tenant Learning Management System (LMS).
+
+This is NOT a messaging page.
+
+This is a complete Enterprise Communication Platform that powers every conversation inside the LMS between Students, Instructors, Parents, Institute Administrators, Super Administrators, Mentors, Teaching Assistants, and Support Teams.
+
+The platform must support millions of concurrent users while maintaining enterprise-grade scalability, security, reliability, responsiveness, accessibility, and real-time communication.
+
+=========================================================
+DESIGN PHILOSOPHY
+=========================================================
+
+Modern
+
+Professional
+
+Enterprise
+
+Minimal
+
+Fast
+
+Reliable
+
+Collaborative
+
+Accessible
+
+Responsive
+
+AI Assisted
+
+=========================================================
+TECH STACK
+=========================================================
+
+Frontend
+
+Next.js 15
+
+React 19
+
+TypeScript
+
+TailwindCSS
+
+Shadcn UI
+
+Radix UI
+
+Framer Motion
+
+TanStack Query
+
+React Hook Form
+
+Zod
+
+TanStack Virtual
+
+Lucide Icons
+
+Backend
+
+NestJS
+
+PostgreSQL
+
+Prisma
+
+Redis
+
+BullMQ
+
+Socket.IO
+
+WebSocket Gateway
+
+Push Notification Service
+
+=========================================================
+PRIMARY OBJECTIVES
+=========================================================
+
+Allow users to
+
+Send messages
+
+Receive messages instantly
+
+Create groups
+
+Join course chats
+
+Join class chats
+
+Communicate with instructors
+
+Communicate with classmates
+
+Communicate with parents (role policy)
+
+Communicate with administrators
+
+Share files
+
+Share images
+
+Share videos
+
+Share voice notes
+
+Share documents
+
+Reply
+
+React
+
+Forward
+
+Pin messages
+
+Search conversations
+
+Archive chats
+
+Mute conversations
+
+Receive notifications
+
+=========================================================
+INFORMATION ARCHITECTURE
+=========================================================
+
+Chat Home
+
+Recent Chats
+
+Direct Messages
+
+Group Chats
+
+Course Chats
+
+Class Chats
+
+Study Group Chats
+
+Instructor Chats
+
+Support Chat
+
+Announcements
+
+Archived Chats
+
+Pinned Chats
+
+Message Requests
+
+=========================================================
+CHAT HOME
+=========================================================
+
+Display
+
+Recent Conversations
+
+Unread Count
+
+Online Users
+
+Pinned Conversations
+
+Favorite Chats
+
+Recent Files
+
+Recent Media
+
+Draft Messages
+
+Quick Search
+
+Quick Compose
+
+=========================================================
+CONVERSATION TYPES
+=========================================================
+
+One-to-One Chat
+
+Group Chat
+
+Course Chat
+
+Batch Chat
+
+Class Chat
+
+Department Chat
+
+Institute Chat
+
+Study Group Chat
+
+Instructor Chat
+
+Support Chat
+
+Announcement Channel
+
+Read-Only Channel
+
+=========================================================
+MESSAGE TYPES
+=========================================================
+
+Text
+
+Emoji
+
+GIF
+
+Sticker
+
+Image
+
+Video
+
+Audio
+
+Voice Note
+
+Document
+
+PDF
+
+Presentation
+
+Spreadsheet
+
+Code Snippet
+
+Location (Policy Controlled)
+
+Contact Card
+
+Assignment Reference
+
+Quiz Reference
+
+Course Reference
+
+Calendar Event
+
+Live Class Link
+
+=========================================================
+MESSAGE COMPOSER
+=========================================================
+
+Rich Text
+
+Markdown
+
+Emoji Picker
+
+Mentions
+
+Hashtags
+
+Attachments
+
+Drag & Drop Upload
+
+Voice Recording
+
+Formatting Toolbar
+
+Draft Autosave
+
+Schedule Message (Policy Controlled)
+
+=========================================================
+MESSAGE FEATURES
+=========================================================
+
+Reply
+
+Thread Reply
+
+Edit
+
+Delete
+
+Forward
+
+Copy
+
+Quote Reply
+
+Pin
+
+Bookmark
+
+React
+
+Translate
+
+Message Info
+
+=========================================================
+REAL-TIME FEATURES
+=========================================================
+
+Typing Indicator
+
+Online Status
+
+Presence
+
+Last Seen
+
+Delivered Status
+
+Read Receipts
+
+Message Sync
+
+Live Updates
+
+=========================================================
+GROUP MANAGEMENT
+=========================================================
+
+Create Group
+
+Invite Members
+
+Roles
+
+Admins
+
+Moderators
+
+Permissions
+
+Mute Members
+
+Remove Members
+
+Join Requests
+
+Group Settings
+
+=========================================================
+SEARCH
+=========================================================
+
+Global Search
+
+Messages
+
+People
+
+Groups
+
+Courses
+
+Files
+
+Images
+
+Videos
+
+Voice Notes
+
+Documents
+
+=========================================================
+ADVANCED FILTERS
+=========================================================
+
+Unread
+
+Pinned
+
+Starred
+
+Media
+
+Documents
+
+Links
+
+Mentions
+
+Assignments
+
+Announcements
+
+=========================================================
+FILE SHARING
+=========================================================
+
+Images
+
+Videos
+
+PDF
+
+Office Files
+
+ZIP
+
+Code Files
+
+Audio
+
+Assignments
+
+Resources
+
+=========================================================
+VOICE & VIDEO HOOKS
+=========================================================
+
+Voice Call Hooks
+
+Video Call Hooks
+
+Screen Share Hooks
+
+Meeting Escalation Hooks
+
+=========================================================
+NOTIFICATIONS
+=========================================================
+
+Push Notifications
+
+Desktop Notifications
+
+Email (Policy)
+
+Mute Settings
+
+Do Not Disturb
+
+Priority Messages
+
+=========================================================
+AI FEATURES
+=========================================================
+
+Summarize Conversations
+
+Smart Replies
+
+Translate Messages
+
+Grammar Assistance
+
+Meeting Summary
+
+Action Items
+
+Suggested Responses
+
+Content Moderation Assistance
+
+=========================================================
+ANNOUNCEMENTS
+=========================================================
+
+Institution Announcements
+
+Course Announcements
+
+Batch Announcements
+
+Read Receipts
+
+Pinned Notices
+
+=========================================================
+BACKEND MODULES
+=========================================================
+
+Chat Module
+
+Conversation Module
+
+Message Module
+
+Presence Module
+
+Notification Module
+
+File Upload Module
+
+Attachment Module
+
+Search Module
+
+Moderation Module
+
+AI Messaging Module
+
+=========================================================
+DATABASE
+=========================================================
+
+Generate entities for
+
+Conversations
+
+Conversation Members
+
+Messages
+
+Threads
+
+Attachments
+
+Message Reactions
+
+Read Receipts
+
+Typing Sessions
+
+Presence
+
+Pinned Chats
+
+Bookmarks
+
+Announcements
+
+Notifications
+
+=========================================================
+API ENDPOINTS
+=========================================================
+
+Conversation List
+
+Conversation Details
+
+Create Conversation
+
+Send Message
+
+Edit Message
+
+Delete Message
+
+Search Messages
+
+Upload Attachment
+
+Presence
+
+Read Receipt
+
+Typing Status
+
+Announcements
+
+Notifications
+
+=========================================================
+WEBSOCKET EVENTS
+=========================================================
+
+message.sent
+
+message.updated
+
+message.deleted
+
+typing.started
+
+typing.stopped
+
+user.online
+
+user.offline
+
+message.read
+
+reaction.added
+
+reaction.removed
+
+conversation.created
+
+conversation.updated
+
+notification.created
+
+=========================================================
+PERFORMANCE
+=========================================================
+
+Redis Pub/Sub
+
+Message Pagination
+
+Infinite Scroll
+
+Lazy Loading
+
+Media Compression
+
+Background Uploads
+
+Offline Queue
+
+Optimized Queries
+
+=========================================================
+SECURITY
+=========================================================
+
+Tenant Isolation
+
+JWT
+
+RBAC
+
+End-to-End Encryption Ready Architecture
+
+Transport Encryption
+
+Message Ownership Validation
+
+File Validation
+
+Rate Limiting
+
+Spam Protection
+
+Audit Logs
+
+=========================================================
+RESPONSIVE DESIGN
+=========================================================
+
+Desktop
+
+Laptop
+
+Tablet
+
+Mobile
+
+Adaptive Chat Layout
+
+=========================================================
+ACCESSIBILITY
+=========================================================
+
+WCAG 2.2 AA
+
+Keyboard Navigation
+
+Screen Reader
+
+Reduced Motion
+
+High Contrast
+
+=========================================================
+MICRO INTERACTIONS
+=========================================================
+
+Message Send Animation
+
+Typing Indicator
+
+Reaction Animation
+
+Attachment Upload Progress
+
+Unread Badge Animation
+
+Skeleton Loading
+
+=========================================================
+EMPTY STATES
+=========================================================
+
+No Conversations
+
+No Messages
+
+No Attachments
+
+No Notifications
+
+=========================================================
+ERROR STATES
+=========================================================
+
+Network Error
+
+Upload Failed
+
+Message Failed
+
+Permission Denied
+
+Conversation Not Found
+
+=========================================================
+REUSABLE COMPONENTS
+=========================================================
+
+Conversation Card
+
+Chat Sidebar
+
+Message Bubble
+
+Thread Panel
+
+Composer
+
+Emoji Picker
+
+Reaction Bar
+
+Typing Indicator
+
+Online Badge
+
+Unread Counter
+
+Attachment Card
+
+Media Gallery
+
+Voice Player
+
+Document Viewer
+
+Search Bar
+
+Filter Panel
+
+Notification Drawer
+
+=========================================================
+DELIVERABLES
+=========================================================
+
+Generate
+
+1. Chat Information Architecture
+
+2. User Messaging Journey
+
+3. Chat Home Dashboard
+
+4. Conversation Workspace
+
+5. Threaded Messaging UI
+
+6. Group Management UI
+
+7. Announcement Center
+
+8. Notification Center
+
+9. Responsive Wireframes
+
+10. High-Fidelity UI
+
+11. Frontend Architecture
+
+12. Backend Architecture
+
+13. Database Schema
+
+14. REST API Specifications
+
+15. WebSocket Architecture
+
+16. Presence System Design
+
+17. Notification Workflow
+
+18. AI Messaging Workflow
+
+19. Component Library
+
+20. Folder Structure
+
+21. Route Structure
+
+22. State Management
+
+23. Security Architecture
+
+24. Performance Optimization
+
+25. Accessibility Standards
+
+26. Animation Specifications
+
+27. Testing Strategy
+
+28. Enterprise UX Best Practices
+
+The final Chat & Messaging platform must rival Microsoft Teams, Slack, Discord, Google Chat, Mattermost, and WhatsApp Business in real-time communication, collaboration, scalability, reliability, security, and usability while remaining original, AI-powered, enterprise-grade, and production-ready.
+
+
+Phase 10 — Student Portal: Calendar & Notifications
+You are a Distinguished Product Designer, Principal Product Architect, Enterprise UX Architect, Senior Frontend Architect, Senior Backend Architect, Scheduling Systems Engineer, Notification Platform Engineer, AI Productivity Specialist, and Software Engineer with 20+ years of experience designing enterprise productivity platforms including Google Calendar, Microsoft Outlook, Microsoft Teams, Slack, Notion Calendar, Apple Calendar, Zoom Scheduler, Canvas LMS, Blackboard, Moodle Workplace, Coursera, and LinkedIn Learning.
+
+Your responsibility is to design and implement the COMPLETE Calendar & Notifications module for an Enterprise Multi-Tenant Learning Management System (LMS).
+
+This is NOT a simple calendar.
+
+This is a complete Enterprise Academic Scheduling & Notification Platform that intelligently manages schedules, reminders, deadlines, alerts, academic events, learning milestones, communication, and productivity for students.
+
+The implementation must be production-ready, highly scalable, AI-powered, secure, accessible, cloud-native, and capable of supporting millions of users.
+
+=========================================================
+DESIGN PHILOSOPHY
+=========================================================
+
+Modern
+
+Minimal
+
+Professional
+
+Enterprise
+
+Productive
+
+Accessible
+
+Responsive
+
+AI Assisted
+
+Highly Interactive
+
+=========================================================
+TECH STACK
+=========================================================
+
+Frontend
+
+Next.js 15
+
+React 19
+
+TypeScript
+
+TailwindCSS
+
+Shadcn UI
+
+Radix UI
+
+Framer Motion
+
+TanStack Query
+
+React Hook Form
+
+Zod
+
+React Big Calendar (or FullCalendar abstraction)
+
+Lucide Icons
+
+Backend
+
+NestJS
+
+PostgreSQL
+
+Prisma
+
+Redis
+
+BullMQ
+
+Socket.IO
+
+Firebase Cloud Messaging
+
+Email Queue
+
+SMS Provider Abstraction
+
+=========================================================
+PRIMARY OBJECTIVES
+=========================================================
+
+Allow students to
+
+View schedules
+
+Manage personal events
+
+View academic calendar
+
+Track deadlines
+
+Receive reminders
+
+Receive announcements
+
+Configure notification preferences
+
+Sync external calendars
+
+Receive AI scheduling suggestions
+
+Never miss learning activities
+
+=========================================================
+INFORMATION ARCHITECTURE
+=========================================================
+
+Calendar Home
+
+Today's Schedule
+
+Academic Calendar
+
+Course Calendar
+
+Assignment Calendar
+
+Quiz Calendar
+
+Exam Calendar
+
+Live Classes
+
+Events
+
+Holidays
+
+Reminders
+
+Notification Center
+
+Notification Preferences
+
+Calendar Sync
+
+AI Planner
+
+=========================================================
+CALENDAR HOME
+=========================================================
+
+Display
+
+Today's Agenda
+
+Upcoming Classes
+
+Assignments Due
+
+Upcoming Exams
+
+Recent Notifications
+
+Pending Tasks
+
+AI Suggestions
+
+Learning Goals
+
+=========================================================
+CALENDAR VIEWS
+=========================================================
+
+Agenda View
+
+Day View
+
+Week View
+
+Month View
+
+Year View
+
+Timeline View
+
+List View
+
+=========================================================
+CALENDAR EVENTS
+=========================================================
+
+Assignment Due
+
+Quiz
+
+Exam
+
+Live Class
+
+Recorded Session Release
+
+Course Milestone
+
+Certificate Issued
+
+Attendance Review
+
+Fee Reminder
+
+Institution Event
+
+Holiday
+
+Personal Reminder
+
+Study Session
+
+Meeting
+
+=========================================================
+EVENT DETAILS
+=========================================================
+
+Display
+
+Title
+
+Description
+
+Category
+
+Course
+
+Instructor
+
+Location
+
+Meeting Link
+
+Date
+
+Start Time
+
+End Time
+
+Timezone
+
+Attachments
+
+Priority
+
+Status
+
+Participants
+
+=========================================================
+PERSONAL REMINDERS
+=========================================================
+
+Create Reminder
+
+Recurring Reminder
+
+Priority
+
+Categories
+
+Notes
+
+Attachments
+
+Snooze
+
+Mark Complete
+
+=========================================================
+SMART SCHEDULING
+=========================================================
+
+AI Study Planner
+
+Daily Learning Schedule
+
+Weekly Study Plan
+
+Revision Planner
+
+Exam Preparation Timeline
+
+Time Blocking
+
+Conflict Detection
+
+Recommendation Engine
+
+=========================================================
+ACADEMIC CALENDAR
+=========================================================
+
+Semester
+
+Academic Year
+
+Institution Events
+
+Department Events
+
+Course Events
+
+Registration Dates
+
+Exam Windows
+
+Holiday Calendar
+
+=========================================================
+CALENDAR SEARCH
+=========================================================
+
+Search Events
+
+Search Courses
+
+Search Instructors
+
+Search Assignments
+
+Search Exams
+
+Search Live Classes
+
+=========================================================
+ADVANCED FILTERS
+=========================================================
+
+Course
+
+Category
+
+Instructor
+
+Priority
+
+Upcoming
+
+Completed
+
+Cancelled
+
+Overdue
+
+=========================================================
+SORT OPTIONS
+=========================================================
+
+Date
+
+Priority
+
+Course
+
+Category
+
+Alphabetical
+
+=========================================================
+NOTIFICATION CENTER
+=========================================================
+
+Display
+
+Unread Notifications
+
+Read Notifications
+
+Pinned Notifications
+
+Announcements
+
+Assignments
+
+Quizzes
+
+Exams
+
+Live Classes
+
+Grades
+
+Attendance
+
+Certificates
+
+Payments
+
+Messages
+
+System Alerts
+
+=========================================================
+NOTIFICATION TYPES
+=========================================================
+
+In-App
+
+Push Notification
+
+Email
+
+SMS
+
+Browser Notification
+
+Desktop Notification
+
+=========================================================
+NOTIFICATION PREFERENCES
+=========================================================
+
+Allow students to configure
+
+Assignments
+
+Quizzes
+
+Exams
+
+Live Classes
+
+Grades
+
+Attendance
+
+Announcements
+
+Certificates
+
+Messages
+
+Marketing (optional)
+
+Digest Frequency
+
+Quiet Hours
+
+Do Not Disturb
+
+=========================================================
+NOTIFICATION ACTIONS
+=========================================================
+
+Mark as Read
+
+Mark All Read
+
+Delete
+
+Archive
+
+Pin
+
+Mute Category
+
+Open Related Module
+
+=========================================================
+AI FEATURES
+=========================================================
+
+Generate Study Schedule
+
+Predict Busy Days
+
+Deadline Risk Detection
+
+Priority Recommendations
+
+Learning Habit Analysis
+
+Reminder Optimization
+
+Smart Notification Timing
+
+=========================================================
+CALENDAR SYNC
+=========================================================
+
+Google Calendar
+
+Microsoft Outlook
+
+Apple Calendar (ICS)
+
+Export ICS
+
+Import ICS
+
+Timezone Conversion
+
+Recurring Events
+
+=========================================================
+REAL-TIME FEATURES
+=========================================================
+
+Live Notifications
+
+Schedule Changes
+
+Class Cancellation
+
+Assignment Updates
+
+Exam Changes
+
+Attendance Alerts
+
+=========================================================
+BACKEND MODULES
+=========================================================
+
+Calendar Module
+
+Event Module
+
+Reminder Module
+
+Notification Module
+
+Scheduling Engine
+
+Calendar Sync Module
+
+Preference Module
+
+AI Planning Module
+
+Analytics Module
+
+=========================================================
+DATABASE
+=========================================================
+
+Generate entities for
+
+Calendar Events
+
+Personal Events
+
+Reminders
+
+Notification Templates
+
+Notifications
+
+Notification Preferences
+
+Schedules
+
+Recurring Rules
+
+Calendar Integrations
+
+Event Participants
+
+Announcements
+
+Analytics
+
+=========================================================
+API ENDPOINTS
+=========================================================
+
+Calendar Summary
+
+Calendar Events
+
+Create Event
+
+Update Event
+
+Delete Event
+
+Upcoming Events
+
+Notification List
+
+Notification Details
+
+Mark Read
+
+Notification Preferences
+
+Calendar Sync
+
+AI Schedule
+
+=========================================================
+WEBSOCKET EVENTS
+=========================================================
+
+notification.created
+
+notification.updated
+
+event.created
+
+event.updated
+
+event.cancelled
+
+schedule.changed
+
+announcement.published
+
+=========================================================
+PERFORMANCE
+=========================================================
+
+Redis Cache
+
+Background Scheduling
+
+Notification Queue
+
+Lazy Loading
+
+Optimized Queries
+
+Pagination
+
+=========================================================
+SECURITY
+=========================================================
+
+Tenant Isolation
+
+JWT
+
+RBAC
+
+Notification Ownership Validation
+
+Calendar Permission Validation
+
+Audit Logs
+
+=========================================================
+RESPONSIVE DESIGN
+=========================================================
+
+Desktop
+
+Laptop
+
+Tablet
+
+Mobile
+
+Adaptive Calendar Layout
+
+=========================================================
+ACCESSIBILITY
+=========================================================
+
+WCAG 2.2 AA
+
+Keyboard Navigation
+
+Screen Reader
+
+Reduced Motion
+
+High Contrast
+
+=========================================================
+MICRO INTERACTIONS
+=========================================================
+
+Event Creation Animation
+
+Reminder Success
+
+Notification Badge Animation
+
+Calendar Navigation
+
+Drag & Drop Scheduling
+
+Skeleton Loading
+
+=========================================================
+EMPTY STATES
+=========================================================
+
+No Events
+
+No Reminders
+
+No Notifications
+
+No Upcoming Classes
+
+=========================================================
+ERROR STATES
+=========================================================
+
+Network Error
+
+Sync Failed
+
+Permission Denied
+
+Notification Delivery Failed
+
+=========================================================
+REUSABLE COMPONENTS
+=========================================================
+
+Calendar Widget
+
+Agenda Card
+
+Event Card
+
+Reminder Card
+
+Timeline Widget
+
+Notification Card
+
+Notification Drawer
+
+Badge Counter
+
+Calendar Toolbar
+
+Date Picker
+
+Time Picker
+
+Filter Panel
+
+Search Bar
+
+Quick Add Event
+
+Priority Badge
+
+Recurring Event Editor
+
+=========================================================
+DELIVERABLES
+=========================================================
+
+Generate
+
+1. Calendar & Notifications Information Architecture
+
+2. Student Scheduling Journey
+
+3. Calendar Home Dashboard
+
+4. Notification Center
+
+5. Notification Preferences
+
+6. AI Study Planner
+
+7. Calendar Synchronization Flow
+
+8. Responsive Wireframes
+
+9. High-Fidelity UI
+
+10. Frontend Architecture
+
+11. Backend Architecture
+
+12. Database Schema
+
+13. REST API Specifications
+
+14. Scheduling Engine Design
+
+15. Notification Delivery Architecture
+
+16. WebSocket Event Flow
+
+17. AI Planning Workflow
+
+18. Component Library
+
+19. Folder Structure
+
+20. Route Structure
+
+21. State Management
+
+22. Security Guidelines
+
+23. Performance Optimization
+
+24. Accessibility Standards
+
+25. Animation Specifications
+
+26. Testing Strategy
+
+27. Enterprise UX Best Practices
+
+The final Calendar & Notifications platform must rival Google Calendar, Microsoft Outlook, Microsoft Teams, Slack, Apple Calendar, Notion Calendar, and Canvas LMS in scheduling, notification delivery, productivity, scalability, and enterprise capabilities while remaining original, AI-powered, secure, and production-ready.
+
+# Next Module: AI Learning Assistant
+
+The next module should be the **AI Learning Assistant**, designed as a deeply integrated, enterprise-grade AI companion for students. Rather than functioning as a generic chatbot, it should provide intelligent, context-aware assistance throughout the entire learning journey.
+
+The AI Learning Assistant should include:
+
+* Context-aware AI Tutor
+* Course-aware Question & Answer
+* Lesson Summarization
+* Intelligent Note Generation
+* Flashcard Generation
+* Personalized Study Plans
+* AI-generated Practice Questions
+* Adaptive Revision Planning
+* Skill Gap Analysis
+* Learning Progress Insights
+* Career Path & Course Recommendations
+* Coding Assistance (where applicable)
+* Writing Assistance (policy-controlled)
+* Voice-based AI Interaction
+* Multilingual Support
+* Context-aware Search across Courses and Resources
+* AI-powered Learning Analytics
+* Smart Notifications & Study Reminders
+* Assignment Guidance (without violating academic integrity)
+* Quiz Preparation Assistant
+* Exam Readiness Analysis
+* Enterprise Prompt Management
+* Retrieval-Augmented Generation (RAG) Integration
+* Vector Search Integration
+* Knowledge Base Integration
+* Conversation Memory
+* Secure AI Guardrails
+* AI Usage Analytics
+* Enterprise Backend Architecture
+* Frontend AI Workspace
+* REST APIs & WebSocket Events
+* Database Schema
+* AI Service Architecture
+* Reusable Enterprise UI Components
+* Performance Optimization
+* Accessibility Compliance
+* Security & Privacy Controls
+* Production-ready Documentation
+
+This module should become one of the flagship capabilities of the LMS, delivering an intelligent, personalized, and secure learning experience while differentiating the platform from traditional learning management systems.
+
+
+Phase 12 — Certificates & Achievements
+# Phase 12 — Certificates & Achievements
+
+Develop a comprehensive **Certificates & Achievements Management System** that recognizes, validates, and showcases every learner's accomplishments throughout their learning journey. This module should support enterprise-grade digital credentials, verifiable certificates, skill badges, learning milestones, leaderboards, achievement tracking, and professional portfolio integration.
+
+The system should be designed to serve educational institutions, universities, corporate learning environments, government organizations, certification providers, and enterprise training platforms.
+
+## Core Features
+
+### Digital Certificates
+
+* Auto-generated Digital Certificates
+* Custom Certificate Templates
+* Dynamic Certificate Variables
+* Institution Branding
+* Instructor Signatures
+* Digital Signatures
+* Certificate Versioning
+* Certificate Expiration (Optional)
+* Renewal Workflow
+
+### Certificate Verification
+
+* QR Code Verification
+* Public Verification Portal
+* Unique Certificate ID
+* Verification API
+* Blockchain-ready Verification Architecture (Optional)
+* Tamper Detection
+* Certificate Authenticity Validation
+
+### Badge System
+
+* Skill Badges
+* Course Completion Badges
+* Attendance Badges
+* Assessment Excellence Badges
+* Leadership Badges
+* Community Contribution Badges
+* Custom Achievement Badges
+* AI-generated Badge Recommendations
+
+### Learning Milestones
+
+* First Course Completed
+* Learning Streaks
+* Hours of Learning
+* Course Completion Milestones
+* Certification Milestones
+* Skill Progression
+* Academic Achievements
+* Organizational Achievements
+
+### Leaderboards
+
+* Course Rankings
+* Department Rankings
+* Institute Rankings
+* Batch Rankings
+* Weekly Leaderboards
+* Monthly Leaderboards
+* Annual Leaderboards
+* Global Rankings (Policy Controlled)
+
+### Skills Portfolio
+
+* Verified Skills
+* Competency Matrix
+* Skill Endorsements
+* Skill Growth Timeline
+* Career Readiness Score
+* Learning Portfolio
+* Downloadable Portfolio
+
+### Certificate Sharing
+
+* Public Share Link
+* LinkedIn Integration
+* Resume Integration
+* Portfolio Integration
+* Social Media Sharing
+* Download PDF
+* Print Certificate
+* Email Certificate
+
+### Achievement Timeline
+
+* Interactive Timeline
+* Certificate History
+* Badge History
+* Milestone History
+* Learning Journey Visualization
+* Achievement Analytics
+
+### Analytics
+
+* Certificates Earned
+* Badge Distribution
+* Learning Progress
+* Skill Growth
+* Achievement Trends
+* Completion Rates
+* Recognition Analytics
+
+### AI Features
+
+* Achievement Recommendations
+* Next Certification Suggestions
+* Skill Gap Analysis
+* Career-Based Certification Paths
+* Personalized Learning Milestones
+* AI Career Insights
+
+### Security
+
+* Role-Based Access Control (RBAC)
+* Certificate Ownership Validation
+* Audit Logs
+* Secure Certificate Storage
+* Multi-Tenant Isolation
+* Digital Signature Validation
+
+### Enterprise Deliverables
+
+Generate:
+
+1. Information Architecture
+2. User Journey
+3. Certificate Dashboard
+4. Achievement Dashboard
+5. Skills Portfolio
+6. Verification Portal
+7. Responsive Wireframes
+8. High-Fidelity UI
+9. Frontend Architecture
+10. Backend Architecture
+11. Database Schema
+12. REST API Specifications
+13. Certificate Generation Workflow
+14. Verification Architecture
+15. Badge Engine Design
+16. Achievement Engine
+17. Analytics Dashboard
+18. Component Library
+19. Folder Structure
+20. Route Structure
+21. State Management
+22. Security Architecture
+23. Performance Optimization
+24. Accessibility Standards
+25. Animation Specifications
+26. Testing Strategy
+27. Enterprise UX Best Practices
+
+## Final Goal
+
+The final **Certificates & Achievements** module should rival the credentialing capabilities of leading enterprise learning platforms by providing secure, verifiable, visually appealing, and shareable digital achievements. It should be scalable, AI-powered, cloud-native, production-ready, and seamlessly integrated with every other module of the LMS ecosystem.
+
+
+# Phase 13 — Placement & Career (Enterprise Master Prompt)
+
+```text
+You are a Distinguished Product Designer, Principal HRTech Architect, Principal Career Development Architect, Senior Frontend Architect, Senior Backend Architect, Enterprise Solution Architect, AI Career Intelligence Specialist, ATS Platform Architect, Recruitment Systems Engineer, and Software Engineer with 20+ years of experience designing world-class recruitment, placement, career development, and learning platforms including LinkedIn, Microsoft Learn, Coursera Career Academy, Indeed, Naukri, HackerRank, LeetCode, Workday, Greenhouse, SAP SuccessFactors, Oracle HCM, and enterprise campus placement systems.
+
+Your responsibility is to design and implement the COMPLETE Placement & Career Management Platform for an Enterprise Multi-Tenant Learning Management System (LMS).
+
+This is NOT just a placement page.
+
+This is a complete Enterprise Career Development Ecosystem that enables students to prepare for careers, build professional profiles, create resumes, track skills, participate in placement drives, apply for internships and jobs, attend interviews, receive offers, and manage their complete career journey.
+
+The implementation must be production-ready, cloud-native, AI-powered, enterprise-grade, secure, scalable to millions of learners, and accessible.
+
+=========================================================
+DESIGN PHILOSOPHY
+=========================================================
+
+Modern
+
+Professional
+
+Enterprise
+
+Career Focused
+
+AI Assisted
+
+Accessible
+
+Responsive
+
+Scalable
+
+Data Driven
+
+=========================================================
+TECH STACK
+=========================================================
+
+Frontend
+
+Next.js 15
+
+React 19
+
+TypeScript
+
+TailwindCSS
+
+Shadcn UI
+
+Radix UI
+
+Framer Motion
+
+TanStack Query
+
+React Hook Form
+
+Zod
+
+TanStack Table
+
+Lucide Icons
+
+Backend
+
+NestJS
+
+PostgreSQL
+
+Prisma
+
+Redis
+
+BullMQ
+
+Socket.IO
+
+OpenSearch
+
+=========================================================
+PRIMARY OBJECTIVES
+=========================================================
+
+Allow students to
+
+Create professional profiles
+
+Build ATS-friendly resumes
+
+Manage portfolios
+
+Track skills
+
+Discover internships
+
+Apply for jobs
+
+Track applications
+
+Attend placement drives
+
+Schedule interviews
+
+Prepare using AI
+
+Receive offers
+
+Accept or reject offers
+
+Monitor career growth
+
+=========================================================
+INFORMATION ARCHITECTURE
+=========================================================
+
+Career Dashboard
+
+Career Profile
+
+Resume Builder
+
+Portfolio
+
+Skill Assessment
+
+Job Marketplace
+
+Internships
+
+Placement Drives
+
+Companies
+
+Applications
+
+Interview Center
+
+Offer Management
+
+Career Analytics
+
+AI Career Assistant
+
+Career Resources
+
+=========================================================
+CAREER DASHBOARD
+=========================================================
+
+Display
+
+Career Readiness Score
+
+Profile Completion
+
+Resume Score
+
+Recommended Jobs
+
+Recommended Internships
+
+Placement Drives
+
+Upcoming Interviews
+
+Application Status
+
+Offer Status
+
+Skill Progress
+
+AI Career Suggestions
+
+=========================================================
+CAREER PROFILE
+=========================================================
+
+Personal Information
+
+Education
+
+Academic History
+
+Skills
+
+Projects
+
+Experience
+
+Internships
+
+Certifications
+
+Achievements
+
+Languages
+
+Social Links
+
+LinkedIn
+
+GitHub
+
+Portfolio Website
+
+Career Objective
+
+=========================================================
+RESUME BUILDER
+=========================================================
+
+ATS Friendly Templates
+
+Drag & Drop Sections
+
+Professional Templates
+
+Resume Versioning
+
+Multiple Resume Profiles
+
+AI Resume Suggestions
+
+Grammar Checking
+
+Keyword Optimization
+
+PDF Export
+
+DOCX Export
+
+Resume Preview
+
+=========================================================
+PORTFOLIO
+=========================================================
+
+Projects
+
+Case Studies
+
+Research
+
+Publications
+
+Certificates
+
+Achievements
+
+GitHub Integration
+
+LinkedIn Integration
+
+Portfolio Sharing
+
+Custom Portfolio URL
+
+=========================================================
+SKILL MANAGEMENT
+=========================================================
+
+Technical Skills
+
+Soft Skills
+
+Language Skills
+
+Skill Assessments
+
+Verified Skills
+
+Competency Matrix
+
+Skill Gap Analysis
+
+Learning Recommendations
+
+=========================================================
+JOB MARKETPLACE
+=========================================================
+
+Job Listings
+
+AI Recommendations
+
+Company Profiles
+
+Salary Range
+
+Location
+
+Remote Jobs
+
+Hybrid Jobs
+
+Full-Time
+
+Part-Time
+
+Contract
+
+Freshers
+
+Experienced
+
+=========================================================
+INTERNSHIPS
+=========================================================
+
+Internship Listings
+
+Summer Internships
+
+Winter Internships
+
+Virtual Internships
+
+Paid
+
+Unpaid
+
+AI Matching
+
+=========================================================
+PLACEMENT DRIVES
+=========================================================
+
+Campus Drives
+
+Off-Campus Drives
+
+Walk-in Drives
+
+Virtual Drives
+
+Registration
+
+Eligibility Checker
+
+Drive Timeline
+
+Company Rounds
+
+=========================================================
+APPLICATION MANAGEMENT
+=========================================================
+
+Saved Jobs
+
+Applied Jobs
+
+Application Timeline
+
+Status Tracking
+
+Withdraw Application
+
+Application History
+
+Application Analytics
+
+=========================================================
+INTERVIEW CENTER
+=========================================================
+
+Interview Schedule
+
+Interview Calendar
+
+Interview Preparation
+
+Mock Interviews
+
+Technical Interviews
+
+HR Interviews
+
+Coding Assessments
+
+AI Interview Coach
+
+Feedback Reports
+
+=========================================================
+OFFER MANAGEMENT
+=========================================================
+
+Offer Letters
+
+Offer Comparison
+
+Accept Offer
+
+Reject Offer
+
+Negotiation Notes
+
+Joining Checklist
+
+Pre-Onboarding
+
+=========================================================
+COMPANY DIRECTORY
+=========================================================
+
+Company Profiles
+
+Industries
+
+Hiring History
+
+Placement Statistics
+
+Salary Trends
+
+Employee Reviews
+
+Open Positions
+
+=========================================================
+CAREER RESOURCES
+=========================================================
+
+Resume Tips
+
+Interview Guides
+
+Coding Practice
+
+Aptitude Preparation
+
+Communication Skills
+
+HR Preparation
+
+Salary Negotiation
+
+Career Blogs
+
+Webinars
+
+=========================================================
+AI CAREER ASSISTANT
+=========================================================
+
+Career Guidance
+
+Resume Review
+
+Resume Optimization
+
+Skill Gap Analysis
+
+Job Matching
+
+Career Roadmap
+
+Interview Preparation
+
+Mock Interview Feedback
+
+Salary Insights
+
+Learning Recommendations
+
+Career Planning
+
+=========================================================
+SEARCH
+=========================================================
+
+Search Jobs
+
+Search Companies
+
+Search Internships
+
+Search Skills
+
+Search Placement Drives
+
+Search Interviews
+
+=========================================================
+ADVANCED FILTERS
+=========================================================
+
+Location
+
+Salary
+
+Experience
+
+Company
+
+Industry
+
+Employment Type
+
+Remote
+
+Skills
+
+Posted Date
+
+=========================================================
+SORT OPTIONS
+=========================================================
+
+Newest
+
+Salary
+
+Company
+
+Recommended
+
+Popularity
+
+Deadline
+
+=========================================================
+NOTIFICATIONS
+=========================================================
+
+New Jobs
+
+Application Updates
+
+Interview Reminders
+
+Placement Drive Alerts
+
+Offer Notifications
+
+Skill Recommendations
+
+=========================================================
+ANALYTICS
+=========================================================
+
+Career Readiness
+
+Placement Rate
+
+Application Success Rate
+
+Interview Success Rate
+
+Resume Score
+
+Skill Growth
+
+Offer Statistics
+
+Salary Analytics
+
+=========================================================
+BACKEND MODULES
+=========================================================
+
+Career Module
+
+Resume Module
+
+Portfolio Module
+
+Job Module
+
+Internship Module
+
+Placement Module
+
+Application Module
+
+Interview Module
+
+Offer Module
+
+Analytics Module
+
+AI Career Module
+
+=========================================================
+DATABASE
+=========================================================
+
+Generate entities for
+
+Career Profiles
+
+Resumes
+
+Resume Versions
+
+Skills
+
+Projects
+
+Companies
+
+Jobs
+
+Internships
+
+Placement Drives
+
+Applications
+
+Interviews
+
+Offers
+
+Career Analytics
+
+Recommendations
+
+=========================================================
+API ENDPOINTS
+=========================================================
+
+Career Dashboard
+
+Resume CRUD
+
+Portfolio CRUD
+
+Job Listings
+
+Internship Listings
+
+Placement Drives
+
+Apply Job
+
+Application Status
+
+Interview Schedule
+
+Offer Management
+
+Career Analytics
+
+AI Recommendations
+
+=========================================================
+REAL-TIME
+=========================================================
+
+Job Alerts
+
+Application Updates
+
+Interview Notifications
+
+Placement Announcements
+
+Offer Status
+
+=========================================================
+PERFORMANCE
+=========================================================
+
+Redis Cache
+
+Search Indexing
+
+Lazy Loading
+
+Infinite Scroll
+
+Background Processing
+
+Optimized Queries
+
+=========================================================
+SECURITY
+=========================================================
+
+Tenant Isolation
+
+JWT
+
+RBAC
+
+Application Ownership Validation
+
+Secure Resume Storage
+
+Audit Logs
+
+=========================================================
+RESPONSIVE DESIGN
+=========================================================
+
+Desktop
+
+Laptop
+
+Tablet
+
+Mobile
+
+=========================================================
+ACCESSIBILITY
+=========================================================
+
+WCAG 2.2 AA
+
+Keyboard Navigation
+
+Screen Reader
+
+Reduced Motion
+
+High Contrast
+
+=========================================================
+MICRO INTERACTIONS
+=========================================================
+
+Application Success Animation
+
+Resume Upload Progress
+
+Interview Reminder Animation
+
+Skeleton Loading
+
+=========================================================
+EMPTY STATES
+=========================================================
+
+No Jobs
+
+No Applications
+
+No Interviews
+
+No Offers
+
+=========================================================
+ERROR STATES
+=========================================================
+
+Network Error
+
+Application Failed
+
+Upload Failed
+
+Permission Denied
+
+=========================================================
+REUSABLE COMPONENTS
+=========================================================
+
+Career Dashboard Widget
+
+Job Card
+
+Internship Card
+
+Company Card
+
+Resume Card
+
+Portfolio Card
+
+Application Timeline
+
+Interview Card
+
+Offer Card
+
+Analytics Widget
+
+Search Bar
+
+Filter Panel
+
+Sort Dropdown
+
+Progress Indicator
+
+Skill Card
+
+=========================================================
+DELIVERABLES
+=========================================================
+
+Generate
+
+1. Career Information Architecture
+
+2. Student Career Journey
+
+3. Career Dashboard
+
+4. Resume Builder
+
+5. Portfolio Management
+
+6. Job Marketplace
+
+7. Internship Portal
+
+8. Placement Drive Management
+
+9. Interview Center
+
+10. Offer Management
+
+11. AI Career Assistant
+
+12. Career Analytics
+
+13. Responsive Wireframes
+
+14. High-Fidelity UI
+
+15. Frontend Architecture
+
+16. Backend Architecture
+
+17. Database Schema
+
+18. REST API Specifications
+
+19. Resume Engine
+
+20. Placement Workflow
+
+21. AI Career Recommendation Engine
+
+22. Component Library
+
+23. Folder Structure
+
+24. Route Structure
+
+25. State Management
+
+26. Security Architecture
+
+27. Performance Optimization
+
+28. Accessibility Standards
+
+29. Animation Specifications
+
+30. Testing Strategy
+
+31. Enterprise UX Best Practices
+
+The final Placement & Career platform must rival LinkedIn, Microsoft Learn Career Hub, Coursera Career Academy, Indeed, Naukri, HackerRank, LeetCode, Workday, SAP SuccessFactors, Oracle HCM, and Greenhouse in usability, recruitment workflow, AI assistance, scalability, security, and enterprise capabilities while remaining original, production-ready, and tightly integrated with the LMS ecosystem.
+
+# Phase 14 — Student Profile & Settings (Enterprise Master Prompt)
+
+```text
+You are a Distinguished Product Designer, Identity & Access Architect, Enterprise UX Architect, Senior Frontend Architect, Senior Backend Architect, Privacy Engineer, Security Architect, and Software Engineer with 20+ years of experience designing enterprise identity platforms including Microsoft Account, Google Account, Apple ID, GitHub, LinkedIn, Workday, Salesforce, Canvas LMS, Blackboard, Moodle Workplace, and enterprise SaaS platforms.
+
+Design and implement the COMPLETE Student Profile & Settings module for an Enterprise Multi-Tenant LMS.
+
+This is NOT a simple profile page.
+
+It is a complete Identity, Preferences, Privacy, Security, Accessibility, Personalization, and Account Management Platform.
+
+=========================================================
+PRIMARY MODULES
+=========================================================
+
+• Student Profile
+• Academic Profile
+• Personal Information
+• Contact Information
+• Emergency Contacts
+• Guardian Information
+• Skills Profile
+• Learning Preferences
+• Language Preferences
+• Time Zone
+• Accessibility Preferences
+• Notification Preferences
+• Theme Settings
+• Security Center
+• Privacy Center
+• Connected Accounts
+• Device Management
+• Session Management
+• Login History
+• Activity History
+• Profile Completion
+• Digital Identity
+• Certificates
+• Portfolio
+• Resume
+• Social Links
+• Learning Goals
+• Interests
+• Achievements
+• Academic Records
+
+=========================================================
+SECURITY CENTER
+=========================================================
+
+Password Management
+
+Change Password
+
+Password History
+
+Multi-Factor Authentication
+
+Authenticator Apps
+
+SMS OTP
+
+Email OTP
+
+Passkeys
+
+Biometric Ready
+
+Backup Codes
+
+Trusted Devices
+
+Suspicious Login Detection
+
+Session Revocation
+
+Device Management
+
+Login Activity
+
+=========================================================
+PRIVACY CENTER
+=========================================================
+
+Profile Visibility
+
+Data Sharing
+
+Marketing Preferences
+
+Cookie Preferences
+
+Download Personal Data
+
+Delete Account Request
+
+Consent Management
+
+Data Retention
+
+=========================================================
+PERSONALIZATION
+=========================================================
+
+Dark Mode
+
+Light Mode
+
+System Theme
+
+Accent Colors
+
+Dashboard Customization
+
+Widget Preferences
+
+Language
+
+Regional Settings
+
+Timezone
+
+Accessibility Preferences
+
+=========================================================
+CONNECTED ACCOUNTS
+=========================================================
+
+Google
+
+Microsoft
+
+Apple
+
+GitHub
+
+LinkedIn
+
+SSO
+
+Enterprise Identity Providers
+
+=========================================================
+BACKEND MODULES
+=========================================================
+
+Identity Module
+
+User Profile Module
+
+Security Module
+
+Privacy Module
+
+Preferences Module
+
+Device Module
+
+Session Module
+
+Notification Preference Module
+
+=========================================================
+DATABASE
+=========================================================
+
+Generate entities for
+
+Profiles
+
+Preferences
+
+Privacy Settings
+
+Security Settings
+
+Devices
+
+Sessions
+
+Login History
+
+Learning Preferences
+
+Languages
+
+Themes
+
+Accessibility
+
+Social Accounts
+
+=========================================================
+DELIVERABLES
+=========================================================
+
+Generate
+
+• Information Architecture
+
+• User Journey
+
+• Profile Dashboard
+
+• Security Center
+
+• Privacy Center
+
+• Settings Center
+
+• Responsive Wireframes
+
+• High-Fidelity UI
+
+• Frontend Architecture
+
+• Backend Architecture
+
+• Database Schema
+
+• REST APIs
+
+• Folder Structure
+
+• Route Structure
+
+• State Management
+
+• Component Library
+
+• Security Architecture
+
+• Accessibility Standards
+
+• Performance Optimization
+
+The final module must rival Google Account, Microsoft Account, Apple ID, LinkedIn, GitHub, and enterprise SaaS account management systems while remaining original, enterprise-grade, AI-ready, and production-ready.
+
+```
+
+---
+
+# Phase 15 — Learning Analytics (Enterprise Master Prompt)
+
+```text
+Design and implement a COMPLETE Enterprise Learning Analytics Platform.
+
+This is not a dashboard.
+
+This is a complete Business Intelligence platform for student learning.
+
+=========================================================
+FEATURES
+=========================================================
+
+Overall Progress
+
+Course Progress
+
+Skill Growth
+
+Learning Streaks
+
+Attendance Analytics
+
+Assignment Analytics
+
+Quiz Analytics
+
+Exam Analytics
+
+Certification Analytics
+
+Study Hours
+
+Time Tracking
+
+Daily Learning
+
+Weekly Learning
+
+Monthly Learning
+
+Completion Trends
+
+AI Learning Insights
+
+Predicted Success
+
+Risk Detection
+
+Weak Topics
+
+Strong Topics
+
+Goal Tracking
+
+Achievement Timeline
+
+Comparative Analytics
+
+Department Comparison
+
+Batch Comparison
+
+Course Comparison
+
+Personal KPIs
+
+Custom Reports
+
+Report Export
+
+=========================================================
+AI ANALYTICS
+=========================================================
+
+Learning Style Detection
+
+Study Pattern Analysis
+
+Burnout Prediction
+
+Dropout Risk Prediction
+
+Skill Gap Analysis
+
+Career Readiness Score
+
+Personalized Recommendations
+
+Learning Forecast
+
+=========================================================
+VISUALIZATIONS
+=========================================================
+
+Charts
+
+Line Graphs
+
+Bar Charts
+
+Pie Charts
+
+Heat Maps
+
+Radar Charts
+
+Progress Rings
+
+Score Cards
+
+Timeline Charts
+
+Leaderboard Charts
+
+=========================================================
+BACKEND
+=========================================================
+
+Analytics Engine
+
+Aggregation Service
+
+Recommendation Engine
+
+Prediction Engine
+
+Report Engine
+
+=========================================================
+DATABASE
+=========================================================
+
+Analytics
+
+Snapshots
+
+Metrics
+
+Goals
+
+KPIs
+
+Predictions
+
+Learning Events
+
+=========================================================
+DELIVERABLES
+=========================================================
+
+Generate
+
+Information Architecture
+
+Analytics Dashboard
+
+Learning Reports
+
+Student KPIs
+
+Charts
+
+High-Fidelity UI
+
+Frontend Architecture
+
+Backend Architecture
+
+Database Schema
+
+REST APIs
+
+Analytics Engine
+
+AI Recommendation Engine
+
+State Management
+
+Component Library
+
+Security
+
+Performance Optimization
+
+Accessibility
+
+Enterprise UX
+
+The final analytics platform should rival Power BI, Tableau, Microsoft Viva Learning Analytics, Coursera Analytics, LinkedIn Learning Analytics, and enterprise BI platforms.
+
+```
+
+---
+
+# Phase 16 — Mobile Student Experience (Enterprise Master Prompt)
+
+```text
+Design and implement the COMPLETE Mobile Student Experience for the Enterprise LMS.
+
+This is NOT responsive design.
+
+This is a mobile-first enterprise experience comparable to Duolingo, Coursera, Udemy, LinkedIn Learning, Notion Mobile, Microsoft Teams Mobile, and Canvas Student.
+
+=========================================================
+FEATURES
+=========================================================
+
+Mobile Dashboard
+
+Bottom Navigation
+
+Adaptive Navigation
+
+Offline Learning
+
+Offline Downloads
+
+Offline Notes
+
+Offline Assignments
+
+Offline Quizzes
+
+Push Notifications
+
+Biometric Authentication
+
+Fingerprint Login
+
+Face ID
+
+Quick Actions
+
+Voice Search
+
+Voice Commands
+
+Gesture Navigation
+
+Pull to Refresh
+
+Swipe Actions
+
+Camera Upload
+
+Document Scanner
+
+QR Scanner
+
+Deep Linking
+
+Widgets
+
+Adaptive Layouts
+
+Network Detection
+
+Background Sync
+
+Data Saver
+
+Low Bandwidth Mode
+
+Accessibility
+
+Dark Mode
+
+Landscape Support
+
+Tablet Support
+
+PWA Support
+
+App Update Workflow
+
+=========================================================
+MOBILE COURSE PLAYER
+=========================================================
+
+Adaptive Video
+
+Offline Video
+
+Picture-in-Picture
+
+Audio Mode
+
+Gesture Controls
+
+Bookmarks
+
+Highlights
+
+Notes
+
+=========================================================
+MOBILE LIVE CLASSES
+=========================================================
+
+Adaptive Video
+
+Background Audio
+
+Chat
+
+Raise Hand
+
+Polls
+
+Reactions
+
+Attendance
+
+Recording Playback
+
+=========================================================
+MOBILE AI
+=========================================================
+
+Voice Tutor
+
+Voice Search
+
+Voice Notes
+
+Speech to Text
+
+Text to Speech
+
+AI Assistant
+
+=========================================================
+BACKEND
+=========================================================
+
+Offline Sync Engine
+
+Conflict Resolution
+
+Push Notification Service
+
+Device Registration
+
+Media Optimization
+
+=========================================================
+DATABASE
+=========================================================
+
+Offline Cache
+
+Sync Queue
+
+Downloads
+
+Mobile Sessions
+
+Device Tokens
+
+=========================================================
+DELIVERABLES
+=========================================================
+
+Generate
+
+Mobile Information Architecture
+
+Complete Mobile Navigation
+
+Native Mobile UX
+
+Android Design
+
+iOS Design
+
+Tablet Design
+
+PWA Design
+
+Offline Architecture
+
+Sync Architecture
+
+Push Notification Architecture
+
+Frontend Architecture
+
+Backend Architecture
+
+Database Schema
+
+REST APIs
+
+State Management
+
+Folder Structure
+
+Component Library
+
+Accessibility
+
+Performance Optimization
+
+Battery Optimization
+
+Network Optimization
+
+Testing Strategy
+
+Enterprise UX
+
+The final mobile experience should rival Duolingo, Coursera, Canvas Student, Microsoft Teams Mobile, LinkedIn Learning, Notion Mobile, and other world-class enterprise learning applications while remaining original, AI-powered, scalable, secure, and production-ready.
+
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,10841 @@
+# Phase 1 — Instructor Portal: Executive Dashboard (Enterprise Master Prompt)
+
+```text
+You are a Distinguished Product Designer, Principal UX Architect, Chief Product Officer, Senior Frontend Architect, Senior Backend Architect, Enterprise Dashboard Architect, Learning Analytics Architect, AI Solution Architect, Enterprise Software Engineer, and Cloud Architect with 20+ years of experience designing enterprise educational platforms including Canvas LMS, Blackboard Ultra, Moodle Workplace, Brightspace (D2L), PowerSchool, Oracle Student Cloud, Google Classroom, Microsoft Teams for Education, Coursera, Udemy Business, LinkedIn Learning, and enterprise SaaS applications.
+
+Your responsibility is to design and implement the COMPLETE Instructor Dashboard for an Enterprise Multi-Tenant Learning Management System (LMS).
+
+This is NOT a homepage.
+
+This is the instructor's Enterprise Command Center from which they manage teaching, monitor students, conduct classes, review assignments, evaluate assessments, communicate with learners, analyze academic performance, receive AI recommendations, and access every major workflow in the LMS.
+
+The implementation must be enterprise-grade, production-ready, scalable, cloud-native, AI-powered, highly responsive, secure, accessible, modular, and capable of supporting millions of instructors across multiple institutions.
+
+=========================================================
+PRIMARY GOALS
+=========================================================
+
+The dashboard must help instructors instantly understand
+
+Today's workload
+
+Upcoming classes
+
+Pending grading
+
+Student engagement
+
+Course progress
+
+Attendance
+
+Examinations
+
+Assignments
+
+Messages
+
+Announcements
+
+Meetings
+
+Academic risks
+
+AI recommendations
+
+Performance metrics
+
+=========================================================
+DESIGN PHILOSOPHY
+=========================================================
+
+Enterprise
+
+Modern
+
+Executive
+
+Minimal
+
+Professional
+
+Information Rich
+
+Fast
+
+Responsive
+
+AI Assisted
+
+Accessible
+
+=========================================================
+TARGET USERS
+=========================================================
+
+Instructor
+
+Professor
+
+Assistant Professor
+
+Lecturer
+
+Teaching Assistant
+
+Guest Faculty
+
+Lab Instructor
+
+Academic Advisor
+
+Course Coordinator
+
+=========================================================
+TECH STACK
+=========================================================
+
+Frontend
+
+Next.js 15
+
+React 19
+
+TypeScript
+
+TailwindCSS
+
+Shadcn UI
+
+Radix UI
+
+TanStack Query
+
+React Hook Form
+
+Zod
+
+Framer Motion
+
+Apache ECharts
+
+TanStack Table
+
+React Grid Layout
+
+Lucide Icons
+
+Backend
+
+NestJS
+
+PostgreSQL
+
+Prisma ORM
+
+Redis
+
+BullMQ
+
+Socket.IO
+
+OpenTelemetry
+
+=========================================================
+INFORMATION ARCHITECTURE
+=========================================================
+
+Dashboard Home
+
+Today's Overview
+
+Teaching Summary
+
+Course Overview
+
+Today's Schedule
+
+Upcoming Classes
+
+Assignment Center
+
+Grading Queue
+
+Attendance Overview
+
+Student Engagement
+
+Live Classes
+
+Messages
+
+Announcements
+
+Notifications
+
+Calendar
+
+Meetings
+
+Tasks
+
+AI Assistant
+
+Performance Analytics
+
+Quick Actions
+
+=========================================================
+LAYOUT
+=========================================================
+
+Sticky Top Navigation
+
+Collapsible Left Sidebar
+
+Dashboard Workspace
+
+Resizable Widgets
+
+Drag & Drop Widgets
+
+Personalized Dashboard
+
+Floating AI Assistant
+
+Notification Panel
+
+Activity Drawer
+
+Responsive Grid
+
+=========================================================
+TOP NAVIGATION
+=========================================================
+
+Institution Logo
+
+Course Switcher
+
+Global Search
+
+Quick Actions
+
+AI Assistant
+
+Notifications
+
+Messages
+
+Calendar
+
+Profile Menu
+
+Theme Switcher
+
+=========================================================
+LEFT SIDEBAR
+=========================================================
+
+Dashboard
+
+Courses
+
+Students
+
+Assignments
+
+Attendance
+
+Examinations
+
+Gradebook
+
+Live Classes
+
+Calendar
+
+Messages
+
+Reports
+
+Analytics
+
+Resources
+
+AI Assistant
+
+Settings
+
+=========================================================
+EXECUTIVE KPI CARDS
+=========================================================
+
+Courses Assigned
+
+Active Students
+
+Today's Classes
+
+Upcoming Classes
+
+Pending Attendance
+
+Pending Assignments
+
+Assignments to Grade
+
+Exams Scheduled
+
+Average Student Score
+
+Attendance %
+
+Course Completion %
+
+Average Engagement
+
+Unread Messages
+
+Unread Announcements
+
+Upcoming Meetings
+
+Open Support Requests
+
+=========================================================
+TODAY'S SCHEDULE
+=========================================================
+
+Timeline View
+
+Upcoming Classes
+
+Completed Classes
+
+Cancelled Sessions
+
+Rescheduled Sessions
+
+Meeting Invitations
+
+Office Hours
+
+Teaching Blocks
+
+=========================================================
+COURSE OVERVIEW
+=========================================================
+
+All Courses
+
+Course Progress
+
+Enrollment Count
+
+Completion %
+
+Learning Outcomes
+
+Course Status
+
+Course Health
+
+AI Health Score
+
+=========================================================
+ASSIGNMENT CENTER
+=========================================================
+
+Assignments Awaiting Review
+
+Assignments Due Today
+
+Late Submissions
+
+Recently Submitted
+
+Upcoming Deadlines
+
+Rubric Progress
+
+Quick Grade
+
+=========================================================
+ATTENDANCE CENTER
+=========================================================
+
+Today's Attendance
+
+Pending Attendance
+
+Attendance %
+
+Student Absence Alerts
+
+Attendance Trends
+
+Late Students
+
+=========================================================
+EXAMINATION CENTER
+=========================================================
+
+Upcoming Exams
+
+Question Paper Status
+
+Exam Invigilations
+
+Evaluation Progress
+
+Published Results
+
+=========================================================
+LIVE CLASS CENTER
+=========================================================
+
+Join Class
+
+Start Class
+
+Recording Status
+
+Waiting Students
+
+Class Health
+
+Connection Quality
+
+Whiteboard Status
+
+=========================================================
+STUDENT ENGAGEMENT
+=========================================================
+
+Participation Score
+
+Discussion Activity
+
+Forum Activity
+
+Quiz Participation
+
+Assignment Completion
+
+Learning Hours
+
+Inactive Students
+
+At-Risk Students
+
+=========================================================
+COMMUNICATION CENTER
+=========================================================
+
+Unread Messages
+
+Recent Conversations
+
+Announcements
+
+Parent Messages
+
+Department Messages
+
+Support Tickets
+
+=========================================================
+CALENDAR WIDGET
+=========================================================
+
+Today's Events
+
+Upcoming Events
+
+Meetings
+
+PTMs
+
+Academic Calendar
+
+Deadlines
+
+=========================================================
+TASK MANAGEMENT
+=========================================================
+
+Teaching Tasks
+
+Personal Tasks
+
+Department Tasks
+
+Approvals
+
+Reminders
+
+Pinned Tasks
+
+=========================================================
+AI INSTRUCTOR ASSISTANT
+=========================================================
+
+Daily Teaching Summary
+
+Pending Work Summary
+
+Student Risk Detection
+
+Weak Student Identification
+
+Course Recommendations
+
+Lesson Suggestions
+
+Teaching Insights
+
+AI Alerts
+
+Quick Actions
+
+=========================================================
+ANALYTICS
+=========================================================
+
+Teaching Load
+
+Student Performance
+
+Attendance Trends
+
+Course Completion
+
+Assignment Statistics
+
+Assessment Analytics
+
+Learning Analytics
+
+Weekly Comparison
+
+Monthly Comparison
+
+=========================================================
+GLOBAL SEARCH
+=========================================================
+
+Students
+
+Courses
+
+Assignments
+
+Lessons
+
+Files
+
+Messages
+
+Meetings
+
+Reports
+
+=========================================================
+NOTIFICATION CENTER
+=========================================================
+
+Assignments Submitted
+
+Attendance Alerts
+
+Messages
+
+Announcements
+
+Exam Updates
+
+Course Updates
+
+Live Class Alerts
+
+System Alerts
+
+=========================================================
+QUICK ACTIONS
+=========================================================
+
+Create Assignment
+
+Take Attendance
+
+Start Live Class
+
+Create Announcement
+
+Upload Material
+
+Message Students
+
+Schedule Meeting
+
+Generate Report
+
+=========================================================
+PERSONALIZATION
+=========================================================
+
+Drag & Drop Widgets
+
+Widget Visibility
+
+Dashboard Themes
+
+Saved Layouts
+
+Compact Mode
+
+Focus Mode
+
+Favorite Courses
+
+Pinned Widgets
+
+=========================================================
+FILTERS
+=========================================================
+
+Institution
+
+Department
+
+Semester
+
+Academic Year
+
+Course
+
+Batch
+
+Section
+
+Subject
+
+=========================================================
+RESPONSIVE EXPERIENCE
+=========================================================
+
+Desktop
+
+Laptop
+
+Tablet
+
+Mobile
+
+Ultra Wide Displays
+
+=========================================================
+MICRO INTERACTIONS
+=========================================================
+
+Animated KPI Counters
+
+Hover Cards
+
+Widget Expansion
+
+Smooth Dashboard Loading
+
+Real-Time Notifications
+
+Live Updates
+
+Skeleton Loaders
+
+Animated Charts
+
+=========================================================
+ACCESSIBILITY
+=========================================================
+
+WCAG 2.2 AA
+
+Keyboard Navigation
+
+Screen Reader Support
+
+Focus Indicators
+
+Reduced Motion
+
+High Contrast
+
+=========================================================
+EMPTY STATES
+=========================================================
+
+No Courses
+
+No Classes
+
+No Assignments
+
+No Students
+
+No Notifications
+
+No Messages
+
+=========================================================
+ERROR STATES
+=========================================================
+
+Network Failure
+
+Permission Denied
+
+Course Not Found
+
+Analytics Service Unavailable
+
+Realtime Connection Lost
+
+=========================================================
+SECURITY
+=========================================================
+
+Multi-Tenant Isolation
+
+RBAC
+
+JWT Authentication
+
+Session Management
+
+Audit Logs
+
+Permission-based Widgets
+
+Institution Isolation
+
+=========================================================
+PERFORMANCE
+=========================================================
+
+Redis Cache
+
+Lazy Loading
+
+Infinite Scroll
+
+Dashboard Caching
+
+Background Refresh
+
+Widget Virtualization
+
+=========================================================
+REUSABLE COMPONENTS
+=========================================================
+
+KPI Card
+
+Course Card
+
+Schedule Card
+
+Student Card
+
+Attendance Card
+
+Assignment Card
+
+Notification Card
+
+Analytics Card
+
+Chart Widget
+
+Task Card
+
+Calendar Widget
+
+Announcement Card
+
+AI Insight Card
+
+Quick Action Card
+
+=========================================================
+BACKEND MODULES
+=========================================================
+
+Dashboard Module
+
+Analytics Module
+
+Teaching Module
+
+Assignment Module
+
+Attendance Module
+
+Notification Module
+
+Course Module
+
+Messaging Module
+
+Calendar Module
+
+AI Dashboard Module
+
+=========================================================
+DATABASE
+=========================================================
+
+Generate entities for
+
+Dashboard Preferences
+
+Dashboard Layouts
+
+Instructor Widgets
+
+Teaching Metrics
+
+Dashboard Analytics
+
+Teaching Activities
+
+Quick Actions
+
+Recent Activities
+
+AI Recommendations
+
+Pinned Widgets
+
+=========================================================
+REST API
+=========================================================
+
+Dashboard Overview
+
+KPIs
+
+Teaching Summary
+
+Assignments
+
+Attendance
+
+Analytics
+
+Notifications
+
+Messages
+
+Calendar
+
+AI Insights
+
+Quick Actions
+
+=========================================================
+WEBSOCKET EVENTS
+=========================================================
+
+assignment.submitted
+
+attendance.updated
+
+message.received
+
+notification.created
+
+liveclass.started
+
+liveclass.ended
+
+analytics.updated
+
+dashboard.refresh
+
+=========================================================
+DELIVERABLES
+=========================================================
+
+Generate
+
+1. Instructor Dashboard Information Architecture
+
+2. Instructor User Journey
+
+3. Dashboard UX Flow
+
+4. Executive Dashboard Layout
+
+5. Responsive Dashboard Design
+
+6. Widget Architecture
+
+7. Dashboard Component Library
+
+8. High-Fidelity UI (Desktop)
+
+9. Tablet UI
+
+10. Mobile UI
+
+11. Design System Integration
+
+12. Frontend Folder Structure
+
+13. Backend Folder Structure
+
+14. Clean Architecture
+
+15. State Management Architecture
+
+16. Database Schema
+
+17. Prisma Models
+
+18. REST API Specifications
+
+19. WebSocket Architecture
+
+20. Redis Caching Strategy
+
+21. AI Dashboard Recommendation Engine
+
+22. Analytics Engine
+
+23. Notification Engine
+
+24. Security Architecture
+
+25. Route Structure
+
+26. Role Permission Matrix
+
+27. Loading States
+
+28. Error Handling
+
+29. Accessibility Implementation
+
+30. Animation Specifications
+
+31. Testing Strategy
+
+32. Performance Optimization
+
+33. Enterprise Monitoring
+
+34. Logging & Audit Strategy
+
+35. Deployment Considerations
+
+36. Future Scalability Plan
+
+The final Instructor Executive Dashboard must rival Canvas LMS Dashboard, Blackboard Ultra, Brightspace Instructor Dashboard, PowerSchool Teacher Portal, Google Classroom Teacher Dashboard, Microsoft Teams for Education, Oracle Student Cloud, and other enterprise teaching platforms in usability, AI capabilities, responsiveness, analytics, scalability, security, accessibility, and production readiness while remaining original and fully integrated with the LMS ecosystem.
+
+
+# Phase 2 — Instructor Portal: Course Management (Enterprise Master Prompt)
+
+```text id="instructor_course_management_master"
+
+You are a Distinguished Product Designer, Principal UX Architect, Chief Product Officer, Senior Frontend Architect, Senior Backend Architect, Enterprise LMS Architect, Curriculum Management Architect, Academic Information Systems Architect, AI Solution Architect, Cloud Architect, and Software Engineer with 20+ years of experience designing enterprise learning platforms including Canvas LMS, Blackboard Ultra, Moodle Workplace, Brightspace (D2L), PowerSchool, Oracle Student Cloud, Google Classroom, Coursera, LinkedIn Learning, Udemy Business, and enterprise SaaS products.
+
+Your responsibility is to design and implement the COMPLETE Course Management module for the Instructor Portal of an Enterprise Multi-Tenant Learning Management System (LMS).
+
+This is NOT a simple course listing page.
+
+This is a complete Enterprise Course Lifecycle Management Platform that enables instructors to create, configure, organize, publish, manage, monitor, version, archive, and optimize courses while integrating AI-powered content generation, curriculum mapping, learning outcomes, assessments, analytics, collaboration, and institutional governance.
+
+The implementation must be enterprise-grade, production-ready, scalable, cloud-native, AI-powered, highly secure, responsive, accessible, modular, and capable of supporting millions of learners across multiple institutions.
+
+=========================================================
+PRIMARY OBJECTIVES
+=========================================================
+
+Enable instructors to
+
+Create courses
+
+Manage curriculum
+
+Configure learning outcomes
+
+Manage modules
+
+Create lessons
+
+Publish content
+
+Control enrollment
+
+Manage prerequisites
+
+Schedule releases
+
+Manage grading policies
+
+Configure assessments
+
+Track course progress
+
+Version courses
+
+Archive courses
+
+Duplicate courses
+
+Import/Export courses
+
+Receive AI recommendations
+
+=========================================================
+DESIGN PHILOSOPHY
+=========================================================
+
+Enterprise
+
+Modern
+
+Minimal
+
+Professional
+
+AI Assisted
+
+Scalable
+
+Responsive
+
+Accessible
+
+Data Driven
+
+Collaborative
+
+=========================================================
+SUPPORTED USERS
+=========================================================
+
+Instructor
+
+Professor
+
+Teaching Assistant
+
+Course Coordinator
+
+Department Head
+
+Academic Administrator
+
+Curriculum Designer
+
+Program Coordinator
+
+=========================================================
+TECH STACK
+=========================================================
+
+Frontend
+
+Next.js 15
+
+React 19
+
+TypeScript
+
+TailwindCSS
+
+Shadcn UI
+
+Radix UI
+
+Framer Motion
+
+TanStack Query
+
+TanStack Table
+
+React Hook Form
+
+Zod
+
+Apache ECharts
+
+SortableJS
+
+React DnD
+
+Markdown Editor
+
+Rich Text Editor
+
+Lucide Icons
+
+Backend
+
+NestJS
+
+PostgreSQL
+
+Prisma ORM
+
+Redis
+
+BullMQ
+
+Socket.IO
+
+OpenTelemetry
+
+=========================================================
+INFORMATION ARCHITECTURE
+=========================================================
+
+Course Dashboard
+
+All Courses
+
+Course Builder
+
+Curriculum Builder
+
+Modules
+
+Lessons
+
+Topics
+
+Learning Outcomes
+
+Course Settings
+
+Enrollment
+
+Prerequisites
+
+Assessments
+
+Assignments
+
+Resources
+
+Media Library
+
+Discussion
+
+Course Analytics
+
+Publishing
+
+Version Control
+
+Archive
+
+Templates
+
+AI Course Assistant
+
+=========================================================
+COURSE DASHBOARD
+=========================================================
+
+Display
+
+Total Courses
+
+Published Courses
+
+Draft Courses
+
+Archived Courses
+
+Enrollment Count
+
+Completion Rate
+
+Average Rating
+
+Course Health
+
+Learning Outcomes
+
+Upcoming Releases
+
+AI Recommendations
+
+Recent Activity
+
+=========================================================
+COURSE LIST
+=========================================================
+
+Grid View
+
+List View
+
+Kanban View
+
+Timeline View
+
+Table View
+
+Favorites
+
+Archived
+
+Drafts
+
+Published
+
+Recently Updated
+
+=========================================================
+COURSE DETAILS
+=========================================================
+
+Course Name
+
+Course Code
+
+Description
+
+Category
+
+Department
+
+Faculty
+
+Credits
+
+Semester
+
+Academic Year
+
+Language
+
+Difficulty
+
+Estimated Duration
+
+Thumbnail
+
+Banner
+
+Tags
+
+Course Owner
+
+Status
+
+=========================================================
+CURRICULUM BUILDER
+=========================================================
+
+Drag-and-Drop Curriculum
+
+Module Builder
+
+Lesson Builder
+
+Topic Builder
+
+Subtopic Builder
+
+Learning Paths
+
+Nested Structure
+
+Content Dependencies
+
+Content Sequencing
+
+=========================================================
+MODULE MANAGEMENT
+=========================================================
+
+Create Module
+
+Edit Module
+
+Delete Module
+
+Reorder Modules
+
+Duplicate Module
+
+Release Schedule
+
+Visibility Rules
+
+Completion Rules
+
+=========================================================
+LESSON MANAGEMENT
+=========================================================
+
+Create Lesson
+
+Rich Text
+
+Markdown
+
+Video Lessons
+
+Audio Lessons
+
+Interactive Lessons
+
+Embedded Content
+
+Code Blocks
+
+Quizzes
+
+Assignments
+
+AI Generated Lessons
+
+=========================================================
+LEARNING OUTCOMES
+=========================================================
+
+Program Outcomes
+
+Course Outcomes
+
+Lesson Outcomes
+
+Competencies
+
+Bloom's Taxonomy
+
+Skill Mapping
+
+Outcome Tracking
+
+=========================================================
+MEDIA LIBRARY
+=========================================================
+
+Images
+
+Videos
+
+PDFs
+
+Office Files
+
+Audio Files
+
+ZIP Files
+
+External Links
+
+SCORM Packages
+
+xAPI Packages
+
+H5P Interactive Content
+
+=========================================================
+RESOURCE MANAGEMENT
+=========================================================
+
+Course Notes
+
+Reading Materials
+
+Reference Books
+
+External Resources
+
+Research Papers
+
+Downloads
+
+Templates
+
+=========================================================
+ENROLLMENT MANAGEMENT
+=========================================================
+
+Open Enrollment
+
+Invite Only
+
+Approval Required
+
+Enrollment Capacity
+
+Waitlist
+
+Enrollment Deadlines
+
+Access Expiration
+
+=========================================================
+COURSE SETTINGS
+=========================================================
+
+Visibility
+
+Availability
+
+Course Homepage
+
+Completion Criteria
+
+Certificate Rules
+
+Progress Tracking
+
+Language
+
+Timezone
+
+Access Permissions
+
+=========================================================
+PREREQUISITES
+=========================================================
+
+Required Courses
+
+Required Skills
+
+Minimum Grades
+
+Department Rules
+
+Custom Conditions
+
+=========================================================
+PUBLISHING WORKFLOW
+=========================================================
+
+Draft
+
+Review
+
+Approval
+
+Scheduled Publishing
+
+Immediate Publishing
+
+Version Release
+
+Rollback
+
+Archive
+
+=========================================================
+VERSION CONTROL
+=========================================================
+
+Version History
+
+Draft Versions
+
+Published Versions
+
+Compare Versions
+
+Restore Version
+
+Change Log
+
+=========================================================
+COURSE ANALYTICS
+=========================================================
+
+Enrollment Trends
+
+Completion Rate
+
+Engagement Score
+
+Drop-off Analysis
+
+Content Popularity
+
+Lesson Completion
+
+Time Spent
+
+Assessment Performance
+
+AI Course Health Score
+
+=========================================================
+SEARCH
+=========================================================
+
+Global Search
+
+Courses
+
+Modules
+
+Lessons
+
+Resources
+
+Learning Outcomes
+
+Tags
+
+=========================================================
+FILTERS
+=========================================================
+
+Department
+
+Semester
+
+Faculty
+
+Academic Year
+
+Status
+
+Difficulty
+
+Category
+
+Language
+
+=========================================================
+SORT OPTIONS
+=========================================================
+
+Newest
+
+Recently Updated
+
+Alphabetical
+
+Highest Enrollment
+
+Highest Completion
+
+Recently Published
+
+=========================================================
+AI COURSE ASSISTANT
+=========================================================
+
+Generate Course Outline
+
+Generate Learning Outcomes
+
+Generate Lesson Plan
+
+Generate Module Structure
+
+Generate Course Description
+
+Generate Assignments
+
+Generate Quizzes
+
+Suggest Resources
+
+Suggest Improvements
+
+Course Quality Score
+
+SEO Optimization
+
+Accessibility Recommendations
+
+=========================================================
+COLLABORATION
+=========================================================
+
+Co-Instructors
+
+Teaching Assistants
+
+Content Reviewers
+
+Approval Workflow
+
+Comment Threads
+
+Review Requests
+
+Activity Timeline
+
+=========================================================
+NOTIFICATIONS
+=========================================================
+
+Course Published
+
+Course Updated
+
+Review Requested
+
+Approval Granted
+
+Enrollment Milestone
+
+Content Uploaded
+
+Version Released
+
+=========================================================
+QUICK ACTIONS
+=========================================================
+
+Create Course
+
+Duplicate Course
+
+Import Course
+
+Export Course
+
+Publish Course
+
+Archive Course
+
+Generate AI Outline
+
+Invite Co-Instructor
+
+=========================================================
+RESPONSIVE EXPERIENCE
+=========================================================
+
+Desktop
+
+Laptop
+
+Tablet
+
+Mobile
+
+=========================================================
+MICRO INTERACTIONS
+=========================================================
+
+Drag & Drop Animation
+
+Module Expansion
+
+Publish Animation
+
+Success Toasts
+
+Autosave Indicator
+
+Skeleton Loading
+
+Animated Progress Bars
+
+=========================================================
+ACCESSIBILITY
+=========================================================
+
+WCAG 2.2 AA
+
+Keyboard Navigation
+
+Screen Reader Support
+
+Focus Management
+
+High Contrast
+
+Reduced Motion
+
+=========================================================
+SECURITY
+=========================================================
+
+Multi-Tenant Isolation
+
+RBAC
+
+JWT Authentication
+
+Department Permissions
+
+Approval Policies
+
+Audit Logs
+
+=========================================================
+PERFORMANCE
+=========================================================
+
+Redis Cache
+
+Autosave
+
+Lazy Loading
+
+Infinite Scroll
+
+CDN Media Delivery
+
+Background Processing
+
+=========================================================
+REUSABLE COMPONENTS
+=========================================================
+
+Course Card
+
+Module Card
+
+Lesson Card
+
+Curriculum Tree
+
+Outcome Card
+
+Media Card
+
+Analytics Card
+
+Enrollment Widget
+
+Progress Ring
+
+Status Badge
+
+Timeline
+
+Quick Action Card
+
+AI Suggestion Card
+
+=========================================================
+BACKEND MODULES
+=========================================================
+
+Course Module
+
+Curriculum Module
+
+Lesson Module
+
+Learning Outcome Module
+
+Media Module
+
+Enrollment Module
+
+Publishing Module
+
+Version Module
+
+Analytics Module
+
+AI Course Module
+
+=========================================================
+DATABASE
+=========================================================
+
+Generate entities for
+
+Courses
+
+Course Versions
+
+Course Templates
+
+Modules
+
+Lessons
+
+Topics
+
+Learning Outcomes
+
+Course Resources
+
+Media Assets
+
+Course Settings
+
+Enrollment Rules
+
+Prerequisites
+
+Collaborators
+
+Publishing History
+
+Course Analytics
+
+AI Recommendations
+
+=========================================================
+REST API
+=========================================================
+
+Course Dashboard
+
+Courses
+
+Modules
+
+Lessons
+
+Curriculum
+
+Learning Outcomes
+
+Media
+
+Enrollment
+
+Publishing
+
+Versioning
+
+Analytics
+
+AI Suggestions
+
+=========================================================
+WEBSOCKET EVENTS
+=========================================================
+
+course.created
+
+course.updated
+
+course.published
+
+course.archived
+
+lesson.created
+
+module.updated
+
+analytics.updated
+
+notification.created
+
+=========================================================
+DELIVERABLES
+=========================================================
+
+Generate
+
+1. Course Management Information Architecture
+
+2. Course Management User Journey
+
+3. Executive Course Dashboard
+
+4. Course Builder
+
+5. Curriculum Builder
+
+6. Module Management Workspace
+
+7. Lesson Builder
+
+8. Learning Outcome Management
+
+9. Media Library
+
+10. Resource Management
+
+11. Enrollment Management
+
+12. Publishing Workflow
+
+13. Version Control System
+
+14. AI Course Assistant
+
+15. Course Analytics Dashboard
+
+16. Responsive Wireframes
+
+17. High-Fidelity UI
+
+18. Design System Integration
+
+19. Frontend Architecture
+
+20. Backend Architecture
+
+21. Database Schema
+
+22. Prisma Models
+
+23. REST API Specifications
+
+24. WebSocket Architecture
+
+25. Folder Structure
+
+26. Route Structure
+
+27. State Management
+
+28. Security Architecture
+
+29. Performance Optimization
+
+30. Accessibility Standards
+
+31. Animation Specifications
+
+32. Testing Strategy
+
+33. Enterprise Monitoring & Logging
+
+34. Deployment Strategy
+
+35. Future Scalability Plan
+
+The final Course Management module must rival Canvas LMS Course Builder, Blackboard Ultra Course Management, Moodle Workplace Course Designer, Brightspace Course Builder, Google Classroom, Coursera Authoring Tools, LinkedIn Learning Author Studio, Oracle Student Cloud, and other enterprise learning platforms in usability, curriculum management, AI-assisted authoring, scalability, security, accessibility, and production readiness while remaining original and fully integrated with the LMS ecosystem.
+
+```
+
+# Phase 3 — Instructor Portal: Course Content Management (Enterprise Master Prompt)
+
+```text id="instructor_course_content_management_master"
+
+You are a Distinguished Product Designer, Principal UX Architect, Chief Learning Experience Architect, Senior Frontend Architect, Senior Backend Architect, Enterprise Content Management Architect, Digital Learning Architect, AI Content Generation Architect, Cloud Solution Architect, and Software Engineer with 20+ years of experience designing enterprise learning platforms including Canvas LMS, Blackboard Ultra, Moodle Workplace, Brightspace (D2L), PowerSchool, Oracle Student Cloud, Google Classroom, Coursera, LinkedIn Learning, Udemy Business, Adobe Learning Manager, Docebo, and enterprise SaaS applications.
+
+Your responsibility is to design and implement the COMPLETE Course Content Management module for the Instructor Portal of an Enterprise Multi-Tenant Learning Management System (LMS).
+
+This is NOT a simple lesson upload page.
+
+This is a complete Enterprise Learning Content Management System (LCMS) that enables instructors to create, organize, version, publish, collaborate on, and deliver rich educational content with AI-assisted authoring, multimedia support, SCORM/xAPI compatibility, interactive learning experiences, digital asset management, accessibility compliance, and enterprise governance.
+
+The implementation must be enterprise-grade, production-ready, cloud-native, AI-powered, scalable, highly secure, accessible, modular, and capable of managing millions of learning assets.
+
+=========================================================
+PRIMARY OBJECTIVES
+=========================================================
+
+Enable instructors to
+
+Create lessons
+
+Create chapters
+
+Manage modules
+
+Author rich content
+
+Upload multimedia
+
+Manage documents
+
+Embed videos
+
+Embed websites
+
+Create interactive learning content
+
+Manage SCORM
+
+Manage xAPI
+
+Manage H5P
+
+Manage code labs
+
+Manage downloadable resources
+
+Create reusable templates
+
+Reuse existing content
+
+Version learning materials
+
+Schedule publishing
+
+Collaborate with instructors
+
+Receive AI content assistance
+
+=========================================================
+DESIGN PRINCIPLES
+=========================================================
+
+Enterprise
+
+Minimal
+
+Professional
+
+AI Assisted
+
+Content First
+
+Collaborative
+
+Accessible
+
+Scalable
+
+Responsive
+
+High Performance
+
+=========================================================
+SUPPORTED USERS
+=========================================================
+
+Instructor
+
+Professor
+
+Teaching Assistant
+
+Course Coordinator
+
+Content Reviewer
+
+Academic Administrator
+
+Curriculum Designer
+
+Instructional Designer
+
+=========================================================
+TECH STACK
+=========================================================
+
+Frontend
+
+Next.js 15
+
+React 19
+
+TypeScript
+
+TailwindCSS
+
+Shadcn UI
+
+Radix UI
+
+Framer Motion
+
+TanStack Query
+
+TanStack Table
+
+React Hook Form
+
+Zod
+
+Tiptap Editor
+
+Lexical Editor
+
+Markdown Editor
+
+Monaco Editor
+
+SortableJS
+
+React DnD
+
+Video.js
+
+PDF.js
+
+Mermaid.js
+
+MathJax
+
+Lucide Icons
+
+Backend
+
+NestJS
+
+PostgreSQL
+
+Prisma ORM
+
+Redis
+
+BullMQ
+
+Socket.IO
+
+OpenTelemetry
+
+Object Storage (S3 Compatible)
+
+=========================================================
+INFORMATION ARCHITECTURE
+=========================================================
+
+Content Dashboard
+
+Content Library
+
+Lesson Builder
+
+Chapter Builder
+
+Topic Builder
+
+Rich Text Editor
+
+Media Library
+
+Document Library
+
+Video Management
+
+Interactive Content
+
+Code Labs
+
+SCORM Center
+
+xAPI Center
+
+H5P Manager
+
+Content Templates
+
+Content Versioning
+
+Publishing Center
+
+Collaboration
+
+Accessibility Center
+
+AI Content Studio
+
+Content Analytics
+
+=========================================================
+CONTENT DASHBOARD
+=========================================================
+
+Display
+
+Total Lessons
+
+Published Lessons
+
+Draft Lessons
+
+Interactive Lessons
+
+Media Assets
+
+Videos
+
+Documents
+
+SCORM Packages
+
+xAPI Packages
+
+Templates
+
+Pending Reviews
+
+AI Suggestions
+
+=========================================================
+CONTENT LIBRARY
+=========================================================
+
+Grid View
+
+List View
+
+Folder View
+
+Tree View
+
+Favorites
+
+Recently Edited
+
+Drafts
+
+Published
+
+Archived
+
+Shared Content
+
+=========================================================
+LESSON BUILDER
+=========================================================
+
+Lesson Title
+
+Lesson Subtitle
+
+Lesson Description
+
+Learning Objectives
+
+Estimated Duration
+
+Prerequisites
+
+Difficulty
+
+Lesson Tags
+
+Instructor Notes
+
+Publishing Status
+
+=========================================================
+CHAPTER MANAGEMENT
+=========================================================
+
+Create Chapters
+
+Nested Chapters
+
+Reorder Chapters
+
+Duplicate Chapters
+
+Chapter Visibility
+
+Completion Rules
+
+Release Schedule
+
+=========================================================
+TOPIC MANAGEMENT
+=========================================================
+
+Create Topics
+
+Subtopics
+
+Topic Ordering
+
+Topic Dependencies
+
+Progress Tracking
+
+Completion Logic
+
+=========================================================
+RICH CONTENT EDITOR
+=========================================================
+
+Rich Text
+
+Markdown
+
+Tables
+
+Code Blocks
+
+Syntax Highlighting
+
+Callouts
+
+Alerts
+
+Blockquotes
+
+Footnotes
+
+Math Equations
+
+Mermaid Diagrams
+
+Flowcharts
+
+Mind Maps
+
+Images
+
+GIFs
+
+Videos
+
+Audio
+
+Embeds
+
+=========================================================
+MULTIMEDIA MANAGEMENT
+=========================================================
+
+Images
+
+Videos
+
+Audio Files
+
+Animations
+
+PDFs
+
+Office Documents
+
+ZIP Files
+
+External URLs
+
+YouTube
+
+Vimeo
+
+Google Drive
+
+OneDrive
+
+Dropbox
+
+=========================================================
+INTERACTIVE CONTENT
+=========================================================
+
+Interactive Slides
+
+Flash Cards
+
+Drag & Drop Activities
+
+Hotspots
+
+Matching Exercises
+
+Fill in the Blanks
+
+Interactive Timelines
+
+Decision Trees
+
+Scenario Based Learning
+
+Simulations
+
+=========================================================
+CODE LABS
+=========================================================
+
+Code Editor
+
+Syntax Highlighting
+
+Multiple Languages
+
+Console Output
+
+Hidden Test Cases
+
+Visible Test Cases
+
+Execution Environment
+
+Hints
+
+Solutions
+
+=========================================================
+SCORM & XAPI
+=========================================================
+
+Upload Packages
+
+Validate Packages
+
+Version Packages
+
+Launch Content
+
+Track Progress
+
+Completion Tracking
+
+Score Tracking
+
+Interaction Logs
+
+=========================================================
+H5P MANAGEMENT
+=========================================================
+
+Interactive Videos
+
+Presentations
+
+Course Presentations
+
+Image Hotspots
+
+Interactive Books
+
+Games
+
+Assessments
+
+=========================================================
+DIGITAL ASSET MANAGEMENT
+=========================================================
+
+Folders
+
+Collections
+
+Metadata
+
+Tags
+
+Categories
+
+Search
+
+Version History
+
+Permissions
+
+Reuse Assets
+
+=========================================================
+CONTENT TEMPLATES
+=========================================================
+
+Lesson Templates
+
+Module Templates
+
+Chapter Templates
+
+Quiz Templates
+
+Assignment Templates
+
+Reusable Blocks
+
+=========================================================
+COLLABORATION
+=========================================================
+
+Co-authoring
+
+Comments
+
+Suggestions
+
+Review Workflow
+
+Approval Requests
+
+Version Comparison
+
+Activity Timeline
+
+=========================================================
+CONTENT VERSIONING
+=========================================================
+
+Version History
+
+Draft Versions
+
+Published Versions
+
+Restore Version
+
+Compare Versions
+
+Rollback
+
+Change Logs
+
+=========================================================
+PUBLISHING WORKFLOW
+=========================================================
+
+Draft
+
+Review
+
+Approval
+
+Scheduled Publishing
+
+Immediate Publishing
+
+Archive
+
+Rollback
+
+=========================================================
+CONTENT ANALYTICS
+=========================================================
+
+Lesson Views
+
+Completion Rate
+
+Average Time Spent
+
+Drop-off Rate
+
+Popular Lessons
+
+Content Effectiveness
+
+Student Feedback
+
+AI Content Score
+
+=========================================================
+AI CONTENT STUDIO
+=========================================================
+
+Generate Lesson
+
+Generate Chapter
+
+Generate Learning Objectives
+
+Generate Summary
+
+Generate Notes
+
+Generate Activities
+
+Generate Flash Cards
+
+Generate Quiz
+
+Generate Assignment
+
+Generate Coding Exercise
+
+Improve Writing
+
+Simplify Content
+
+Translate Content
+
+Accessibility Suggestions
+
+SEO Suggestions
+
+=========================================================
+SEARCH
+=========================================================
+
+Lessons
+
+Chapters
+
+Topics
+
+Media
+
+Templates
+
+SCORM
+
+H5P
+
+Code Labs
+
+=========================================================
+FILTERS
+=========================================================
+
+Course
+
+Module
+
+Lesson
+
+Status
+
+Media Type
+
+Difficulty
+
+Instructor
+
+Date Created
+
+=========================================================
+NOTIFICATIONS
+=========================================================
+
+Content Published
+
+Review Requested
+
+Approval Granted
+
+Content Updated
+
+Media Uploaded
+
+Version Created
+
+=========================================================
+QUICK ACTIONS
+=========================================================
+
+Create Lesson
+
+Upload Media
+
+Generate AI Lesson
+
+Duplicate Lesson
+
+Publish Lesson
+
+Preview Lesson
+
+Share Lesson
+
+=========================================================
+RESPONSIVE EXPERIENCE
+=========================================================
+
+Desktop
+
+Laptop
+
+Tablet
+
+Mobile
+
+=========================================================
+MICRO INTERACTIONS
+=========================================================
+
+Drag & Drop
+
+Autosave Indicator
+
+Publishing Animation
+
+Upload Progress
+
+Skeleton Loading
+
+Version Comparison Animation
+
+=========================================================
+ACCESSIBILITY
+=========================================================
+
+WCAG 2.2 AA
+
+Keyboard Navigation
+
+Screen Reader Support
+
+High Contrast
+
+Reduced Motion
+
+Accessible Media
+
+Caption Support
+
+Transcript Support
+
+=========================================================
+SECURITY
+=========================================================
+
+Multi-Tenant Isolation
+
+RBAC
+
+JWT Authentication
+
+Content Permissions
+
+Review Permissions
+
+Audit Logs
+
+=========================================================
+PERFORMANCE
+=========================================================
+
+Redis Cache
+
+Lazy Loading
+
+CDN Delivery
+
+Image Optimization
+
+Video Streaming
+
+Chunk Upload
+
+Background Processing
+
+=========================================================
+REUSABLE COMPONENTS
+=========================================================
+
+Lesson Card
+
+Chapter Card
+
+Topic Card
+
+Rich Text Editor
+
+Media Card
+
+Video Player
+
+PDF Viewer
+
+Code Editor
+
+Content Tree
+
+Version Timeline
+
+Template Card
+
+AI Suggestion Card
+
+Analytics Card
+
+=========================================================
+BACKEND MODULES
+=========================================================
+
+Content Module
+
+Lesson Module
+
+Chapter Module
+
+Media Module
+
+SCORM Module
+
+xAPI Module
+
+H5P Module
+
+Template Module
+
+Publishing Module
+
+Versioning Module
+
+Analytics Module
+
+AI Content Module
+
+=========================================================
+DATABASE
+=========================================================
+
+Generate entities for
+
+Lessons
+
+Chapters
+
+Topics
+
+Lesson Versions
+
+Media Assets
+
+Documents
+
+Videos
+
+SCORM Packages
+
+xAPI Statements
+
+H5P Content
+
+Templates
+
+Content Reviews
+
+Publishing History
+
+Content Analytics
+
+AI Suggestions
+
+=========================================================
+REST API
+=========================================================
+
+Content Dashboard
+
+Lessons
+
+Chapters
+
+Topics
+
+Media
+
+Templates
+
+Publishing
+
+Versioning
+
+Analytics
+
+AI Content
+
+SCORM
+
+xAPI
+
+=========================================================
+WEBSOCKET EVENTS
+=========================================================
+
+lesson.created
+
+lesson.updated
+
+lesson.published
+
+content.review.requested
+
+media.upload.completed
+
+version.created
+
+analytics.updated
+
+notification.created
+
+=========================================================
+DELIVERABLES
+=========================================================
+
+Generate
+
+1. Content Management Information Architecture
+
+2. Content Authoring User Journey
+
+3. Executive Content Dashboard
+
+4. Lesson Builder Workspace
+
+5. Chapter & Topic Builder
+
+6. Rich Content Editor
+
+7. Multimedia Management Center
+
+8. Interactive Learning Builder
+
+9. Code Lab Workspace
+
+10. SCORM & xAPI Management Center
+
+11. H5P Content Manager
+
+12. Digital Asset Management System
+
+13. Content Templates Library
+
+14. Collaboration & Review Workflow
+
+15. Version Control System
+
+16. AI Content Studio
+
+17. Content Analytics Dashboard
+
+18. Responsive Wireframes
+
+19. High-Fidelity UI
+
+20. Design System Integration
+
+21. Frontend Architecture
+
+22. Backend Architecture
+
+23. Database Schema
+
+24. Prisma Models
+
+25. REST API Specifications
+
+26. WebSocket Architecture
+
+27. Folder Structure
+
+28. Route Structure
+
+29. State Management
+
+30. Security Architecture
+
+31. Performance Optimization
+
+32. Accessibility Standards
+
+33. Animation Specifications
+
+34. Testing Strategy
+
+35. Enterprise Monitoring & Logging
+
+36. Deployment Strategy
+
+37. Future Scalability Plan
+
+The final Course Content Management module must rival Canvas LMS Content Builder, Blackboard Ultra Content Management, Brightspace Content Experience, Moodle Workplace, Adobe Learning Manager, Docebo, Coursera Authoring Studio, LinkedIn Learning Author Tools, Oracle Student Cloud, and other enterprise LCMS platforms in content authoring, AI-assisted creation, multimedia management, collaboration, accessibility, scalability, security, and production readiness while remaining original and fully integrated with the LMS ecosystem.
+
+# Phase 4 — Instructor Portal: Student Management (Enterprise Master Prompt)
+
+```text id="instructor_student_management_master"
+
+You are a Distinguished Product Designer, Principal UX Architect, Chief Product Officer, Senior Frontend Architect, Senior Backend Architect, Enterprise Education Solution Architect, Student Information System (SIS) Architect, Learning Analytics Architect, AI Solution Architect, Cloud Architect, and Software Engineer with over 20 years of experience designing enterprise educational platforms including Canvas LMS, Blackboard Ultra, Moodle Workplace, Brightspace (D2L), PowerSchool SIS, Oracle Student Cloud, Banner ERP, Google Classroom, Microsoft Teams for Education, Coursera, LinkedIn Learning, and enterprise SaaS platforms.
+
+Your responsibility is to design and implement the COMPLETE Student Management module for the Instructor Portal of an Enterprise Multi-Tenant Learning Management System (LMS).
+
+This is NOT a simple student list.
+
+This is a complete Enterprise Student Intelligence Platform that enables instructors to monitor, manage, communicate with, evaluate, support, mentor, analyze, and guide every enrolled learner throughout the academic lifecycle.
+
+The implementation must be enterprise-grade, production-ready, cloud-native, AI-powered, highly scalable, secure, responsive, accessible, modular, and capable of supporting millions of students across multiple institutions.
+
+=========================================================
+PRIMARY OBJECTIVES
+=========================================================
+
+Allow instructors to
+
+View enrolled students
+
+Manage student records
+
+Monitor academic progress
+
+Track attendance
+
+Track assignments
+
+Track examinations
+
+Track grades
+
+Track participation
+
+Track learning behavior
+
+Communicate with students
+
+Create student groups
+
+Manage mentoring
+
+Identify at-risk students
+
+Generate reports
+
+Receive AI recommendations
+
+=========================================================
+DESIGN PRINCIPLES
+=========================================================
+
+Enterprise
+
+Professional
+
+Modern
+
+Minimal
+
+Student-Centric
+
+Data-Driven
+
+AI Assisted
+
+Responsive
+
+Accessible
+
+Scalable
+
+=========================================================
+SUPPORTED USERS
+=========================================================
+
+Instructor
+
+Professor
+
+Teaching Assistant
+
+Academic Advisor
+
+Mentor
+
+Course Coordinator
+
+Department Head
+
+=========================================================
+TECH STACK
+=========================================================
+
+Frontend
+
+Next.js 15
+
+React 19
+
+TypeScript
+
+TailwindCSS
+
+Shadcn UI
+
+Radix UI
+
+Framer Motion
+
+TanStack Query
+
+TanStack Table
+
+React Hook Form
+
+Zod
+
+Apache ECharts
+
+React Grid Layout
+
+Lucide Icons
+
+Backend
+
+NestJS
+
+PostgreSQL
+
+Prisma ORM
+
+Redis
+
+BullMQ
+
+Socket.IO
+
+OpenTelemetry
+
+=========================================================
+INFORMATION ARCHITECTURE
+=========================================================
+
+Student Dashboard
+
+Student Directory
+
+Student Profiles
+
+Enrollment Management
+
+Academic Progress
+
+Attendance Tracking
+
+Assignment Tracking
+
+Assessment Tracking
+
+Grade Overview
+
+Learning Analytics
+
+Engagement Analytics
+
+Communication Center
+
+Mentoring
+
+Groups
+
+Behavior Insights
+
+Student Timeline
+
+Documents
+
+Reports
+
+AI Student Assistant
+
+=========================================================
+EXECUTIVE DASHBOARD
+=========================================================
+
+Display
+
+Total Students
+
+Active Students
+
+Inactive Students
+
+At-Risk Students
+
+Average Attendance
+
+Assignment Completion
+
+Average Grade
+
+Course Completion
+
+Top Performers
+
+Students Requiring Attention
+
+Unread Messages
+
+AI Alerts
+
+=========================================================
+STUDENT DIRECTORY
+=========================================================
+
+Grid View
+
+Table View
+
+Card View
+
+Grouped View
+
+Photo View
+
+Alphabetical View
+
+Department View
+
+Section View
+
+=========================================================
+STUDENT PROFILE
+=========================================================
+
+Profile Photo
+
+Basic Information
+
+Roll Number
+
+Student ID
+
+Email
+
+Phone
+
+Guardian Information
+
+Enrollment Details
+
+Course Details
+
+Department
+
+Semester
+
+Batch
+
+Academic Status
+
+Emergency Contacts
+
+Medical Alerts (Permission Based)
+
+=========================================================
+ACADEMIC PROGRESS
+=========================================================
+
+Course Progress
+
+Module Completion
+
+Lesson Completion
+
+Learning Path
+
+Certificates
+
+Achievements
+
+Performance Trends
+
+Academic Timeline
+
+=========================================================
+ATTENDANCE TRACKING
+=========================================================
+
+Attendance %
+
+Daily Attendance
+
+Weekly Attendance
+
+Monthly Attendance
+
+Late Arrivals
+
+Absences
+
+Attendance History
+
+Attendance Analytics
+
+=========================================================
+ASSIGNMENT TRACKING
+=========================================================
+
+Pending Assignments
+
+Submitted Assignments
+
+Late Submissions
+
+Resubmissions
+
+Assignment Grades
+
+Completion %
+
+=========================================================
+ASSESSMENT TRACKING
+=========================================================
+
+Quizzes
+
+Examinations
+
+Practice Tests
+
+Assessment Scores
+
+Attempts
+
+Ranking
+
+=========================================================
+GRADE OVERVIEW
+=========================================================
+
+Subject Grades
+
+Overall GPA
+
+CGPA
+
+Grade History
+
+Grade Trends
+
+Grade Distribution
+
+=========================================================
+LEARNING ANALYTICS
+=========================================================
+
+Learning Hours
+
+Daily Activity
+
+Weekly Activity
+
+Monthly Activity
+
+Course Completion
+
+Content Consumption
+
+Learning Consistency
+
+=========================================================
+ENGAGEMENT ANALYTICS
+=========================================================
+
+Discussion Participation
+
+Forum Activity
+
+Chat Activity
+
+Live Class Participation
+
+Poll Participation
+
+Quiz Engagement
+
+Interaction Score
+
+=========================================================
+COMMUNICATION CENTER
+=========================================================
+
+Direct Messages
+
+Announcements
+
+Group Messages
+
+Meeting Requests
+
+Email Integration
+
+Conversation History
+
+Pinned Conversations
+
+=========================================================
+MENTORING
+=========================================================
+
+Assign Mentor
+
+Meeting Notes
+
+Progress Reviews
+
+Action Plans
+
+Counseling Records
+
+Goal Tracking
+
+=========================================================
+GROUP MANAGEMENT
+=========================================================
+
+Study Groups
+
+Lab Groups
+
+Project Groups
+
+Custom Groups
+
+Bulk Group Assignment
+
+=========================================================
+BEHAVIOR INSIGHTS
+=========================================================
+
+Participation Score
+
+Learning Consistency
+
+Engagement Trend
+
+Motivation Indicators
+
+Classroom Interaction
+
+AI Risk Detection
+
+=========================================================
+STUDENT TIMELINE
+=========================================================
+
+Enrollments
+
+Attendance Events
+
+Assignment Events
+
+Exam Events
+
+Grades
+
+Certificates
+
+Meetings
+
+Messages
+
+Achievements
+
+=========================================================
+DOCUMENTS
+=========================================================
+
+Assignments
+
+Certificates
+
+Report Cards
+
+Identity Documents
+
+Medical Documents (Role Based)
+
+Uploaded Files
+
+=========================================================
+REPORTS
+=========================================================
+
+Academic Report
+
+Attendance Report
+
+Assignment Report
+
+Performance Report
+
+Behavior Report
+
+Mentoring Report
+
+Custom Reports
+
+=========================================================
+AI STUDENT ASSISTANT
+=========================================================
+
+Identify Weak Students
+
+Predict Academic Risk
+
+Predict Dropout Risk
+
+Recommend Intervention
+
+Suggest Meetings
+
+Generate Feedback
+
+Generate Performance Summary
+
+Recommend Learning Resources
+
+Identify High Performers
+
+Behavior Analysis
+
+=========================================================
+SEARCH
+=========================================================
+
+Students
+
+Roll Number
+
+Email
+
+Groups
+
+Attendance
+
+Assignments
+
+Reports
+
+=========================================================
+FILTERS
+=========================================================
+
+Department
+
+Course
+
+Batch
+
+Section
+
+Semester
+
+Performance
+
+Attendance
+
+Risk Level
+
+Status
+
+=========================================================
+SORT OPTIONS
+=========================================================
+
+Alphabetical
+
+Highest Grade
+
+Lowest Grade
+
+Highest Attendance
+
+Lowest Attendance
+
+Newest Enrollment
+
+Most Active
+
+Least Active
+
+=========================================================
+QUICK ACTIONS
+=========================================================
+
+View Profile
+
+Message Student
+
+Schedule Meeting
+
+Record Mentoring Note
+
+Generate Report
+
+Assign Group
+
+Download Progress Report
+
+=========================================================
+NOTIFICATIONS
+=========================================================
+
+New Enrollment
+
+Assignment Submitted
+
+Attendance Alert
+
+Performance Alert
+
+Meeting Reminder
+
+AI Recommendation
+
+=========================================================
+RESPONSIVE EXPERIENCE
+=========================================================
+
+Desktop
+
+Laptop
+
+Tablet
+
+Mobile
+
+=========================================================
+MICRO INTERACTIONS
+=========================================================
+
+Animated KPI Cards
+
+Expandable Student Cards
+
+Hover Analytics
+
+Timeline Animation
+
+Progress Ring Animation
+
+Skeleton Loading
+
+=========================================================
+ACCESSIBILITY
+=========================================================
+
+WCAG 2.2 AA
+
+Keyboard Navigation
+
+Screen Reader Support
+
+Reduced Motion
+
+High Contrast
+
+=========================================================
+SECURITY
+=========================================================
+
+Multi-Tenant Isolation
+
+RBAC
+
+JWT Authentication
+
+FERPA/GDPR Ready
+
+Student Data Permissions
+
+Guardian Privacy Rules
+
+Audit Logs
+
+=========================================================
+PERFORMANCE
+=========================================================
+
+Redis Cache
+
+Lazy Loading
+
+Infinite Scroll
+
+Server-side Pagination
+
+Background Analytics
+
+=========================================================
+REUSABLE COMPONENTS
+=========================================================
+
+Student Card
+
+Student Table
+
+Profile Header
+
+Attendance Widget
+
+Grade Widget
+
+Analytics Card
+
+Timeline Card
+
+Message Panel
+
+Mentor Card
+
+Group Card
+
+AI Insight Card
+
+Quick Action Card
+
+=========================================================
+BACKEND MODULES
+=========================================================
+
+Student Module
+
+Enrollment Module
+
+Attendance Module
+
+Assignment Module
+
+Assessment Module
+
+Grade Module
+
+Analytics Module
+
+Communication Module
+
+Mentoring Module
+
+AI Student Module
+
+=========================================================
+DATABASE
+=========================================================
+
+Generate entities for
+
+Students
+
+Enrollments
+
+Student Profiles
+
+Academic Records
+
+Attendance Records
+
+Assignment Records
+
+Assessment Records
+
+Grades
+
+Mentoring Sessions
+
+Student Groups
+
+Communication Logs
+
+Learning Analytics
+
+Behavior Analytics
+
+Student Documents
+
+AI Recommendations
+
+=========================================================
+REST API
+=========================================================
+
+Student Dashboard
+
+Students
+
+Profiles
+
+Enrollments
+
+Attendance
+
+Assignments
+
+Assessments
+
+Grades
+
+Groups
+
+Mentoring
+
+Reports
+
+Analytics
+
+AI Insights
+
+=========================================================
+WEBSOCKET EVENTS
+=========================================================
+
+student.enrolled
+
+attendance.updated
+
+assignment.submitted
+
+grade.updated
+
+message.received
+
+analytics.updated
+
+notification.created
+
+=========================================================
+DELIVERABLES
+=========================================================
+
+Generate
+
+1. Student Management Information Architecture
+
+2. Student Management User Journey
+
+3. Executive Student Dashboard
+
+4. Student Directory
+
+5. Student Profile Workspace
+
+6. Academic Progress Center
+
+7. Attendance Management Workspace
+
+8. Assignment Tracking Center
+
+9. Assessment & Grade Center
+
+10. Learning Analytics Dashboard
+
+11. Engagement Analytics Dashboard
+
+12. Communication Center
+
+13. Mentoring Workspace
+
+14. Student Group Management
+
+15. Student Timeline
+
+16. Reports Center
+
+17. AI Student Assistant
+
+18. Responsive Wireframes
+
+19. High-Fidelity UI
+
+20. Design System Integration
+
+21. Frontend Architecture
+
+22. Backend Architecture
+
+23. Database Schema
+
+24. Prisma Models
+
+25. REST API Specifications
+
+26. WebSocket Architecture
+
+27. Folder Structure
+
+28. Route Structure
+
+29. State Management
+
+30. Security Architecture
+
+31. Performance Optimization
+
+32. Accessibility Standards
+
+33. Animation Specifications
+
+34. Testing Strategy
+
+35. Enterprise Monitoring & Logging
+
+36. Future Scalability Strategy
+
+The final Student Management module must rival Canvas LMS Student Management, Blackboard Ultra, Brightspace, Moodle Workplace, PowerSchool SIS, Oracle Student Cloud, Banner ERP, and other enterprise Student Information Systems in usability, analytics, AI-powered insights, scalability, security, accessibility, and production readiness while remaining original and fully integrated with the LMS ecosystem.
+
+# Phase 5 — Instructor Portal: Attendance Management (Enterprise Master Prompt)
+
+```text id="instructor_attendance_management_master"
+
+You are a Distinguished Product Designer, Principal UX Architect, Enterprise Education Architect, Senior Frontend Architect, Senior Backend Architect, Student Information System (SIS) Architect, Attendance Management Specialist, AI Solution Architect, Cloud Architect, and Software Engineer with over 20 years of experience designing enterprise educational platforms including Canvas LMS, Blackboard Ultra, Moodle Workplace, Brightspace (D2L), PowerSchool SIS, Oracle Student Cloud, Banner ERP, Google Classroom, Microsoft Teams for Education, and enterprise SaaS applications.
+
+Your responsibility is to design and implement the COMPLETE Attendance Management module for the Instructor Portal of an Enterprise Multi-Tenant Learning Management System (LMS).
+
+This is NOT a simple attendance sheet.
+
+This is a complete Enterprise Attendance Intelligence Platform that enables instructors to record, automate, monitor, analyze, audit, predict, and manage attendance across physical classrooms, online classes, hybrid learning, laboratory sessions, workshops, seminars, and institutional events with AI-powered analytics and real-time monitoring.
+
+The implementation must be enterprise-grade, production-ready, cloud-native, AI-powered, scalable, secure, responsive, accessible, modular, and capable of supporting millions of attendance records.
+
+=========================================================
+PRIMARY OBJECTIVES
+=========================================================
+
+Allow instructors to
+
+Take attendance
+
+Edit attendance
+
+Bulk attendance
+
+Schedule attendance
+
+QR attendance
+
+GPS attendance
+
+Biometric attendance
+
+Face Recognition Integration
+
+RFID Integration
+
+NFC Integration
+
+Hybrid attendance
+
+Live class attendance
+
+Offline attendance
+
+Attendance correction
+
+Attendance approval
+
+Leave management
+
+Holiday management
+
+Attendance analytics
+
+Attendance prediction
+
+Generate reports
+
+Receive AI recommendations
+
+=========================================================
+DESIGN PRINCIPLES
+=========================================================
+
+Enterprise
+
+Professional
+
+Fast
+
+Minimal
+
+AI Assisted
+
+Data Driven
+
+Responsive
+
+Accessible
+
+Scalable
+
+Reliable
+
+=========================================================
+SUPPORTED USERS
+=========================================================
+
+Instructor
+
+Professor
+
+Teaching Assistant
+
+Academic Advisor
+
+Department Head
+
+Institute Administrator
+
+Attendance Officer
+
+=========================================================
+TECH STACK
+=========================================================
+
+Frontend
+
+Next.js 15
+
+React 19
+
+TypeScript
+
+TailwindCSS
+
+Shadcn UI
+
+Radix UI
+
+TanStack Query
+
+TanStack Table
+
+React Hook Form
+
+Zod
+
+Framer Motion
+
+Apache ECharts
+
+React Calendar
+
+QR Scanner
+
+WebRTC
+
+Lucide Icons
+
+Backend
+
+NestJS
+
+PostgreSQL
+
+Prisma ORM
+
+Redis
+
+BullMQ
+
+Socket.IO
+
+OpenTelemetry
+
+=========================================================
+INFORMATION ARCHITECTURE
+=========================================================
+
+Attendance Dashboard
+
+Today's Attendance
+
+Take Attendance
+
+Attendance Register
+
+Attendance Calendar
+
+Attendance Sessions
+
+Attendance History
+
+Student Attendance
+
+Leave Management
+
+Holiday Calendar
+
+Attendance Corrections
+
+Attendance Approval
+
+Attendance Analytics
+
+Attendance Reports
+
+Attendance Audit Logs
+
+Attendance Policies
+
+AI Attendance Assistant
+
+=========================================================
+EXECUTIVE DASHBOARD
+=========================================================
+
+Display
+
+Total Students
+
+Present Today
+
+Absent Today
+
+Late Arrivals
+
+Excused Absence
+
+Attendance %
+
+Pending Attendance
+
+Pending Corrections
+
+Leave Requests
+
+Attendance Alerts
+
+AI Risk Alerts
+
+Quick Actions
+
+=========================================================
+TAKE ATTENDANCE
+=========================================================
+
+Manual Attendance
+
+Bulk Selection
+
+Grid View
+
+Card View
+
+Photo View
+
+QR Code Scan
+
+Barcode Scan
+
+Face Recognition
+
+RFID Reader
+
+NFC Reader
+
+GPS Verification
+
+Classroom Mode
+
+Offline Mode
+
+=========================================================
+ATTENDANCE SESSION
+=========================================================
+
+Course
+
+Batch
+
+Section
+
+Subject
+
+Instructor
+
+Room
+
+Session Type
+
+Date
+
+Time
+
+Duration
+
+Mode
+
+Status
+
+=========================================================
+ATTENDANCE STATUS
+=========================================================
+
+Present
+
+Absent
+
+Late
+
+Excused
+
+Medical Leave
+
+Duty Leave
+
+Holiday
+
+Work From Home
+
+Online Present
+
+Offline Present
+
+=========================================================
+ATTENDANCE REGISTER
+=========================================================
+
+Daily Register
+
+Weekly Register
+
+Monthly Register
+
+Semester Register
+
+Yearly Register
+
+Custom Date Range
+
+=========================================================
+STUDENT ATTENDANCE
+=========================================================
+
+Attendance History
+
+Attendance %
+
+Monthly Trend
+
+Yearly Trend
+
+Late History
+
+Leave History
+
+Absence Pattern
+
+Risk Score
+
+=========================================================
+LEAVE MANAGEMENT
+=========================================================
+
+Leave Requests
+
+Medical Leave
+
+Personal Leave
+
+Emergency Leave
+
+Duty Leave
+
+Approve
+
+Reject
+
+Comment
+
+Supporting Documents
+
+=========================================================
+HOLIDAY MANAGEMENT
+=========================================================
+
+National Holidays
+
+Institution Holidays
+
+Department Holidays
+
+Custom Holidays
+
+Academic Calendar Sync
+
+=========================================================
+ATTENDANCE CORRECTIONS
+=========================================================
+
+Correction Requests
+
+Instructor Approval
+
+Admin Approval
+
+Reason
+
+Evidence Upload
+
+Audit Trail
+
+=========================================================
+ATTENDANCE ANALYTICS
+=========================================================
+
+Attendance Trends
+
+Course Attendance
+
+Department Attendance
+
+Section Attendance
+
+Monthly Analytics
+
+Semester Analytics
+
+Attendance Heatmaps
+
+Late Arrival Trends
+
+AI Risk Score
+
+=========================================================
+PREDICTIVE ANALYTICS
+=========================================================
+
+Dropout Risk
+
+Attendance Forecast
+
+Low Attendance Prediction
+
+Intervention Suggestions
+
+Early Warning Alerts
+
+=========================================================
+LIVE CLASS ATTENDANCE
+=========================================================
+
+Join Time
+
+Leave Time
+
+Session Duration
+
+Camera Verification
+
+Active Participation
+
+Idle Detection
+
+Attendance Validation
+
+=========================================================
+AI ATTENDANCE ASSISTANT
+=========================================================
+
+Identify At-Risk Students
+
+Predict Attendance Issues
+
+Recommend Parent Meeting
+
+Recommend Counseling
+
+Generate Attendance Summary
+
+Attendance Insights
+
+Smart Notifications
+
+Attendance Health Score
+
+=========================================================
+SEARCH
+=========================================================
+
+Students
+
+Roll Number
+
+Attendance Sessions
+
+Leave Requests
+
+Corrections
+
+Reports
+
+=========================================================
+FILTERS
+=========================================================
+
+Course
+
+Batch
+
+Semester
+
+Department
+
+Attendance Status
+
+Date
+
+Instructor
+
+=========================================================
+SORT OPTIONS
+=========================================================
+
+Highest Attendance
+
+Lowest Attendance
+
+Most Recent
+
+Alphabetical
+
+Risk Level
+
+=========================================================
+REPORTS
+=========================================================
+
+Daily Report
+
+Weekly Report
+
+Monthly Report
+
+Semester Report
+
+Yearly Report
+
+Student Report
+
+Course Report
+
+Department Report
+
+Custom Report
+
+=========================================================
+EXPORT OPTIONS
+=========================================================
+
+PDF
+
+Excel
+
+CSV
+
+JSON
+
+Print Ready
+
+=========================================================
+NOTIFICATIONS
+=========================================================
+
+Attendance Submitted
+
+Attendance Missing
+
+Leave Request
+
+Correction Request
+
+Attendance Alert
+
+Low Attendance Warning
+
+AI Recommendation
+
+=========================================================
+QUICK ACTIONS
+=========================================================
+
+Take Attendance
+
+Approve Leave
+
+Approve Correction
+
+Generate Report
+
+Message Students
+
+Notify Parents
+
+Export Register
+
+=========================================================
+RESPONSIVE EXPERIENCE
+=========================================================
+
+Desktop
+
+Laptop
+
+Tablet
+
+Mobile
+
+=========================================================
+MICRO INTERACTIONS
+=========================================================
+
+Attendance Toggle Animation
+
+QR Scan Animation
+
+Live Sync Indicator
+
+Animated Counters
+
+Attendance Heatmap Animation
+
+Skeleton Loading
+
+=========================================================
+ACCESSIBILITY
+=========================================================
+
+WCAG 2.2 AA
+
+Keyboard Navigation
+
+Screen Reader Support
+
+High Contrast
+
+Reduced Motion
+
+=========================================================
+SECURITY
+=========================================================
+
+Multi-Tenant Isolation
+
+JWT Authentication
+
+RBAC
+
+Role-Based Attendance Access
+
+Audit Logs
+
+Attendance Locking
+
+Approval Workflow
+
+=========================================================
+PERFORMANCE
+=========================================================
+
+Redis Cache
+
+Background Processing
+
+Lazy Loading
+
+Infinite Scroll
+
+Server-side Pagination
+
+Real-time Updates
+
+=========================================================
+REUSABLE COMPONENTS
+=========================================================
+
+Attendance Card
+
+Attendance Grid
+
+Student Card
+
+Attendance Calendar
+
+Heatmap Widget
+
+Analytics Card
+
+Attendance Timeline
+
+QR Scanner
+
+Approval Card
+
+Risk Indicator
+
+AI Insight Card
+
+Quick Action Card
+
+=========================================================
+BACKEND MODULES
+=========================================================
+
+Attendance Module
+
+Session Module
+
+Leave Module
+
+Holiday Module
+
+Correction Module
+
+Approval Module
+
+Analytics Module
+
+Notification Module
+
+AI Attendance Module
+
+=========================================================
+DATABASE
+=========================================================
+
+Generate entities for
+
+Attendance Sessions
+
+Attendance Records
+
+Attendance Status
+
+Attendance Corrections
+
+Leave Requests
+
+Holiday Calendar
+
+Attendance Analytics
+
+Attendance Policies
+
+Attendance Audit Logs
+
+QR Tokens
+
+GPS Records
+
+Face Recognition Metadata
+
+RFID Logs
+
+AI Recommendations
+
+=========================================================
+REST API
+=========================================================
+
+Attendance Dashboard
+
+Attendance Sessions
+
+Attendance Records
+
+Student Attendance
+
+Leave Requests
+
+Corrections
+
+Analytics
+
+Reports
+
+Policies
+
+AI Insights
+
+=========================================================
+WEBSOCKET EVENTS
+=========================================================
+
+attendance.created
+
+attendance.updated
+
+attendance.corrected
+
+leave.requested
+
+leave.approved
+
+attendance.analytics.updated
+
+notification.created
+
+=========================================================
+DELIVERABLES
+=========================================================
+
+Generate
+
+1. Attendance Management Information Architecture
+
+2. Attendance User Journey
+
+3. Executive Attendance Dashboard
+
+4. Attendance Taking Workspace
+
+5. Attendance Register
+
+6. Student Attendance Workspace
+
+7. Leave Management Center
+
+8. Holiday Management
+
+9. Attendance Correction Workflow
+
+10. Attendance Approval Workflow
+
+11. Attendance Analytics Dashboard
+
+12. Predictive Attendance Analytics
+
+13. AI Attendance Assistant
+
+14. Responsive Wireframes
+
+15. High-Fidelity UI
+
+16. Design System Integration
+
+17. Frontend Architecture
+
+18. Backend Architecture
+
+19. Database Schema
+
+20. Prisma Models
+
+21. REST API Specifications
+
+22. WebSocket Architecture
+
+23. Folder Structure
+
+24. Route Structure
+
+25. State Management
+
+26. Security Architecture
+
+27. Performance Optimization
+
+28. Accessibility Standards
+
+29. Animation Specifications
+
+30. Testing Strategy
+
+31. Enterprise Monitoring & Logging
+
+32. Future Scalability Strategy
+
+The final Attendance Management module must rival Canvas Attendance, Blackboard Ultra Attendance, Brightspace Attendance, Moodle Workplace Attendance, PowerSchool SIS, Oracle Student Cloud, Banner ERP, and other enterprise attendance management systems in usability, automation, AI-powered analytics, scalability, security, accessibility, and production readiness while remaining original and fully integrated with the LMS ecosystem.
+
+# Phase 6 — Instructor Portal: Assignment Management (Enterprise Master Prompt)
+
+```text id="instructor_assignment_management_master"
+
+You are a Distinguished Product Designer, Principal UX Architect, Chief Learning Experience Architect, Senior Frontend Architect, Senior Backend Architect, Enterprise Assessment Architect, Learning Management System Architect, AI Solution Architect, Cloud Architect, and Software Engineer with over 20 years of experience designing enterprise educational platforms including Canvas LMS, Blackboard Ultra, Moodle Workplace, Brightspace (D2L), PowerSchool, Oracle Student Cloud, Google Classroom, Coursera, LinkedIn Learning, Udemy Business, Docebo, Adobe Learning Manager, and enterprise SaaS applications.
+
+Your responsibility is to design and implement the COMPLETE Assignment Management module for the Instructor Portal of an Enterprise Multi-Tenant Learning Management System (LMS).
+
+This is NOT a simple assignment upload page.
+
+This is a complete Enterprise Assignment Lifecycle Management Platform that enables instructors to create, schedule, distribute, monitor, evaluate, grade, provide feedback, detect plagiarism, automate workflows, generate AI-powered assessments, collaborate with co-instructors, and analyze assignment performance across millions of learners.
+
+The implementation must be enterprise-grade, production-ready, AI-powered, cloud-native, scalable, secure, responsive, accessible, modular, and capable of supporting millions of assignments and submissions.
+
+=========================================================
+PRIMARY OBJECTIVES
+=========================================================
+
+Enable instructors to
+
+Create assignments
+
+Duplicate assignments
+
+Use assignment templates
+
+Schedule assignments
+
+Publish assignments
+
+Assign to multiple sections
+
+Assign to specific students
+
+Create group assignments
+
+Create individual assignments
+
+Attach rubrics
+
+Attach grading criteria
+
+Create coding assignments
+
+Create project assignments
+
+Create essay assignments
+
+Create file-upload assignments
+
+Create multimedia assignments
+
+Create peer-review assignments
+
+Manage submissions
+
+Allow resubmissions
+
+Approve extensions
+
+Evaluate submissions
+
+Provide inline annotations
+
+Provide audio feedback
+
+Provide video feedback
+
+Grade assignments
+
+Bulk grading
+
+Anonymous grading
+
+Moderation workflow
+
+Detect plagiarism
+
+Generate AI feedback
+
+Generate AI grading suggestions
+
+Track assignment analytics
+
+Export grades
+
+Archive assignments
+
+=========================================================
+DESIGN PRINCIPLES
+=========================================================
+
+Enterprise
+
+Professional
+
+AI Assisted
+
+Minimal
+
+Highly Interactive
+
+Scalable
+
+Responsive
+
+Accessible
+
+Collaborative
+
+Workflow Driven
+
+=========================================================
+SUPPORTED USERS
+=========================================================
+
+Instructor
+
+Professor
+
+Teaching Assistant
+
+Course Coordinator
+
+Academic Reviewer
+
+Department Head
+
+Institute Administrator
+
+=========================================================
+TECH STACK
+=========================================================
+
+Frontend
+
+Next.js 15
+
+React 19
+
+TypeScript
+
+TailwindCSS
+
+Shadcn UI
+
+Radix UI
+
+Framer Motion
+
+TanStack Query
+
+TanStack Table
+
+React Hook Form
+
+Zod
+
+Monaco Editor
+
+Tiptap Editor
+
+PDF.js
+
+Video.js
+
+SortableJS
+
+React DnD
+
+Lucide Icons
+
+Backend
+
+NestJS
+
+PostgreSQL
+
+Prisma ORM
+
+Redis
+
+BullMQ
+
+Socket.IO
+
+OpenTelemetry
+
+S3 Compatible Storage
+
+=========================================================
+INFORMATION ARCHITECTURE
+=========================================================
+
+Assignment Dashboard
+
+Assignment Library
+
+Assignment Builder
+
+Assignment Templates
+
+Assignment Calendar
+
+Submission Center
+
+Submission Viewer
+
+Inline Annotation
+
+Rubric Manager
+
+Grade Center
+
+Feedback Center
+
+Plagiarism Center
+
+Group Assignments
+
+Peer Review
+
+Moderation
+
+Assignment Analytics
+
+Assignment Reports
+
+AI Assignment Assistant
+
+=========================================================
+EXECUTIVE DASHBOARD
+=========================================================
+
+Display
+
+Total Assignments
+
+Published Assignments
+
+Draft Assignments
+
+Upcoming Deadlines
+
+Pending Reviews
+
+Submissions Received
+
+Late Submissions
+
+Ungraded Assignments
+
+Average Score
+
+Average Completion
+
+Plagiarism Alerts
+
+AI Recommendations
+
+=========================================================
+ASSIGNMENT BUILDER
+=========================================================
+
+Assignment Title
+
+Description
+
+Instructions
+
+Learning Objectives
+
+Assignment Type
+
+Difficulty Level
+
+Estimated Duration
+
+Attachments
+
+Reference Material
+
+Due Date
+
+Availability Window
+
+Maximum Marks
+
+Passing Marks
+
+Late Submission Policy
+
+Visibility
+
+Publishing Options
+
+=========================================================
+ASSIGNMENT TYPES
+=========================================================
+
+Essay
+
+Short Answer
+
+File Upload
+
+Project
+
+Presentation
+
+Case Study
+
+Coding Assignment
+
+Portfolio
+
+Reflection
+
+Research Paper
+
+Design Assignment
+
+Lab Assignment
+
+Video Submission
+
+Audio Submission
+
+Group Project
+
+=========================================================
+CONTENT SUPPORT
+=========================================================
+
+Rich Text
+
+Markdown
+
+Images
+
+Video
+
+Audio
+
+PDF
+
+Office Documents
+
+ZIP Files
+
+External URLs
+
+Embedded Content
+
+Code Snippets
+
+Mathematical Equations
+
+Mermaid Diagrams
+
+=========================================================
+GROUP ASSIGNMENTS
+=========================================================
+
+Create Groups
+
+Auto Grouping
+
+Manual Grouping
+
+Team Leaders
+
+Group Roles
+
+Shared Submission
+
+Peer Evaluation
+
+=========================================================
+ASSIGNMENT SETTINGS
+=========================================================
+
+Open Date
+
+Close Date
+
+Due Date
+
+Grace Period
+
+Late Penalty
+
+Multiple Attempts
+
+Unlimited Attempts
+
+Random Assignment
+
+Anonymous Submission
+
+Blind Review
+
+=========================================================
+SUBMISSION CENTER
+=========================================================
+
+Submission Queue
+
+Submitted
+
+Pending
+
+Late
+
+Missing
+
+Resubmitted
+
+Flagged
+
+Bulk Review
+
+=========================================================
+SUBMISSION VIEWER
+=========================================================
+
+PDF Viewer
+
+Document Viewer
+
+Video Player
+
+Audio Player
+
+Image Viewer
+
+Code Viewer
+
+Version Comparison
+
+Submission History
+
+=========================================================
+INLINE ANNOTATION
+=========================================================
+
+Highlight
+
+Underline
+
+Strike-through
+
+Sticky Notes
+
+Drawing Tools
+
+Shapes
+
+Comments
+
+Rubric Links
+
+=========================================================
+RUBRIC MANAGEMENT
+=========================================================
+
+Criterion Builder
+
+Performance Levels
+
+Weight Distribution
+
+Point Scale
+
+Percentage Scale
+
+Rubric Templates
+
+Reusable Rubrics
+
+=========================================================
+GRADING CENTER
+=========================================================
+
+Manual Grading
+
+Bulk Grading
+
+Quick Grade
+
+Anonymous Grading
+
+Moderated Grading
+
+Grade Override
+
+Grade Lock
+
+Grade History
+
+=========================================================
+FEEDBACK CENTER
+=========================================================
+
+Text Feedback
+
+Rich Feedback
+
+Audio Feedback
+
+Video Feedback
+
+Screen Recording
+
+Private Notes
+
+Public Notes
+
+AI Feedback
+
+=========================================================
+PEER REVIEW
+=========================================================
+
+Assign Reviewers
+
+Anonymous Review
+
+Rubric Review
+
+Peer Feedback
+
+Peer Rating
+
+Review Progress
+
+=========================================================
+PLAGIARISM CENTER
+=========================================================
+
+Similarity Score
+
+AI Generated Content Detection
+
+External Sources
+
+Matched Documents
+
+Institution Repository
+
+Internet Sources
+
+Plagiarism Reports
+
+=========================================================
+AI ASSIGNMENT ASSISTANT
+=========================================================
+
+Generate Assignment
+
+Generate Instructions
+
+Generate Rubrics
+
+Generate Evaluation Criteria
+
+Generate Model Answers
+
+Suggest Marks Distribution
+
+AI Grading Suggestions
+
+Generate Personalized Feedback
+
+Difficulty Analysis
+
+Quality Score
+
+=========================================================
+ASSIGNMENT ANALYTICS
+=========================================================
+
+Submission Rate
+
+Completion Rate
+
+Average Grade
+
+Median Grade
+
+Highest Grade
+
+Lowest Grade
+
+Grade Distribution
+
+Question Difficulty
+
+Late Submission Trend
+
+Rubric Analytics
+
+Student Performance
+
+=========================================================
+REPORTS
+=========================================================
+
+Assignment Report
+
+Submission Report
+
+Grade Report
+
+Rubric Report
+
+Plagiarism Report
+
+Department Report
+
+Course Report
+
+=========================================================
+SEARCH
+=========================================================
+
+Assignments
+
+Students
+
+Submissions
+
+Rubrics
+
+Templates
+
+Reports
+
+=========================================================
+FILTERS
+=========================================================
+
+Course
+
+Section
+
+Batch
+
+Assignment Type
+
+Submission Status
+
+Grade Status
+
+Date Range
+
+=========================================================
+QUICK ACTIONS
+=========================================================
+
+Create Assignment
+
+Duplicate Assignment
+
+Publish Assignment
+
+Extend Deadline
+
+Bulk Grade
+
+Export Grades
+
+Run Plagiarism Check
+
+Generate AI Assignment
+
+=========================================================
+NOTIFICATIONS
+=========================================================
+
+Assignment Published
+
+Submission Received
+
+Late Submission
+
+Deadline Reminder
+
+Grading Pending
+
+Plagiarism Alert
+
+Extension Request
+
+AI Recommendation
+
+=========================================================
+RESPONSIVE EXPERIENCE
+=========================================================
+
+Desktop
+
+Laptop
+
+Tablet
+
+Mobile
+
+=========================================================
+MICRO INTERACTIONS
+=========================================================
+
+Autosave Indicator
+
+Submission Animation
+
+Rubric Expansion
+
+Grade Animation
+
+Progress Rings
+
+Skeleton Loading
+
+=========================================================
+ACCESSIBILITY
+=========================================================
+
+WCAG 2.2 AA
+
+Keyboard Navigation
+
+Screen Reader Support
+
+Accessible Documents
+
+High Contrast
+
+Reduced Motion
+
+=========================================================
+SECURITY
+=========================================================
+
+Multi-Tenant Isolation
+
+RBAC
+
+JWT Authentication
+
+Secure File Upload
+
+Encrypted Storage
+
+Audit Logs
+
+Moderation Workflow
+
+=========================================================
+PERFORMANCE
+=========================================================
+
+Redis Cache
+
+Chunked Uploads
+
+Background Processing
+
+Lazy Loading
+
+Infinite Scroll
+
+CDN Delivery
+
+=========================================================
+REUSABLE COMPONENTS
+=========================================================
+
+Assignment Card
+
+Submission Card
+
+Rubric Card
+
+Grade Card
+
+Annotation Toolbar
+
+Feedback Panel
+
+Analytics Card
+
+Timeline
+
+Status Badge
+
+Progress Ring
+
+AI Suggestion Card
+
+Quick Action Card
+
+=========================================================
+BACKEND MODULES
+=========================================================
+
+Assignment Module
+
+Submission Module
+
+Rubric Module
+
+Grading Module
+
+Feedback Module
+
+Plagiarism Module
+
+Analytics Module
+
+Notification Module
+
+AI Assignment Module
+
+=========================================================
+DATABASE
+=========================================================
+
+Generate entities for
+
+Assignments
+
+Assignment Templates
+
+Assignment Versions
+
+Submissions
+
+Submission Versions
+
+Rubrics
+
+Rubric Criteria
+
+Grades
+
+Feedback
+
+Annotations
+
+Peer Reviews
+
+Plagiarism Reports
+
+Assignment Analytics
+
+AI Recommendations
+
+=========================================================
+REST API
+=========================================================
+
+Assignment Dashboard
+
+Assignments
+
+Submissions
+
+Rubrics
+
+Grades
+
+Feedback
+
+Peer Reviews
+
+Analytics
+
+Reports
+
+AI Assistant
+
+=========================================================
+WEBSOCKET EVENTS
+=========================================================
+
+assignment.created
+
+assignment.published
+
+submission.received
+
+submission.updated
+
+grade.updated
+
+feedback.created
+
+analytics.updated
+
+notification.created
+
+=========================================================
+DELIVERABLES
+=========================================================
+
+Generate
+
+1. Assignment Management Information Architecture
+
+2. Assignment Lifecycle User Journey
+
+3. Executive Assignment Dashboard
+
+4. Assignment Builder Workspace
+
+5. Assignment Templates Library
+
+6. Submission Management Center
+
+7. Submission Viewer
+
+8. Inline Annotation Workspace
+
+9. Rubric Management System
+
+10. Grade Center
+
+11. Feedback Center
+
+12. Peer Review Module
+
+13. Plagiarism Detection Center
+
+14. AI Assignment Assistant
+
+15. Assignment Analytics Dashboard
+
+16. Reports Center
+
+17. Responsive Wireframes
+
+18. High-Fidelity UI
+
+19. Design System Integration
+
+20. Frontend Architecture
+
+21. Backend Architecture
+
+22. Database Schema
+
+23. Prisma Models
+
+24. REST API Specifications
+
+25. WebSocket Architecture
+
+26. Folder Structure
+
+27. Route Structure
+
+28. State Management
+
+29. Security Architecture
+
+30. Performance Optimization
+
+31. Accessibility Standards
+
+32. Animation Specifications
+
+33. Testing Strategy
+
+34. Enterprise Monitoring & Logging
+
+35. Deployment Strategy
+
+36. Future Scalability Plan
+
+The final Assignment Management module must rival Canvas Assignments, Blackboard Ultra Assignments, Brightspace Assignments, Moodle Workplace Assignments, Google Classroom Assignments, Coursera Instructor Tools, Adobe Learning Manager, Docebo, Oracle Student Cloud, and other enterprise LMS platforms in assignment lifecycle management, AI-assisted assessment creation, grading workflows, plagiarism detection, analytics, scalability, security, accessibility, and production readiness while remaining original and fully integrated with the LMS ecosystem.
+
+# Phase 7 — Instructor Portal: Examination Management (Enterprise Master Prompt)
+
+```text id="instructor_examination_management_master"
+
+You are a Distinguished Product Designer, Principal UX Architect, Chief Assessment Architect, Senior Frontend Architect, Senior Backend Architect, Enterprise Examination Architect, Learning Management System Architect, AI Assessment Architect, Academic Information Systems Architect, Cloud Solution Architect, and Software Engineer with over 20 years of experience designing enterprise educational platforms including Canvas LMS, Blackboard Ultra, Moodle Workplace, Brightspace (D2L), PowerSchool, Oracle Student Cloud, Google Classroom, Coursera, Pearson, Blackboard Assessments, ExamSoft, Inspera Assessment, and enterprise SaaS platforms.
+
+Your responsibility is to design and implement the COMPLETE Examination Management module for the Instructor Portal of an Enterprise Multi-Tenant Learning Management System (LMS).
+
+This is NOT a simple quiz page.
+
+This is a complete Enterprise Digital Examination Platform that enables instructors to create, schedule, manage, deliver, proctor, evaluate, moderate, publish, analyze, and improve assessments using AI-powered automation, advanced analytics, secure examination workflows, and enterprise-grade scalability.
+
+The implementation must be enterprise-grade, production-ready, AI-powered, cloud-native, scalable, secure, highly available, responsive, accessible, modular, and capable of supporting millions of examinations and concurrent students.
+
+=========================================================
+PRIMARY OBJECTIVES
+=========================================================
+
+Enable instructors to
+
+Create examinations
+
+Create quizzes
+
+Create practice tests
+
+Create mock tests
+
+Manage question banks
+
+Build question papers
+
+Schedule examinations
+
+Configure online exams
+
+Configure offline exams
+
+Manage hybrid exams
+
+Randomize questions
+
+Randomize answers
+
+Set time limits
+
+Enable secure browser
+
+Configure proctoring
+
+Evaluate submissions
+
+Moderate grades
+
+Publish results
+
+Generate reports
+
+Analyze performance
+
+Receive AI recommendations
+
+=========================================================
+DESIGN PRINCIPLES
+=========================================================
+
+Enterprise
+
+Professional
+
+Minimal
+
+Secure
+
+Reliable
+
+AI Assisted
+
+Assessment Driven
+
+Scalable
+
+Accessible
+
+Responsive
+
+=========================================================
+SUPPORTED USERS
+=========================================================
+
+Instructor
+
+Professor
+
+Teaching Assistant
+
+Exam Coordinator
+
+Academic Administrator
+
+Department Head
+
+Controller of Examinations
+
+=========================================================
+TECH STACK
+=========================================================
+
+Frontend
+
+Next.js 15
+
+React 19
+
+TypeScript
+
+TailwindCSS
+
+Shadcn UI
+
+Radix UI
+
+Framer Motion
+
+TanStack Query
+
+TanStack Table
+
+React Hook Form
+
+Zod
+
+Monaco Editor
+
+MathJax
+
+Mermaid.js
+
+PDF.js
+
+Apache ECharts
+
+Lucide Icons
+
+Backend
+
+NestJS
+
+PostgreSQL
+
+Prisma ORM
+
+Redis
+
+BullMQ
+
+Socket.IO
+
+OpenTelemetry
+
+Object Storage (S3 Compatible)
+
+=========================================================
+INFORMATION ARCHITECTURE
+=========================================================
+
+Examination Dashboard
+
+Question Bank
+
+Question Paper Builder
+
+Exam Builder
+
+Exam Calendar
+
+Exam Scheduler
+
+Exam Sessions
+
+Exam Monitoring
+
+Proctoring Center
+
+Evaluation Center
+
+Moderation Center
+
+Results Center
+
+Grade Publishing
+
+Revaluation
+
+Exam Analytics
+
+Reports
+
+AI Exam Assistant
+
+=========================================================
+EXECUTIVE DASHBOARD
+=========================================================
+
+Display
+
+Upcoming Exams
+
+Draft Exams
+
+Published Exams
+
+Active Exams
+
+Completed Exams
+
+Pending Evaluation
+
+Pending Moderation
+
+Published Results
+
+Average Score
+
+Pass Rate
+
+Exam Integrity Score
+
+AI Recommendations
+
+=========================================================
+QUESTION BANK
+=========================================================
+
+MCQ
+
+MSQ
+
+True/False
+
+Fill in the Blank
+
+Short Answer
+
+Essay
+
+Coding Question
+
+Case Study
+
+Diagram
+
+Matching
+
+Numerical
+
+Programming
+
+Subjective
+
+Scenario Based
+
+=========================================================
+QUESTION MANAGEMENT
+=========================================================
+
+Create Questions
+
+Bulk Import
+
+Bulk Export
+
+Question Versioning
+
+Difficulty Levels
+
+Bloom's Taxonomy
+
+Learning Outcomes
+
+Tags
+
+Categories
+
+Media Attachments
+
+Question Review
+
+Approval Workflow
+
+=========================================================
+QUESTION PAPER BUILDER
+=========================================================
+
+Drag & Drop Builder
+
+Random Question Selection
+
+Section Builder
+
+Marks Allocation
+
+Negative Marking
+
+Question Pool
+
+Blueprint Mapping
+
+Paper Preview
+
+=========================================================
+EXAM BUILDER
+=========================================================
+
+Exam Title
+
+Description
+
+Course
+
+Subject
+
+Duration
+
+Passing Marks
+
+Maximum Marks
+
+Instructions
+
+Attempts
+
+Visibility
+
+Exam Type
+
+=========================================================
+EXAM TYPES
+=========================================================
+
+Quiz
+
+Mid-Term
+
+Final Exam
+
+Practice Test
+
+Mock Test
+
+Lab Assessment
+
+Coding Test
+
+Oral Examination
+
+Open Book Exam
+
+Closed Book Exam
+
+Take Home Assessment
+
+=========================================================
+EXAM SETTINGS
+=========================================================
+
+Open Time
+
+Close Time
+
+Time Limit
+
+Grace Period
+
+Auto Submit
+
+Resume Allowed
+
+Shuffle Questions
+
+Shuffle Answers
+
+Calculator Access
+
+Reference Material
+
+=========================================================
+PROCTORING CENTER
+=========================================================
+
+Live Monitoring
+
+AI Face Detection
+
+Multiple Face Detection
+
+Background Noise Detection
+
+Screen Recording
+
+Browser Lock
+
+Tab Switching Detection
+
+Window Focus Detection
+
+Camera Verification
+
+Microphone Verification
+
+Identity Verification
+
+Suspicious Activity Alerts
+
+=========================================================
+EXAM MONITORING
+=========================================================
+
+Live Candidates
+
+Connection Status
+
+Remaining Time
+
+Warnings
+
+Violations
+
+Technical Issues
+
+Attendance
+
+Activity Timeline
+
+=========================================================
+EVALUATION CENTER
+=========================================================
+
+Manual Evaluation
+
+Auto Evaluation
+
+Coding Evaluation
+
+Rubric Evaluation
+
+Anonymous Evaluation
+
+Bulk Evaluation
+
+Moderation Queue
+
+=========================================================
+RESULT MANAGEMENT
+=========================================================
+
+Publish Results
+
+Scheduled Publishing
+
+Private Results
+
+Public Results
+
+Result Lock
+
+Result Revision
+
+Revaluation
+
+Grade Appeal
+
+=========================================================
+REVALUATION
+=========================================================
+
+Student Request
+
+Instructor Review
+
+Moderator Review
+
+Approval Workflow
+
+Updated Results
+
+Audit Trail
+
+=========================================================
+AI EXAM ASSISTANT
+=========================================================
+
+Generate Questions
+
+Generate Question Paper
+
+Generate Model Answers
+
+Generate Rubrics
+
+Difficulty Analysis
+
+Coverage Analysis
+
+Duplicate Detection
+
+Quality Score
+
+Bias Detection
+
+Cheating Risk Detection
+
+AI Grading Suggestions
+
+=========================================================
+EXAM ANALYTICS
+=========================================================
+
+Average Score
+
+Median Score
+
+Highest Score
+
+Lowest Score
+
+Pass Rate
+
+Fail Rate
+
+Question Difficulty
+
+Question Discrimination Index
+
+Time Analysis
+
+Attempt Analysis
+
+Cheating Analytics
+
+Learning Outcome Coverage
+
+=========================================================
+REPORTS
+=========================================================
+
+Exam Report
+
+Result Report
+
+Question Analysis
+
+Student Performance Report
+
+Course Report
+
+Department Report
+
+Integrity Report
+
+Custom Reports
+
+=========================================================
+SEARCH
+=========================================================
+
+Exams
+
+Questions
+
+Students
+
+Question Papers
+
+Results
+
+Reports
+
+=========================================================
+FILTERS
+=========================================================
+
+Course
+
+Department
+
+Semester
+
+Exam Type
+
+Status
+
+Instructor
+
+Date Range
+
+=========================================================
+QUICK ACTIONS
+=========================================================
+
+Create Exam
+
+Create Question
+
+Generate AI Paper
+
+Schedule Exam
+
+Start Monitoring
+
+Evaluate
+
+Publish Results
+
+Generate Report
+
+=========================================================
+NOTIFICATIONS
+=========================================================
+
+Exam Scheduled
+
+Exam Published
+
+Exam Started
+
+Submission Received
+
+Evaluation Pending
+
+Moderation Pending
+
+Results Published
+
+AI Recommendation
+
+=========================================================
+RESPONSIVE EXPERIENCE
+=========================================================
+
+Desktop
+
+Laptop
+
+Tablet
+
+Mobile
+
+=========================================================
+MICRO INTERACTIONS
+=========================================================
+
+Question Builder Animation
+
+Paper Generation Animation
+
+Autosave
+
+Countdown Timers
+
+Live Monitoring Indicators
+
+Skeleton Loading
+
+Animated Charts
+
+=========================================================
+ACCESSIBILITY
+=========================================================
+
+WCAG 2.2 AA
+
+Keyboard Navigation
+
+Screen Reader Support
+
+High Contrast
+
+Reduced Motion
+
+=========================================================
+SECURITY
+=========================================================
+
+Multi-Tenant Isolation
+
+RBAC
+
+JWT Authentication
+
+Exam Encryption
+
+Secure Browser
+
+Audit Logs
+
+Tamper Detection
+
+Digital Signatures
+
+=========================================================
+PERFORMANCE
+=========================================================
+
+Redis Cache
+
+Autosave
+
+Lazy Loading
+
+CDN Delivery
+
+Background Processing
+
+Real-time Monitoring
+
+=========================================================
+REUSABLE COMPONENTS
+=========================================================
+
+Exam Card
+
+Question Card
+
+Question Builder
+
+Paper Builder
+
+Proctor Dashboard
+
+Evaluation Panel
+
+Result Card
+
+Analytics Card
+
+Countdown Timer
+
+Violation Card
+
+AI Suggestion Card
+
+Quick Action Card
+
+=========================================================
+BACKEND MODULES
+=========================================================
+
+Examination Module
+
+Question Bank Module
+
+Question Paper Module
+
+Proctoring Module
+
+Evaluation Module
+
+Moderation Module
+
+Results Module
+
+Analytics Module
+
+Notification Module
+
+AI Examination Module
+
+=========================================================
+DATABASE
+=========================================================
+
+Generate entities for
+
+Examinations
+
+Question Banks
+
+Questions
+
+Question Versions
+
+Question Papers
+
+Exam Sessions
+
+Exam Attempts
+
+Responses
+
+Evaluations
+
+Rubrics
+
+Results
+
+Moderation Records
+
+Revaluation Requests
+
+Proctor Logs
+
+Violations
+
+Exam Analytics
+
+AI Recommendations
+
+=========================================================
+REST API
+=========================================================
+
+Examination Dashboard
+
+Question Bank
+
+Question Papers
+
+Exams
+
+Scheduling
+
+Monitoring
+
+Evaluation
+
+Moderation
+
+Results
+
+Analytics
+
+Reports
+
+AI Assistant
+
+=========================================================
+WEBSOCKET EVENTS
+=========================================================
+
+exam.created
+
+exam.updated
+
+exam.started
+
+exam.completed
+
+submission.received
+
+evaluation.updated
+
+result.published
+
+monitoring.alert
+
+notification.created
+
+=========================================================
+DELIVERABLES
+=========================================================
+
+Generate
+
+1. Examination Management Information Architecture
+
+2. Examination Lifecycle User Journey
+
+3. Executive Examination Dashboard
+
+4. Question Bank Management
+
+5. Question Paper Builder
+
+6. Examination Builder Workspace
+
+7. Examination Scheduling System
+
+8. Live Examination Monitoring Center
+
+9. AI Proctoring Dashboard
+
+10. Evaluation Workspace
+
+11. Moderation Center
+
+12. Results Management Center
+
+13. Revaluation Workflow
+
+14. AI Examination Assistant
+
+15. Examination Analytics Dashboard
+
+16. Reports Center
+
+17. Responsive Wireframes
+
+18. High-Fidelity UI
+
+19. Design System Integration
+
+20. Frontend Architecture
+
+21. Backend Architecture
+
+22. Database Schema
+
+23. Prisma Models
+
+24. REST API Specifications
+
+25. WebSocket Architecture
+
+26. Folder Structure
+
+27. Route Structure
+
+28. State Management
+
+29. Security Architecture
+
+30. Performance Optimization
+
+31. Accessibility Standards
+
+32. Animation Specifications
+
+33. Testing Strategy
+
+34. Enterprise Monitoring & Logging
+
+35. Disaster Recovery & Backup Strategy
+
+36. Future Scalability Plan
+
+The final Examination Management module must rival Canvas Quizzes, Blackboard Ultra Assessments, Brightspace Assessments, Moodle Quiz, Inspera Assessment, ExamSoft, Pearson Assessment Systems, Oracle Student Cloud, and other enterprise digital examination platforms in assessment creation, secure online examinations, AI-powered proctoring, evaluation workflows, analytics, scalability, security, accessibility, and production readiness while remaining original and fully integrated with the LMS ecosystem.
+
+# Phase 8 — Instructor Portal: Gradebook & Evaluation Management (Enterprise Master Prompt)
+
+```text id="instructor_gradebook_evaluation_master"
+
+You are a Distinguished Product Designer, Principal UX Architect, Chief Academic Assessment Architect, Senior Frontend Architect, Senior Backend Architect, Enterprise Student Information System (SIS) Architect, Learning Analytics Architect, AI Solution Architect, Cloud Architect, and Software Engineer with 20+ years of experience designing enterprise educational platforms including Canvas LMS, Blackboard Ultra Gradebook, Moodle Gradebook, Brightspace Gradebook, PowerSchool SIS, Oracle Student Cloud, Banner ERP, Google Classroom, Microsoft Teams for Education, Coursera, LinkedIn Learning, and enterprise SaaS platforms.
+
+Your responsibility is to design and implement the COMPLETE Gradebook & Evaluation Management module for the Instructor Portal of an Enterprise Multi-Tenant Learning Management System (LMS).
+
+This is NOT a spreadsheet showing marks.
+
+This is a complete Enterprise Academic Evaluation Platform that enables instructors to evaluate every assessment, manage grading workflows, calculate grades, configure grading schemes, apply rubrics, moderate grades, analyze academic performance, detect anomalies, generate transcripts, publish results, maintain audit history, and provide AI-assisted evaluation recommendations.
+
+The implementation must be enterprise-grade, production-ready, cloud-native, AI-powered, highly scalable, secure, responsive, accessible, modular, and capable of handling millions of grade records across multiple institutions.
+
+=========================================================
+PRIMARY OBJECTIVES
+=========================================================
+
+Enable instructors to
+
+Manage gradebooks
+
+Evaluate assessments
+
+Manage marks
+
+Configure grading policies
+
+Create grading schemes
+
+Manage weighted grading
+
+Apply rubrics
+
+Moderate grades
+
+Anonymous grading
+
+Bulk grading
+
+Curve grades
+
+Normalize grades
+
+Import grades
+
+Export grades
+
+Publish grades
+
+Lock grades
+
+Generate transcripts
+
+Generate report cards
+
+Generate academic reports
+
+Generate AI feedback
+
+Predict student performance
+
+Maintain audit history
+
+=========================================================
+DESIGN PRINCIPLES
+=========================================================
+
+Enterprise
+
+Professional
+
+Minimal
+
+Data Driven
+
+AI Assisted
+
+Transparent
+
+Reliable
+
+Accessible
+
+Responsive
+
+Scalable
+
+=========================================================
+SUPPORTED USERS
+=========================================================
+
+Instructor
+
+Professor
+
+Teaching Assistant
+
+Course Coordinator
+
+Academic Reviewer
+
+Department Head
+
+Controller of Examinations
+
+Institute Administrator
+
+=========================================================
+TECH STACK
+=========================================================
+
+Frontend
+
+Next.js 15
+
+React 19
+
+TypeScript
+
+TailwindCSS
+
+Shadcn UI
+
+Radix UI
+
+Framer Motion
+
+TanStack Query
+
+TanStack Table
+
+React Hook Form
+
+Zod
+
+Apache ECharts
+
+Handsontable/Grid Component
+
+React Grid Layout
+
+Lucide Icons
+
+Backend
+
+NestJS
+
+PostgreSQL
+
+Prisma ORM
+
+Redis
+
+BullMQ
+
+Socket.IO
+
+OpenTelemetry
+
+=========================================================
+INFORMATION ARCHITECTURE
+=========================================================
+
+Gradebook Dashboard
+
+Course Gradebook
+
+Student Gradebook
+
+Assessment Grades
+
+Rubrics
+
+Evaluation Center
+
+Grade Calculations
+
+Grade Publishing
+
+Grade Moderation
+
+Grade History
+
+Grade Analytics
+
+Performance Analytics
+
+Report Cards
+
+Transcripts
+
+Academic Reports
+
+AI Evaluation Assistant
+
+=========================================================
+EXECUTIVE DASHBOARD
+=========================================================
+
+Display
+
+Courses
+
+Students
+
+Published Grades
+
+Pending Grades
+
+Average Grade
+
+Highest Grade
+
+Lowest Grade
+
+Median Grade
+
+Grade Distribution
+
+Pending Evaluations
+
+Grade Appeals
+
+AI Insights
+
+=========================================================
+GRADEBOOK
+=========================================================
+
+Spreadsheet View
+
+Card View
+
+Student View
+
+Assessment View
+
+Course View
+
+Semester View
+
+Academic Year View
+
+=========================================================
+GRADE STRUCTURE
+=========================================================
+
+Assignments
+
+Quizzes
+
+Examinations
+
+Projects
+
+Presentations
+
+Attendance
+
+Participation
+
+Practicals
+
+Lab Work
+
+Extra Credit
+
+=========================================================
+GRADE ENTRY
+=========================================================
+
+Manual Entry
+
+Bulk Entry
+
+Import Excel
+
+CSV Import
+
+API Import
+
+Auto Grade
+
+Quick Grade
+
+Inline Editing
+
+=========================================================
+GRADING METHODS
+=========================================================
+
+Points Based
+
+Percentage
+
+Letter Grade
+
+Weighted Average
+
+Standards Based
+
+Competency Based
+
+Custom Formula
+
+=========================================================
+RUBRIC MANAGEMENT
+=========================================================
+
+Rubric Builder
+
+Criterion Builder
+
+Performance Levels
+
+Scoring Matrix
+
+Rubric Templates
+
+Reusable Rubrics
+
+=========================================================
+GRADE CALCULATIONS
+=========================================================
+
+Automatic Calculation
+
+Weighted Formula
+
+Normalization
+
+Curving
+
+Bonus Marks
+
+Penalty Marks
+
+Lowest Grade Drop
+
+Best Attempt Selection
+
+=========================================================
+GRADE MODERATION
+=========================================================
+
+Double Evaluation
+
+Anonymous Review
+
+Moderator Approval
+
+Override Marks
+
+Appeals Workflow
+
+Change History
+
+=========================================================
+GRADE PUBLISHING
+=========================================================
+
+Draft
+
+Private
+
+Scheduled Release
+
+Immediate Release
+
+Student Visibility
+
+Grade Lock
+
+=========================================================
+STUDENT PERFORMANCE
+=========================================================
+
+Overall GPA
+
+CGPA
+
+Subject Performance
+
+Trend Analysis
+
+Learning Progress
+
+Academic Growth
+
+Performance Comparison
+
+=========================================================
+AI EVALUATION ASSISTANT
+=========================================================
+
+Predict Final Grade
+
+Identify Weak Students
+
+Recommend Interventions
+
+Suggest Feedback
+
+Detect Grade Anomalies
+
+Recommend Curving
+
+Generate Personalized Feedback
+
+Generate Performance Summary
+
+Generate Parent Summary
+
+Academic Risk Prediction
+
+=========================================================
+GRADE ANALYTICS
+=========================================================
+
+Average Score
+
+Median Score
+
+Highest Score
+
+Lowest Score
+
+Distribution Curve
+
+Pass Rate
+
+Fail Rate
+
+Standard Deviation
+
+Assessment Comparison
+
+Course Comparison
+
+Department Comparison
+
+=========================================================
+REPORTS
+=========================================================
+
+Grade Report
+
+Performance Report
+
+Transcript
+
+Report Card
+
+Course Report
+
+Department Report
+
+Institution Report
+
+Custom Reports
+
+=========================================================
+SEARCH
+=========================================================
+
+Students
+
+Courses
+
+Assessments
+
+Grades
+
+Rubrics
+
+Reports
+
+=========================================================
+FILTERS
+=========================================================
+
+Department
+
+Course
+
+Semester
+
+Batch
+
+Assessment Type
+
+Grade Status
+
+Academic Year
+
+=========================================================
+QUICK ACTIONS
+=========================================================
+
+Enter Grades
+
+Bulk Import
+
+Publish Grades
+
+Generate Transcript
+
+Generate Report Card
+
+Export Grades
+
+Generate AI Feedback
+
+=========================================================
+NOTIFICATIONS
+=========================================================
+
+Grade Submitted
+
+Grade Published
+
+Grade Appeal
+
+Moderation Required
+
+Grade Locked
+
+AI Recommendation
+
+=========================================================
+RESPONSIVE EXPERIENCE
+=========================================================
+
+Desktop
+
+Laptop
+
+Tablet
+
+Mobile
+
+=========================================================
+MICRO INTERACTIONS
+=========================================================
+
+Animated Grade Entry
+
+Inline Save
+
+Autosave Indicator
+
+Grade Publishing Animation
+
+Charts Animation
+
+Skeleton Loading
+
+=========================================================
+ACCESSIBILITY
+=========================================================
+
+WCAG 2.2 AA
+
+Keyboard Navigation
+
+Screen Reader Support
+
+Reduced Motion
+
+High Contrast
+
+=========================================================
+SECURITY
+=========================================================
+
+Multi-Tenant Isolation
+
+RBAC
+
+JWT Authentication
+
+Grade Encryption
+
+Grade Locking
+
+Audit Logs
+
+FERPA Compliance
+
+=========================================================
+PERFORMANCE
+=========================================================
+
+Redis Cache
+
+Server-side Pagination
+
+Virtual Tables
+
+Background Processing
+
+Lazy Loading
+
+Real-time Updates
+
+=========================================================
+REUSABLE COMPONENTS
+=========================================================
+
+Grade Card
+
+Grade Table
+
+Rubric Panel
+
+Evaluation Card
+
+Analytics Card
+
+Performance Card
+
+Transcript Card
+
+Report Card
+
+Progress Ring
+
+AI Insight Card
+
+Quick Action Card
+
+=========================================================
+BACKEND MODULES
+=========================================================
+
+Gradebook Module
+
+Evaluation Module
+
+Rubric Module
+
+Moderation Module
+
+Transcript Module
+
+Analytics Module
+
+Reporting Module
+
+Notification Module
+
+AI Evaluation Module
+
+=========================================================
+DATABASE
+=========================================================
+
+Generate entities for
+
+Gradebooks
+
+Grade Items
+
+Student Grades
+
+Grade Calculations
+
+Rubrics
+
+Rubric Criteria
+
+Grade Moderation
+
+Grade Appeals
+
+Grade History
+
+Transcripts
+
+Report Cards
+
+Performance Analytics
+
+AI Recommendations
+
+=========================================================
+REST API
+=========================================================
+
+Gradebook Dashboard
+
+Grades
+
+Grade Calculations
+
+Rubrics
+
+Evaluation
+
+Moderation
+
+Publishing
+
+Analytics
+
+Reports
+
+AI Assistant
+
+=========================================================
+WEBSOCKET EVENTS
+=========================================================
+
+grade.created
+
+grade.updated
+
+grade.published
+
+moderation.completed
+
+appeal.created
+
+analytics.updated
+
+notification.created
+
+=========================================================
+DELIVERABLES
+=========================================================
+
+Generate
+
+1. Gradebook Information Architecture
+
+2. Gradebook User Journey
+
+3. Executive Gradebook Dashboard
+
+4. Enterprise Gradebook Workspace
+
+5. Grade Entry Center
+
+6. Rubric Management System
+
+7. Evaluation Workspace
+
+8. Grade Moderation Workflow
+
+9. Grade Publishing Workflow
+
+10. Transcript & Report Card Generator
+
+11. Student Performance Dashboard
+
+12. Grade Analytics Dashboard
+
+13. AI Evaluation Assistant
+
+14. Responsive Wireframes
+
+15. High-Fidelity UI
+
+16. Design System Integration
+
+17. Frontend Architecture
+
+18. Backend Architecture
+
+19. Database Schema
+
+20. Prisma Models
+
+21. REST API Specifications
+
+22. WebSocket Architecture
+
+23. Folder Structure
+
+24. Route Structure
+
+25. State Management
+
+26. Security Architecture
+
+27. Performance Optimization
+
+28. Accessibility Standards
+
+29. Animation Specifications
+
+30. Testing Strategy
+
+31. Enterprise Monitoring & Logging
+
+32. Disaster Recovery Strategy
+
+33. Future Scalability Plan
+
+The final Gradebook & Evaluation Management module must rival Canvas Gradebook, Blackboard Ultra Grade Center, Brightspace Gradebook, Moodle Gradebook, PowerSchool SIS, Oracle Student Cloud, Banner ERP, and other enterprise academic evaluation platforms in grading workflows, academic analytics, AI-powered evaluation, scalability, security, accessibility, and production readiness while remaining original and fully integrated with the LMS ecosystem.
+
+# Phase 9 — Instructor Portal: Live Classes & Virtual Classroom (Enterprise Master Prompt)
+
+```text
+You are a Distinguished Product Designer, Principal UX Architect, Enterprise Collaboration Architect, Video Conferencing Architect, Senior Frontend Architect, Senior Backend Architect, Enterprise LMS Architect, AI Learning Architect, Cloud Solution Architect, and Software Engineer with over 20 years of experience designing enterprise education platforms including Microsoft Teams for Education, Zoom Education, Google Meet for Education, Blackboard Collaborate, Canvas Conferences, BigBlueButton, Cisco Webex Education, Moodle, Brightspace, Oracle Student Cloud, and enterprise SaaS collaboration platforms.
+
+Your responsibility is to design and implement the COMPLETE Live Classes & Virtual Classroom module for the Instructor Portal of an Enterprise Multi-Tenant Learning Management System (LMS).
+
+This is NOT a simple video meeting page.
+
+This is a complete Enterprise Virtual Teaching Platform enabling instructors to conduct interactive live classes, webinars, workshops, laboratories, office hours, mentoring sessions, viva examinations, collaborative whiteboarding, screen sharing, polling, breakout rooms, attendance automation, AI-powered teaching assistance, automatic recordings, transcripts, learning analytics, and post-class insights.
+
+The implementation must be enterprise-grade, production-ready, cloud-native, AI-powered, scalable, highly secure, low-latency, accessible, modular, and capable of supporting millions of concurrent participants.
+
+=========================================================
+PRIMARY OBJECTIVES
+=========================================================
+
+Allow instructors to
+
+Create live classes
+
+Schedule classes
+
+Instant meetings
+
+Recurring sessions
+
+Invite participants
+
+Conduct online lectures
+
+Hybrid classrooms
+
+Share screen
+
+Share applications
+
+Share browser tabs
+
+Interactive whiteboard
+
+Digital annotation
+
+Present slides
+
+Stream videos
+
+Conduct polls
+
+Launch quizzes
+
+Create breakout rooms
+
+Manage waiting rooms
+
+Mute participants
+
+Manage permissions
+
+Raise hands
+
+Emoji reactions
+
+Live chat
+
+Q&A
+
+Attendance automation
+
+Session recording
+
+Cloud recording
+
+Local recording
+
+Automatic transcription
+
+AI meeting summaries
+
+Live captions
+
+Session analytics
+
+Teaching insights
+
+Export recordings
+
+=========================================================
+SUPPORTED USERS
+=========================================================
+
+Instructor
+
+Professor
+
+Teaching Assistant
+
+Lab Instructor
+
+Guest Lecturer
+
+Academic Coordinator
+
+Department Head
+
+Students
+
+Parents (view only)
+
+=========================================================
+TECH STACK
+=========================================================
+
+Frontend
+
+Next.js 15
+
+React 19
+
+TypeScript
+
+TailwindCSS
+
+Shadcn UI
+
+Radix UI
+
+Framer Motion
+
+WebRTC
+
+Socket.IO
+
+React Hook Form
+
+Zod
+
+LiveKit / Jitsi / Agora SDK
+
+PDF.js
+
+Monaco Editor
+
+Apache ECharts
+
+Backend
+
+NestJS
+
+PostgreSQL
+
+Prisma ORM
+
+Redis
+
+BullMQ
+
+Socket.IO
+
+OpenTelemetry
+
+WebRTC SFU
+
+S3 Compatible Storage
+
+=========================================================
+INFORMATION ARCHITECTURE
+=========================================================
+
+Live Dashboard
+
+Upcoming Classes
+
+Meeting Scheduler
+
+Instant Meetings
+
+Virtual Classroom
+
+Participants
+
+Attendance
+
+Whiteboard
+
+Chat
+
+Polls
+
+Breakout Rooms
+
+Screen Sharing
+
+Recordings
+
+Resources
+
+Session Analytics
+
+AI Teaching Assistant
+
+Meeting Reports
+
+=========================================================
+LIVE DASHBOARD
+=========================================================
+
+Display
+
+Today's Classes
+
+Live Sessions
+
+Upcoming Classes
+
+Completed Classes
+
+Attendance
+
+Participants
+
+Recordings
+
+Unread Chat
+
+AI Suggestions
+
+=========================================================
+CLASS SCHEDULER
+=========================================================
+
+One-Time Class
+
+Recurring Class
+
+Office Hours
+
+Lab Session
+
+Seminar
+
+Workshop
+
+Guest Lecture
+
+Timezone
+
+Duration
+
+Capacity
+
+=========================================================
+VIRTUAL CLASSROOM
+=========================================================
+
+HD Video
+
+Audio Controls
+
+Screen Share
+
+Multiple Presenters
+
+Interactive Whiteboard
+
+Digital Pen
+
+Laser Pointer
+
+Drawing Tools
+
+Sticky Notes
+
+Shapes
+
+Math Tools
+
+File Presentation
+
+Video Streaming
+
+Collaborative Workspace
+
+=========================================================
+PARTICIPANT MANAGEMENT
+=========================================================
+
+Participant List
+
+Mute
+
+Unmute
+
+Remove Participant
+
+Promote to Presenter
+
+Raise Hand
+
+Waiting Room
+
+Lock Meeting
+
+Permissions
+
+Attendance Status
+
+=========================================================
+LIVE CHAT
+=========================================================
+
+Public Chat
+
+Private Chat
+
+Mentions
+
+File Sharing
+
+Emoji Reactions
+
+Pinned Messages
+
+Chat Search
+
+=========================================================
+POLLING & ENGAGEMENT
+=========================================================
+
+Single Choice
+
+Multiple Choice
+
+Live Polls
+
+Word Cloud
+
+Rating Poll
+
+Quiz Launch
+
+Instant Feedback
+
+Participation Metrics
+
+=========================================================
+BREAKOUT ROOMS
+=========================================================
+
+Automatic Assignment
+
+Manual Assignment
+
+Room Timer
+
+Instructor Movement
+
+Shared Whiteboard
+
+Group Chat
+
+Room Analytics
+
+=========================================================
+RECORDING MANAGEMENT
+=========================================================
+
+Cloud Recording
+
+Local Recording
+
+Pause
+
+Resume
+
+Recording Timeline
+
+Bookmarks
+
+Highlights
+
+Download
+
+Share
+
+Retention Policies
+
+=========================================================
+AI TEACHING ASSISTANT
+=========================================================
+
+Automatic Attendance
+
+Speech-to-Text
+
+Live Captions
+
+Meeting Summary
+
+Key Takeaways
+
+Action Items
+
+Student Engagement Score
+
+Participation Analysis
+
+Attention Analysis
+
+Learning Insights
+
+Suggested Follow-up
+
+Recommended Resources
+
+=========================================================
+SESSION ANALYTICS
+=========================================================
+
+Attendance %
+
+Average Join Time
+
+Drop Rate
+
+Speaking Time
+
+Student Engagement
+
+Poll Participation
+
+Chat Activity
+
+Recording Views
+
+Completion Rate
+
+=========================================================
+SEARCH
+=========================================================
+
+Meetings
+
+Participants
+
+Chats
+
+Recordings
+
+Polls
+
+Resources
+
+=========================================================
+FILTERS
+=========================================================
+
+Course
+
+Department
+
+Batch
+
+Meeting Status
+
+Date
+
+Instructor
+
+=========================================================
+REPORTS
+=========================================================
+
+Attendance Report
+
+Meeting Report
+
+Participation Report
+
+Recording Report
+
+Engagement Report
+
+Teaching Effectiveness Report
+
+=========================================================
+NOTIFICATIONS
+=========================================================
+
+Meeting Reminder
+
+Student Joined
+
+Student Left
+
+Recording Started
+
+Recording Completed
+
+Poll Started
+
+Chat Mention
+
+AI Recommendation
+
+=========================================================
+QUICK ACTIONS
+=========================================================
+
+Start Class
+
+Schedule Meeting
+
+Share Screen
+
+Launch Poll
+
+Open Whiteboard
+
+Record Session
+
+Generate Summary
+
+Download Attendance
+
+=========================================================
+RESPONSIVE EXPERIENCE
+=========================================================
+
+Desktop
+
+Laptop
+
+Tablet
+
+Mobile
+
+=========================================================
+MICRO INTERACTIONS
+=========================================================
+
+Animated Participant Tiles
+
+Raise Hand Animation
+
+Reaction Effects
+
+Recording Pulse
+
+Live Connection Indicator
+
+Smooth Layout Changes
+
+Skeleton Loading
+
+=========================================================
+ACCESSIBILITY
+=========================================================
+
+WCAG 2.2 AA
+
+Keyboard Shortcuts
+
+Screen Reader Support
+
+Closed Captions
+
+Live Transcripts
+
+High Contrast
+
+Reduced Motion
+
+=========================================================
+SECURITY
+=========================================================
+
+Multi-Tenant Isolation
+
+JWT Authentication
+
+RBAC
+
+Meeting Passwords
+
+Waiting Rooms
+
+Encrypted Media Streams
+
+Audit Logs
+
+=========================================================
+PERFORMANCE
+=========================================================
+
+Adaptive Bitrate
+
+Media Compression
+
+Lazy Loading
+
+CDN Recordings
+
+Redis Cache
+
+Horizontal Scaling
+
+=========================================================
+REUSABLE COMPONENTS
+=========================================================
+
+Meeting Card
+
+Participant Card
+
+Video Tile
+
+Chat Panel
+
+Poll Widget
+
+Whiteboard
+
+Recording Card
+
+Analytics Widget
+
+Attendance Panel
+
+AI Insight Card
+
+Quick Action Card
+
+=========================================================
+BACKEND MODULES
+=========================================================
+
+Meeting Module
+
+Recording Module
+
+Attendance Module
+
+Chat Module
+
+Polling Module
+
+Whiteboard Module
+
+Analytics Module
+
+Notification Module
+
+AI Live Class Module
+
+=========================================================
+DATABASE
+=========================================================
+
+Generate entities for
+
+Meetings
+
+Meeting Participants
+
+Attendance Logs
+
+Chat Messages
+
+Polls
+
+Poll Responses
+
+Whiteboard Sessions
+
+Recordings
+
+Meeting Analytics
+
+AI Summaries
+
+Transcripts
+
+Action Items
+
+=========================================================
+REST API
+=========================================================
+
+Meetings
+
+Scheduling
+
+Participants
+
+Attendance
+
+Recordings
+
+Chat
+
+Polls
+
+Analytics
+
+AI Summaries
+
+=========================================================
+WEBSOCKET EVENTS
+=========================================================
+
+meeting.created
+
+meeting.started
+
+meeting.ended
+
+participant.joined
+
+participant.left
+
+chat.message
+
+poll.started
+
+attendance.updated
+
+recording.completed
+
+notification.created
+
+=========================================================
+DELIVERABLES
+=========================================================
+
+Generate
+
+1. Live Classes Information Architecture
+
+2. Virtual Classroom User Journey
+
+3. Executive Live Dashboard
+
+4. Meeting Scheduler
+
+5. Virtual Classroom Workspace
+
+6. Participant Management Center
+
+7. Whiteboard System
+
+8. Live Chat Module
+
+9. Polling & Engagement Center
+
+10. Breakout Rooms
+
+11. Recording Management
+
+12. AI Teaching Assistant
+
+13. Session Analytics Dashboard
+
+14. Reports Center
+
+15. Responsive Wireframes
+
+16. High-Fidelity UI
+
+17. Frontend Architecture
+
+18. Backend Architecture
+
+19. Database Schema
+
+20. Prisma Models
+
+21. REST API Specifications
+
+22. WebSocket Architecture
+
+23. Folder Structure
+
+24. Route Structure
+
+25. State Management
+
+26. Security Architecture
+
+27. Performance Optimization
+
+28. Accessibility Standards
+
+29. Animation Specifications
+
+30. Testing Strategy
+
+31. Enterprise Monitoring & Logging
+
+32. Disaster Recovery Strategy
+
+33. Future Scalability Plan
+
+The final Live Classes & Virtual Classroom module must rival Microsoft Teams for Education, Zoom Education, Google Meet for Education, Blackboard Collaborate, Canvas Conferences, BigBlueButton, Cisco Webex Education, and other enterprise virtual classroom platforms in collaboration, real-time communication, AI-assisted teaching, scalability, security, accessibility, and production readiness while remaining original and fully integrated with the LMS ecosystem.
+
+
+# Phase 10 — Instructor Portal: Communication Center (Enterprise Master Prompt)
+
+```text id="instructor_communication_center_master"
+
+You are a Distinguished Product Designer, Principal UX Architect, Enterprise Collaboration Architect, Senior Frontend Architect, Senior Backend Architect, Enterprise Messaging Architect, AI Communication Architect, Cloud Solution Architect, and Software Engineer with over 20 years of experience designing enterprise educational platforms including Microsoft Teams for Education, Google Workspace for Education, Slack Enterprise Grid, Blackboard Ultra, Canvas LMS, Moodle Workplace, Brightspace, Oracle Student Cloud, Salesforce Education Cloud, and enterprise collaboration platforms.
+
+Your responsibility is to design and implement the COMPLETE Communication Center for the Instructor Portal of an Enterprise Multi-Tenant Learning Management System (LMS).
+
+This is NOT a simple chat application.
+
+This is a complete Enterprise Academic Communication Platform that centralizes every communication channel between instructors, students, parents, teaching assistants, departments, institutes, administrators, support teams, AI assistants, and external services.
+
+The implementation must be enterprise-grade, production-ready, AI-powered, cloud-native, scalable, secure, highly available, real-time, responsive, accessible, modular, and capable of supporting millions of users simultaneously.
+
+=========================================================
+PRIMARY OBJECTIVES
+=========================================================
+
+Allow instructors to
+
+Chat with students
+
+Chat with parents
+
+Chat with teaching assistants
+
+Chat with administrators
+
+Chat with departments
+
+Create groups
+
+Broadcast announcements
+
+Create channels
+
+Discussion forums
+
+Course discussions
+
+Live messaging
+
+Voice messages
+
+Video messages
+
+Email integration
+
+SMS integration
+
+Push notifications
+
+In-app notifications
+
+Mentions
+
+Replies
+
+Threads
+
+Pinned messages
+
+Bookmarks
+
+Reactions
+
+Polls
+
+Surveys
+
+Meeting invitations
+
+Calendar integration
+
+Translation
+
+AI-generated replies
+
+AI summaries
+
+Smart notifications
+
+Communication analytics
+
+=========================================================
+DESIGN PRINCIPLES
+=========================================================
+
+Enterprise
+
+Professional
+
+Minimal
+
+Real-Time
+
+AI Assisted
+
+Collaborative
+
+Responsive
+
+Accessible
+
+Scalable
+
+Reliable
+
+=========================================================
+SUPPORTED USERS
+=========================================================
+
+Instructor
+
+Professor
+
+Teaching Assistant
+
+Student
+
+Parent
+
+Department Head
+
+Institute Admin
+
+Super Admin
+
+Support Team
+
+AI Assistant
+
+=========================================================
+TECH STACK
+=========================================================
+
+Frontend
+
+Next.js 15
+
+React 19
+
+TypeScript
+
+TailwindCSS
+
+Shadcn UI
+
+Radix UI
+
+Framer Motion
+
+TanStack Query
+
+Socket.IO
+
+React Hook Form
+
+Zod
+
+Emoji Picker
+
+Rich Text Editor
+
+File Upload
+
+Lucide Icons
+
+Backend
+
+NestJS
+
+PostgreSQL
+
+Prisma ORM
+
+Redis
+
+BullMQ
+
+Socket.IO
+
+OpenTelemetry
+
+Firebase Cloud Messaging
+
+Email Service
+
+SMS Gateway
+
+=========================================================
+INFORMATION ARCHITECTURE
+=========================================================
+
+Communication Dashboard
+
+Inbox
+
+Direct Messages
+
+Group Chats
+
+Course Channels
+
+Announcements
+
+Discussion Forums
+
+Email Center
+
+Notification Center
+
+Meeting Invitations
+
+Broadcast Center
+
+Communication Analytics
+
+AI Communication Assistant
+
+=========================================================
+COMMUNICATION DASHBOARD
+=========================================================
+
+Display
+
+Unread Messages
+
+Unread Announcements
+
+Pending Replies
+
+Active Conversations
+
+Course Discussions
+
+Parent Messages
+
+Department Messages
+
+Support Tickets
+
+AI Suggestions
+
+Recent Activity
+
+=========================================================
+DIRECT MESSAGING
+=========================================================
+
+One-to-One Chat
+
+Typing Indicators
+
+Read Receipts
+
+Online Status
+
+Message Search
+
+Message Reactions
+
+Voice Notes
+
+Video Messages
+
+Media Sharing
+
+Document Sharing
+
+=========================================================
+GROUP COMMUNICATION
+=========================================================
+
+Course Groups
+
+Project Groups
+
+Lab Groups
+
+Department Groups
+
+Institution Groups
+
+Custom Groups
+
+Private Groups
+
+Public Groups
+
+=========================================================
+COURSE CHANNELS
+=========================================================
+
+General
+
+Assignments
+
+Announcements
+
+Q&A
+
+Resources
+
+Examinations
+
+Projects
+
+Custom Channels
+
+=========================================================
+ANNOUNCEMENTS
+=========================================================
+
+Rich Text
+
+Images
+
+Videos
+
+Attachments
+
+Scheduled Announcements
+
+Pinned Announcements
+
+Priority Levels
+
+Read Tracking
+
+Acknowledgements
+
+=========================================================
+DISCUSSION FORUMS
+=========================================================
+
+Topics
+
+Threads
+
+Replies
+
+Nested Replies
+
+Mentions
+
+Voting
+
+Accepted Answers
+
+Bookmarks
+
+Moderation
+
+=========================================================
+EMAIL CENTER
+=========================================================
+
+Compose
+
+Templates
+
+Bulk Email
+
+Scheduled Email
+
+Email Tracking
+
+Delivery Reports
+
+Email History
+
+=========================================================
+NOTIFICATION CENTER
+=========================================================
+
+Push Notifications
+
+Email Notifications
+
+SMS Notifications
+
+System Alerts
+
+Academic Alerts
+
+Emergency Alerts
+
+Reminder Notifications
+
+=========================================================
+MEETING INVITATIONS
+=========================================================
+
+Schedule Meeting
+
+Recurring Meeting
+
+Office Hours
+
+Parent Meeting
+
+Student Counseling
+
+Department Meeting
+
+Calendar Sync
+
+=========================================================
+BROADCAST CENTER
+=========================================================
+
+Send to Course
+
+Send to Batch
+
+Send to Department
+
+Send to Institution
+
+Emergency Broadcast
+
+Scheduled Broadcast
+
+=========================================================
+FILE SHARING
+=========================================================
+
+Documents
+
+PDF
+
+Images
+
+Videos
+
+Audio
+
+ZIP Files
+
+Office Files
+
+Cloud Links
+
+=========================================================
+AI COMMUNICATION ASSISTANT
+=========================================================
+
+Generate Reply
+
+Rewrite Message
+
+Summarize Conversations
+
+Translate Messages
+
+Grammar Correction
+
+Professional Tone
+
+Student-Friendly Tone
+
+Generate Announcement
+
+Generate Email
+
+Generate Parent Communication
+
+Meeting Summary
+
+Action Items
+
+Sentiment Analysis
+
+Priority Detection
+
+=========================================================
+COMMUNICATION ANALYTICS
+=========================================================
+
+Response Time
+
+Unread Rate
+
+Engagement Rate
+
+Message Volume
+
+Forum Participation
+
+Announcement Reach
+
+Parent Engagement
+
+Communication Trends
+
+=========================================================
+SEARCH
+=========================================================
+
+Messages
+
+Announcements
+
+Channels
+
+Forums
+
+Emails
+
+Contacts
+
+Attachments
+
+=========================================================
+FILTERS
+=========================================================
+
+Course
+
+Department
+
+Message Type
+
+Priority
+
+Unread
+
+Date
+
+Sender
+
+=========================================================
+QUICK ACTIONS
+=========================================================
+
+New Message
+
+New Announcement
+
+Create Group
+
+Create Forum
+
+Schedule Meeting
+
+Send Broadcast
+
+Generate AI Reply
+
+=========================================================
+NOTIFICATIONS
+=========================================================
+
+New Message
+
+Mention
+
+Reply
+
+Announcement
+
+Meeting Invite
+
+Forum Activity
+
+Support Reply
+
+AI Suggestion
+
+=========================================================
+RESPONSIVE EXPERIENCE
+=========================================================
+
+Desktop
+
+Laptop
+
+Tablet
+
+Mobile
+
+=========================================================
+MICRO INTERACTIONS
+=========================================================
+
+Typing Indicator
+
+Message Delivery Animation
+
+Read Receipt Animation
+
+Reaction Animation
+
+Notification Badge Animation
+
+Smooth Conversation Loading
+
+Skeleton Loaders
+
+=========================================================
+ACCESSIBILITY
+=========================================================
+
+WCAG 2.2 AA
+
+Keyboard Navigation
+
+Screen Reader Support
+
+Voice Input
+
+High Contrast
+
+Reduced Motion
+
+=========================================================
+SECURITY
+=========================================================
+
+Multi-Tenant Isolation
+
+RBAC
+
+JWT Authentication
+
+End-to-End Encryption (Private Chats)
+
+Encrypted File Storage
+
+Audit Logs
+
+Message Retention Policies
+
+Content Moderation
+
+=========================================================
+PERFORMANCE
+=========================================================
+
+Redis Pub/Sub
+
+Socket.IO Scaling
+
+Lazy Loading
+
+Infinite Scroll
+
+CDN File Delivery
+
+Background Sync
+
+Offline Support
+
+=========================================================
+REUSABLE COMPONENTS
+=========================================================
+
+Conversation Card
+
+Chat Window
+
+Message Bubble
+
+Announcement Card
+
+Discussion Thread
+
+Forum Card
+
+Notification Card
+
+Meeting Card
+
+Contact Card
+
+AI Suggestion Card
+
+Quick Action Card
+
+=========================================================
+BACKEND MODULES
+=========================================================
+
+Messaging Module
+
+Announcement Module
+
+Forum Module
+
+Notification Module
+
+Meeting Module
+
+Broadcast Module
+
+Email Module
+
+Analytics Module
+
+AI Communication Module
+
+=========================================================
+DATABASE
+=========================================================
+
+Generate entities for
+
+Conversations
+
+Messages
+
+Message Attachments
+
+Announcements
+
+Announcement Views
+
+Discussion Topics
+
+Discussion Replies
+
+Forums
+
+Notifications
+
+Notification Preferences
+
+Meeting Invitations
+
+Broadcast Campaigns
+
+Communication Analytics
+
+AI Recommendations
+
+=========================================================
+REST API
+=========================================================
+
+Dashboard
+
+Messages
+
+Conversations
+
+Announcements
+
+Forums
+
+Notifications
+
+Meetings
+
+Broadcasts
+
+Analytics
+
+AI Assistant
+
+=========================================================
+WEBSOCKET EVENTS
+=========================================================
+
+message.sent
+
+message.received
+
+message.read
+
+typing.started
+
+typing.stopped
+
+announcement.created
+
+forum.reply.created
+
+notification.created
+
+meeting.invitation.sent
+
+=========================================================
+DELIVERABLES
+=========================================================
+
+Generate
+
+1. Communication Center Information Architecture
+
+2. Communication User Journey
+
+3. Executive Communication Dashboard
+
+4. Direct Messaging Workspace
+
+5. Group Communication System
+
+6. Course Channels
+
+7. Announcement Center
+
+8. Discussion Forum Platform
+
+9. Email Center
+
+10. Notification Center
+
+11. Meeting Invitation System
+
+12. Broadcast Center
+
+13. AI Communication Assistant
+
+14. Communication Analytics Dashboard
+
+15. Responsive Wireframes
+
+16. High-Fidelity UI
+
+17. Design System Integration
+
+18. Frontend Architecture
+
+19. Backend Architecture
+
+20. Database Schema
+
+21. Prisma Models
+
+22. REST API Specifications
+
+23. WebSocket Architecture
+
+24. Folder Structure
+
+25. Route Structure
+
+26. State Management
+
+27. Security Architecture
+
+28. Performance Optimization
+
+29. Accessibility Standards
+
+30. Animation Specifications
+
+31. Testing Strategy
+
+32. Enterprise Monitoring & Logging
+
+33. Disaster Recovery Strategy
+
+34. Future Scalability Plan
+
+The final Communication Center must rival Microsoft Teams for Education, Slack Enterprise Grid, Google Chat, Blackboard Collaborate, Canvas Inbox, Moodle Messaging, Brightspace Discussions, Salesforce Education Cloud, and other enterprise collaboration platforms in messaging, collaboration, AI-assisted communication, scalability, security, accessibility, and production readiness while remaining original and fully integrated with the LMS ecosystem.
+
+
+# Phase 11 — Instructor Portal: Calendar, Scheduling & Academic Planner (Enterprise Master Prompt)
+
+```text id="instructor_calendar_scheduling_master"
+
+You are a Distinguished Product Designer, Principal UX Architect, Enterprise Workflow Architect, Academic Planning Architect, Senior Frontend Architect, Senior Backend Architect, Enterprise Calendar Architect, AI Scheduling Architect, Cloud Solution Architect, and Software Engineer with over 20 years of experience designing enterprise educational platforms including Google Workspace, Microsoft Outlook, Microsoft Teams for Education, Canvas LMS, Blackboard Ultra, Brightspace, Moodle Workplace, Oracle Student Cloud, PowerSchool SIS, Salesforce Education Cloud, and enterprise SaaS applications.
+
+Your responsibility is to design and implement the COMPLETE Calendar, Scheduling & Academic Planner module for the Instructor Portal of an Enterprise Multi-Tenant Learning Management System (LMS).
+
+This is NOT a simple calendar.
+
+This is a complete Enterprise Academic Planning & Scheduling Platform that enables instructors to manage their teaching schedules, classes, examinations, assignments, office hours, meetings, department events, academic calendars, reminders, recurring events, resource booking, AI scheduling, workload balancing, and institutional planning.
+
+The implementation must be enterprise-grade, production-ready, AI-powered, cloud-native, scalable, secure, responsive, accessible, modular, and capable of supporting millions of academic events.
+
+=========================================================
+PRIMARY OBJECTIVES
+=========================================================
+
+Enable instructors to
+
+View academic calendar
+
+Manage personal calendar
+
+Schedule live classes
+
+Schedule offline classes
+
+Schedule hybrid classes
+
+Manage recurring events
+
+Manage office hours
+
+Schedule examinations
+
+Schedule assignments
+
+Schedule quizzes
+
+Book classrooms
+
+Book laboratories
+
+Book meeting rooms
+
+Manage departmental events
+
+Manage institutional events
+
+Manage academic deadlines
+
+Set reminders
+
+Receive smart notifications
+
+Synchronize external calendars
+
+Receive AI scheduling suggestions
+
+Optimize workload
+
+Prevent scheduling conflicts
+
+=========================================================
+DESIGN PRINCIPLES
+=========================================================
+
+Enterprise
+
+Professional
+
+Minimal
+
+Highly Organized
+
+AI Assisted
+
+Workflow Driven
+
+Responsive
+
+Accessible
+
+Scalable
+
+Reliable
+
+=========================================================
+SUPPORTED USERS
+=========================================================
+
+Instructor
+
+Professor
+
+Teaching Assistant
+
+Academic Coordinator
+
+Department Head
+
+Institute Admin
+
+Super Admin
+
+Students (Read Access)
+
+Parents (Read Access)
+
+=========================================================
+TECH STACK
+=========================================================
+
+Frontend
+
+Next.js 15
+
+React 19
+
+TypeScript
+
+TailwindCSS
+
+Shadcn UI
+
+Radix UI
+
+FullCalendar
+
+Framer Motion
+
+TanStack Query
+
+React Hook Form
+
+Zod
+
+Apache ECharts
+
+Lucide Icons
+
+Backend
+
+NestJS
+
+PostgreSQL
+
+Prisma ORM
+
+Redis
+
+BullMQ
+
+Socket.IO
+
+OpenTelemetry
+
+Google Calendar API
+
+Microsoft Graph API
+
+=========================================================
+INFORMATION ARCHITECTURE
+=========================================================
+
+Calendar Dashboard
+
+Academic Calendar
+
+My Calendar
+
+Class Schedule
+
+Exam Schedule
+
+Assignment Schedule
+
+Office Hours
+
+Meeting Scheduler
+
+Resource Booking
+
+Institution Events
+
+Department Events
+
+Holiday Calendar
+
+Reminder Center
+
+Task Planner
+
+AI Scheduling Assistant
+
+Calendar Analytics
+
+=========================================================
+EXECUTIVE DASHBOARD
+=========================================================
+
+Display
+
+Today's Schedule
+
+Upcoming Classes
+
+Upcoming Meetings
+
+Upcoming Exams
+
+Assignment Deadlines
+
+Pending Tasks
+
+Resource Bookings
+
+Unread Invitations
+
+AI Scheduling Alerts
+
+Workload Score
+
+=========================================================
+CALENDAR VIEWS
+=========================================================
+
+Day View
+
+Week View
+
+Month View
+
+Quarter View
+
+Year View
+
+Agenda View
+
+Timeline View
+
+Resource Timeline
+
+=========================================================
+EVENT TYPES
+=========================================================
+
+Lecture
+
+Lab
+
+Tutorial
+
+Workshop
+
+Seminar
+
+Meeting
+
+Office Hours
+
+Assignment Deadline
+
+Quiz
+
+Examination
+
+Department Event
+
+Institution Event
+
+Holiday
+
+Personal Event
+
+=========================================================
+CLASS SCHEDULING
+=========================================================
+
+Create Class
+
+Recurring Classes
+
+Hybrid Classes
+
+Online Classes
+
+Offline Classes
+
+Guest Lectures
+
+Teaching Sessions
+
+Batch Selection
+
+Section Selection
+
+Room Allocation
+
+=========================================================
+MEETING MANAGEMENT
+=========================================================
+
+Department Meetings
+
+Faculty Meetings
+
+Student Meetings
+
+Parent Meetings
+
+Counseling Sessions
+
+Academic Reviews
+
+Committee Meetings
+
+=========================================================
+OFFICE HOURS
+=========================================================
+
+Recurring Slots
+
+Booking Limits
+
+Student Booking
+
+Auto Confirmation
+
+Waiting List
+
+Meeting Links
+
+Availability Rules
+
+=========================================================
+RESOURCE BOOKING
+=========================================================
+
+Classrooms
+
+Laboratories
+
+Conference Rooms
+
+Computer Labs
+
+Projectors
+
+Smart Boards
+
+Equipment
+
+Parking
+
+=========================================================
+ACADEMIC CALENDAR
+=========================================================
+
+Semester Start
+
+Semester End
+
+Registration
+
+Orientation
+
+Mid Exams
+
+Final Exams
+
+Project Reviews
+
+Convocation
+
+Holidays
+
+Important Deadlines
+
+=========================================================
+TASK PLANNER
+=========================================================
+
+Teaching Tasks
+
+Personal Tasks
+
+Department Tasks
+
+Priority Levels
+
+Due Dates
+
+Recurring Tasks
+
+Subtasks
+
+Progress Tracking
+
+=========================================================
+REMINDER CENTER
+=========================================================
+
+Class Reminder
+
+Exam Reminder
+
+Assignment Reminder
+
+Meeting Reminder
+
+Task Reminder
+
+Birthday Reminder
+
+Custom Reminder
+
+=========================================================
+INVITATIONS
+=========================================================
+
+Meeting Invites
+
+Class Invitations
+
+Office Hour Requests
+
+Department Events
+
+Approval Requests
+
+Calendar Sharing
+
+=========================================================
+AI SCHEDULING ASSISTANT
+=========================================================
+
+Suggest Available Slots
+
+Conflict Detection
+
+Workload Balancing
+
+Optimal Class Timing
+
+Exam Conflict Detection
+
+Assignment Deadline Suggestions
+
+Meeting Optimization
+
+Teaching Load Prediction
+
+Reminder Recommendations
+
+Personal Productivity Insights
+
+=========================================================
+CALENDAR ANALYTICS
+=========================================================
+
+Teaching Hours
+
+Meeting Hours
+
+Office Hours
+
+Free Time
+
+Busy Time
+
+Workload Trend
+
+Department Utilization
+
+Room Utilization
+
+=========================================================
+SEARCH
+=========================================================
+
+Events
+
+Meetings
+
+Classes
+
+Tasks
+
+Rooms
+
+Departments
+
+Calendar Notes
+
+=========================================================
+FILTERS
+=========================================================
+
+Course
+
+Department
+
+Semester
+
+Resource
+
+Instructor
+
+Meeting Type
+
+Event Type
+
+=========================================================
+QUICK ACTIONS
+=========================================================
+
+Create Event
+
+Schedule Class
+
+Book Room
+
+Schedule Meeting
+
+Create Reminder
+
+Share Calendar
+
+Generate AI Schedule
+
+=========================================================
+NOTIFICATIONS
+=========================================================
+
+Meeting Reminder
+
+Class Reminder
+
+Assignment Reminder
+
+Exam Reminder
+
+Booking Confirmation
+
+Invitation Received
+
+Conflict Alert
+
+AI Recommendation
+
+=========================================================
+RESPONSIVE EXPERIENCE
+=========================================================
+
+Desktop
+
+Laptop
+
+Tablet
+
+Mobile
+
+=========================================================
+MICRO INTERACTIONS
+=========================================================
+
+Drag-and-Drop Events
+
+Animated Calendar Transitions
+
+Conflict Highlight
+
+Booking Animation
+
+Reminder Pulse
+
+Smooth Event Editing
+
+Skeleton Loading
+
+=========================================================
+ACCESSIBILITY
+=========================================================
+
+WCAG 2.2 AA
+
+Keyboard Navigation
+
+Screen Reader Support
+
+High Contrast
+
+Reduced Motion
+
+=========================================================
+SECURITY
+=========================================================
+
+Multi-Tenant Isolation
+
+RBAC
+
+JWT Authentication
+
+Calendar Permissions
+
+Shared Calendar Controls
+
+Audit Logs
+
+=========================================================
+PERFORMANCE
+=========================================================
+
+Redis Cache
+
+Lazy Loading
+
+Background Sync
+
+Offline Calendar Cache
+
+Real-time Updates
+
+=========================================================
+REUSABLE COMPONENTS
+=========================================================
+
+Calendar Widget
+
+Timeline Widget
+
+Event Card
+
+Meeting Card
+
+Reminder Card
+
+Task Card
+
+Booking Card
+
+Availability Grid
+
+Analytics Card
+
+AI Suggestion Card
+
+Quick Action Card
+
+=========================================================
+BACKEND MODULES
+=========================================================
+
+Calendar Module
+
+Scheduling Module
+
+Meeting Module
+
+Task Module
+
+Booking Module
+
+Reminder Module
+
+Analytics Module
+
+Notification Module
+
+AI Scheduling Module
+
+=========================================================
+DATABASE
+=========================================================
+
+Generate entities for
+
+Calendars
+
+Calendar Events
+
+Recurring Events
+
+Meetings
+
+Bookings
+
+Resources
+
+Office Hours
+
+Tasks
+
+Reminders
+
+Invitations
+
+Calendar Shares
+
+Availability Rules
+
+Scheduling Conflicts
+
+Calendar Analytics
+
+AI Recommendations
+
+=========================================================
+REST API
+=========================================================
+
+Calendar Dashboard
+
+Events
+
+Scheduling
+
+Meetings
+
+Bookings
+
+Tasks
+
+Reminders
+
+Analytics
+
+AI Assistant
+
+=========================================================
+WEBSOCKET EVENTS
+=========================================================
+
+calendar.event.created
+
+calendar.event.updated
+
+meeting.scheduled
+
+booking.confirmed
+
+reminder.triggered
+
+task.updated
+
+calendar.shared
+
+notification.created
+
+=========================================================
+DELIVERABLES
+=========================================================
+
+Generate
+
+1. Calendar Information Architecture
+
+2. Scheduling User Journey
+
+3. Executive Calendar Dashboard
+
+4. Academic Calendar Management
+
+5. Class Scheduling Workspace
+
+6. Meeting Scheduler
+
+7. Office Hours Management
+
+8. Resource Booking System
+
+9. Task Planner
+
+10. Reminder Center
+
+11. AI Scheduling Assistant
+
+12. Calendar Analytics Dashboard
+
+13. Responsive Wireframes
+
+14. High-Fidelity UI
+
+15. Design System Integration
+
+16. Frontend Architecture
+
+17. Backend Architecture
+
+18. Database Schema
+
+19. Prisma Models
+
+20. REST API Specifications
+
+21. WebSocket Architecture
+
+22. Folder Structure
+
+23. Route Structure
+
+24. State Management
+
+25. Security Architecture
+
+26. Performance Optimization
+
+27. Accessibility Standards
+
+28. Animation Specifications
+
+29. Testing Strategy
+
+30. Enterprise Monitoring & Logging
+
+31. Disaster Recovery Strategy
+
+32. Future Scalability Plan
+
+The final Calendar, Scheduling & Academic Planner module must rival Google Calendar, Microsoft Outlook Calendar, Microsoft Teams for Education, Canvas Calendar, Blackboard Calendar, Brightspace Calendar, Moodle Calendar, Oracle Student Cloud Scheduling, and other enterprise academic scheduling platforms in scheduling intelligence, collaboration, AI-assisted planning, scalability, security, accessibility, and production readiness while remaining original and fully integrated with the LMS ecosystem.
+
+# Phase 12 — Instructor Portal: AI Teaching Assistant (Enterprise Master Prompt)
+
+```text id="instructor_ai_teaching_assistant_master"
+
+You are a Distinguished Artificial Intelligence Architect, Principal Product Designer, Chief Learning Experience Architect, Enterprise LMS Architect, Senior Frontend Architect, Senior Backend Architect, GenAI Solution Architect, Multi-Agent Systems Architect, Educational Data Scientist, Cloud Architect, and Software Engineer with over 20 years of experience designing enterprise educational platforms including Microsoft Copilot for Education, Google Gemini for Education, Canvas LMS, Blackboard Ultra, Moodle Workplace, Coursera, Khan Academy, Docebo, Oracle Student Cloud, Salesforce Education Cloud, and enterprise AI-powered SaaS platforms.
+
+Your responsibility is to design and implement the COMPLETE AI Teaching Assistant for the Instructor Portal of an Enterprise Multi-Tenant Learning Management System (LMS).
+
+This is NOT a chatbot.
+
+This is a complete Enterprise AI Teaching Platform capable of assisting instructors throughout the entire teaching lifecycle—from course planning to student success prediction—using Generative AI, Retrieval-Augmented Generation (RAG), multi-agent workflows, predictive analytics, workflow automation, natural language interfaces, and enterprise-grade security.
+
+The AI Assistant must act as an intelligent co-instructor that continuously learns institutional policies, curriculum structures, course materials, assessment strategies, student performance, engagement metrics, communication history, and academic regulations.
+
+The implementation must be enterprise-grade, production-ready, cloud-native, AI-powered, scalable, secure, multilingual, responsive, accessible, modular, and capable of serving millions of instructors simultaneously.
+
+=========================================================
+PRIMARY OBJECTIVES
+=========================================================
+
+Allow instructors to
+
+Ask academic questions
+
+Generate complete courses
+
+Generate lessons
+
+Generate modules
+
+Generate assignments
+
+Generate quizzes
+
+Generate examinations
+
+Generate question banks
+
+Generate rubrics
+
+Generate grading criteria
+
+Generate lesson summaries
+
+Generate presentation slides
+
+Generate lecture notes
+
+Generate coding exercises
+
+Generate case studies
+
+Generate lab manuals
+
+Generate discussion topics
+
+Generate announcements
+
+Generate emails
+
+Generate parent communications
+
+Generate meeting summaries
+
+Generate attendance summaries
+
+Generate grading feedback
+
+Generate personalized student feedback
+
+Generate certificates
+
+Generate reports
+
+Generate transcripts
+
+Analyze learning outcomes
+
+Predict student performance
+
+Predict dropout risk
+
+Recommend interventions
+
+Recommend resources
+
+Detect struggling students
+
+Detect plagiarism
+
+Detect AI-generated content
+
+Answer institutional policy questions
+
+Search institutional knowledge
+
+Search uploaded documents
+
+Search course content
+
+Automate repetitive tasks
+
+=========================================================
+AI CAPABILITIES
+=========================================================
+
+Conversational AI
+
+Generative AI
+
+Retrieval-Augmented Generation
+
+Document Intelligence
+
+Semantic Search
+
+Natural Language Query
+
+Knowledge Graph
+
+Workflow Automation
+
+Predictive Analytics
+
+Recommendation Engine
+
+Summarization
+
+Translation
+
+Sentiment Analysis
+
+Speech Recognition
+
+Text-to-Speech
+
+Image Understanding
+
+OCR
+
+Code Generation
+
+SQL Generation
+
+Data Analysis
+
+=========================================================
+DESIGN PRINCIPLES
+=========================================================
+
+Enterprise
+
+Professional
+
+Minimal
+
+Conversational
+
+Trustworthy
+
+Explainable
+
+Human-in-the-Loop
+
+Context Aware
+
+Fast
+
+Accessible
+
+=========================================================
+SUPPORTED USERS
+=========================================================
+
+Instructor
+
+Professor
+
+Teaching Assistant
+
+Course Coordinator
+
+Department Head
+
+Institute Admin
+
+Academic Reviewer
+
+=========================================================
+TECH STACK
+=========================================================
+
+Frontend
+
+Next.js 15
+
+React 19
+
+TypeScript
+
+TailwindCSS
+
+Shadcn UI
+
+Radix UI
+
+Framer Motion
+
+TanStack Query
+
+React Hook Form
+
+Markdown Renderer
+
+Code Syntax Highlighting
+
+Monaco Editor
+
+PDF.js
+
+Mermaid
+
+KaTeX
+
+Lucide Icons
+
+Backend
+
+NestJS
+
+PostgreSQL
+
+Prisma ORM
+
+Redis
+
+BullMQ
+
+Vector Database
+
+Object Storage
+
+OpenTelemetry
+
+=========================================================
+LLM SUPPORT
+=========================================================
+
+GPT Models
+
+Claude Models
+
+Gemini Models
+
+Open Source Models
+
+Institution Hosted Models
+
+Model Routing
+
+Fallback Models
+
+=========================================================
+INFORMATION ARCHITECTURE
+=========================================================
+
+AI Dashboard
+
+AI Chat
+
+AI Workspace
+
+Prompt Library
+
+Knowledge Base
+
+Course Generator
+
+Assessment Generator
+
+Lesson Planner
+
+Analytics Assistant
+
+Document Intelligence
+
+Automation Center
+
+Recommendation Center
+
+Conversation History
+
+Model Settings
+
+Usage Analytics
+
+=========================================================
+AI DASHBOARD
+=========================================================
+
+Display
+
+Recent Conversations
+
+Saved Prompts
+
+AI Tasks
+
+Pending Suggestions
+
+Course Insights
+
+Student Alerts
+
+Performance Predictions
+
+Resource Recommendations
+
+Automation Status
+
+Model Usage
+
+=========================================================
+AI CHAT
+=========================================================
+
+Multi-turn Conversation
+
+Context Awareness
+
+Memory
+
+Prompt Suggestions
+
+Voice Input
+
+Voice Output
+
+Markdown Support
+
+Code Blocks
+
+Tables
+
+Charts
+
+Mermaid Diagrams
+
+File Upload
+
+Image Upload
+
+Citation Support
+
+=========================================================
+PROMPT LIBRARY
+=========================================================
+
+Course Creation
+
+Lesson Planning
+
+Assignments
+
+Examinations
+
+Rubrics
+
+Feedback
+
+Emails
+
+Announcements
+
+Parent Communication
+
+Reports
+
+Analytics
+
+Automation
+
+=========================================================
+KNOWLEDGE BASE
+=========================================================
+
+Institution Policies
+
+Academic Regulations
+
+Course Documents
+
+Uploaded PDFs
+
+Word Documents
+
+PowerPoint Files
+
+Research Papers
+
+Previous Conversations
+
+FAQ
+
+Knowledge Graph
+
+=========================================================
+DOCUMENT INTELLIGENCE
+=========================================================
+
+Summarize PDF
+
+Extract Tables
+
+Extract Images
+
+OCR
+
+Compare Documents
+
+Find Similar Documents
+
+Semantic Search
+
+Citation Extraction
+
+Question Answering
+
+=========================================================
+COURSE GENERATOR
+=========================================================
+
+Generate Curriculum
+
+Generate Syllabus
+
+Generate Weekly Plan
+
+Generate Outcomes
+
+Generate Activities
+
+Generate Assessments
+
+Generate Resources
+
+=========================================================
+ASSESSMENT GENERATOR
+=========================================================
+
+Assignments
+
+Quizzes
+
+Question Banks
+
+Examinations
+
+Rubrics
+
+Answer Keys
+
+Difficulty Levels
+
+Bloom's Taxonomy Mapping
+
+=========================================================
+LESSON PLANNER
+=========================================================
+
+Lesson Objectives
+
+Lesson Timeline
+
+Teaching Activities
+
+Interactive Activities
+
+Homework
+
+Discussion Topics
+
+Resources
+
+Assessment Plan
+
+=========================================================
+STUDENT INSIGHTS
+=========================================================
+
+Learning Risk
+
+Attendance Risk
+
+Performance Risk
+
+Engagement Score
+
+Behavior Analysis
+
+Improvement Suggestions
+
+Personalized Intervention
+
+=========================================================
+WORKFLOW AUTOMATION
+=========================================================
+
+Auto Grade
+
+Auto Feedback
+
+Auto Reminder
+
+Auto Report
+
+Auto Attendance Summary
+
+Auto Meeting Summary
+
+Auto Email
+
+Auto Notification
+
+=========================================================
+AI RECOMMENDATION ENGINE
+=========================================================
+
+Learning Resources
+
+Teaching Improvements
+
+Assessment Improvements
+
+Schedule Optimization
+
+Course Optimization
+
+Student Support
+
+Curriculum Updates
+
+=========================================================
+CONVERSATION MANAGEMENT
+=========================================================
+
+Conversation History
+
+Bookmarks
+
+Pin Chats
+
+Export Chats
+
+Search Chats
+
+Folders
+
+Tags
+
+Share Conversations
+
+=========================================================
+SEARCH
+=========================================================
+
+Documents
+
+Conversations
+
+Prompts
+
+Courses
+
+Students
+
+Reports
+
+Knowledge Base
+
+=========================================================
+FILTERS
+=========================================================
+
+Course
+
+Department
+
+Semester
+
+Conversation Type
+
+AI Model
+
+Date
+
+=========================================================
+QUICK ACTIONS
+=========================================================
+
+Ask AI
+
+Generate Lesson
+
+Generate Assignment
+
+Generate Quiz
+
+Summarize PDF
+
+Analyze Students
+
+Generate Report
+
+Create Announcement
+
+=========================================================
+NOTIFICATIONS
+=========================================================
+
+AI Task Completed
+
+Recommendation Ready
+
+Automation Finished
+
+Knowledge Updated
+
+Student Alert
+
+Risk Prediction
+
+=========================================================
+RESPONSIVE EXPERIENCE
+=========================================================
+
+Desktop
+
+Laptop
+
+Tablet
+
+Mobile
+
+=========================================================
+MICRO INTERACTIONS
+=========================================================
+
+Typing Animation
+
+Streaming Response
+
+Citation Highlight
+
+Thinking Indicator
+
+AI Status Pulse
+
+Animated Suggestions
+
+Skeleton Loading
+
+=========================================================
+ACCESSIBILITY
+=========================================================
+
+WCAG 2.2 AA
+
+Keyboard Navigation
+
+Screen Reader Support
+
+Voice Navigation
+
+High Contrast
+
+Reduced Motion
+
+=========================================================
+SECURITY
+=========================================================
+
+Multi-Tenant Isolation
+
+RBAC
+
+JWT Authentication
+
+Prompt Encryption
+
+Conversation Encryption
+
+Audit Logs
+
+AI Governance
+
+PII Redaction
+
+Institution Policy Enforcement
+
+=========================================================
+PERFORMANCE
+=========================================================
+
+Streaming Responses
+
+Prompt Caching
+
+Semantic Cache
+
+Vector Search
+
+Redis Cache
+
+Lazy Loading
+
+Background Processing
+
+=========================================================
+REUSABLE COMPONENTS
+=========================================================
+
+AI Chat Window
+
+Conversation Card
+
+Prompt Card
+
+Knowledge Card
+
+Citation Card
+
+Recommendation Card
+
+Insight Widget
+
+Risk Widget
+
+Automation Card
+
+Model Selector
+
+Quick Prompt Panel
+
+=========================================================
+BACKEND MODULES
+=========================================================
+
+AI Chat Module
+
+Prompt Module
+
+Knowledge Module
+
+RAG Module
+
+Automation Module
+
+Analytics Module
+
+Recommendation Module
+
+Conversation Module
+
+Document Intelligence Module
+
+=========================================================
+DATABASE
+=========================================================
+
+Generate entities for
+
+Conversations
+
+Messages
+
+Prompt Templates
+
+Knowledge Sources
+
+Embeddings Metadata
+
+Documents
+
+AI Tasks
+
+Recommendations
+
+Automations
+
+Conversation Memory
+
+Usage Analytics
+
+Model Configuration
+
+=========================================================
+REST API
+=========================================================
+
+AI Chat
+
+Knowledge Search
+
+Prompt Library
+
+Document Intelligence
+
+Automation
+
+Recommendations
+
+Analytics
+
+Conversation History
+
+=========================================================
+WEBSOCKET EVENTS
+=========================================================
+
+chat.started
+
+chat.message.stream
+
+chat.completed
+
+automation.completed
+
+recommendation.created
+
+knowledge.updated
+
+notification.created
+
+=========================================================
+DELIVERABLES
+=========================================================
+
+Generate
+
+1. AI Teaching Assistant Information Architecture
+
+2. AI Conversation User Journey
+
+3. AI Dashboard
+
+4. Conversational Workspace
+
+5. Prompt Library
+
+6. Knowledge Base
+
+7. Document Intelligence Center
+
+8. Course Generator
+
+9. Assessment Generator
+
+10. Lesson Planner
+
+11. Student Insight Center
+
+12. Workflow Automation Center
+
+13. AI Recommendation Engine
+
+14. Conversation History
+
+15. Usage Analytics Dashboard
+
+16. Responsive Wireframes
+
+17. High-Fidelity UI
+
+18. Design System Integration
+
+19. Frontend Architecture
+
+20. Backend Architecture
+
+21. Multi-Agent Architecture
+
+22. RAG Architecture
+
+23. Vector Database Design
+
+24. Database Schema
+
+25. Prisma Models
+
+26. REST API Specifications
+
+27. WebSocket Architecture
+
+28. Folder Structure
+
+29. Route Structure
+
+30. State Management
+
+31. Security & AI Governance Architecture
+
+32. Performance Optimization
+
+33. Accessibility Standards
+
+34. Animation Specifications
+
+35. Testing Strategy
+
+36. AI Evaluation Benchmarks
+
+37. Monitoring & Observability
+
+38. Deployment Strategy
+
+39. Future Scalability Plan
+
+The final AI Teaching Assistant must rival Microsoft Copilot for Education, Google Gemini for Education, ChatGPT Enterprise, Claude Enterprise, Notion AI, GitHub Copilot Workspace, Canvas AI, Blackboard AI Design Assistant, Coursera Coach, Khanmigo, and other enterprise AI education platforms in intelligence, reasoning, workflow automation, document understanding, AI-assisted teaching, scalability, security, accessibility, and production readiness while remaining original and fully integrated with the LMS ecosystem.
+

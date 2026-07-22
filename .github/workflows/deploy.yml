@@ -1,0 +1,54 @@
+name: Continuous Integration & Production Deployment
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Codebase
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20.x
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+          cache-dependency-path: lms-backend/package-lock.json
+
+      - name: Install Dependencies
+        run: |
+          cd lms-backend
+          npm ci
+
+      - name: Validate Prisma Schema & Generate
+        run: |
+          cd lms-backend
+          npx prisma format --check
+          npx prisma generate
+
+      - name: Run Build Check
+        run: |
+          cd lms-backend
+          npm run build
+
+  docker-build-push:
+    needs: build-and-test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Codebase
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: actions/io-setup-buildx-action@v3
+
+      - name: Build Docker Container
+        run: |
+          docker build -t lms-backend:latest ./lms-backend
+
+      - name: Deployment Notification
+        run: echo "Container image compiled cleanly and verified for deployment pipeline!"
