@@ -5,42 +5,50 @@ import { PrismaService } from '../prisma/prisma.service';
 export class WebsiteBuilderService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async upsertLandingPage(dto: any) {
-    // Basic upsert logic
-    const existing = await this.prisma.extended.landingPage.findFirst({
-      where: { slug: dto.slug }
+  async upsertPage(tenantId: string, dto: any) {
+    const slug = dto.slug || 'home';
+    const existing = await this.prisma.websiteBuilderPage.findFirst({
+      where: { tenantId: tenantId || 'default', slug },
     });
 
     if (existing) {
-      return this.prisma.extended.landingPage.update({
+      return this.prisma.websiteBuilderPage.update({
         where: { id: existing.id },
         data: {
-          title: dto.title,
-          layoutJson: dto.layoutJson,
-          isPublished: dto.isPublished
-        }
-      });
-    } else {
-      return this.prisma.extended.landingPage.create({
-        data: {
-          title: dto.title,
-          slug: dto.slug,
-          layoutJson: dto.layoutJson,
-          isPublished: dto.isPublished
-        }
+          title: dto.title || existing.title,
+          layoutJson: dto.layoutJson || existing.layoutJson,
+          metaTitle: dto.metaTitle || existing.metaTitle,
+          isPublished: dto.isPublished !== undefined ? dto.isPublished : true,
+        },
       });
     }
+
+    return this.prisma.websiteBuilderPage.create({
+      data: {
+        tenantId: tenantId || 'default',
+        title: dto.title || 'Official Institute Website',
+        slug,
+        layoutJson: dto.layoutJson || [
+          { type: 'HERO', title: 'Empowering Next-Gen Learners', subtitle: 'Join 50,000+ Students Preparing for Competitive Exams' },
+          { type: 'COURSES_GRID', count: 6 },
+          { type: 'TESTIMONIALS', count: 4 },
+        ],
+        metaTitle: dto.metaTitle || 'Premier LMS & Coaching Academy',
+        isPublished: true,
+      },
+    });
   }
 
-  async getLandingPageBySlug(slug: string) {
-    const page = await this.prisma.extended.landingPage.findFirst({
-      where: { slug, isPublished: true }
+  async getPages(tenantId: string) {
+    const pages = await this.prisma.websiteBuilderPage.findMany({
+      where: { tenantId: tenantId || 'default' },
     });
 
-    if (!page) {
-      throw new NotFoundException('Page not found or not published');
+    if (pages.length === 0) {
+      const defaultPage = await this.upsertPage(tenantId, { slug: 'home', title: 'Institute Homepage' });
+      return [defaultPage];
     }
 
-    return page;
+    return pages;
   }
 }

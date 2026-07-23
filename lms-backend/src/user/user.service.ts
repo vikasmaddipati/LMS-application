@@ -26,10 +26,164 @@ export class UserService {
         mfaStatus: true,
         createdAt: true,
         updatedAt: true,
+        studentProfile: true,
       },
     });
     if (!user) throw new NotFoundException('User not found.');
     return user;
+  }
+
+  async getFullProfile(tenantId: string, userId: string) {
+    const user = await this.getProfile(tenantId, userId);
+    let profile = user.studentProfile;
+    if (!profile) {
+      profile = await this.prisma.studentProfile.create({
+        data: { userId },
+      });
+    }
+
+    const completion = this.calculateCompletion(user, profile);
+    return {
+      user: {
+        id: user.id,
+        email: user.email,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        role: user.role,
+        avatarUrl: user.avatarUrl,
+        phone: user.phone,
+      },
+      profile,
+      completion,
+    };
+  }
+
+  async updateFullProfile(tenantId: string, userId: string, data: any) {
+    const user = await this.getProfile(tenantId, userId);
+    
+    // Update core user attributes
+    if (data.firstName || data.lastName !== undefined || data.phone !== undefined || data.avatarUrl !== undefined) {
+      await this.prisma.user.update({
+        where: { id: userId },
+        data: {
+          ...(data.firstName && { firstName: data.firstName }),
+          ...(data.lastName !== undefined && { lastName: data.lastName }),
+          ...(data.phone !== undefined && { phone: data.phone }),
+          ...(data.avatarUrl !== undefined && { avatarUrl: data.avatarUrl }),
+        },
+      });
+    }
+
+    // Upsert StudentProfile
+    const existingProfile = await this.prisma.studentProfile.findUnique({ where: { userId } });
+    const profileData = {
+      mobile: data.mobile ?? existingProfile?.mobile,
+      countryCode: data.countryCode ?? existingProfile?.countryCode ?? '+91',
+      gender: data.gender ?? existingProfile?.gender,
+      dob: data.dob ?? existingProfile?.dob,
+      city: data.city ?? existingProfile?.city,
+      state: data.state ?? existingProfile?.state,
+      country: data.country ?? existingProfile?.country ?? 'India',
+      college: data.college ?? existingProfile?.college,
+      school: data.school ?? existingProfile?.school,
+      university: data.university ?? existingProfile?.university,
+      gradeClass: data.gradeClass ?? existingProfile?.gradeClass,
+      year: data.year ?? existingProfile?.year,
+      branch: data.branch ?? existingProfile?.branch,
+      goals: data.goals ?? existingProfile?.goals ?? [],
+      interests: data.interests ?? existingProfile?.interests ?? [],
+      learningStyle: data.learningStyle ?? existingProfile?.learningStyle,
+      preferredLanguage: data.preferredLanguage ?? existingProfile?.preferredLanguage ?? 'English',
+      timezone: data.timezone ?? existingProfile?.timezone ?? 'Asia/Kolkata',
+      bio: data.bio ?? existingProfile?.bio,
+      isOnboardingDone: data.isOnboardingDone ?? existingProfile?.isOnboardingDone ?? true,
+    };
+
+    const updatedUser = await this.prisma.user.findUnique({ where: { id: userId } });
+    const updatedProfile = await this.prisma.studentProfile.upsert({
+      where: { userId },
+      create: { userId, ...profileData },
+      update: profileData,
+    });
+
+    const completion = this.calculateCompletion(updatedUser, updatedProfile);
+
+    // Update completion percentage in DB
+    await this.prisma.studentProfile.update({
+      where: { userId },
+      data: { completionPct: completion.percentage },
+    });
+
+    return {
+      message: 'Profile updated successfully.',
+      user: updatedUser,
+      profile: { ...updatedProfile, completionPct: completion.percentage },
+      completion,
+    };
+  }
+
+  calculateCompletion(user: any, profile: any) {
+    let score = 0;
+    const checklist: { field: string; label: string; points: number; completed: boolean }[] = [];
+
+    // Name (10%)
+    const nameDone = !!(user?.firstName && user?.lastName);
+    score += nameDone ? 10 : 0;
+    checklist.push({ field: 'name', label: 'Full Name', points: 10, completed: nameDone });
+
+    // Mobile (10%)
+    const mobileDone = !!(profile?.mobile || user?.phone);
+    score += mobileDone ? 10 : 0;
+    checklist.push({ field: 'mobile', label: 'Mobile Number', points: 10, completed: mobileDone });
+
+    // City (10%)
+    const cityDone = !!(profile?.city);
+    score += cityDone ? 10 : 0;
+    checklist.push({ field: 'city', label: 'City / Location', points: 10, completed: cityDone });
+
+    // Class (10%)
+    const classDone = !!(profile?.gradeClass);
+    score += classDone ? 10 : 0;
+    checklist.push({ field: 'gradeClass', label: 'Class / Grade', points: 10, completed: classDone });
+
+    // College / School (20%)
+    const instDone = !!(profile?.college || profile?.school || profile?.university);
+    score += instDone ? 20 : 0;
+    checklist.push({ field: 'college', label: 'College / Institution', points: 20, completed: instDone });
+
+    // Goals (20%)
+    const goalsDone = Array.isArray(profile?.goals) && profile.goals.length > 0;
+    score += goalsDone ? 20 : 0;
+    checklist.push({ field: 'goals', label: 'Learning Goals', points: 20, completed: goalsDone });
+
+    // Interests (20%)
+    const interestsDone = Array.isArray(profile?.interests) && profile.interests.length > 0;
+    score += interestsDone ? 20 : 0;
+    checklist.push({ field: 'interests', label: 'Interests', points: 20, completed: interestsDone });
+
+    return {
+      percentage: score,
+      isComplete: score >= 100,
+      checklist,
+    };
+  }
+
+  async updateAvatar(tenantId: string, userId: string, avatarUrl: string) {
+    await this.getProfile(tenantId, userId);
+    return this.prisma.user.update({
+      where: { id: userId },
+      data: { avatarUrl },
+      select: { id: true, avatarUrl: true },
+    });
+  }
+
+  async deleteAvatar(tenantId: string, userId: string) {
+    await this.getProfile(tenantId, userId);
+    return this.prisma.user.update({
+      where: { id: userId },
+      data: { avatarUrl: null },
+      select: { id: true, avatarUrl: true },
+    });
   }
 
   async updateProfile(

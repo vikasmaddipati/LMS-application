@@ -103,4 +103,19 @@ export class AuthController {
     });
     return { status: 'success', data: result };
   }
+
+  @Post('google')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Authenticate or auto-register via Google OAuth token.' })
+  async googleLogin(
+    @Body() body: { email: string; firstName: string; lastName?: string; avatarUrl?: string; googleId?: string },
+    @Headers('x-tenant-slug') tenantSlug?: string,
+    @Headers('user-agent') userAgent?: string,
+    @Headers('x-forwarded-for') ipAddress?: string,
+  ) {
+    const slug = tenantSlug || 'global-university';
+    const result = await this.authService.googleLogin(body, slug, { userAgent, ipAddress });
+    return { status: 'success', data: result };
+  }
 }
+

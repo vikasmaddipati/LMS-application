@@ -1,41 +1,57 @@
-import { Controller, Get, Post, Put, Body, Param, UseGuards, Req } from '@nestjs/common';
+import {
+  Controller, Post, Get, Body, Param, Request, UseGuards, HttpCode, HttpStatus
+} from '@nestjs/common';
 import { AssignmentService } from './assignment.service';
-import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { RolesGuard } from '../auth/guards/roles.guard';
-import { Roles } from '../auth/decorators/roles.decorator';
+import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 
-@ApiTags('Assignments')
-@Controller('api/v1/assignments')
-@UseGuards(JwtAuthGuard, RolesGuard)
+@ApiTags('Enterprise Assignments & AI Evaluation Engine')
 @ApiBearerAuth()
+@UseGuards(JwtAuthGuard)
+@Controller('assignment')
 export class AssignmentController {
   constructor(private readonly assignmentService: AssignmentService) {}
 
-  @Get('instructor')
-  @Roles('INSTRUCTOR', 'ADMIN')
-  @ApiOperation({ summary: 'Get all assignments and submissions for the instructor' })
-  async getInstructorAssignments(@Req() req: any) {
-    const tenantId = req.user.tenantId;
-    const instructorId = req.user.userId;
-    const assignments = await this.assignmentService.getAssignmentsByInstructor(tenantId, instructorId);
-    return { status: 'success', data: assignments };
-  }
-
   @Post()
-  @Roles('INSTRUCTOR', 'ADMIN')
-  @ApiOperation({ summary: 'Create a new assignment with rubrics' })
-  async createAssignment(@Req() req: any, @Body() body: any) {
-    const tenantId = req.user.tenantId;
-    const assignment = await this.assignmentService.createAssignment(tenantId, body);
-    return { status: 'success', data: assignment };
+  @ApiOperation({ summary: 'Create a new assignment with rubrics & late submission penalty settings' })
+  async createAssignment(@Request() req: any, @Body() body: any) {
+    return this.assignmentService.createAssignment(req.user.tenantId, body);
   }
 
-  @Put('submissions/:id/grade')
-  @Roles('INSTRUCTOR', 'ADMIN')
-  @ApiOperation({ summary: 'Grade a student submission' })
-  async gradeSubmission(@Param('id') id: string, @Body() body: any) {
-    const submission = await this.assignmentService.gradeSubmission(id, body);
-    return { status: 'success', data: submission };
+  @Get()
+  @ApiOperation({ summary: 'Get all tenant assignments' })
+  async getAllAssignments(@Request() req: any) {
+    return this.assignmentService.getAllAssignments(req.user.tenantId);
+  }
+
+  @Get('course/:courseId')
+  @ApiOperation({ summary: 'Get assignments by course ID' })
+  async getAssignmentsByCourse(@Request() req: any, @Param('courseId') courseId: string) {
+    return this.assignmentService.getAssignmentsByCourse(req.user.tenantId, courseId);
+  }
+
+  @Post('submit')
+  @ApiOperation({ summary: 'Submit assignment (PDF, video, text) & auto-trigger AI Evaluation' })
+  async submitAssignment(@Request() req: any, @Body() body: any) {
+    return this.assignmentService.submitAssignment(req.user.tenantId, req.user.sub, body);
+  }
+
+  @Post('evaluate/:submissionId')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Trigger AI Rubric Evaluation & Plagiarism Scan' })
+  async evaluateSubmission(@Param('submissionId') submissionId: string) {
+    return this.assignmentService.evaluateSubmissionWithAI(submissionId);
+  }
+
+  @Get('submission/:submissionId')
+  @ApiOperation({ summary: 'Get submission detail with full AI evaluation report' })
+  async getSubmissionDetails(@Param('submissionId') submissionId: string) {
+    return this.assignmentService.getSubmissionDetails(submissionId);
+  }
+
+  @Get('my-submissions')
+  @ApiOperation({ summary: 'Get current student\'s assignment submissions' })
+  async getStudentSubmissions(@Request() req: any) {
+    return this.assignmentService.getStudentSubmissions(req.user.sub);
   }
 }

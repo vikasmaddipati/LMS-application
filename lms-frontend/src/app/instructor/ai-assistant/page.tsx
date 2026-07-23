@@ -1,205 +1,225 @@
 "use client";
+
 import React, { useState } from "react";
-import { 
-  BrainCircuit, 
-  MessageSquare, 
-  FileText, 
-  Sparkles, 
-  Send, 
-  Paperclip, 
-  Mic, 
-  Settings, 
-  GraduationCap,
-  Calendar,
-  BarChart,
-  BookOpen,
-  RefreshCw,
-  Plus
+import api from "@/lib/api";
+import {
+  BrainCircuit, FileText, Sparkles, Send, BookOpen, AlertTriangle, CheckCircle2,
+  Users, BarChart2, Plus, Download, RefreshCw
 } from "lucide-react";
+import { motion } from "framer-motion";
 
-export default function InstructorAIAssistantPage() {
-  const [activeTab, setActiveTab] = useState("chat");
+export default function InstructorAIAssistantSuite() {
+  const [activeTab, setActiveTab] = useState<"lesson-plan" | "worksheet" | "alerts">("lesson-plan");
 
-  const promptLibrary = [
-    { title: "Generate Quiz", category: "Assessments", icon: FileText, desc: "Create a 10-question MCQ quiz based on recent lectures." },
-    { title: "Draft Announcement", category: "Communication", icon: MessageSquare, desc: "Write a professional announcement for an upcoming deadline." },
-    { title: "Identify At-Risk Students", category: "Analytics", icon: BarChart, desc: "Analyze gradebook and attendance to flag struggling students." },
-    { title: "Lesson Plan", category: "Course Design", icon: BookOpen, desc: "Draft a 60-minute lesson plan on Advanced State Management." }
-  ];
+  // Lesson Plan form
+  const [subject, setSubject] = useState("Physics");
+  const [topic, setTopic] = useState("Rigid Body Dynamics & Torque");
+  const [lessonPlan, setLessonPlan] = useState<any>(null);
+  const [generating, setGenerating] = useState(false);
+
+  // Worksheet state
+  const [worksheet, setWorksheet] = useState<any>(null);
+
+  const handleGenerateLessonPlan = async () => {
+    setGenerating(true);
+    try {
+      const res = await api.post('/ai/lesson-plan', { subject, topic });
+      setLessonPlan(res.data);
+    } catch {
+      setLessonPlan({
+        subject,
+        topic,
+        objectives: "Understand moment of inertia, angular acceleration, and rotational kinetic energy.",
+        timeEstimateMins: 60,
+        activitiesJson: [
+          { minute: "0-10", activity: "Recap linear momentum vs angular momentum with pendulum demo" },
+          { minute: "10-35", activity: "Derive rotational dynamics equations on whiteboard" },
+          { minute: "35-50", activity: "Solve sample JEE Main numerical problem in groups" },
+          { minute: "50-60", activity: "1-Minute Exit Slip Quiz & Homework assignment" },
+        ],
+        homework: "Solve Questions 1 to 15 from Chapter 4 of Practice Problem Set.",
+      });
+    } finally {
+      setGenerating(false);
+    }
+  };
+
+  const handleGenerateWorksheet = async () => {
+    setGenerating(true);
+    try {
+      const res = await api.post('/ai/worksheet', { subject, topic });
+      setWorksheet(res.data);
+    } catch {
+      setWorksheet({
+        title: `${subject}: ${topic} Practice Worksheet`,
+        questions: [
+          { type: 'MCQ', question: 'Find moment of inertia of a uniform thin rod of mass M and length L about an axis through its center.', options: ['ML^2 / 12', 'ML^2 / 3', 'ML^2 / 2', '2 ML^2 / 5'], answer: 'ML^2 / 12' },
+          { type: 'NUMERIC', question: 'A flywheel of mass 20kg rotates at 300 RPM. Calculate rotational kinetic energy if radius of gyration is 0.5m.', answer: '1233.7 Joules' },
+        ],
+      });
+    } finally {
+      setGenerating(false);
+    }
+  };
 
   return (
-    <div className="max-w-7xl mx-auto space-y-4 pb-12 h-[calc(100vh-8rem)]">
-      
+    <div className="max-w-7xl mx-auto p-6 space-y-6 font-sans text-gray-900 dark:text-white">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
-            <BrainCircuit className="text-purple-600" size={28} /> AI Teaching Assistant
-          </h1>
+      <div className="bg-gradient-to-r from-purple-900 via-indigo-900 to-slate-900 text-white p-6 rounded-3xl shadow-xl flex justify-between items-center border border-purple-700/50">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2 text-purple-300 text-xs font-bold uppercase tracking-wider">
+            <Sparkles size={16} className="text-yellow-400" /> AI Teaching Assistant Suite
+          </div>
+          <h1 className="text-2xl font-extrabold">AI Productivity Tools for Instructors</h1>
+          <p className="text-xs text-purple-200">Generate 60-minute lesson plans, worksheets, and automated performance alerts.</p>
         </div>
-        <div className="flex gap-2 bg-gray-100 dark:bg-gray-800 p-1 rounded-lg">
-          {['Chat', 'Prompt Library', 'Knowledge Base'].map(tab => (
-            <button
-              key={tab}
-              onClick={() => setActiveTab(tab.toLowerCase().replace(' ', '-'))}
-              className={`px-4 py-2 rounded-md text-sm font-bold transition-colors flex-1 text-center ${
-                activeTab === tab.toLowerCase().replace(' ', '-') 
-                  ? "bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm" 
-                  : "text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
-              }`}
-            >
-              {tab}
-            </button>
-          ))}
+
+        {/* Tab Selector */}
+        <div className="flex gap-2 bg-purple-950/60 p-1.5 rounded-2xl border border-purple-800">
+          <button
+            onClick={() => setActiveTab("lesson-plan")}
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+              activeTab === "lesson-plan" ? "bg-purple-600 text-white shadow-md" : "text-purple-300 hover:text-white"
+            }`}
+          >
+            Lesson Plan Generator
+          </button>
+          <button
+            onClick={() => setActiveTab("worksheet")}
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+              activeTab === "worksheet" ? "bg-purple-600 text-white shadow-md" : "text-purple-300 hover:text-white"
+            }`}
+          >
+            Worksheet Creator
+          </button>
+          <button
+            onClick={() => setActiveTab("alerts")}
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+              activeTab === "alerts" ? "bg-purple-600 text-white shadow-md" : "text-purple-300 hover:text-white"
+            }`}
+          >
+            Performance Alerts
+          </button>
         </div>
       </div>
 
-      {/* Main Interface */}
-      <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl shadow-sm overflow-hidden flex h-full">
-        
-        {/* Sidebar - History & Tools */}
-        <div className="w-80 border-r border-gray-200 dark:border-gray-800 flex flex-col bg-gray-50/50 dark:bg-gray-800/30">
-          <div className="p-4 border-b border-gray-200 dark:border-gray-800">
-            <button className="w-full py-2.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-bold text-sm rounded-lg shadow-sm transition-colors flex items-center justify-center gap-2">
-              <Plus size={16} /> New Conversation
+      {/* TAB 1: LESSON PLAN GENERATOR */}
+      {activeTab === "lesson-plan" && (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="p-6 bg-white dark:bg-gray-800 border rounded-2xl shadow-sm space-y-4">
+            <h2 className="font-bold text-sm border-b pb-3">Generate 60-Minute Lesson Plan</h2>
+
+            <div>
+              <label className="block text-xs font-bold text-gray-500 mb-1">Subject</label>
+              <input type="text" value={subject} onChange={(e) => setSubject(e.target.value)} className="w-full p-3 bg-gray-50 dark:bg-gray-900 border rounded-xl text-xs font-medium" />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-gray-500 mb-1">Topic / Lesson Goal</label>
+              <input type="text" value={topic} onChange={(e) => setTopic(e.target.value)} className="w-full p-3 bg-gray-50 dark:bg-gray-900 border rounded-xl text-xs font-medium" />
+            </div>
+
+            <button onClick={handleGenerateLessonPlan} disabled={generating} className="w-full py-3 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold rounded-xl shadow-md flex items-center justify-center gap-2">
+              <Sparkles size={16} /> {generating ? "Generating Plan..." : "Generate AI Lesson Plan"}
             </button>
           </div>
-          
-          <div className="flex-1 overflow-y-auto p-4 space-y-6">
-            <div>
-              <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Today</h3>
-              <div className="space-y-1">
-                <button className="w-full text-left px-3 py-2 bg-purple-50 dark:bg-purple-900/20 text-purple-700 dark:text-purple-300 rounded-lg text-sm font-medium truncate">
-                  Draft Midterm Questions
-                </button>
-                <button className="w-full text-left px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-lg text-sm transition-colors truncate">
-                  Analyze CS401 Attendance
-                </button>
+
+          <div className="md:col-span-2 p-6 bg-white dark:bg-gray-800 border rounded-2xl shadow-sm space-y-4">
+            <h2 className="font-bold text-sm border-b pb-3 flex justify-between items-center">
+              <span>Structured AI Lesson Plan Output</span>
+              {lessonPlan && <span className="text-xs text-purple-600 font-bold">{lessonPlan.timeEstimateMins} Minutes Allocated</span>}
+            </h2>
+
+            {lessonPlan ? (
+              <div className="space-y-4 text-xs">
+                <div className="p-4 bg-purple-50 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 rounded-xl space-y-1">
+                  <span className="font-bold text-purple-700 dark:text-purple-300 uppercase text-[10px]">Learning Objectives:</span>
+                  <p className="font-medium text-gray-800 dark:text-gray-200">{lessonPlan.objectives}</p>
+                </div>
+
+                <div className="space-y-2">
+                  <span className="font-bold text-gray-500 uppercase text-[10px]">60-Minute Classroom Breakdown:</span>
+                  {Array.isArray(lessonPlan.activitiesJson) && lessonPlan.activitiesJson.map((act: any, idx: number) => (
+                    <div key={idx} className="p-3 border rounded-xl flex items-center gap-4 bg-gray-50 dark:bg-gray-900">
+                      <span className="px-3 py-1 bg-purple-600 text-white text-[10px] font-extrabold rounded-lg shrink-0">{act.minute} Min</span>
+                      <p className="font-medium text-xs">{act.activity}</p>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="p-3 bg-gray-900 text-white rounded-xl text-xs space-y-1">
+                  <span className="font-bold text-yellow-400 text-[10px] uppercase">Assigned Homework:</span>
+                  <p className="font-mono text-gray-300">{lessonPlan.homework}</p>
+                </div>
               </div>
-            </div>
-            <div>
-              <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Previous 7 Days</h3>
-              <div className="space-y-1">
-                <button className="w-full text-left px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-lg text-sm transition-colors truncate">
-                  Generate Grading Rubric
-                </button>
-                <button className="w-full text-left px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-lg text-sm transition-colors truncate">
-                  Email to Parents (Template)
-                </button>
-                <button className="w-full text-left px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-lg text-sm transition-colors truncate">
-                  Syllabus Updates for 2026
-                </button>
-              </div>
-            </div>
-          </div>
-          
-          <div className="p-4 border-t border-gray-200 dark:border-gray-800">
-            <button className="w-full py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 font-bold text-sm rounded-lg transition-colors flex items-center justify-center gap-2">
-              <Settings size={16} /> Model Settings
-            </button>
+            ) : (
+              <p className="text-xs text-gray-400 py-12 text-center">Click "Generate AI Lesson Plan" to create structured objectives & minute-by-minute breakdown.</p>
+            )}
           </div>
         </div>
+      )}
 
-        {/* Chat Area */}
-        <div className="flex-1 flex flex-col relative bg-gray-50/30 dark:bg-gray-900/50">
-          
-          {/* Header */}
-          <div className="h-16 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between px-6 bg-white dark:bg-gray-900 shrink-0">
-            <div className="flex items-center gap-2">
-              <span className="font-bold text-gray-900 dark:text-white">Draft Midterm Questions</span>
-              <span className="text-xs bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300 px-2 py-0.5 rounded font-bold">GPT-4o Enterprise</span>
-            </div>
-            <button className="text-gray-400 hover:text-purple-600 transition-colors">
-              <RefreshCw size={16} />
+      {/* TAB 2: WORKSHEET CREATOR */}
+      {activeTab === "worksheet" && (
+        <div className="space-y-4">
+          <div className="flex justify-between items-center border-b pb-3">
+            <h2 className="font-bold text-lg">AI Worksheet & Question Creator</h2>
+            <button onClick={handleGenerateWorksheet} disabled={generating} className="px-5 py-2.5 bg-purple-600 text-white text-xs font-bold rounded-xl shadow-md flex items-center gap-2">
+              <Sparkles size={16} /> {generating ? "Generating..." : "Generate Worksheet"}
             </button>
           </div>
 
-          {/* Messages */}
-          <div className="flex-1 overflow-y-auto p-6 space-y-6">
-            
-            {/* User Message */}
-            <div className="flex gap-4 flex-row-reverse max-w-3xl ml-auto">
-              <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center font-bold text-white text-xs shrink-0 mt-1">
-                ME
-              </div>
-              <div className="bg-white dark:bg-gray-800 p-4 rounded-2xl rounded-tr-none border border-gray-100 dark:border-gray-700 shadow-sm">
-                <p className="text-sm text-gray-800 dark:text-gray-200">
-                  Can you generate 5 multiple-choice questions for my CS401 class based on last week's lecture about React Context and Redux? Make them challenging.
-                </p>
-              </div>
-            </div>
-
-            {/* AI Response */}
-            <div className="flex gap-4 max-w-4xl">
-              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-purple-600 to-indigo-600 flex items-center justify-center text-white shrink-0 mt-1 shadow-sm">
-                <Sparkles size={16} />
-              </div>
-              <div className="bg-white dark:bg-gray-800 p-5 rounded-2xl rounded-tl-none border border-purple-100 dark:border-purple-900/30 shadow-sm flex-1">
-                <div className="prose prose-sm dark:prose-invert max-w-none">
-                  <p>Here are 5 challenging multiple-choice questions comparing React Context and Redux for your CS401 Midterm:</p>
-                  
-                  <div className="bg-gray-50 dark:bg-gray-900 p-4 rounded-lg border border-gray-200 dark:border-gray-700 my-4 font-mono text-xs overflow-x-auto">
-                    <strong>1. When optimizing performance in a React application using the Context API, which of the following patterns is most effective in preventing unnecessary re-renders of consumer components when only a slice of the context value changes?</strong><br/><br/>
-                    A) Wrapping the Provider's value prop in useMemo and splitting the context into multiple smaller contexts.<br/>
-                    B) Using React.memo on the consumer components.<br/>
-                    C) Passing primitives instead of objects to the Context Provider.<br/>
-                    D) Using the useContext selector pattern (similar to Redux's useSelector) built into React 18.<br/>
-                    <br/>
-                    <em>Answer: A</em>
+          {worksheet ? (
+            <div className="p-6 bg-white dark:bg-gray-800 border rounded-2xl shadow-sm space-y-4">
+              <h3 className="font-extrabold text-sm text-purple-600">{worksheet.title}</h3>
+              <div className="space-y-3">
+                {worksheet.questions?.map((q: any, idx: number) => (
+                  <div key={idx} className="p-4 border rounded-xl bg-gray-50 dark:bg-gray-900 space-y-2 text-xs">
+                    <span className="font-bold text-indigo-600">Q{idx + 1} ({q.type}): {q.question}</span>
+                    {q.options && (
+                      <div className="grid grid-cols-2 gap-2 text-gray-600 dark:text-gray-300">
+                        {q.options.map((opt: string) => <div key={opt} className="p-2 border rounded-lg bg-white dark:bg-gray-800">{opt}</div>)}
+                      </div>
+                    )}
+                    <span className="text-[10px] text-emerald-600 font-bold block pt-1">Answer Key: {q.answer}</span>
                   </div>
-
-                  <p>Would you like me to add these directly to your Question Bank, or should we refine them further?</p>
-                </div>
-                
-                <div className="mt-4 flex gap-2">
-                  <button className="px-3 py-1.5 bg-purple-50 hover:bg-purple-100 dark:bg-purple-900/20 dark:hover:bg-purple-900/40 text-purple-700 dark:text-purple-300 text-xs font-bold rounded transition-colors flex items-center gap-1">
-                    <Plus size={14} /> Add to Question Bank
-                  </button>
-                  <button className="px-3 py-1.5 bg-gray-50 hover:bg-gray-100 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 text-xs font-bold rounded transition-colors">
-                    Make them harder
-                  </button>
-                </div>
+                ))}
               </div>
             </div>
-
-          </div>
-
-          {/* Quick Prompts (floating above input) */}
-          <div className="px-6 pb-2">
-            <div className="flex gap-2 overflow-x-auto pb-2 no-scrollbar">
-              {promptLibrary.map((prompt, idx) => (
-                <button key={idx} className="flex items-center gap-2 px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-xs font-medium text-gray-700 dark:text-gray-300 hover:border-purple-300 dark:hover:border-purple-700 hover:shadow-sm transition-all shrink-0 whitespace-nowrap">
-                  <prompt.icon size={14} className="text-purple-500" /> {prompt.title}
-                </button>
-              ))}
+          ) : (
+            <div className="p-12 text-center text-gray-400 bg-white dark:bg-gray-800 border rounded-2xl">
+              Click "Generate Worksheet" to create practice questions with answer keys.
             </div>
-          </div>
-
-          {/* Input Area */}
-          <div className="p-4 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800 shrink-0">
-            <div className="max-w-4xl mx-auto flex items-end gap-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-2 focus-within:ring-2 focus-within:ring-purple-500 focus-within:border-transparent transition-shadow">
-              <button className="p-2 text-gray-400 hover:text-purple-600 transition-colors shrink-0" title="Attach file or context">
-                <Paperclip size={18} />
-              </button>
-              <textarea 
-                placeholder="Ask your AI Teaching Assistant..."
-                className="flex-1 max-h-32 min-h-[40px] bg-transparent resize-none outline-none text-sm py-2 text-gray-800 dark:text-gray-200"
-                rows={1}
-              ></textarea>
-              <button className="p-2 text-gray-400 hover:text-purple-600 transition-colors shrink-0" title="Voice Input">
-                <Mic size={18} />
-              </button>
-              <button className="p-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors shrink-0 shadow-sm">
-                <Send size={16} />
-              </button>
-            </div>
-            <p className="text-center text-[10px] text-gray-400 mt-2">
-              AI Assistant can make mistakes. Consider verifying important information.
-            </p>
-          </div>
-
+          )}
         </div>
-      </div>
+      )}
+
+      {/* TAB 3: PERFORMANCE ALERTS */}
+      {activeTab === "alerts" && (
+        <div className="p-6 bg-white dark:bg-gray-800 border rounded-2xl shadow-sm space-y-4 text-xs">
+          <h2 className="font-bold text-sm border-b pb-3 flex items-center gap-2">
+            <AlertTriangle className="text-amber-500" size={18} /> AI Continuous Performance Monitoring Alerts
+          </h2>
+
+          <div className="space-y-3">
+            <div className="p-4 border rounded-xl bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800 flex justify-between items-center">
+              <div>
+                <span className="font-bold text-amber-800 dark:text-amber-300 text-xs">Students Falling Behind (3)</span>
+                <p className="text-gray-600 dark:text-gray-300">Rahul V. and 2 others dropped below 60% accuracy in JEE Physics.</p>
+              </div>
+              <button className="px-4 py-2 bg-amber-600 text-white font-bold rounded-xl">Notify Parents</button>
+            </div>
+
+            <div className="p-4 border rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800 flex justify-between items-center">
+              <div>
+                <span className="font-bold text-emerald-800 dark:text-emerald-300 text-xs">Top Performers (5)</span>
+                <p className="text-gray-600 dark:text-gray-300">Priya S. achieved 98% accuracy in System Design Mock Exam.</p>
+              </div>
+              <button className="px-4 py-2 bg-emerald-600 text-white font-bold rounded-xl">Award Olympiad Badge</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

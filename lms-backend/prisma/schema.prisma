@@ -101,10 +101,47 @@ model User {
   affiliatePayouts       AffiliatePayout[]
   videoInteractionEvents VideoInteractionEvent[]
   aitutorSessions        AITutorSession[]
+  studentProfile         StudentProfile?
 
   @@unique([tenantId, email])
   @@map("users")
 }
+
+model StudentProfile {
+  id                String   @id @default(uuid()) @db.VarChar(36)
+  userId            String   @unique @map("user_id") @db.VarChar(36)
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  mobile            String?  @db.VarChar(20)
+  countryCode       String?  @default("+91") @map("country_code") @db.VarChar(5)
+  gender            String?  @db.VarChar(20)
+  dob               String?  @db.VarChar(20)
+  city              String?  @db.VarChar(100)
+  state             String?  @db.VarChar(100)
+  country           String?  @default("India") @db.VarChar(100)
+  college           String?  @db.VarChar(255)
+  school            String?  @db.VarChar(255)
+  university        String?  @db.VarChar(255)
+  gradeClass        String?  @map("grade_class") @db.VarChar(50)
+  year              String?  @db.VarChar(20)
+  branch            String?  @db.VarChar(100)
+  goals             Json?    @default("[]")
+  interests         Json?    @default("[]")
+  learningStyle     String?  @map("learning_style") @db.VarChar(50)
+  preferredLanguage String?  @default("English") @map("preferred_language") @db.VarChar(50)
+  timezone          String?  @default("Asia/Kolkata") @db.VarChar(50)
+  bio               String?  @db.Text
+  referralCode      String?  @map("referral_code") @db.VarChar(50)
+
+  completionPct     Int      @default(0) @map("completion_pct")
+  isOnboardingDone  Boolean  @default(false) @map("is_onboarding_done")
+
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  @@map("student_profiles")
+}
+
 
 enum Role {
   SUPER_ADMIN
@@ -1081,13 +1118,19 @@ model AssignmentSubmission {
   studentId       String   @db.VarChar(36)
   fileUrl         String? // PDF, Video, Audio, or Image
   fileType        String? // PDF | AUDIO | VIDEO | IMAGE
+  submissionText  String?  @db.Text
   plagiarismScore Float? // Percentage similarity index
   teacherNote     String? // Teacher voice/text annotations
   gradedScore     Float?
+  isLate          Boolean  @default(false)
+  latePenaltyDeducted Float @default(0.0)
+  aiEvaluationJson Json?
+  aiGradedAt      DateTime?
   submittedAt     DateTime @default(now())
 
   assignment Assignment @relation(fields: [assignmentId], references: [id])
 }
+
 
 // ==========================================
 // INSTRUCTOR REVENUE & FINANCE MODULE
@@ -1179,6 +1222,598 @@ model AIPromptHistory {
   @@map("ai_prompt_history")
 }
 
+model AIGeneratedQuiz {
+  id          String   @id @default(uuid()) @db.VarChar(36)
+  tenantId    String   @map("tenant_id") @db.VarChar(36)
+  userId      String   @map("user_id") @db.VarChar(36)
+  title       String   @db.VarChar(255)
+  difficulty  String   @default("Medium") @db.VarChar(50)
+  questions   Json
+  totalCount  Int      @default(5) @map("total_count")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@index([tenantId, userId])
+  @@map("ai_generated_quizzes")
+}
+
+model AIVideoSummary {
+  id              String   @id @default(uuid()) @db.VarChar(36)
+  tenantId        String   @map("tenant_id") @db.VarChar(36)
+  userId          String   @map("user_id") @db.VarChar(36)
+  videoTitle      String   @map("video_title") @db.VarChar(255)
+  summaryText     String   @map("summary_text") @db.Text
+  keyConcepts     Json     @map("key_concepts")
+  timelineSummary Json     @map("timeline_summary")
+  formulas        Json     @default("[]")
+  faqs            Json     @default("[]")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  @@index([tenantId, userId])
+  @@map("ai_video_summaries")
+}
+
+model AIFlashcard {
+  id         String   @id @default(uuid()) @db.VarChar(36)
+  tenantId   String   @map("tenant_id") @db.VarChar(36)
+  userId     String   @map("user_id") @db.VarChar(36)
+  subject    String   @db.VarChar(100)
+  question   String   @db.Text
+  answer     String   @db.Text
+  hint       String?  @db.Text
+  difficulty String   @default("Medium") @db.VarChar(50)
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([tenantId, userId])
+  @@map("ai_flashcards")
+}
+
+model StudyPlan {
+  id              String   @id @default(uuid()) @db.VarChar(36)
+  tenantId        String   @map("tenant_id") @db.VarChar(36)
+  userId          String   @map("user_id") @db.VarChar(36)
+  planType        String   @default("WEEKLY") @map("plan_type") @db.VarChar(50) // DAILY, WEEKLY, EXAM
+  examMode        Boolean  @default(false) @map("exam_mode")
+  targetExam      String?  @map("target_exam") @db.VarChar(100)
+  totalHours      Float    @default(15.0) @map("total_hours")
+  completionRate  Float    @default(0.0) @map("completion_rate")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  sessions StudySession[]
+
+  @@index([tenantId, userId])
+  @@map("study_plans")
+}
+
+model StudySession {
+  id            String   @id @default(uuid()) @db.VarChar(36)
+  planId        String   @map("plan_id") @db.VarChar(36)
+  subject       String   @db.VarChar(100)
+  topic         String   @db.VarChar(255)
+  startTime     String   @map("start_time") @db.VarChar(20)
+  endTime       String   @map("end_time") @db.VarChar(20)
+  dayOfWeek     String   @default("Monday") @map("day_of_week") @db.VarChar(20)
+  isCompleted   Boolean  @default(false) @map("is_completed")
+  focusMinutes  Int      @default(25) @map("focus_minutes")
+
+  plan StudyPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  @@index([planId])
+  @@map("study_sessions")
+}
+
+model StudyGoal {
+  id           String   @id @default(uuid()) @db.VarChar(36)
+  tenantId     String   @map("tenant_id") @db.VarChar(36)
+  userId       String   @map("user_id") @db.VarChar(36)
+  title        String   @db.VarChar(255)
+  targetDate   String   @map("target_date") @db.VarChar(50)
+  progressPct  Int      @default(0) @map("progress_pct")
+  isAchieved   Boolean  @default(false) @map("is_achieved")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@index([tenantId, userId])
+  @@map("study_goals")
+}
+
+model AIPrediction {
+  id               String   @id @default(uuid()) @db.VarChar(36)
+  tenantId         String   @map("tenant_id") @db.VarChar(36)
+  userId           String   @map("user_id") @db.VarChar(36)
+  targetExam       String   @default("JEE Main") @map("target_exam") @db.VarChar(100)
+  expectedScore    Float    @default(224.0) @map("expected_score")
+  maxScore         Float    @default(300.0) @map("max_score")
+  expectedPercentile Float  @default(97.42) @map("expected_percentile")
+  expectedRank     Int      @default(18240) @map("expected_rank")
+  confidencePct    Int      @default(84) @map("confidence_pct")
+  readinessScore   Int      @default(82) @map("readiness_score")
+  riskLevel        String   @default("Low") @map("risk_level") @db.VarChar(50)
+  improvementTrend String   @default("+9%") @map("improvement_trend") @db.VarChar(20)
+  subjectBreakdown Json     @map("subject_breakdown")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  @@index([tenantId, userId])
+  @@map("ai_predictions")
+}
+
+model AIPredictionHistory {
+  id            String   @id @default(uuid()) @db.VarChar(36)
+  userId        String   @map("user_id") @db.VarChar(36)
+  month         String   @db.VarChar(20)
+  expectedRank  Int      @map("expected_rank")
+  accuracyPct   Float    @map("accuracy_pct")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@map("ai_prediction_history")
+}
+
+model UserGamification {
+  id          String   @id @default(uuid()) @db.VarChar(36)
+  tenantId    String   @map("tenant_id") @db.VarChar(36)
+  userId      String   @map("user_id") @unique @db.VarChar(36)
+  xp          Int      @default(1250)
+  level       Int      @default(4)
+  streakDays  Int      @default(14) @map("streak_days")
+  coins       Int      @default(320)
+  rankTitle   String   @default("Scholar III") @map("rank_title") @db.VarChar(50)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@index([tenantId, userId])
+  @@map("user_gamification")
+}
+
+model UserBadge {
+  id          String   @id @default(uuid()) @db.VarChar(36)
+  userId      String   @map("user_id") @db.VarChar(36)
+  badgeName   String   @map("badge_name") @db.VarChar(100)
+  badgeIcon   String   @map("badge_icon") @db.VarChar(50)
+  category    String   @default("Academic") @db.VarChar(50)
+  earnedAt    DateTime @default(now()) @map("earned_at")
+
+  @@index([userId])
+  @@map("user_badges")
+}
+
+model DailyMission {
+  id          String   @id @default(uuid()) @db.VarChar(36)
+  userId      String   @map("user_id") @db.VarChar(36)
+  title       String   @db.VarChar(255)
+  xpReward    Int      @default(50) @map("xp_reward")
+  isCompleted Boolean  @default(false) @map("is_completed")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@map("daily_missions")
+}
+
+model AIRecommendationItem {
+  id           String   @id @default(uuid()) @db.VarChar(36)
+  tenantId     String   @map("tenant_id") @db.VarChar(36)
+  userId       String   @map("user_id") @db.VarChar(36)
+  itemType     String   @default("COURSE") @map("item_type") @db.VarChar(50) // COURSE, VIDEO, QUIZ
+  title        String   @db.VarChar(255)
+  description  String?  @db.Text
+  matchScore   Int      @default(95) @map("match_score")
+  reason       String   @db.VarChar(255)
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@index([tenantId, userId])
+  @@map("ai_recommendation_items")
+}
+
+model StudentDashboardPreference {
+  id           String   @id @default(uuid()) @db.VarChar(36)
+  tenantId     String   @map("tenant_id") @db.VarChar(36)
+  userId       String   @map("user_id") @unique @db.VarChar(36)
+  pinnedCourses Json?   @map("pinned_courses")
+  widgetLayout Json?    @map("widget_layout")
+  darkMode     Boolean  @default(false) @map("dark_mode")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@index([tenantId, userId])
+  @@map("student_dashboard_preferences")
+}
+
+model StudentRecentActivity {
+  id           String   @id @default(uuid()) @db.VarChar(36)
+  tenantId     String   @map("tenant_id") @db.VarChar(36)
+  userId       String   @map("user_id") @db.VarChar(36)
+  activityType String   @map("activity_type") @db.VarChar(50) // LESSON_WATCHED, TEST_TAKEN, ASSIGNMENT_SUBMITTED, BADGE_EARNED
+  title        String   @db.VarChar(255)
+  subtitle     String?  @db.VarChar(255)
+  timestamp    DateTime @default(now())
+
+  @@index([tenantId, userId])
+  @@map("student_recent_activities")
+}
+
+model MarketplaceProduct {
+  id              String   @id @default(uuid()) @db.VarChar(36)
+  tenantId        String   @map("tenant_id") @db.VarChar(36)
+  title           String   @db.VarChar(255)
+  productType     String   @default("COURSE") @map("product_type") @db.VarChar(50) // COURSE, BUNDLE, WEBINAR, TEST_SERIES, NOTES
+  category        String   @db.VarChar(100)
+  price           Float    @default(1999.0)
+  discountPrice   Float?   @map("discount_price")
+  rating          Float    @default(4.8)
+  enrolledStudents Int     @default(1250) @map("enrolled_students")
+  instructorName  String   @map("instructor_name") @db.VarChar(100)
+  thumbnail       String   @db.VarChar(500)
+  description     String   @db.Text
+  isFeatured      Boolean  @default(false) @map("is_featured")
+  isTrending      Boolean  @default(false) @map("is_trending")
+  isFree          Boolean  @default(false) @map("is_free")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  @@index([tenantId, category])
+  @@map("marketplace_products")
+}
+
+model MarketplaceCartItem {
+  id        String   @id @default(uuid()) @db.VarChar(36)
+  userId    String   @map("user_id") @db.VarChar(36)
+  productId String   @map("product_id") @db.VarChar(36)
+  price     Float
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@map("marketplace_cart_items")
+}
+
+model MarketplaceOrder {
+  id              String   @id @default(uuid()) @db.VarChar(36)
+  tenantId        String   @map("tenant_id") @db.VarChar(36)
+  userId          String   @map("user_id") @db.VarChar(36)
+  totalAmount     Float    @map("total_amount")
+  discountAmount  Float    @default(0.0) @map("discount_amount")
+  gstAmount       Float    @default(0.0) @map("gst_amount")
+  finalAmount     Float    @map("final_amount")
+  paymentMethod   String   @default("UPI") @map("payment_method") @db.VarChar(50)
+  status          String   @default("COMPLETED") @db.VarChar(50)
+  couponCode      String?  @map("coupon_code") @db.VarChar(50)
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  @@index([tenantId, userId])
+  @@map("marketplace_orders")
+}
+
+model MarketplaceCoupon {
+  id             String   @id @default(uuid()) @db.VarChar(36)
+  code           String   @unique @db.VarChar(50)
+  discountPct    Float    @map("discount_pct")
+  maxDiscount    Float    @default(500.0) @map("max_discount")
+  minOrderAmount Float    @default(499.0) @map("min_order_amount")
+  expiresAt      DateTime @map("expires_at")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@map("marketplace_coupons")
+}
+
+model MarketplaceWishlist {
+  id        String   @id @default(uuid()) @db.VarChar(36)
+  userId    String   @map("user_id") @db.VarChar(36)
+  productId String   @map("product_id") @db.VarChar(36)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@map("marketplace_wishlists")
+}
+
+model StudentConnection {
+  id         String   @id @default(uuid()) @db.VarChar(36)
+  userAId    String   @map("user_a_id") @db.VarChar(36)
+  userBId    String   @map("user_b_id") @db.VarChar(36)
+  status     String   @default("CONNECTED") @db.VarChar(50)
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@unique([userAId, userBId])
+  @@map("student_connections")
+}
+
+model StudentConnectionRequest {
+  id           String   @id @default(uuid()) @db.VarChar(36)
+  senderId     String   @map("sender_id") @db.VarChar(36)
+  receiverId   String   @map("receiver_id") @db.VarChar(36)
+  status       String   @default("PENDING") @db.VarChar(50) // PENDING, ACCEPTED, REJECTED
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@index([receiverId])
+  @@map("student_connection_requests")
+}
+
+model CommunityMessage {
+  id           String   @id @default(uuid()) @db.VarChar(36)
+  senderId     String   @map("sender_id") @db.VarChar(36)
+  receiverId   String?  @map("receiver_id") @db.VarChar(36)
+  groupId      String?  @map("group_id") @db.VarChar(36)
+  content      String   @db.Text
+  attachmentUrl String? @map("attachment_url") @db.VarChar(500)
+  isAiFlagged  Boolean  @default(false) @map("is_ai_flagged")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@index([senderId, receiverId])
+  @@index([groupId])
+  @@map("community_messages")
+}
+
+
+model StudyGroup {
+  id          String   @id @default(uuid()) @db.VarChar(36)
+  tenantId    String   @map("tenant_id") @db.VarChar(36)
+  title       String   @db.VarChar(255)
+  description String   @db.Text
+  category    String   @db.VarChar(100)
+  creatorId   String   @map("creator_id") @db.VarChar(36)
+  memberCount Int      @default(1) @map("member_count")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@index([tenantId])
+  @@map("study_groups")
+}
+
+model StudyGroupMember {
+  id        String   @id @default(uuid()) @db.VarChar(36)
+  groupId   String   @map("group_id") @db.VarChar(36)
+  userId    String   @map("user_id") @db.VarChar(36)
+  role      String   @default("MEMBER") @db.VarChar(50)
+  joinedAt  DateTime @default(now()) @map("joined_at")
+
+  @@unique([groupId, userId])
+  @@map("study_group_members")
+}
+
+model LiveAudioSpace {
+  id             String   @id @default(uuid()) @db.VarChar(36)
+  tenantId       String   @map("tenant_id") @db.VarChar(36)
+  title          String   @db.VarChar(255)
+  hostName       String   @map("host_name") @db.VarChar(100)
+  hostId         String   @map("host_id") @db.VarChar(36)
+  listenerCount  Int      @default(1) @map("listener_count")
+  isLive         Boolean  @default(true) @map("is_live")
+  speakers       Json     @default("[]")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@index([tenantId])
+  @@map("live_audio_spaces")
+}
+
+model DebateRoom {
+  id            String   @id @default(uuid()) @db.VarChar(36)
+  tenantId      String   @map("tenant_id") @db.VarChar(36)
+  topic         String   @db.VarChar(255)
+  proSpeakerName String  @map("pro_speaker_name") @db.VarChar(100)
+  conSpeakerName String  @map("con_speaker_name") @db.VarChar(100)
+  proVotes      Int      @default(0) @map("pro_votes")
+  conVotes      Int      @default(0) @map("con_votes")
+  status        String   @default("LIVE") @db.VarChar(50)
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  @@index([tenantId])
+  @@map("debate_rooms")
+}
+
+model LessonNote {
+  id        String   @id @default(uuid()) @db.VarChar(36)
+  userId    String   @map("user_id") @db.VarChar(36)
+  lessonId  String   @map("lesson_id") @db.VarChar(36)
+  timestamp Float    @default(0.0)
+  content   String   @db.Text
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([userId, lessonId])
+  @@map("lesson_notes")
+}
+
+model LessonQuestion {
+  id          String   @id @default(uuid()) @db.VarChar(36)
+  userId      String   @map("user_id") @db.VarChar(36)
+  lessonId    String   @map("lesson_id") @db.VarChar(36)
+  timestamp   Float    @default(0.0)
+  question    String   @db.Text
+  isResolved  Boolean  @default(false) @map("is_resolved")
+  reply       String?  @db.Text
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@index([lessonId])
+  @@map("lesson_questions")
+}
+
+model LiveClassRoomSession {
+  id          String   @id @default(uuid()) @db.VarChar(36)
+  tenantId    String   @map("tenant_id") @db.VarChar(36)
+  title       String   @db.VarChar(255)
+  instructor  String   @db.VarChar(100)
+  startTime   DateTime @map("start_time")
+  roomName    String   @map("room_name") @db.VarChar(100)
+  isLive      Boolean  @default(false) @map("is_live")
+  aiSummary   String?  @map("ai_summary") @db.Text
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@index([tenantId])
+  @@map("live_classroom_sessions")
+}
+
+model LiveClassRoomAttendance {
+  id             String   @id @default(uuid()) @db.VarChar(36)
+  sessionId      String   @map("session_id") @db.VarChar(36)
+  userId         String   @map("user_id") @db.VarChar(36)
+  joinedAt       DateTime @default(now()) @map("joined_at")
+  durationMinutes Int     @default(0) @map("duration_minutes")
+
+  @@unique([sessionId, userId])
+  @@map("live_classroom_attendances")
+}
+
+
+model WebinarSession {
+  id            String   @id @default(uuid()) @db.VarChar(36)
+  tenantId      String   @map("tenant_id") @db.VarChar(36)
+  title         String   @db.VarChar(255)
+  isSimulated   Boolean  @default(false) @map("is_simulated")
+  videoUrl      String?  @map("video_url") @db.VarChar(500)
+  scheduledTime DateTime @map("scheduled_time")
+  ctaTitle      String?  @map("cta_title") @db.VarChar(255)
+  ctaDiscount   Float?   @map("cta_discount")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  @@index([tenantId])
+  @@map("webinar_sessions")
+}
+
+model WebinarRegistration {
+  id        String   @id @default(uuid()) @db.VarChar(36)
+  webinarId String   @map("webinar_id") @db.VarChar(36)
+  userId    String   @map("user_id") @db.VarChar(36)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([webinarId, userId])
+  @@map("webinar_registrations")
+}
+
+model ExamTestPaper {
+  id              String   @id @default(uuid()) @db.VarChar(36)
+  tenantId        String   @map("tenant_id") @db.VarChar(36)
+  title           String   @db.VarChar(255)
+  category        String   @default("Practice Test") @db.VarChar(100)
+  durationMinutes Int      @default(60) @map("duration_minutes")
+  totalMarks      Float    @default(300.0) @map("total_marks")
+  passingMarks    Float    @default(120.0) @map("passing_marks")
+  questionsCount  Int      @default(30) @map("questions_count")
+  instructions    String?  @db.Text
+  isProctored     Boolean  @default(true) @map("is_proctored")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  @@index([tenantId])
+  @@map("exam_test_papers")
+}
+
+model ExamPaperSection {
+  id              String   @id @default(uuid()) @db.VarChar(36)
+  examId          String   @map("exam_id") @db.VarChar(36)
+  title           String   @db.VarChar(100) // Physics, Chemistry, Maths
+  durationMinutes Int      @default(20) @map("duration_minutes")
+  totalMarks      Float    @default(100.0) @map("total_marks")
+
+  @@index([examId])
+  @@map("exam_paper_sections")
+}
+
+model ExamPaperQuestion {
+  id            String   @id @default(uuid()) @db.VarChar(36)
+  examId        String   @map("exam_id") @db.VarChar(36)
+  sectionId     String?  @map("section_id") @db.VarChar(36)
+  questionText  String   @db.Text
+  questionType  String   @default("SINGLE_MCQ") @map("question_type") @db.VarChar(50) // SINGLE_MCQ, NUMERIC, SUBJECTIVE
+  optionsJson   Json?    @map("options_json")
+  correctAnswer String   @map("correct_answer") @db.VarChar(255)
+  marks         Float    @default(4.0)
+  negativeMarks Float    @default(-1.0) @map("negative_marks")
+  explanation   String?  @db.Text
+
+  @@index([examId])
+  @@map("exam_paper_questions")
+}
+
+model ExamPaperSubmission {
+  id              String   @id @default(uuid()) @db.VarChar(36)
+  tenantId        String   @map("tenant_id") @db.VarChar(36)
+  examId          String   @map("exam_id") @db.VarChar(36)
+  userId          String   @map("user_id") @db.VarChar(36)
+  score           Float    @default(0.0)
+  totalMarks      Float    @default(300.0) @map("total_marks")
+  accuracyPct     Float    @default(0.0) @map("accuracy_pct")
+  timeTakenSec    Int      @default(0) @map("time_taken_sec")
+  rank            Int      @default(1)
+  percentile      Float    @default(99.0)
+  status          String   @default("COMPLETED") @db.VarChar(50)
+  answersJson     Json     @map("answers_json")
+  violationsCount Int      @default(0) @map("violations_count")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  @@index([tenantId, userId])
+  @@map("exam_paper_submissions")
+}
+
+model ProctoringViolationLog {
+  id           String   @id @default(uuid()) @db.VarChar(36)
+  submissionId String?  @map("submission_id") @db.VarChar(36)
+  userId       String   @map("user_id") @db.VarChar(36)
+  violationType String  @map("violation_type") @db.VarChar(100) // TAB_SWITCH, MULTIPLE_FACES, NO_FACE, PHONE_DETECTED
+  severity     String   @default("HIGH") @db.VarChar(50)
+  snapshotUrl  String?  @map("snapshot_url") @db.VarChar(500)
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@map("proctoring_violation_logs")
+}
+
+model QuestionBankItem {
+  id            String   @id @default(uuid()) @db.VarChar(36)
+  tenantId      String   @map("tenant_id") @db.VarChar(36)
+  subject       String   @db.VarChar(100)
+  chapter       String   @db.VarChar(100)
+  topic         String   @db.VarChar(100)
+  difficulty    String   @default("Medium") @db.VarChar(50) // Easy, Medium, Hard, Olympiad
+  questionType  String   @default("SINGLE_MCQ") @map("question_type") @db.VarChar(50)
+  questionText  String   @db.Text
+  optionsJson   Json?    @map("options_json")
+  correctAnswer String   @map("correct_answer") @db.VarChar(255)
+  explanation   String?  @db.Text
+  bloomLevel    String   @default("Apply") @map("bloom_level") @db.VarChar(50)
+  marks         Float    @default(4.0)
+  negativeMarks Float    @default(-1.0) @map("negative_marks")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  @@index([tenantId, subject, difficulty])
+  @@map("question_bank_items")
+}
+
+model StudentDropoutRisk {
+  id                 String   @id @default(uuid()) @db.VarChar(36)
+  tenantId           String   @map("tenant_id") @db.VarChar(36)
+  userId             String   @map("user_id") @db.VarChar(36)
+  studentName        String   @map("student_name") @db.VarChar(100)
+  courseName         String   @map("course_name") @db.VarChar(255)
+  dropoutProbability Float    @map("dropout_probability")
+  riskLevel          String   @default("High") @map("risk_level") @db.VarChar(50) // Low, Medium, High
+  lastActiveDays     Int      @map("last_active_days")
+  suggestedAction    String   @map("suggested_action") @db.Text
+  createdAt          DateTime @default(now()) @map("created_at")
+
+  @@index([tenantId, riskLevel])
+  @@map("student_dropout_risks")
+}
+
+model VideoHeatmapAnalytics {
+  id                 String   @id @default(uuid()) @db.VarChar(36)
+  tenantId           String   @map("tenant_id") @db.VarChar(36)
+  courseId           String   @map("course_id") @db.VarChar(36)
+  videoTitle         String   @map("video_title") @db.VarChar(255)
+  dropoffTimestamp   String   @map("dropoff_timestamp") @db.VarChar(20) // e.g. "18:42"
+  pauseCount         Int      @default(0) @map("pause_count")
+  dropoffPct         Float    @default(72.0) @map("dropoff_pct")
+  aiRecommendation   String   @map("ai_recommendation") @db.Text
+  createdAt          DateTime @default(now()) @map("created_at")
+
+  @@index([tenantId, courseId])
+  @@map("video_heatmap_analytics")
+}
+
+
+
+
+
+
+
+
+
+
+
+
 // ==========================================
 // CRM & MARKETING ENGINE
 // ==========================================
@@ -1191,6 +1826,10 @@ model Lead {
   source         String? // e.g., "LANDING_PAGE", "ABANDONED_CHECKOUT"
   stage          LeadStage @default(NEW)
   courseInterest String?   @map("course_interest") @db.VarChar(36)
+  leadScore      Int       @default(50) @map("lead_score")
+  scoreCategory  String    @default("Warm") @map("score_category") @db.VarChar(50) // Cold, Warm, Hot
+  counselorName  String?   @map("counselor_name") @db.VarChar(100)
+  timelineJson   Json?     @map("timeline_json")
   createdAt      DateTime  @default(now()) @map("created_at")
   updatedAt      DateTime  @updatedAt @map("updated_at")
 
@@ -1199,6 +1838,7 @@ model Lead {
   @@index([tenantId, stage])
   @@map("crm_leads")
 }
+
 
 enum LeadStage {
   NEW
@@ -1240,3 +1880,142 @@ model CertificateTemplate {
   @@index([tenantId, courseId])
   @@map("certificate_templates")
 }
+
+model IssuedCertificate {
+  id              String   @id @default(uuid()) @db.VarChar(36)
+  tenantId        String   @map("tenant_id") @db.VarChar(36)
+  userId          String   @map("user_id") @db.VarChar(36)
+  courseId        String   @map("course_id") @db.VarChar(36)
+  studentName     String   @map("student_name") @db.VarChar(100)
+  courseName      String   @map("course_name") @db.VarChar(255)
+  certificateNo  String   @unique @map("certificate_no") @db.VarChar(100)
+  verificationUrl String   @map("verification_url") @db.VarChar(500)
+  issuedAt        DateTime @default(now()) @map("issued_at")
+
+  @@index([tenantId, userId])
+  @@map("issued_certificates")
+}
+
+model EnterpriseMarketingCampaign {
+  id              String   @id @default(uuid()) @db.VarChar(36)
+  tenantId        String   @map("tenant_id") @db.VarChar(36)
+  title           String   @db.VarChar(255)
+  channel         String   @db.VarChar(50) // EMAIL, SMS, WHATSAPP, PUSH
+  status          String   @default("DRAFT") @db.VarChar(50) // DRAFT, SCHEDULED, SENT
+  recipientCount  Int      @default(0) @map("recipient_count")
+  clickCount      Int      @default(0) @map("click_count")
+  conversionCount Int      @default(0) @map("conversion_count")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  @@index([tenantId, channel])
+  @@map("enterprise_marketing_campaigns")
+}
+
+
+model CommunityModerationReport {
+  id           String   @id @default(uuid()) @db.VarChar(36)
+  tenantId     String   @map("tenant_id") @db.VarChar(36)
+  reporterId   String   @map("reporter_id") @db.VarChar(36)
+  contentId    String   @map("content_id") @db.VarChar(36)
+  contentType  String   @map("content_type") @db.VarChar(50) // POST, COMMENT, MESSAGE
+  reason       String   @db.VarChar(100) // SPAM, ABUSE, HATE_SPEECH, COPYRIGHT
+  status       String   @default("PENDING") @db.VarChar(50) // PENDING, ACTIONED, DISMISSED
+  actionTaken  String?  @map("action_taken") @db.VarChar(100) // MUTED, BANNED, DELETED
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@index([tenantId, status])
+  @@map("community_moderation_reports")
+}
+
+model AcademicBatch {
+  id           String   @id @default(uuid()) @db.VarChar(36)
+  tenantId     String   @map("tenant_id") @db.VarChar(36)
+  name         String   @db.VarChar(100) // e.g. "JEE Main 2027 Morning Batch A"
+  code         String   @db.VarChar(50)
+  courseName   String   @map("course_name") @db.VarChar(255)
+  studentCount Int      @default(0) @map("student_count")
+  maxCapacity  Int      @default(60) @map("max_capacity")
+  startDate    DateTime @map("start_date")
+  endDate      DateTime @map("end_date")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@index([tenantId, name])
+  @@map("academic_batches")
+}
+
+model ErpInvoice {
+  id              String   @id @default(uuid()) @db.VarChar(36)
+  tenantId        String   @map("tenant_id") @db.VarChar(36)
+  invoiceNo       String   @unique @map("invoice_no") @db.VarChar(100)
+  studentName     String   @map("student_name") @db.VarChar(100)
+  courseName      String   @map("course_name") @db.VarChar(255)
+  netAmount       Float    @map("net_amount")
+  gstAmount       Float    @map("gst_amount")
+  grandTotal      Float    @map("grand_total")
+  paymentMethod   String   @map("payment_method") @db.VarChar(50)
+  status          String   @default("PAID") @db.VarChar(50)
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  @@index([tenantId, invoiceNo])
+  @@map("erp_invoices")
+}
+
+model WebsiteBuilderPage {
+  id          String   @id @default(uuid()) @db.VarChar(36)
+  tenantId    String   @map("tenant_id") @db.VarChar(36)
+  title       String   @db.VarChar(255)
+  slug        String   @db.VarChar(191)
+  layoutJson  Json     @map("layout_json")
+  metaTitle   String?  @map("meta_title") @db.VarChar(255)
+  isPublished Boolean  @default(true) @map("is_published")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@index([tenantId, slug])
+  @@map("website_builder_pages")
+}
+
+
+model AiTeacherLessonPlan {
+  id               String   @id @default(uuid()) @db.VarChar(36)
+  tenantId         String   @map("tenant_id") @db.VarChar(36)
+  instructorId     String   @map("instructor_id") @db.VarChar(36)
+  subject          String   @db.VarChar(100)
+  topic            String   @db.VarChar(255)
+  objectives       String   @db.Text
+  timeEstimateMins Int      @default(60) @map("time_estimate_mins")
+  activitiesJson   Json     @map("activities_json")
+  homework         String   @db.Text
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  @@index([tenantId, instructorId])
+  @@map("ai_teacher_lesson_plans")
+}
+
+model FeatureFlagToggle {
+  id        String   @id @default(uuid()) @db.VarChar(36)
+  tenantId  String   @default("GLOBAL") @map("tenant_id") @db.VarChar(36)
+  flagKey   String   @unique @map("flag_key") @db.VarChar(100)
+  isEnabled Boolean  @default(true) @map("is_enabled")
+  category  String   @default("MODULE") @db.VarChar(50)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([tenantId, flagKey])
+  @@map("feature_flag_toggles")
+}
+
+model PlatformAuditLog {
+  id         String   @id @default(uuid()) @db.VarChar(36)
+  actorId    String   @map("actor_id") @db.VarChar(36)
+  action     String   @db.VarChar(100)
+  module     String   @db.VarChar(50)
+  tenantId   String?  @map("tenant_id") @db.VarChar(36)
+  ipAddress  String?  @map("ip_address") @db.VarChar(45)
+  details    String?  @db.Text
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([actorId, action])
+  @@map("platform_audit_logs")
+}
+
+
+

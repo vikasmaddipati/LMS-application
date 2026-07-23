@@ -321,4 +321,73 @@ export class AuthService {
       tenantId,
     };
   }
+
+  async googleLogin(
+    dto: { email: string; firstName: string; lastName?: string; avatarUrl?: string; googleId?: string },
+    tenantSlug: string,
+    meta: DeviceMetadata = {},
+  ) {
+    const tenantId = await this.resolveTenantId(tenantSlug);
+    let user = await this.prisma.user.findFirst({
+      where: { tenantId, email: dto.email, deletedAt: null },
+    });
+
+    if (!user) {
+      // Global fallback check
+      user = await this.prisma.user.findFirst({
+        where: { email: dto.email, deletedAt: null },
+      });
+    }
+
+    if (!user) {
+      // Auto-create student user for OAuth
+      const dummyPassword = await bcrypt.hash(crypto.randomBytes(16).toString('hex'), 10);
+      user = await this.prisma.user.create({
+        data: {
+          tenantId,
+          email: dto.email,
+          firstName: dto.firstName,
+          lastName: dto.lastName || '',
+          passwordHash: dummyPassword,
+          role: 'STUDENT',
+          avatarUrl: dto.avatarUrl || null,
+          isEmailVerified: true,
+        },
+      });
+
+      // Initialize StudentProfile
+      await this.prisma.studentProfile.create({
+        data: {
+          userId: user.id,
+        },
+      });
+    }
+
+    if (user.isSuspended) {
+      throw new ForbiddenException('Account is suspended.');
+    }
+
+    const fingerprint = meta.userAgent ? crypto.createHash('md5').update(meta.userAgent).digest('hex') : 'google-oauth';
+    const tokens = await this.generateAuthTokens(
+      user.id,
+      user.tenantId,
+      user.role,
+      fingerprint,
+      meta.ipAddress || '127.0.0.1',
+      meta.userAgent || 'Google-OAuth-Client',
+    );
+
+    return {
+      ...tokens,
+      user: {
+        id: user.id,
+        email: user.email,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        role: user.role,
+        avatarUrl: user.avatarUrl,
+      },
+    };
+  }
 }
+

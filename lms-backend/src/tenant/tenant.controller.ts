@@ -1,4 +1,5 @@
-import { Controller, Post, Body, Get, Param, UseGuards, Put, Delete, Query } from '@nestjs/common';
+import { Controller, Post, Body, Get, Param, UseGuards, Put, Delete, Query, Req } from '@nestjs/common';
+
 import { TenantService } from './tenant.service';
 import { CreateTenantDto } from './dto/create-tenant.dto';
 import { UpdateTenantDto } from './dto/update-tenant.dto';
@@ -123,4 +124,49 @@ export class TenantController {
     const result = await this.tenantService.updateWhiteLabel(id, dto);
     return { status: 'success', data: result };
   }
+
+  @Get('analytics/dropout-risk')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Get AI Dropout Risk Prediction list' })
+  async getDropoutRisks(@Query('tenantId') tenantId: string) {
+    return this.tenantService.getDropoutRisks(tenantId);
+  }
+
+  @Get('analytics/video-heatmap')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Get AI Video Heatmap analytics' })
+  async getVideoHeatmaps(@Query('tenantId') tenantId: string) {
+    return this.tenantService.getVideoHeatmaps(tenantId);
+  }
+
+  @Get('superadmin/overview-stats')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('SUPER_ADMIN')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Get Super Admin CEO SaaS Telemetry & Financial Metrics' })
+  async getSaaSOverviewStats() {
+    return this.tenantService.getSaaSOverviewStats();
+  }
+
+  @Post(':id/impersonate')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('SUPER_ADMIN')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Audit-logged 1-click tenant impersonation for platform owner' })
+  async impersonateTenant(@Req() req: any, @Param('id') id: string) {
+    return this.tenantService.impersonateTenant(req.user?.sub || 'SUPER_ADMIN', id);
+  }
+
+
+  @Get('feature-flags')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Get SaaS Feature Flags list' })
+  async getFeatureFlags(@Query('tenantId') tenantId: string) {
+    return this.tenantService.getFeatureFlags(tenantId);
+  }
 }
+
+

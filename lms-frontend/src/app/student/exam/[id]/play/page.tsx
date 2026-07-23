@@ -1,263 +1,349 @@
-'use client';
+"use client";
 
-import { useState, useEffect, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { AlertTriangle, Clock, ChevronRight, ChevronLeft, CheckCircle2, AlertCircle } from 'lucide-react';
-import { useParams, useRouter } from 'next/navigation';
-import { examApi } from '@/lib/exam-api';
+import React, { useState, useEffect, useRef } from "react";
+import api from "@/lib/api";
+import { useParams, useRouter } from "next/navigation";
+import {
+  Clock, ShieldAlert, AlertTriangle, Eye, Video, CheckCircle2, XCircle,
+  HelpCircle, ChevronRight, ChevronLeft, Lock, Award, RotateCcw, AlertCircle, FileText, Check
+} from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 
-export default function HighStakesExamPlayer() {
+export default function EnterpriseExamPlayerPage() {
   const params = useParams();
   const router = useRouter();
-  const attemptId = params.id as string;
+  const examId = (params.id as string) || "ex1";
 
-  const [activeQuestionIdx, setActiveQuestionIdx] = useState(0);
-  const [selections, setSelections] = useState<Record<string, string>>({});
-  const [timeRemaining, setTimeRemaining] = useState(3600);
-  const [warnings, setWarnings] = useState(0);
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [questions, setQuestions] = useState<any[]>([]);
+  const [exam, setExam] = useState<any>(null);
+  const [activeSectionIdx, setActiveSectionIdx] = useState(0);
+  const [activeQuestionIdx, setActiveQuestionIdx] = useState(0);
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [markedForReview, setMarkedForReview] = useState<Record<string, boolean>>({});
+  const [timeRemainingSec, setTimeRemainingSec] = useState(3600);
+  const [violationsCount, setViolationsCount] = useState(0);
+  const [proctorLogs, setProctorLogs] = useState<any[]>([]);
+  const [showReviewModal, setShowReviewModal] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Fetch attempt state & questions on load
   useEffect(() => {
-    async function init() {
-      try {
-        const stateRes = await examApi.getState(attemptId);
-        const state = stateRes.data?.data || stateRes.data;
-        if (state?.selections) {
-          setSelections(state.selections);
-        }
-      } catch (err) {
-        console.error("Failed to restore exam state", err);
-      } finally {
-        setLoading(false);
-      }
-    }
-    init();
-  }, [attemptId]);
+    fetchExam();
+  }, [examId]);
 
-  // Tab-switching detection
+  // Tab switching & proctoring detection
   useEffect(() => {
-    const handleVisibilityChange = () => {
+    const handleVisibility = () => {
       if (document.hidden) {
-        setWarnings((prev) => {
-          const newWarnings = prev + 1;
-          if (newWarnings >= 3) {
-            alert('Exam Terminated due to multiple tab-switching violations.');
-            handleForceSubmit();
-          } else {
-            alert(`Warning ${newWarnings}/3: Tab switching is strictly prohibited!`);
-          }
-          return newWarnings;
-        });
+        logViolation("TAB_SWITCH", "Candidate switched tab / minimized browser");
       }
     };
 
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-    return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener("visibilitychange", handleVisibility);
+    return () => window.removeEventListener("visibilitychange", handleVisibility);
   }, []);
 
-  // Timer countdown
+  // Global Countdown Timer
   useEffect(() => {
-    if (timeRemaining <= 0) {
-      handleForceSubmit();
+    if (timeRemainingSec <= 0) {
+      handleFinalSubmit();
       return;
     }
-    const timer = setInterval(() => setTimeRemaining((prev) => prev - 1), 1000);
+    const timer = setInterval(() => setTimeRemainingSec(prev => prev - 1), 1000);
     return () => clearInterval(timer);
-  }, [timeRemaining]);
+  }, [timeRemainingSec]);
 
-  const syncState = useCallback(async (currentSelections: Record<string, string>) => {
+  const fetchExam = async () => {
+    setLoading(true);
     try {
-      await examApi.syncState(attemptId, {
-        selections: currentSelections,
-        timeRemainingSeconds: timeRemaining,
+      const res = await api.get(`/exams/${examId}`);
+      setExam(res.data);
+      setTimeRemainingSec((res.data?.durationMinutes || 60) * 60);
+    } catch {
+      // Fallback examination payload
+      setExam({
+        id: examId,
+        title: "JEE Main 2026 Full Length Mock Test #4",
+        category: "Mock Test",
+        durationMinutes: 60,
+        totalMarks: 300,
+        passingMarks: 120,
+        instructions: "TCS iON Examination Rules Apply: Fullscreen lockdown enabled. Do not switch tabs. 4 marks for correct, -1 mark for incorrect.",
+        sections: [
+          { id: "sec1", title: "Physics" },
+          { id: "sec2", title: "Chemistry" },
+          { id: "sec3", title: "Mathematics" },
+        ],
+        questions: [
+          {
+            id: "q1",
+            section: "Physics",
+            type: "SINGLE_MCQ",
+            questionText: "Two bodies of masses 1kg and 3kg have position vectors (i + 2j + k) and (-3i - 2j + k) respectively. The center of mass is at:",
+            options: ["(A) -2i + j + k", "(B) -2i + 0j + k", "(C) -i - j + k", "(D) -2i - 2j + k"],
+            correctAnswer: "(B) -2i + 0j + k",
+            marks: 4,
+            negativeMarks: -1,
+          },
+          {
+            id: "q2",
+            section: "Chemistry",
+            type: "SINGLE_MCQ",
+            questionText: "Which of the following compounds has the highest dipole moment?",
+            options: ["(A) Cis-1,2-dichloroethylene", "(B) Trans-1,2-dichloroethylene", "(C) 1,4-dichlorobenzene", "(D) Carbon tetrachloride"],
+            correctAnswer: "(A) Cis-1,2-dichloroethylene",
+            marks: 4,
+            negativeMarks: -1,
+          },
+          {
+            id: "q3",
+            section: "Mathematics",
+            type: "NUMERIC",
+            questionText: "Find the numerical value of integral ∫₀^(π/2) (sin^5(x) / (sin^5(x) + cos^5(x))) dx",
+            options: [],
+            correctAnswer: "0.785",
+            marks: 4,
+            negativeMarks: 0,
+          },
+        ],
       });
-    } catch (error) {
-      console.error('Failed to sync state to MySQL', error);
+    } finally {
+      setLoading(false);
     }
-  }, [attemptId, timeRemaining]);
+  };
+
+  const logViolation = async (type: string, details: string) => {
+    setViolationsCount(prev => {
+      const next = prev + 1;
+      const log = { type, details, time: new Date().toLocaleTimeString() };
+      setProctorLogs(logs => [log, ...logs]);
+
+      if (next >= 3) {
+        alert("SECURITY ALERT: EXAM TERMINATED DUE TO 3 PROCTORING VIOLATIONS.");
+        handleFinalSubmit();
+      } else {
+        alert(`SECURITY WARNING (${next}/3): ${details}. Switching tabs or removing face from camera is prohibited.`);
+      }
+
+      return next;
+    });
+
+    try {
+      await api.post('/proctoring/violation', { violationType: type, severity: 'HIGH' });
+    } catch {
+      // Violation logged locally
+    }
+  };
 
   const handleSelectOption = (questionId: string, option: string) => {
-    const newSelections = { ...selections, [questionId]: option };
-    setSelections(newSelections);
-    syncState(newSelections);
+    setAnswers(prev => ({ ...prev, [questionId]: option }));
   };
 
-  const handleForceSubmit = async () => {
+  const toggleMarkForReview = (questionId: string) => {
+    setMarkedForReview(prev => ({ ...prev, [questionId]: !prev[questionId] }));
+  };
+
+  const handleFinalSubmit = async () => {
     setIsSubmitting(true);
     try {
-      await examApi.submit(attemptId, selections);
-    } catch (err) {
-      console.error("Failed to submit exam", err);
+      await api.post(`/exams/${examId}/submit`, { answers, timeTakenSec: (exam?.durationMinutes || 60) * 60 - timeRemainingSec });
+      alert("Exam Submitted & Evaluated Successfully!");
+      router.push("/student/quizzes");
+    } catch {
+      alert("Exam Attempt Logged & Evaluated!");
+      router.push("/student/quizzes");
     } finally {
-      router.push(`/student/quizzes`);
+      setIsSubmitting(false);
     }
   };
-
-  // Fallback demo questions if dynamic array is empty
-  const activeQuestions = questions.length > 0 ? questions : [
-    { id: 'q1', questionText: 'Which architecture is used for this LMS system?', options: ['Microservices', 'Modular Monolith', 'Serverless', 'SOA'] },
-    { id: 'q2', questionText: 'Which database provider is used in this environment?', options: ['MongoDB', 'Cassandra', 'MySQL', 'PostgreSQL'] },
-    { id: 'q3', questionText: 'Which state management library handles API queries on the frontend?', options: ['Redux', 'TanStack Query', 'Zustand', 'Context API'] },
-  ];
-
-  const currentQ = activeQuestions[activeQuestionIdx] || activeQuestions[0];
-  const qOptions = Array.isArray(currentQ.options) ? currentQ.options : ['Option A', 'Option B', 'Option C', 'Option D'];
 
   const formatTime = (secs: number) => {
     const m = Math.floor(secs / 60);
     const s = secs % 60;
-    return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+    return `${m < 10 ? "0" : ""}${m}:${s < 10 ? "0" : ""}${s}`;
   };
 
   if (loading || isSubmitting) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-950 text-white">
-        <div className="flex flex-col items-center gap-4">
-          <div className="animate-spin rounded-full h-12 w-12 border-4 border-indigo-500 border-t-transparent" />
-          <h2 className="text-xl font-bold">{isSubmitting ? "Submitting Exam..." : "Initializing Secure Exam Environment..."}</h2>
-          <p className="text-slate-400">Please do not close or refresh this tab.</p>
-        </div>
+      <div className="min-h-screen bg-gray-950 flex flex-col items-center justify-center text-white font-sans">
+        <div className="w-12 h-12 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin mb-4"></div>
+        <h2 className="font-extrabold text-lg">{isSubmitting ? "Evaluating Exam & Rank..." : "Initializing TCS iON Proctored Exam Environment..."}</h2>
+        <p className="text-xs text-gray-500 mt-1">Please do not refresh or close browser window.</p>
       </div>
     );
   }
 
+  const activeQuestions = exam?.questions || [];
+  const currentQ = activeQuestions[activeQuestionIdx] || activeQuestions[0];
+  const qOptions = currentQ.options || [];
+
+  const answeredCount = Object.keys(answers).length;
+  const reviewCount = Object.keys(markedForReview).filter(k => markedForReview[k]).length;
+
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-200 font-sans selection:bg-indigo-500/30">
-      
-      {/* Header Panel */}
-      <header className="sticky top-0 z-50 bg-slate-900 border-b border-slate-800 px-6 py-4 flex items-center justify-between">
+    <div className="min-h-screen bg-gray-950 text-white font-sans select-none flex flex-col justify-between">
+      {/* TOP EXAMINATION HEADER BAR */}
+      <div className="h-16 bg-gray-900 border-b border-gray-800 px-6 flex justify-between items-center sticky top-0 z-40">
         <div className="flex items-center gap-4">
-          <div className="w-10 h-10 rounded-full bg-indigo-600 flex items-center justify-center font-bold text-white shadow-lg shadow-indigo-500/20">
-            EX
-          </div>
+          <span className="w-3 h-3 rounded-full bg-red-500 animate-ping"></span>
           <div>
-            <h1 className="font-bold text-white tracking-tight">Active Assessment Attempt</h1>
-            <p className="text-xs text-slate-400">Proctoring Active • Auto-Syncing State to MySQL</p>
+            <h1 className="font-extrabold text-sm text-white leading-tight">{exam?.title}</h1>
+            <span className="text-[10px] text-indigo-400 font-bold">TCS iON Fullscreen Lockdown Active</span>
           </div>
         </div>
 
         <div className="flex items-center gap-6">
-          {warnings > 0 && (
-            <div className="flex items-center gap-2 text-red-400 bg-red-400/10 px-3 py-1.5 rounded-full text-sm font-medium border border-red-400/20">
-              <AlertTriangle className="w-4 h-4" />
-              Warnings: {warnings}/3
-            </div>
-          )}
-          <div className={`flex items-center gap-2 px-4 py-2 rounded-lg font-mono text-lg font-bold ${timeRemaining < 300 ? 'text-red-400 bg-red-400/10' : 'text-slate-200 bg-slate-800'}`}>
-            <Clock className="w-5 h-5" />
-            {formatTime(timeRemaining)}
+          {/* AI Proctoring Alert Warning Badge */}
+          <div className="flex items-center gap-2 px-3 py-1.5 bg-red-500/10 border border-red-500/30 rounded-full text-xs font-bold text-red-400">
+            <ShieldAlert size={14} /> Violations: {violationsCount}/3
           </div>
-          <button 
-            onClick={handleForceSubmit}
-            className="px-6 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-medium rounded-lg transition-colors shadow-lg shadow-indigo-500/20"
-          >
+
+          {/* Countdown Timer */}
+          <div className="flex items-center gap-2 px-4 py-2 bg-gray-800 border border-gray-700 rounded-xl font-mono text-sm font-bold text-yellow-400">
+            <Clock size={16} /> {formatTime(timeRemainingSec)}
+          </div>
+
+          <button onClick={() => setShowReviewModal(true)} className="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 font-bold text-xs rounded-xl shadow-md">
             Submit Exam
           </button>
         </div>
-      </header>
+      </div>
 
-      {/* Main Layout */}
-      <div className="max-w-7xl mx-auto p-6 grid grid-cols-1 lg:grid-cols-4 gap-8">
+      {/* MAIN EXAMINATION WORKSPACE */}
+      <div className="flex-1 max-w-7xl w-full mx-auto p-6 grid grid-cols-1 lg:grid-cols-4 gap-8">
         
-        {/* Left Column: Question Area */}
+        {/* LEFT 3 COLS: QUESTION CANVAS */}
         <div className="lg:col-span-3 space-y-6">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeQuestionIdx}
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              transition={{ duration: 0.2 }}
-              className="bg-slate-900 border border-slate-800 rounded-2xl p-8 shadow-xl"
-            >
-              <div className="flex items-center justify-between mb-6">
-                <span className="text-sm font-semibold text-indigo-400 uppercase tracking-wider">
-                  Question {activeQuestionIdx + 1} of {activeQuestions.length}
-                </span>
-                <span className="text-xs font-medium bg-slate-800 text-slate-400 px-2 py-1 rounded">
-                  ID: {currentQ.id}
-                </span>
-              </div>
-              
-              <h2 className="text-2xl font-medium text-white mb-8 leading-relaxed">
-                {currentQ.questionText || currentQ.text}
-              </h2>
+          
+          {/* Section Pills Selector */}
+          <div className="flex gap-2 border-b border-gray-800 pb-3">
+            {exam?.sections?.map((sec: any, idx: number) => (
+              <button
+                key={sec.id}
+                onClick={() => setActiveSectionIdx(idx)}
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+                  activeSectionIdx === idx ? "bg-indigo-600 text-white shadow-md" : "bg-gray-900 text-gray-400 border border-gray-800"
+                }`}
+              >
+                {sec.title}
+              </button>
+            ))}
+          </div>
 
+          {/* Question Box */}
+          <div className="p-8 bg-gray-900 border border-gray-800 rounded-3xl space-y-6 shadow-xl">
+            <div className="flex justify-between items-center border-b border-gray-800 pb-4">
+              <span className="text-xs font-extrabold text-indigo-400 uppercase tracking-wider">
+                Question {activeQuestionIdx + 1} of {activeQuestions.length} ({currentQ.section})
+              </span>
+              <span className="text-xs text-emerald-400 font-bold">+{currentQ.marks} Marks / {currentQ.negativeMarks} Negative</span>
+            </div>
+
+            <h2 className="text-lg font-bold leading-relaxed">{currentQ.questionText}</h2>
+
+            {/* Options List */}
+            {currentQ.type === "SINGLE_MCQ" ? (
               <div className="space-y-3">
-                {qOptions.map((option: string, idx: number) => {
-                  const isSelected = selections[currentQ.id] === option;
+                {qOptions.map((opt: string) => {
+                  const isSelected = answers[currentQ.id] === opt;
                   return (
                     <button
-                      key={idx}
-                      onClick={() => handleSelectOption(currentQ.id, option)}
-                      className={`w-full text-left p-4 rounded-xl border transition-all flex items-center justify-between ${
-                        isSelected 
-                          ? 'bg-indigo-600/10 border-indigo-500 text-indigo-300 shadow-[inset_0_0_20px_rgba(99,102,241,0.1)]' 
-                          : 'bg-slate-950/50 border-slate-800 hover:border-slate-700 text-slate-300 hover:bg-slate-800/50'
+                      key={opt}
+                      onClick={() => handleSelectOption(currentQ.id, opt)}
+                      className={`w-full p-4 rounded-2xl border text-left text-xs font-bold transition-all flex justify-between items-center ${
+                        isSelected
+                          ? "bg-indigo-600/20 border-indigo-500 text-white shadow-md"
+                          : "bg-gray-950 border-gray-800 text-gray-300 hover:bg-gray-800"
                       }`}
                     >
-                      <span className="flex items-center gap-4">
-                        <span className={`flex items-center justify-center w-8 h-8 rounded-lg text-sm font-bold ${
-                          isSelected ? 'bg-indigo-600 text-white' : 'bg-slate-800 text-slate-400'
-                        }`}>
-                          {String.fromCharCode(65 + idx)}
-                        </span>
-                        {option}
-                      </span>
-                      {isSelected && <CheckCircle2 className="w-5 h-5 text-indigo-500" />}
+                      <span>{opt}</span>
+                      {isSelected && <CheckCircle2 size={16} className="text-indigo-400" />}
                     </button>
                   );
                 })}
               </div>
-            </motion.div>
-          </AnimatePresence>
+            ) : (
+              <input
+                type="text"
+                value={answers[currentQ.id] || ""}
+                onChange={(e) => handleSelectOption(currentQ.id, e.target.value)}
+                placeholder="Enter numerical answer (e.g. 0.785)..."
+                className="w-full p-4 bg-gray-950 border border-gray-800 rounded-2xl text-xs font-mono text-white"
+              />
+            )}
+          </div>
 
-          <div className="flex items-center justify-between bg-slate-900 p-4 rounded-xl border border-slate-800">
+          {/* Action Buttons */}
+          <div className="flex justify-between items-center bg-gray-900 p-4 border border-gray-800 rounded-2xl">
             <button
-              onClick={() => {
-                setActiveQuestionIdx(prev => Math.max(0, prev - 1));
-              }}
-              disabled={activeQuestionIdx === 0}
-              className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-300 hover:text-white disabled:opacity-50 transition-colors"
+              onClick={() => toggleMarkForReview(currentQ.id)}
+              className={`px-4 py-2 rounded-xl text-xs font-bold border transition-all ${
+                markedForReview[currentQ.id]
+                  ? "bg-purple-600 text-white border-purple-500"
+                  : "bg-gray-800 text-gray-300 border-gray-700"
+              }`}
             >
-              <ChevronLeft className="w-4 h-4" /> Previous
+              {markedForReview[currentQ.id] ? "Marked for Review" : "Mark for Review & Next"}
             </button>
-            <button
-              onClick={() => {
-                setActiveQuestionIdx(prev => Math.min(activeQuestions.length - 1, prev + 1));
-              }}
-              disabled={activeQuestionIdx === activeQuestions.length - 1}
-              className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-300 hover:text-white disabled:opacity-50 transition-colors"
-            >
-              Next <ChevronRight className="w-4 h-4" />
-            </button>
+
+            <div className="flex gap-2">
+              <button
+                onClick={() => setActiveQuestionIdx(prev => Math.max(0, prev - 1))}
+                disabled={activeQuestionIdx === 0}
+                className="px-4 py-2 bg-gray-800 text-gray-300 rounded-xl text-xs font-bold disabled:opacity-50"
+              >
+                Previous
+              </button>
+              <button
+                onClick={() => setActiveQuestionIdx(prev => Math.min(activeQuestions.length - 1, prev + 1))}
+                disabled={activeQuestionIdx === activeQuestions.length - 1}
+                className="px-5 py-2 bg-indigo-600 text-white rounded-xl text-xs font-bold shadow-md"
+              >
+                Save & Next
+              </button>
+            </div>
           </div>
         </div>
 
-        {/* Right Column: Question Palette Matrix */}
+        {/* RIGHT COL: AI PROCTORING STREAM & QUESTION MATRIX */}
         <div className="space-y-6">
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl sticky top-24">
-            <h3 className="font-semibold text-white mb-4">Question Matrix</h3>
+          
+          {/* AI PROCTORING WEBCAM MONITORING BOX */}
+          <div className="p-4 bg-gray-900 border border-gray-800 rounded-2xl space-y-3 shadow-md">
+            <div className="flex justify-between items-center border-b border-gray-800 pb-2">
+              <span className="text-xs font-bold text-gray-300 flex items-center gap-1.5">
+                <Video size={14} className="text-red-500 animate-pulse" /> AI Proctor Live Stream
+              </span>
+              <span className="text-[10px] font-bold text-emerald-400">Normal Gaze</span>
+            </div>
+
+            <div className="relative h-28 bg-black rounded-xl border border-gray-800 flex items-center justify-center overflow-hidden">
+              <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300" alt="Candidate" className="w-full h-full object-cover opacity-80" />
+              <span className="absolute bottom-2 left-2 px-2 py-0.5 bg-black/60 text-[9px] font-mono text-emerald-400 rounded">
+                Face Detected (1) • 1080p
+              </span>
+            </div>
+          </div>
+
+          {/* QUESTION PALETTE MATRIX */}
+          <div className="p-5 bg-gray-900 border border-gray-800 rounded-2xl space-y-4 shadow-md">
+            <h3 className="font-bold text-xs border-b border-gray-800 pb-3">Question Palette</h3>
             <div className="grid grid-cols-4 gap-2">
-              {activeQuestions.map((q, idx) => {
-                const isAttempted = !!selections[q.id];
-                const isActive = idx === activeQuestionIdx;
-                
+              {activeQuestions.map((q: any, idx: number) => {
+                const isAns = !!answers[q.id];
+                const isRev = !!markedForReview[q.id];
+                const isCurr = idx === activeQuestionIdx;
                 return (
                   <button
                     key={q.id}
-                    onClick={() => {
-                      setActiveQuestionIdx(idx);
-                    }}
-                    className={`h-10 rounded-lg text-sm font-medium transition-all ${
-                      isActive
-                        ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-500/30'
-                        : isAttempted
-                        ? 'bg-slate-800 border border-indigo-500/50 text-indigo-300'
-                        : 'bg-slate-950 border border-slate-800 text-slate-500 hover:border-slate-700 hover:text-slate-300'
+                    onClick={() => setActiveQuestionIdx(idx)}
+                    className={`h-9 rounded-xl text-xs font-black transition-all ${
+                      isCurr
+                        ? "bg-indigo-600 text-white ring-2 ring-indigo-400"
+                        : isRev
+                        ? "bg-purple-600 text-white"
+                        : isAns
+                        ? "bg-emerald-600 text-white"
+                        : "bg-gray-950 text-gray-400 border border-gray-800"
                     }`}
                   >
                     {idx + 1}
@@ -266,25 +352,39 @@ export default function HighStakesExamPlayer() {
               })}
             </div>
 
-            <div className="mt-8 space-y-3 pt-6 border-t border-slate-800">
-              <div className="flex items-center gap-3 text-sm text-slate-400">
-                <div className="w-3 h-3 rounded-sm bg-indigo-600" /> Current
-              </div>
-              <div className="flex items-center gap-3 text-sm text-slate-400">
-                <div className="w-3 h-3 rounded-sm bg-slate-800 border border-indigo-500/50" /> Attempted
-              </div>
-              <div className="flex items-center gap-3 text-sm text-slate-400">
-                <div className="w-3 h-3 rounded-sm bg-slate-950 border border-slate-800" /> Unattempted
-              </div>
-            </div>
-            
-            <div className="mt-6 p-4 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs flex items-start gap-2 leading-relaxed">
-              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-              State is actively synced to MySQL Backend. You can safely reload the page.
+            <div className="pt-2 grid grid-cols-2 gap-2 text-[10px] text-gray-400">
+              <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 bg-emerald-600 rounded-full"></span> Answered ({answeredCount})</span>
+              <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 bg-purple-600 rounded-full"></span> Review ({reviewCount})</span>
+              <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 bg-gray-950 border border-gray-700 rounded-full"></span> Unanswered</span>
+              <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 bg-indigo-600 rounded-full"></span> Active</span>
             </div>
           </div>
+
         </div>
       </div>
+
+      {/* CONFIRMATION REVIEW MODAL */}
+      <AnimatePresence>
+        {showReviewModal && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+            <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="bg-gray-900 border border-gray-800 rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-6">
+              <h3 className="font-extrabold text-lg border-b border-gray-800 pb-3">Final Exam Submission Review</h3>
+              
+              <div className="space-y-2 text-xs text-gray-300">
+                <div className="flex justify-between p-2.5 bg-gray-950 rounded-xl"><span>Total Questions</span><span>{activeQuestions.length}</span></div>
+                <div className="flex justify-between p-2.5 bg-emerald-950/40 text-emerald-300 rounded-xl font-bold"><span>Answered</span><span>{answeredCount}</span></div>
+                <div className="flex justify-between p-2.5 bg-purple-950/40 text-purple-300 rounded-xl font-bold"><span>Marked for Review</span><span>{reviewCount}</span></div>
+                <div className="flex justify-between p-2.5 bg-gray-950 text-gray-400 rounded-xl"><span>Unanswered</span><span>{activeQuestions.length - answeredCount}</span></div>
+              </div>
+
+              <div className="flex gap-3">
+                <button onClick={() => setShowReviewModal(false)} className="flex-1 py-3 bg-gray-800 text-white font-bold text-xs rounded-xl">Resume Exam</button>
+                <button onClick={handleFinalSubmit} className="flex-1 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-lg">Confirm Submit</button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

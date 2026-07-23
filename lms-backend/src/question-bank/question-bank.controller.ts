@@ -1,38 +1,32 @@
 import {
-  Controller, Get, Post, Delete, Body, Param, Query, Request, UseGuards
+  Controller, Post, Get, Body, Param, Query, Request, UseGuards, HttpCode, HttpStatus
 } from '@nestjs/common';
 import { QuestionBankService } from './question-bank.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 
-@ApiTags('Question Bank')
+@ApiTags('Enterprise Question Bank & AI Adaptive Practice')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
-@Controller('questions')
+@Controller('question-bank')
 export class QuestionBankController {
   constructor(private readonly questionBankService: QuestionBankService) {}
 
   @Get()
-  @ApiOperation({ summary: 'List questions with optional filters' })
-  async listQuestions(@Request() req: any, @Query() query: any) {
-    return this.questionBankService.listQuestions(req.user.tenantId, query);
+  @ApiOperation({ summary: 'Get question bank repository with search & filters' })
+  async getQuestions(@Request() req: any, @Query() query: any) {
+    return this.questionBankService.getQuestions(req.user.tenantId, query);
   }
 
   @Post()
-  @ApiOperation({ summary: 'Create a new question' })
-  async createQuestion(@Request() req: any, @Body() dto: any) {
-    return this.questionBankService.createQuestion(req.user.tenantId, dto);
+  @ApiOperation({ summary: 'Add new question with Bloom metadata & LaTeX' })
+  async createQuestion(@Request() req: any, @Body() body: any) {
+    return this.questionBankService.createQuestion(req.user.tenantId, body);
   }
 
-  @Get(':id')
-  @ApiOperation({ summary: 'Get question details' })
-  async getQuestion(@Request() req: any, @Param('id') id: string) {
-    return this.questionBankService.getQuestionById(req.user.tenantId, id);
-  }
-
-  @Delete(':id')
-  @ApiOperation({ summary: 'Delete a question' })
-  async deleteQuestion(@Request() req: any, @Param('id') id: string) {
-    return this.questionBankService.deleteQuestion(req.user.tenantId, id);
+  @Get('adaptive-practice')
+  @ApiOperation({ summary: 'AI Adaptive Practice Set based on student weak areas' })
+  async getAdaptivePracticeSet(@Request() req: any, @Query('subject') subject: string) {
+    return this.questionBankService.getAdaptivePracticeSet(req.user.sub, subject);
   }
 }

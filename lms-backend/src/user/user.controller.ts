@@ -10,13 +10,57 @@ import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 @ApiTags('Users')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
-@Controller('users')
+@Controller()
 export class UserController {
   constructor(private readonly userService: UserService) {}
 
+  // ─── PROFILE & PROFILE COMPLETION APIs ────────────────────────────────────────
+
+  @Get('profile')
+  @ApiOperation({ summary: 'Get full user profile with completion percentage' })
+  async getProfile(@Request() req: any) {
+    return this.userService.getFullProfile(req.user.tenantId, req.user.sub);
+  }
+
+  @Put('profile')
+  @ApiOperation({ summary: 'Update full profile and recompute completion' })
+  async updateProfile(@Request() req: any, @Body() body: any) {
+    return this.userService.updateFullProfile(req.user.tenantId, req.user.sub, body);
+  }
+
+  @Get('profile/completion')
+  @ApiOperation({ summary: 'Get profile completion checklist and progress' })
+  async getProfileCompletion(@Request() req: any) {
+    const full = await this.userService.getFullProfile(req.user.tenantId, req.user.sub);
+    return full.completion;
+  }
+
+  @Get('profile/status')
+  @ApiOperation({ summary: 'Check onboarding and profile status' })
+  async getProfileStatus(@Request() req: any) {
+    const full = await this.userService.getFullProfile(req.user.tenantId, req.user.sub);
+    return {
+      isOnboardingDone: full.profile?.isOnboardingDone ?? false,
+      completionPct: full.completion.percentage,
+      isComplete: full.completion.isComplete,
+    };
+  }
+
+  @Post('profile/avatar')
+  @ApiOperation({ summary: 'Update user profile avatar' })
+  async updateAvatar(@Request() req: any, @Body() body: { avatarUrl: string }) {
+    return this.userService.updateAvatar(req.user.tenantId, req.user.sub, body.avatarUrl);
+  }
+
+  @Delete('profile/avatar')
+  @ApiOperation({ summary: 'Remove user profile avatar' })
+  async deleteAvatar(@Request() req: any) {
+    return this.userService.deleteAvatar(req.user.tenantId, req.user.sub);
+  }
+
   // ─── ADMIN DASHBOARD ─────────────────────────────────────────────────────────
 
-  @Get('admin/dashboard')
+  @Get('users/admin/dashboard')
   @ApiOperation({ summary: 'Get Admin Institute Dashboard metrics' })
   async getAdminDashboard(@Request() req: any) {
     return this.userService.getAdminDashboard(req.user.tenantId);
@@ -24,13 +68,13 @@ export class UserController {
 
   // ─── OWN PROFILE ─────────────────────────────────────────────────────────────
 
-  @Get('me')
+  @Get('users/me')
   @ApiOperation({ summary: 'Get own profile' })
   async getMe(@Request() req: any) {
     return this.userService.getProfile(req.user.tenantId, req.user.sub);
   }
 
-  @Put('me')
+  @Put('users/me')
   @ApiOperation({ summary: 'Update own profile' })
   async updateMe(
     @Request() req: any,
@@ -39,7 +83,7 @@ export class UserController {
     return this.userService.updateProfile(req.user.tenantId, req.user.sub, body);
   }
 
-  @Put('me/password')
+  @Put('users/me/password')
   @ApiOperation({ summary: 'Change own password' })
   async changePassword(
     @Request() req: any,
@@ -48,7 +92,7 @@ export class UserController {
     return this.userService.changePassword(req.user.tenantId, req.user.sub, body);
   }
 
-  @Get('me/dashboard')
+  @Get('users/me/dashboard')
   @ApiOperation({ summary: 'Get personal dashboard stats' })
   async getDashboard(@Request() req: any) {
     return this.userService.getDashboardStats(req.user.tenantId, req.user.sub);
@@ -56,20 +100,20 @@ export class UserController {
 
   // ─── SESSION MANAGEMENT ───────────────────────────────────────────────────────
 
-  @Get('me/sessions')
+  @Get('users/me/sessions')
   @ApiOperation({ summary: 'List active sessions' })
   async getSessions(@Request() req: any) {
     return this.userService.getSessions(req.user.sub);
   }
 
-  @Delete('me/sessions')
+  @Delete('users/me/sessions')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Revoke all sessions' })
   async revokeAllSessions(@Request() req: any) {
     return this.userService.revokeAllSessions(req.user.sub);
   }
 
-  @Delete('me/sessions/:sessionId')
+  @Delete('users/me/sessions/:sessionId')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Revoke a specific session' })
   async revokeSession(@Request() req: any, @Param('sessionId') sessionId: string) {
@@ -78,7 +122,7 @@ export class UserController {
 
   // ─── ADMIN: USER MANAGEMENT ───────────────────────────────────────────────────
 
-  @Get()
+  @Get('users')
   @ApiOperation({ summary: 'List all users in tenant (Admin+)' })
   async listUsers(
     @Request() req: any,
@@ -95,39 +139,39 @@ export class UserController {
     });
   }
 
-  @Post()
+  @Post('users')
   @ApiOperation({ summary: 'Create user in tenant (Admin+)' })
   async createUser(@Request() req: any, @Body() body: any) {
     return this.userService.createUser(req.user.tenantId, body);
   }
 
-  @Get(':id')
+  @Get('users/:id')
   @ApiOperation({ summary: 'Get user by ID (Admin+)' })
   async getUserById(@Request() req: any, @Param('id') id: string) {
     return this.userService.getUserById(req.user.tenantId, id);
   }
 
-  @Put(':id')
+  @Put('users/:id')
   @ApiOperation({ summary: 'Update user by ID (Admin+)' })
   async updateUser(@Request() req: any, @Param('id') id: string, @Body() body: any) {
     return this.userService.updateUser(req.user.tenantId, id, body);
   }
 
-  @Post(':id/suspend')
+  @Post('users/:id/suspend')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Suspend a user (Admin+)' })
   async suspendUser(@Request() req: any, @Param('id') id: string) {
     return this.userService.suspendUser(req.user.tenantId, id);
   }
 
-  @Post(':id/unsuspend')
+  @Post('users/:id/unsuspend')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Unsuspend a user (Admin+)' })
   async unsuspendUser(@Request() req: any, @Param('id') id: string) {
     return this.userService.unsuspendUser(req.user.tenantId, id);
   }
 
-  @Delete(':id')
+  @Delete('users/:id')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Soft-delete a user (Admin+)' })
   async deleteUser(@Request() req: any, @Param('id') id: string) {

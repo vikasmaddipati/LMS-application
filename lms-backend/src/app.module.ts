@@ -11,9 +11,7 @@ import { NotificationModule } from './notification/notification.module';
 import { TenantMiddleware } from './core/tenant/tenant.middleware';
 import { PrismaModule } from './prisma/prisma.module';
 import { RedisModule } from './core/redis/redis.module';
-
 import { UserModule } from './user/user.module';
-
 import { StoreModule } from './store/store.module';
 import { PaymentModule } from './payment/payment.module';
 import { ExamModule } from './exam/exam.module';
@@ -25,6 +23,9 @@ import { WhatsappModule } from './whatsapp/whatsapp.module';
 import { TenantModule } from './tenant/tenant.module';
 import { GamificationModule } from './gamification/gamification.module';
 import { AssignmentModule } from './assignment/assignment.module';
+import { AiModule } from './ai/ai.module';
+import { DashboardModule } from './dashboard/dashboard.module';
+import { CrmModule } from './crm/crm.module';
 
 @Module({
   imports: [
@@ -48,13 +49,19 @@ import { AssignmentModule } from './assignment/assignment.module';
     WhatsappModule,
     TenantModule,
     GamificationModule,
-    AssignmentModule
+    AssignmentModule,
+    AiModule,
+    DashboardModule,
+    CrmModule,
   ],
+
   controllers: [AppController],
   providers: [AppService],
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {
-    consumer.apply(TenantMiddleware).forRoutes('*');
+    consumer
+      .apply(TenantMiddleware)
+      .forRoutes('*');
   }
 }

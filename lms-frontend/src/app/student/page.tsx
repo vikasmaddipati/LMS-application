@@ -1,35 +1,478 @@
-import React from "react";
-import WelcomeHeader from "@/components/student/dashboard/WelcomeHeader";
-import SummaryStats from "@/components/student/dashboard/SummaryStats";
-import ContinueLearning from "@/components/student/dashboard/ContinueLearning";
-import AgendaWidget from "@/components/student/dashboard/AgendaWidget";
-import DeadlinesWidget from "@/components/student/dashboard/DeadlinesWidget";
-import AiAssistantWidget from "@/components/student/dashboard/AiAssistantWidget";
-import LiveClassWidget from "@/components/student/dashboard/LiveClassWidget";
+"use client";
 
-export default function StudentDashboard() {
+import React, { useState, useEffect } from "react";
+import api from "@/lib/api";
+import Link from "next/link";
+import {
+  Sparkles, Play, Video, Clock, FileText, Target, Calendar, Award, Flame,
+  Star, Bell, Search, AlertCircle, ArrowRight, CheckCircle2, RefreshCw, Zap, BookOpen, ShieldAlert, Tag, Gift
+} from "lucide-react";
+import { motion } from "framer-motion";
+
+export default function DynamicStudentDashboard() {
+  const [loading, setLoading] = useState(true);
+  const [dashboardData, setDashboardData] = useState<any>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+
+  useEffect(() => {
+    fetchDashboard();
+  }, []);
+
+  const fetchDashboard = async () => {
+    setLoading(true);
+    try {
+      const res = await api.get('/dashboard');
+      setDashboardData(res.data);
+    } catch (err) {
+      console.error("Failed to load dashboard data", err);
+      // Fallback state
+      setDashboardData({
+        hasPurchasedCourses: true,
+        welcomeHeader: {
+          greeting: "Good Evening, Deekshith! 👋",
+          studentName: "Deekshith Jamalpuram",
+          email: "deekshith@lms.com",
+          profileImage: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150",
+          streakDays: 14,
+          currentLevel: 4,
+          xp: 1250,
+          rankTitle: "Scholar III",
+          unreadNotifications: 3,
+          currentDate: new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }),
+        },
+        continueLearning: {
+          courseId: "c1",
+          courseTitle: "System Design & Distributed Systems",
+          thumbnail: "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=600",
+          lessonName: "Module 4: Load Balancing & Consistent Hashing",
+          progressPct: 68,
+          timeRemaining: "24 mins remaining",
+          lastWatched: "2 hours ago",
+          remainingLessons: 6,
+        },
+        upcomingLiveClasses: [
+          {
+            id: "lc1",
+            courseTitle: "Advanced System Design Live",
+            instructorName: "Dr. Sarah Chen",
+            startTime: "10:30 AM Today",
+            startsInMinutes: 8,
+            joinUrl: "https://meet.livekit.cloud/lms-room-12",
+            isLiveNow: true,
+          },
+        ],
+        pendingAssignments: [
+          {
+            id: "a1",
+            title: "Microservices Architecture Implementation",
+            courseTitle: "System Design",
+            dueDate: "Today, 11:59 PM",
+            remainingTime: "4 hours left",
+            priority: "HIGH",
+            lateWarning: "10% penalty for late submission",
+          },
+        ],
+        todaysTests: [
+          {
+            id: "t1",
+            testName: "System Design Speed Quiz #4",
+            durationMinutes: 20,
+            questionsCount: 15,
+            totalMarks: 30,
+            difficulty: "Medium",
+            timeRemaining: "Ends at 09:00 PM",
+          },
+        ],
+        announcements: [
+          { id: "an1", title: "Mid-Term Exam Schedule Published", category: "Exam Alert", date: "Today", isUnread: true },
+        ],
+        learningProgress: {
+          overallProgressPct: 74,
+          weeklyHoursStudied: 24.5,
+          lessonsCompleted: 42,
+          assignmentsCompleted: 14,
+          testsCompleted: 8,
+          attendancePct: 96,
+        },
+        aiRecommendations: [
+          {
+            id: "r1",
+            type: "REVISION",
+            title: "Calculus & Integration Refresher",
+            reason: "Recommended because your Physics accuracy dropped by 12%.",
+            actionLabel: "Start 15-Min Revision",
+          },
+        ],
+        recentActivity: [
+          { type: "LESSON", title: "Watched 'Load Balancing & Consistent Hashing'", time: "2 hours ago" },
+          { type: "TEST", title: "Scored 92% on Data Structures Quiz", time: "Yesterday" },
+        ],
+        quickActions: [
+          { label: "Resume Learning", icon: "Play", link: "/student/my-learning" },
+          { label: "Join Live Class", icon: "Video", link: "/student/live-classes" },
+          { label: "AI Tutor", icon: "Sparkles", link: "/student/ai-assistant" },
+          { label: "Take Test", icon: "Target", link: "/student/quizzes" },
+          { label: "Assignments", icon: "FileText", link: "/student/assignments" },
+          { label: "Study Planner", icon: "Calendar", link: "/student/calendar" },
+        ],
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="py-16 text-center text-gray-500 font-sans">
+        <div className="w-12 h-12 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+        <p className="text-sm font-semibold">Fetching Fresh Dynamic Student Dashboard Data...</p>
+      </div>
+    );
+  }
+
+  const welcome = dashboardData?.welcomeHeader;
+  const continueLrn = dashboardData?.continueLearning;
+  const liveClasses = dashboardData?.upcomingLiveClasses || [];
+  const assignments = dashboardData?.pendingAssignments || [];
+  const tests = dashboardData?.todaysTests || [];
+  const progress = dashboardData?.learningProgress;
+  const aiRecs = dashboardData?.aiRecommendations || [];
+  const announcements = dashboardData?.announcements || [];
+  const activities = dashboardData?.recentActivity || [];
+  const isDiscoveryMode = !dashboardData?.hasPurchasedCourses;
+
   return (
-    <div className="space-y-8 max-w-7xl mx-auto">
-      {/* 1. Welcome & High-level KPIs */}
-      <WelcomeHeader />
-      <SummaryStats />
+    <div className="max-w-7xl mx-auto space-y-8 pb-12 font-sans text-gray-900 dark:text-white">
+      
+      {/* SECTION 1: WELCOME HEADER */}
+      <div className="bg-gradient-to-r from-indigo-900 via-purple-900 to-slate-900 rounded-3xl p-6 md:p-8 text-white shadow-xl flex flex-col md:flex-row justify-between items-start md:items-center gap-6 border border-indigo-700/50 relative overflow-hidden">
+        <div className="space-y-3 max-w-xl z-10">
+          <div className="flex items-center gap-2 text-indigo-300 text-xs font-bold uppercase tracking-wider">
+            <span>{welcome?.currentDate}</span> • <span>Rank: {welcome?.rankTitle || 'Scholar'}</span>
+          </div>
+          <h1 className="text-3xl md:text-4xl font-black tracking-tight">{welcome?.greeting}</h1>
+          <p className="text-indigo-200 text-xs leading-relaxed">
+            Welcome back to your personalized LMS dashboard. Here is your daily agenda and AI learning recommendations.
+          </p>
 
-      {/* 2. Urgent / Active Focus */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2 space-y-8">
-          <LiveClassWidget />
-          <ContinueLearning />
+          {/* Search Bar */}
+          <div className="relative max-w-md pt-2">
+            <Search className="absolute left-3.5 top-5 text-gray-400" size={18} />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search courses, lessons, tests, or ask AI Tutor..."
+              className="w-full pl-10 pr-4 py-2.5 bg-white/10 backdrop-blur-md border border-white/20 rounded-xl text-xs text-white placeholder-indigo-200 focus:outline-none focus:ring-2 focus:ring-yellow-400"
+            />
+          </div>
         </div>
-        <div className="lg:col-span-1 h-full">
-          <AiAssistantWidget />
+
+        {/* User Stats Badges & Notification Bell */}
+        <div className="flex items-center gap-4 z-10">
+          <div className="bg-white/10 backdrop-blur-md px-4 py-3 rounded-2xl border border-white/10 text-center">
+            <span className="text-xl font-black text-orange-400 flex items-center justify-center gap-1">
+              <Flame size={18} /> {welcome?.streakDays || 14}
+            </span>
+            <span className="text-[9px] uppercase font-bold text-indigo-200">Day Streak</span>
+          </div>
+
+          <div className="bg-white/10 backdrop-blur-md px-4 py-3 rounded-2xl border border-white/10 text-center">
+            <span className="text-xl font-black text-yellow-400 flex items-center justify-center gap-1">
+              <Star size={18} /> Lvl {welcome?.currentLevel || 4}
+            </span>
+            <span className="text-[9px] uppercase font-bold text-indigo-200">Current Level</span>
+          </div>
+
+          <Link href="/student/notifications" className="relative p-3 bg-white/10 backdrop-blur-md rounded-2xl border border-white/10 hover:bg-white/20 transition-all">
+            <Bell size={20} className="text-white" />
+            {welcome?.unreadNotifications > 0 && (
+              <span className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white rounded-full text-[10px] font-black flex items-center justify-center">
+                {welcome.unreadNotifications}
+              </span>
+            )}
+          </Link>
         </div>
       </div>
 
-      {/* 3. Planning & Deadlines */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <AgendaWidget />
-        <DeadlinesWidget />
+      {/* END-TO-END STUDENT JOURNEY STEPPER WIDGET */}
+      <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-3xl p-6 shadow-sm space-y-4">
+        <div className="flex justify-between items-center border-b pb-3">
+          <div className="flex items-center gap-2 text-indigo-600">
+            <Zap size={18} />
+            <h2 className="font-extrabold text-base text-gray-900 dark:text-white">Your End-to-End LMS Student Journey</h2>
+          </div>
+          <span className="text-xs font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-950/30 px-3 py-1 rounded-full border border-emerald-200 dark:border-emerald-800">
+            Stage 7 of 15 Active
+          </span>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-8 gap-3 text-center">
+          {[
+            { step: "1. Onboarding", link: "/onboarding", done: true },
+            { step: "2. Profile", link: "/profile-completion", done: true },
+            { step: "3. Marketplace", link: "/student/marketplace", done: true },
+            { step: "4. Checkout", link: "/student/marketplace/c1", done: true },
+            { step: "5. Live Class", link: "/student/live-classes", done: true },
+            { step: "6. Lessons", link: "/student/courses/c1/play", done: true },
+            { step: "7. Assignments", link: "/student/assignments", done: true, active: true },
+            { step: "8. AI Proctor Test", link: "/student/exam/t1/play", done: false },
+            { step: "9. AI Feedback", link: "/student/ai-assistant", done: false },
+            { step: "10. Badges & XP", link: "/student/achievements", done: false },
+            { step: "11. Community", link: "/student/community", done: false },
+            { step: "12. Analytics", link: "/student/analytics", done: false },
+            { step: "13. Completion", link: "/student/my-learning", done: false },
+            { step: "14. Certificate", link: "/student/certificates", done: false },
+            { step: "15. Next Course", link: "/student/marketplace", done: false },
+          ].map((s, idx) => (
+            <Link
+              key={idx}
+              href={s.link}
+              className={`p-3 rounded-2xl border text-xs font-bold transition-all flex flex-col items-center justify-center gap-1 ${
+                s.active
+                  ? "bg-indigo-600 text-white border-indigo-600 shadow-md ring-2 ring-indigo-400"
+                  : s.done
+                  ? "bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800"
+                  : "bg-gray-50 dark:bg-gray-900 text-gray-500 hover:border-indigo-400"
+              }`}
+            >
+              {s.done && !s.active && <CheckCircle2 size={14} className="text-emerald-500" />}
+              <span className="text-[10px] leading-tight">{s.step}</span>
+            </Link>
+          ))}
+        </div>
       </div>
+
+
+      {/* DISCOVERY DASHBOARD MODE (IF STUDENT HAS NO PURCHASED COURSES) */}
+      {isDiscoveryMode && (
+        <div className="space-y-8">
+          <div className="bg-gradient-to-r from-amber-500 to-orange-600 text-white p-6 rounded-2xl shadow-lg flex justify-between items-center">
+            <div>
+              <span className="px-3 py-1 bg-white/20 text-xs font-black rounded-full uppercase tracking-wider mb-2 inline-block">FLAT 40% OFF THIS WEEK</span>
+              <h2 className="text-2xl font-bold">Unlock 500+ Premium Courses & AI Tutor</h2>
+              <p className="text-xs text-amber-100 mt-1">Get unlimited live interactive classes, proctored mock exams, and 1-on-1 AI doubt resolution.</p>
+            </div>
+            <Link href="/student/marketplace" className="px-6 py-3 bg-white text-orange-600 font-bold text-xs rounded-xl shadow-md">
+              Explore Courses
+            </Link>
+          </div>
+        </div>
+      )}
+
+      {/* PURCHASED DYNAMIC DASHBOARD SECTIONS */}
+      {!isDiscoveryMode && (
+        <>
+          {/* SECTION 2 & 3: CONTINUE LEARNING & UPCOMING LIVE CLASSES */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            {/* SECTION 2: CONTINUE LEARNING CARD */}
+            {continueLrn && (
+              <div className="lg:col-span-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-6 shadow-sm space-y-4">
+                <div className="flex justify-between items-center border-b pb-3">
+                  <div className="flex items-center gap-2">
+                    <Play className="text-indigo-600 fill-indigo-600" size={18} />
+                    <h2 className="font-bold text-lg">Continue Learning</h2>
+                  </div>
+                  <span className="text-xs font-bold text-gray-400">Last watched: {continueLrn.lastWatched}</span>
+                </div>
+
+                <div className="flex flex-col md:flex-row gap-5 items-center">
+                  <img src={continueLrn.thumbnail} alt={continueLrn.courseTitle} className="w-full md:w-48 h-32 object-cover rounded-xl shadow-sm" />
+                  <div className="space-y-2 flex-1">
+                    <span className="text-[10px] font-bold uppercase text-indigo-600 tracking-wider">{continueLrn.courseTitle}</span>
+                    <h3 className="font-extrabold text-base text-gray-900 dark:text-white leading-snug">{continueLrn.lessonName}</h3>
+                    
+                    {/* Progress Bar */}
+                    <div className="space-y-1 pt-1">
+                      <div className="flex justify-between text-xs font-bold">
+                        <span className="text-indigo-600">{continueLrn.progressPct}% Complete</span>
+                        <span className="text-gray-400">{continueLrn.timeRemaining}</span>
+                      </div>
+                      <div className="w-full h-2.5 bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden">
+                        <div className="h-full bg-indigo-600 rounded-full" style={{ width: `${continueLrn.progressPct}%` }}></div>
+                      </div>
+                    </div>
+
+                    <div className="pt-2">
+                      <Link href={`/student/courses/${continueLrn.courseId}`} className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-md inline-flex items-center gap-2">
+                        <Play size={14} className="fill-white" /> Resume Lesson
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* SECTION 3: UPCOMING LIVE CLASSES (HIGHLIGHT IF < 10 MINS) */}
+            <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-6 shadow-sm space-y-4">
+              <div className="flex justify-between items-center border-b pb-3">
+                <div className="flex items-center gap-2">
+                  <Video className="text-red-500" size={18} />
+                  <h2 className="font-bold text-lg">Upcoming Live Class</h2>
+                </div>
+                <span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-ping"></span>
+              </div>
+
+              {liveClasses.map((lc: any) => (
+                <div
+                  key={lc.id}
+                  className={`p-4 rounded-xl border space-y-3 transition-all ${
+                    lc.startsInMinutes <= 10
+                      ? "bg-red-50 dark:bg-red-950/20 border-red-300 dark:border-red-800/50 ring-2 ring-red-500/30"
+                      : "bg-gray-50 dark:bg-gray-900 border-gray-200 dark:border-gray-700"
+                  }`}
+                >
+                  <div className="flex justify-between items-start">
+                    <h3 className="font-bold text-sm leading-snug">{lc.courseTitle}</h3>
+                    {lc.startsInMinutes <= 10 && <span className="px-2 py-0.5 bg-red-500 text-white text-[10px] font-extrabold rounded">STARTS IN {lc.startsInMinutes}M</span>}
+                  </div>
+                  <p className="text-xs text-gray-500">Instructor: {lc.instructorName} • {lc.startTime}</p>
+                  
+                  <a href={lc.joinUrl} target="_blank" rel="noreferrer" className="w-full py-2 bg-red-600 hover:bg-red-700 text-white font-bold text-xs rounded-lg shadow-sm flex items-center justify-center gap-2">
+                    <Video size={14} /> Join Live Class Now
+                  </a>
+                </div>
+              ))}
+            </div>
+
+          </div>
+
+          {/* SECTION 4 & 5: PENDING ASSIGNMENTS & TODAY'S TESTS */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            
+            {/* SECTION 4: PENDING ASSIGNMENTS */}
+            <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-6 shadow-sm space-y-4">
+              <div className="flex justify-between items-center border-b pb-3">
+                <div className="flex items-center gap-2">
+                  <FileText className="text-amber-500" size={18} />
+                  <h2 className="font-bold text-lg">Pending Assignments</h2>
+                </div>
+                <Link href="/student/assignments" className="text-xs font-bold text-indigo-600 hover:underline">View All</Link>
+              </div>
+
+              {assignments.map((a: any) => (
+                <div key={a.id} className="p-4 border rounded-xl dark:bg-gray-900 space-y-2">
+                  <div className="flex justify-between items-start">
+                    <h3 className="font-bold text-sm text-gray-900 dark:text-white">{a.title}</h3>
+                    <span className="px-2 py-0.5 bg-amber-100 text-amber-700 text-[10px] font-extrabold rounded">{a.priority}</span>
+                  </div>
+                  <p className="text-xs text-gray-500">{a.courseTitle} • Due: {a.dueDate}</p>
+                  {a.lateWarning && <p className="text-[10px] text-red-500 font-bold flex items-center gap-1"><AlertCircle size={12} /> {a.lateWarning}</p>}
+                  <Link href="/student/assignments" className="inline-block mt-2 px-3 py-1.5 bg-amber-600 text-white text-xs font-bold rounded-lg shadow-sm">
+                    Upload Solution
+                  </Link>
+                </div>
+              ))}
+            </div>
+
+            {/* SECTION 5: TODAY'S TESTS */}
+            <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-6 shadow-sm space-y-4">
+              <div className="flex justify-between items-center border-b pb-3">
+                <div className="flex items-center gap-2">
+                  <Target className="text-purple-500" size={18} />
+                  <h2 className="font-bold text-lg">Today's Tests</h2>
+                </div>
+                <Link href="/student/quizzes" className="text-xs font-bold text-indigo-600 hover:underline">View All</Link>
+              </div>
+
+              {tests.map((t: any) => (
+                <div key={t.id} className="p-4 border rounded-xl dark:bg-gray-900 space-y-2">
+                  <div className="flex justify-between items-start">
+                    <h3 className="font-bold text-sm text-gray-900 dark:text-white">{t.testName}</h3>
+                    <span className="px-2 py-0.5 bg-purple-100 text-purple-700 text-[10px] font-extrabold rounded">{t.difficulty}</span>
+                  </div>
+                  <p className="text-xs text-gray-500">{t.durationMinutes} mins • {t.questionsCount} Questions • {t.totalMarks} Marks</p>
+                  <Link href="/student/quizzes" className="inline-block mt-2 px-3 py-1.5 bg-purple-600 text-white text-xs font-bold rounded-lg shadow-sm">
+                    Start Test Now
+                  </Link>
+                </div>
+              ))}
+            </div>
+
+          </div>
+
+          {/* SECTION 7 & 8: LEARNING PROGRESS & AI RECOMMENDATIONS */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            {/* SECTION 7: LEARNING PROGRESS */}
+            {progress && (
+              <div className="lg:col-span-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-6 shadow-sm space-y-4">
+                <h2 className="font-bold text-lg border-b pb-3">Learning Progress & Study Stats</h2>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  <div className="p-4 border rounded-xl bg-gray-50 dark:bg-gray-900 text-center">
+                    <span className="text-[10px] font-bold text-gray-400 uppercase">Overall Progress</span>
+                    <p className="text-2xl font-black text-indigo-600 mt-1">{progress.overallProgressPct}%</p>
+                  </div>
+                  <div className="p-4 border rounded-xl bg-gray-50 dark:bg-gray-900 text-center">
+                    <span className="text-[10px] font-bold text-gray-400 uppercase">Weekly Hours</span>
+                    <p className="text-2xl font-black text-purple-600 mt-1">{progress.weeklyHoursStudied}h</p>
+                  </div>
+                  <div className="p-4 border rounded-xl bg-gray-50 dark:bg-gray-900 text-center">
+                    <span className="text-[10px] font-bold text-gray-400 uppercase">Lessons Completed</span>
+                    <p className="text-2xl font-black text-emerald-600 mt-1">{progress.lessonsCompleted}</p>
+                  </div>
+                  <div className="p-4 border rounded-xl bg-gray-50 dark:bg-gray-900 text-center">
+                    <span className="text-[10px] font-bold text-gray-400 uppercase">Attendance</span>
+                    <p className="text-2xl font-black text-blue-600 mt-1">{progress.attendancePct}%</p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* SECTION 8: AI RECOMMENDATIONS */}
+            <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-6 shadow-sm space-y-4">
+              <div className="flex items-center gap-2 border-b pb-3 text-indigo-600">
+                <Sparkles size={18} />
+                <h2 className="font-bold text-lg text-gray-900 dark:text-white">AI Learning Recommendation</h2>
+              </div>
+
+              {aiRecs.map((r: any) => (
+                <div key={r.id} className="p-4 border rounded-xl bg-indigo-50/50 dark:bg-indigo-950/20 space-y-2">
+                  <span className="text-[10px] font-bold text-indigo-600 uppercase">{r.type}</span>
+                  <h3 className="font-bold text-xs text-gray-900 dark:text-white">{r.title}</h3>
+                  <p className="text-xs text-gray-500 italic">"{r.reason}"</p>
+                  <Link href="/student/ai-assistant" className="inline-block mt-1 px-3 py-1 bg-indigo-600 text-white text-[11px] font-bold rounded-lg shadow-sm">
+                    {r.actionLabel}
+                  </Link>
+                </div>
+              ))}
+            </div>
+
+          </div>
+
+          {/* SECTION 9: QUICK ACTIONS BUTTONS */}
+          <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-6 shadow-sm space-y-4">
+            <h2 className="font-bold text-lg">Quick Actions</h2>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4">
+              <Link href="/student/my-learning" className="p-4 border rounded-xl bg-gray-50 dark:bg-gray-900 hover:border-indigo-500 flex flex-col items-center gap-2 transition-all">
+                <Play className="text-indigo-600" size={20} />
+                <span className="text-xs font-bold">Resume</span>
+              </Link>
+              <Link href="/student/live-classes" className="p-4 border rounded-xl bg-gray-50 dark:bg-gray-900 hover:border-indigo-500 flex flex-col items-center gap-2 transition-all">
+                <Video className="text-red-500" size={20} />
+                <span className="text-xs font-bold">Live Class</span>
+              </Link>
+              <Link href="/student/ai-assistant" className="p-4 border rounded-xl bg-gray-50 dark:bg-gray-900 hover:border-indigo-500 flex flex-col items-center gap-2 transition-all">
+                <Sparkles className="text-purple-500" size={20} />
+                <span className="text-xs font-bold">AI Tutor</span>
+              </Link>
+              <Link href="/student/quizzes" className="p-4 border rounded-xl bg-gray-50 dark:bg-gray-900 hover:border-indigo-500 flex flex-col items-center gap-2 transition-all">
+                <Target className="text-emerald-500" size={20} />
+                <span className="text-xs font-bold">Tests</span>
+              </Link>
+              <Link href="/student/assignments" className="p-4 border rounded-xl bg-gray-50 dark:bg-gray-900 hover:border-indigo-500 flex flex-col items-center gap-2 transition-all">
+                <FileText className="text-amber-500" size={20} />
+                <span className="text-xs font-bold">Assignments</span>
+              </Link>
+              <Link href="/student/calendar" className="p-4 border rounded-xl bg-gray-50 dark:bg-gray-900 hover:border-indigo-500 flex flex-col items-center gap-2 transition-all">
+                <Calendar className="text-blue-500" size={20} />
+                <span className="text-xs font-bold">Planner</span>
+              </Link>
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }

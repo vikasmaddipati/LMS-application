@@ -1,34 +1,45 @@
-import { Controller, Get, Post, Body, UseGuards, Req } from '@nestjs/common';
+import {
+  Controller, Post, Get, Body, Param, Query, Request, UseGuards, HttpCode, HttpStatus
+} from '@nestjs/common';
 import { ErpService } from './erp.service';
-import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { RolesGuard } from '../auth/guards/roles.guard';
-import { Roles } from '../auth/decorators/roles.decorator';
+import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 
-@ApiTags('ERP & Billing')
-@Controller('api/v1/erp')
-@UseGuards(JwtAuthGuard, RolesGuard)
+@ApiTags('Finance ERP & Academic Batch Management')
 @ApiBearerAuth()
+@UseGuards(JwtAuthGuard)
+@Controller('erp')
 export class ErpController {
   constructor(private readonly erpService: ErpService) {}
 
   @Get('invoices')
-  @Roles('SUPER_ADMIN')
-  @ApiOperation({ summary: 'Get all global invoices (Super Admin)' })
-  async getAllInvoices() {
-    return {
-      status: 'success',
-      data: await this.erpService.getAllInvoices(),
-    };
+  @ApiOperation({ summary: 'Get ERP GST Invoices with 18% Tax breakdown' })
+  async getInvoices(@Request() req: any) {
+    return this.erpService.getInvoices(req.user.tenantId);
   }
 
-  @Post('billing-tiers')
-  @Roles('SUPER_ADMIN')
-  @ApiOperation({ summary: 'Create a new SaaS billing tier (Super Admin)' })
-  async createBillingTier(@Body() body: any) {
-    return {
-      status: 'success',
-      data: await this.erpService.createBillingTier(body),
-    };
+  @Get('revenue-split')
+  @ApiOperation({ summary: 'Calculate 70/20/10 Stakeholder Revenue Split' })
+  async calculateRevenueSplit(@Query('amount') amount: number) {
+    return this.erpService.calculateRevenueSplit(Number(amount) || 4999.0);
+  }
+
+  @Get('batches')
+  @ApiOperation({ summary: 'List all academic batches (JEE, NEET, UPSC)' })
+  async getBatches(@Request() req: any) {
+    return this.erpService.getBatches(req.user.tenantId);
+  }
+
+  @Post('batches')
+  @ApiOperation({ summary: 'Create new academic batch' })
+  async createBatch(@Request() req: any, @Body() body: any) {
+    return this.erpService.createBatch(req.user.tenantId, body);
+  }
+
+  @Get('revenue-analytics')
+  @ApiOperation({ summary: 'Get AI Revenue Intelligence & Multi-Stream Breakdown' })
+  async getRevenueAnalytics() {
+    return this.erpService.getRevenueAnalytics();
   }
 }
+

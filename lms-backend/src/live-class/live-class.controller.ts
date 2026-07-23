@@ -1,46 +1,74 @@
-import { Controller, Post, Body, Req, UseGuards, Headers, UnauthorizedException } from '@nestjs/common';
+import {
+  Controller, Post, Get, Body, Param, Query, Request, UseGuards, HttpCode, HttpStatus
+} from '@nestjs/common';
 import { LiveClassService } from './live-class.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import * as crypto from 'crypto';
+import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 
-@Controller('api/v1/live')
+@ApiTags('Live Classes, Course Player & Webinars')
+@ApiBearerAuth()
+@UseGuards(JwtAuthGuard)
+@Controller('live-class')
 export class LiveClassController {
   constructor(private readonly liveClassService: LiveClassService) {}
 
-  @Post('join-room')
-  @UseGuards(JwtAuthGuard)
-  async joinRoom(@Body() body: { roomName: string }, @Req() req: any) {
-    const userId = req.user.sub;
-    const role = req.user.role; // e.g. INSTRUCTOR, STUDENT
-    return this.liveClassService.generateRoomToken(body.roomName, userId, role);
+  @Post('token')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Generate LiveKit Virtual Classroom token' })
+  async generateToken(@Request() req: any, @Body('roomName') roomName: string) {
+    return this.liveClassService.generateRoomToken(roomName || 'lms-room-1', req.user.sub, req.user.role);
   }
 
-  @Post('schedule')
-  @UseGuards(JwtAuthGuard)
-  async scheduleLiveClass(@Body() body: any, @Req() req: any) {
-    // Scaffold implementation for scheduling a class and creating a LiveKit room
-    // The real implementation would persist to DB and optionally pre-create room via LiveKit Server SDK
-    return {
-      success: true,
-      data: {
-        id: 'lc_' + Date.now(),
-        roomName: body.roomName,
-        scheduledAt: body.scheduledAt,
-        status: 'SCHEDULED'
-      }
-    };
-  }
-
-  @Post('webhook')
-  async handleWebhook(
-    @Body() payload: any,
-    @Headers('authorization') authHeader: string
+  @Post('notes')
+  @ApiOperation({ summary: 'Save timestamped note during video playback' })
+  async createLessonNote(
+    @Request() req: any,
+    @Body('lessonId') lessonId: string,
+    @Body('timestamp') timestamp: number,
+    @Body('content') content: string
   ) {
-    // In production, we verify the authorization header using LiveKit API secret
-    // const hash = crypto.createHash('sha256').update(JSON.stringify(payload)).digest('base64');
-    // if (!authHeader || authHeader !== hash) throw new UnauthorizedException();
+    return this.liveClassService.createLessonNote(req.user.sub, lessonId, timestamp || 0, content);
+  }
 
-    await this.liveClassService.handleLiveKitWebhook(payload);
-    return { success: true };
+  @Get('notes/:lessonId')
+  @ApiOperation({ summary: 'Get student timestamped notes for lesson' })
+  async getLessonNotes(@Request() req: any, @Param('lessonId') lessonId: string) {
+    return this.liveClassService.getLessonNotes(req.user.sub, lessonId);
+  }
+
+  @Post('questions')
+  @ApiOperation({ summary: 'Post timestamped question during lesson' })
+  async createLessonQuestion(
+    @Request() req: any,
+    @Body('lessonId') lessonId: string,
+    @Body('timestamp') timestamp: number,
+    @Body('question') question: string
+  ) {
+    return this.liveClassService.createLessonQuestion(req.user.sub, lessonId, timestamp || 0, question);
+  }
+
+  @Get('questions/:lessonId')
+  @ApiOperation({ summary: 'Get timestamped Q&A for lesson' })
+  async getLessonQuestions(@Param('lessonId') lessonId: string) {
+    return this.liveClassService.getLessonQuestions(lessonId);
+  }
+
+  @Get('sessions')
+  @ApiOperation({ summary: 'Get active LiveKit virtual classroom sessions' })
+  async getLiveSessions(@Request() req: any) {
+    return this.liveClassService.getLiveSessions(req.user.tenantId);
+  }
+
+  @Post('sessions/:id/ai-summary')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Generate AI summary after live class ends' })
+  async generateAiSessionSummary(@Param('id') id: string) {
+    return this.liveClassService.generateAiSessionSummary(id);
+  }
+
+  @Get('webinars')
+  @ApiOperation({ summary: 'Get Live & Simulated Evergreen Webinars' })
+  async getWebinars(@Request() req: any) {
+    return this.liveClassService.getWebinars(req.user.tenantId);
   }
 }

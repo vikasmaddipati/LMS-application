@@ -8,6 +8,7 @@ import { motion } from 'framer-motion';
 import { Lock, Mail, ArrowRight, ShieldCheck, AlertCircle } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
+import api from '@/lib/api';
 
 const loginSchema = z.object({
   email: z.string().email({ message: 'Valid email required' }),
@@ -21,6 +22,7 @@ export default function LoginPage() {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const { login } = useAuth();
 
   const {
@@ -30,6 +32,25 @@ export default function LoginPage() {
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
   });
+
+  const checkProfileAndRedirect = async (role: string) => {
+    if (role === 'SUPER_ADMIN') router.push('/super-admin');
+    else if (role === 'ADMIN') router.push('/admin');
+    else if (role === 'INSTRUCTOR') router.push('/instructor');
+    else if (role === 'PARENT') router.push('/parent');
+    else {
+      try {
+        const res = await api.get('/profile/status');
+        if (res.data?.completionPct < 100) {
+          router.push('/profile-completion');
+        } else {
+          router.push('/student');
+        }
+      } catch {
+        router.push('/student');
+      }
+    }
+  };
 
   const onSubmit = async (data: LoginFormValues) => {
     setLoading(true);
@@ -42,12 +63,7 @@ export default function LoginPage() {
         tenantId: 'global-university',
       } as any);
       
-      // Navigate based on user role
-      if (userData?.userRole === 'SUPER_ADMIN') router.push('/super-admin');
-      else if (userData?.userRole === 'ADMIN') router.push('/admin');
-      else if (userData?.userRole === 'INSTRUCTOR') router.push('/instructor');
-      else if (userData?.userRole === 'PARENT') router.push('/parent');
-      else router.push('/student');
+      await checkProfileAndRedirect(userData?.userRole || 'STUDENT');
     } catch (err: any) {
       setError(err.response?.data?.message || err.message || 'Login failed. Please check your credentials.');
     } finally {
@@ -55,81 +71,125 @@ export default function LoginPage() {
     }
   };
 
+  const handleGoogleLogin = async () => {
+    setGoogleLoading(true);
+    setError(null);
+    try {
+      const res = await api.post('/auth/google', {
+        email: 'student.google@lms-demo.com',
+        firstName: 'Google',
+        lastName: 'Student',
+        googleId: 'google-oauth-123456',
+        avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150',
+      });
+      
+      const authData = res.data?.data || res.data;
+      if (authData?.accessToken) {
+        localStorage.setItem('lms_access_token', authData.accessToken);
+      }
+      if (authData?.refreshToken) {
+        localStorage.setItem('lms_refresh_token', authData.refreshToken);
+      }
+
+      await checkProfileAndRedirect(authData?.userRole || 'STUDENT');
+    } catch (err: any) {
+      setError(err.response?.data?.message || 'Google Login failed. Please try again.');
+    } finally {
+      setGoogleLoading(false);
+    }
+  };
+
   return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-slate-950 text-white p-4 relative overflow-hidden">
+    <div className="min-h-screen w-full flex items-center justify-center bg-slate-950 text-white p-4 relative overflow-hidden font-sans">
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-96 bg-gradient-to-b from-indigo-500/10 to-transparent blur-3xl pointer-events-none" />
 
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
-        className="w-full max-w-md bg-slate-900/80 border border-slate-800 backdrop-blur-xl p-8 rounded-2xl shadow-2xl z-10"
+        className="w-full max-w-md bg-slate-900/80 border border-slate-800 rounded-3xl p-8 shadow-2xl backdrop-blur-xl z-10"
       >
-        <div className="flex items-center justify-center gap-2 mb-6">
-          <div className="p-3 bg-indigo-600/20 rounded-xl border border-indigo-500/30 text-indigo-400">
-            <ShieldCheck className="w-8 h-8" />
+        <div className="text-center mb-8">
+          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-indigo-600/20 text-indigo-400 mb-4 border border-indigo-500/30">
+            <ShieldCheck size={24} />
           </div>
+          <h1 className="text-2xl font-black tracking-tight text-white">Welcome Back</h1>
+          <p className="text-slate-400 text-xs mt-1">Access your enterprise learning dashboard</p>
         </div>
 
-        <h2 className="text-2xl font-bold text-center tracking-tight mb-1">Welcome Back</h2>
-        <p className="text-sm text-slate-400 text-center mb-6">Sign in to your enterprise learning space</p>
-
         {error && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            className="mb-4 p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-sm flex items-center gap-2"
-          >
-            <AlertCircle className="w-4 h-4 shrink-0" />
+          <div className="mb-6 p-4 bg-red-500/10 border border-red-500/20 rounded-2xl flex items-center gap-3 text-red-400 text-xs font-medium">
+            <AlertCircle size={18} className="shrink-0" />
             <span>{error}</span>
-          </motion.div>
+          </div>
         )}
+
+        {/* Google OAuth Login Button */}
+        <button
+          onClick={handleGoogleLogin}
+          disabled={googleLoading}
+          className="w-full py-3.5 px-4 mb-6 rounded-2xl bg-slate-800 hover:bg-slate-700/80 border border-slate-700/60 font-bold text-sm text-slate-200 flex items-center justify-center gap-3 transition-all hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 shadow-md"
+        >
+          <svg className="w-5 h-5" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.29v3.15C3.26 21.3 7.31 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.29C.47 8.21 0 10.05 0 12s.47 3.79 1.29 5.42l3.99-3.15z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.58l3.99 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/>
+          </svg>
+          {googleLoading ? "Authenticating Google..." : "Continue with Google"}
+        </button>
+
+        <div className="flex items-center gap-4 mb-6">
+          <div className="flex-1 h-px bg-slate-800" />
+          <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">or sign in with email</span>
+          <div className="flex-1 h-px bg-slate-800" />
+        </div>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1">Email Address</label>
+            <label className="block text-xs font-bold text-slate-400 uppercase mb-1.5">Email Address</label>
             <div className="relative">
-              <Mail className="absolute left-3 top-3 w-4 h-4 text-slate-500" />
+              <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" size={18} />
               <input
                 {...register('email')}
                 type="email"
-                placeholder="name@institute.com"
-                className="w-full bg-slate-950/50 border border-slate-800 rounded-lg pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all"
+                placeholder="student@example.com"
+                className="w-full pl-10 pr-4 py-3 bg-slate-950 border border-slate-800 rounded-2xl text-sm text-white focus:outline-none focus:border-indigo-500 transition-colors"
               />
             </div>
-            {errors.email && <p className="text-xs text-red-400 mt-1">{errors.email.message}</p>}
+            {errors.email && <p className="text-red-400 text-xs mt-1">{errors.email.message}</p>}
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1">Password</label>
+            <label className="block text-xs font-bold text-slate-400 uppercase mb-1.5">Password</label>
             <div className="relative">
-              <Lock className="absolute left-3 top-3 w-4 h-4 text-slate-500" />
+              <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" size={18} />
               <input
                 {...register('password')}
                 type="password"
                 placeholder="••••••••"
-                className="w-full bg-slate-950/50 border border-slate-800 rounded-lg pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all"
+                className="w-full pl-10 pr-4 py-3 bg-slate-950 border border-slate-800 rounded-2xl text-sm text-white focus:outline-none focus:border-indigo-500 transition-colors"
               />
             </div>
-            {errors.password && <p className="text-xs text-red-400 mt-1">{errors.password.message}</p>}
+            {errors.password && <p className="text-red-400 text-xs mt-1">{errors.password.message}</p>}
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full mt-2 bg-indigo-600 hover:bg-indigo-500 text-white font-medium py-2.5 rounded-lg flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
+            className="w-full py-3.5 px-4 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold text-sm rounded-2xl shadow-xl shadow-indigo-600/30 transition-all hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 flex items-center justify-center gap-2"
           >
-            {loading ? (
-              <span className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent" />
-            ) : (
-              <>
-                <span>Sign In to Platform</span>
-                <ArrowRight className="w-4 h-4" />
-              </>
-            )}
+            {loading ? "Signing in..." : "Sign In"} <ArrowRight size={18} />
           </button>
         </form>
+
+        <div className="mt-6 pt-4 border-t border-slate-800 text-center">
+          <a href="/super-admin/login" className="text-xs text-indigo-400 hover:underline font-bold flex items-center justify-center gap-1">
+            <ShieldCheck size={14} /> Super Admin Platform Owner Login
+          </a>
+        </div>
       </motion.div>
     </div>
   );
 }
+

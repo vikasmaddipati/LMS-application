@@ -1,23 +1,28 @@
-import { Controller, Post, Get, Body, Param, UseGuards } from '@nestjs/common';
+import {
+  Controller, Post, Get, Body, Param, Request, UseGuards
+} from '@nestjs/common';
 import { WebsiteBuilderService } from './website-builder.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { RolesGuard } from '../auth/guards/roles.guard';
-import { Roles } from '../auth/decorators/roles.decorator';
+import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 
-@Controller('api/v1/website-builder')
+@ApiTags('No-Code Website Builder & CMS')
+@Controller('website-builder')
 export class WebsiteBuilderController {
   constructor(private readonly websiteBuilderService: WebsiteBuilderService) {}
 
-  @Post('pages')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'SUPER_ADMIN')
-  async upsertLandingPage(@Body() dto: any) {
-    return this.websiteBuilderService.upsertLandingPage(dto);
+  @Get()
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Get all custom institute website pages' })
+  async getPages(@Request() req: any) {
+    return this.websiteBuilderService.getPages(req.user.tenantId);
   }
 
-  // Public route to render the page
-  @Get('pages/:slug')
-  async getLandingPage(@Param('slug') slug: string) {
-    return this.websiteBuilderService.getLandingPageBySlug(slug);
+  @Post()
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Create or update custom website page & layout' })
+  async upsertPage(@Request() req: any, @Body() body: any) {
+    return this.websiteBuilderService.upsertPage(req.user.tenantId, body);
   }
 }
