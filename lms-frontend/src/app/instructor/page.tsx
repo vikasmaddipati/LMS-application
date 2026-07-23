@@ -1,5 +1,6 @@
 "use client";
-import React from "react";
+import React, { useEffect, useState } from "react";
+import axios from "axios";
 import { 
   Users, 
   BookOpen, 
@@ -16,6 +17,23 @@ import {
 import OrgCard from "@/components/tenant-management/OrgCard";
 
 export default function InstructorDashboard() {
+  const [myCourses, setMyCourses] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchCourses = async () => {
+      try {
+        const res = await axios.get('/courses/instructor-courses');
+        setMyCourses(res.data);
+      } catch (err) {
+        console.error("Failed to load instructor courses", err);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchCourses();
+  }, []);
+
   const schedule = [
     { time: "09:00 AM", title: "Advanced React Patterns", type: "Live Class", duration: "1h 30m", students: 142 },
     { time: "11:30 AM", title: "Office Hours: Team A", type: "Meeting", duration: "45m", students: 5 },
@@ -34,9 +52,9 @@ export default function InstructorDashboard() {
           <button className="px-4 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 rounded-lg text-sm font-bold shadow-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors flex items-center gap-2">
             <Video size={18} /> Start Quick Class
           </button>
-          <button className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-bold shadow-sm transition-colors flex items-center gap-2">
+          <a href="/instructor/courses/create" className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-bold shadow-sm transition-colors flex items-center gap-2">
             <BookOpen size={18} /> Create Material
-          </button>
+          </a>
         </div>
       </div>
 
@@ -86,33 +104,41 @@ export default function InstructorDashboard() {
             </div>
           </div>
 
-          {/* Pending Grading Queue */}
+          {/* My Published Courses */}
           <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-800">
             <div className="p-6 border-b border-gray-100 dark:border-gray-800 flex justify-between items-center">
               <h2 className="text-lg font-bold flex items-center gap-2">
-                <CheckCircle className="text-green-600" size={20} /> Grading Queue
+                <CheckCircle className="text-green-600" size={20} /> My Courses
               </h2>
-              <button className="text-sm font-bold text-blue-600 hover:underline">View All (47)</button>
+              <a href="/instructor/courses" className="text-sm font-bold text-blue-600 hover:underline">View All ({myCourses.length})</a>
             </div>
             <div className="p-6">
               <div className="space-y-4">
-                {[1, 2, 3].map((_, idx) => (
-                  <div key={idx} className="flex flex-col sm:flex-row justify-between items-start sm:items-center p-4 border border-gray-100 dark:border-gray-800 rounded-xl hover:border-blue-300 dark:hover:border-blue-700 transition-colors gap-4">
-                    <div className="flex items-start gap-3">
-                      <div className="w-10 h-10 rounded-lg bg-orange-50 dark:bg-orange-900/20 text-orange-600 flex items-center justify-center shrink-0">
-                        <FileText size={20} />
+                {isLoading ? (
+                  <div className="text-center text-gray-500 py-4">Loading your courses...</div>
+                ) : myCourses.length === 0 ? (
+                  <div className="text-center text-gray-500 py-4">You have not created any courses yet.</div>
+                ) : (
+                  myCourses.map((course: any) => (
+                    <div key={course.id} className="flex flex-col sm:flex-row justify-between items-start sm:items-center p-4 border border-gray-100 dark:border-gray-800 rounded-xl hover:border-blue-300 dark:hover:border-blue-700 transition-colors gap-4">
+                      <div className="flex items-start gap-3">
+                        <div className="w-10 h-10 rounded-lg bg-orange-50 dark:bg-orange-900/20 text-orange-600 flex items-center justify-center shrink-0">
+                          <BookOpen size={20} />
+                        </div>
+                        <div>
+                          <h4 className="font-bold text-gray-900 dark:text-white">{course.title}</h4>
+                          <p className="text-xs text-gray-500 mt-1">{course._count?.sections || 0} Sections • ${course.price}</p>
+                          <span className={`inline-block mt-2 text-xs font-bold px-2 py-1 rounded ${course.status === 'PUBLISHED' ? 'bg-green-50 text-green-600' : 'bg-gray-100 text-gray-600'}`}>
+                            {course.status}
+                          </span>
+                        </div>
                       </div>
-                      <div>
-                        <h4 className="font-bold text-gray-900 dark:text-white">Module 3 Final Project</h4>
-                        <p className="text-xs text-gray-500 mt-1">Submitted by Alex Rivera • Advanced React</p>
-                        <span className="inline-block mt-2 text-xs font-bold px-2 py-1 bg-red-50 text-red-600 rounded">Late Submission (2 days)</span>
-                      </div>
+                      <a href={`/instructor/courses/${course.id}`} className="px-4 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 font-bold text-sm rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 w-full sm:w-auto text-center">
+                        Manage
+                      </a>
                     </div>
-                    <button className="px-4 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 font-bold text-sm rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 w-full sm:w-auto">
-                      Evaluate
-                    </button>
-                  </div>
-                ))}
+                  ))
+                )}
               </div>
             </div>
           </div>

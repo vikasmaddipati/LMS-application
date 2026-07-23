@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "mysql"
   url      = env("DATABASE_URL")
 }
 
@@ -14,8 +14,8 @@ datasource db {
 model Tenant {
   id           String   @id @default(uuid()) @db.VarChar(36)
   name         String   @db.VarChar(255)
-  slug         String?  @unique @db.VarChar(255)
-  customDomain String?  @unique @map("custom_domain") @db.VarChar(255)
+  slug         String?  @unique @db.VarChar(191)
+  customDomain String?  @unique @map("custom_domain") @db.VarChar(191)
   settings     Json?    @default("{}")
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @updatedAt @map("updated_at")
@@ -44,6 +44,10 @@ model Tenant {
   referralPrograms       ReferralProgram[]
   affiliateLinks         AffiliateLink[]
   videoInteractionEvents VideoInteractionEvent[]
+  aitutorSessions        AITutorSession[]
+  leads                  Lead[]
+  marketingCampaigns     MarketingCampaign[]
+  certificateTemplates   CertificateTemplate[]
 
   @@map("tenants")
 }
@@ -53,15 +57,28 @@ model User {
   tenantId String @map("tenant_id") @db.VarChar(36)
   tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
-  email        String  @db.VarChar(255)
-  firstName    String  @map("first_name") @db.VarChar(100) @default("")
+  email        String  @db.VarChar(191)
+  firstName    String  @default("") @map("first_name") @db.VarChar(100)
   lastName     String? @map("last_name") @db.VarChar(100)
   passwordHash String  @map("password_hash") @db.VarChar(255)
   role         Role    @default(STUDENT)
   phone        String? @db.VarChar(20)
 
+  avatarUrl         String?   @map("avatar_url")
+  isEmailVerified   Boolean   @default(false) @map("is_email_verified")
+  isPhoneVerified   Boolean   @default(false) @map("is_phone_verified")
+  mfaStatus         MFAStatus @default(DISABLED) @map("mfa_status")
+  mfaSecret         String?   @map("mfa_secret")
+  maxAllowedDevices Int       @default(2) @map("max_allowed_devices")
+  isSuspended       Boolean   @default(false) @map("is_suspended")
+  deletedAt         DateTime? @map("deleted_at")
+
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
+
+  userSessions    UserSession[]
+  securityLogs    SecurityAuditLog[]
+  userPermissions UserPermission[]
 
   enrollments        Enrollment[]
   messages           Message[]
@@ -83,6 +100,7 @@ model User {
   affiliateLinks         AffiliateLink[]
   affiliatePayouts       AffiliatePayout[]
   videoInteractionEvents VideoInteractionEvent[]
+  aitutorSessions        AITutorSession[]
 
   @@unique([tenantId, email])
   @@map("users")
@@ -93,6 +111,72 @@ enum Role {
   ADMIN
   INSTRUCTOR
   STUDENT
+  PARENT
+}
+
+enum MFAStatus {
+  DISABLED
+  ENABLED_TOTP
+  ENABLED_SMS
+}
+
+model UserSession {
+  id                String   @id @default(uuid()) @db.VarChar(36)
+  userId            String   @map("user_id") @db.VarChar(36)
+  tenantId          String?  @map("tenant_id") @db.VarChar(36)
+  refreshTokenHash  String   @map("refresh_token_hash")
+  deviceFingerprint String   @map("device_fingerprint")
+  deviceOs          String   @map("device_os")
+  ipAddress         String   @map("ip_address")
+  userAgent         String   @map("user_agent")
+  isRevoked         Boolean  @default(false) @map("is_revoked")
+  expiresAt         DateTime @map("expires_at")
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRevoked])
+  @@index([refreshTokenHash])
+  @@map("user_sessions")
+}
+
+model Permission {
+  id          String           @id @default(uuid()) @db.VarChar(36)
+  slug        String           @unique
+  description String?
+  module      String
+  users       UserPermission[]
+
+  @@map("permissions")
+}
+
+model UserPermission {
+  userId       String @map("user_id") @db.VarChar(36)
+  permissionId String @map("permission_id") @db.VarChar(36)
+  tenantId     String @map("tenant_id") @db.VarChar(36)
+
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([userId, permissionId, tenantId])
+  @@map("user_permissions")
+}
+
+model SecurityAuditLog {
+  id        String   @id @default(uuid()) @db.VarChar(36)
+  tenantId  String?  @map("tenant_id") @db.VarChar(36)
+  userId    String?  @map("user_id") @db.VarChar(36)
+  action    String
+  ipAddress String   @map("ip_address")
+  userAgent String   @map("user_agent")
+  payload   Json?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, createdAt])
+  @@index([userId])
+  @@map("security_audit_logs")
 }
 
 // -----------------------------------------------------------------------------
@@ -110,7 +194,7 @@ model Course {
   tenantId     String       @map("tenant_id") @db.VarChar(36)
   instructorId String       @map("instructor_id") @db.VarChar(36)
   title        String       @db.VarChar(255)
-  slug         String       @db.VarChar(255)
+  slug         String       @db.VarChar(191)
   description  String?      @db.Text
   price        Decimal      @db.Decimal(10, 2)
   status       CourseStatus @default(DRAFT)
@@ -125,7 +209,8 @@ model Course {
   enrollments  Enrollment[]
   liveSessions LiveSession[]
 
-  flashcardDecks FlashcardDeck[]
+  flashcardDecks       FlashcardDeck[]
+  certificateTemplates CertificateTemplate[]
 
   @@unique([tenantId, slug])
   @@index([tenantId, status])
@@ -257,7 +342,7 @@ model Invoice {
   id             String   @id @default(uuid()) @db.VarChar(36)
   tenantId       String   @map("tenant_id") @db.VarChar(36)
   orderId        String   @unique @map("order_id") @db.VarChar(36)
-  invoiceNumber  String   @unique @map("invoice_number") @db.VarChar(255)
+  invoiceNumber  String   @unique @map("invoice_number") @db.VarChar(191)
   cgstAmount     Decimal  @default(0.00) @map("cgst_amount") @db.Decimal(10, 2)
   sgstAmount     Decimal  @default(0.00) @map("sgst_amount") @db.Decimal(10, 2)
   igstAmount     Decimal  @default(0.00) @map("igst_amount") @db.Decimal(10, 2)
@@ -302,7 +387,7 @@ model Message {
 
   createdAt DateTime @default(now()) @map("created_at")
 
-  @@index([groupId, createdAt(sort: Desc)])
+  @@index([groupId, createdAt])
   @@map("messages")
 }
 
@@ -371,7 +456,7 @@ model Device {
   userId String @map("user_id") @db.VarChar(36)
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  deviceFingerprint String  @map("device_fingerprint") @db.VarChar(255)
+  deviceFingerprint String  @map("device_fingerprint") @db.VarChar(191)
   deviceType        String? @map("device_type") @db.VarChar(50)
   lastIp            String? @map("last_ip") @db.VarChar(45)
   isActive          Boolean @default(true) @map("is_active")
@@ -388,7 +473,7 @@ model Session {
   userId String @map("user_id") @db.VarChar(36)
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  token     String   @unique @db.VarChar(500)
+  token     String   @unique @db.VarChar(200)
   expiresAt DateTime @map("expires_at")
   isRevoked Boolean  @default(false) @map("is_revoked")
 
@@ -528,12 +613,23 @@ model ExamAttempt {
   startedAt      DateTime      @default(now()) @map("started_at")
   submittedAt    DateTime?     @map("submitted_at")
 
-  tenant     Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  exam       Exam            @relation(fields: [examId], references: [id])
-  user       User            @relation(fields: [userId], references: [id])
+  tenant     Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  exam       Exam              @relation(fields: [examId], references: [id])
+  user       User              @relation(fields: [userId], references: [id])
   violations ProctoringLog[]
+  state      ExamAttemptState?
 
   @@map("exam_attempts")
+}
+
+model ExamAttemptState {
+  attemptId String   @id @map("attempt_id") @db.VarChar(36)
+  stateJson Json     @map("state_json")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  attempt ExamAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+
+  @@map("exam_attempt_states")
 }
 
 model ProctoringLog {
@@ -567,7 +663,7 @@ model LiveSession {
   title           String      @db.VarChar(255)
   description     String?     @db.Text
   sessionType     SessionType @default(LIVE_CLASS) @map("session_type")
-  roomName        String      @unique @map("room_name") @db.VarChar(255)
+  roomName        String      @unique @map("room_name") @db.VarChar(191)
   scheduledAt     DateTime    @map("scheduled_at")
   endedAt         DateTime?   @map("ended_at")
   recordingUrl    String?     @map("recording_url") @db.VarChar(255)
@@ -672,7 +768,7 @@ model LandingPage {
   id          String   @id @default(uuid()) @db.VarChar(36)
   tenantId    String   @map("tenant_id") @db.VarChar(36)
   title       String   @db.VarChar(255)
-  slug        String   @db.VarChar(255)
+  slug        String   @db.VarChar(191)
   layoutJson  Json     @map("layout_json")
   isPublished Boolean  @default(false) @map("is_published")
   updatedAt   DateTime @updatedAt @map("updated_at")
@@ -814,7 +910,7 @@ model TenantSubscription {
 model TenantWhiteLabelConfig {
   id              String  @id @default(uuid()) @db.VarChar(36)
   tenantId        String  @unique @map("tenant_id") @db.VarChar(36)
-  customDomain    String? @unique @map("custom_domain") @db.VarChar(255)
+  customDomain    String? @unique @map("custom_domain") @db.VarChar(191)
   logoUrl         String  @map("logo_url") @db.VarChar(500)
   faviconUrl      String  @map("favicon_url") @db.VarChar(500)
   primaryHex      String  @default("#1E88E5") @map("primary_hex") @db.VarChar(7)
@@ -908,8 +1004,8 @@ model VideoInteractionEvent {
 // GAMIFICATION & STUDENT ENGAGEMENT MODULE
 // ==========================================
 model StudentGamification {
-  id               String   @id @default(uuid())
-  tenantId         String
+  id               String   @id @default(uuid()) @db.VarChar(36)
+  tenantId         String   @db.VarChar(36)
   studentId        String   @unique
   currentStreak    Int      @default(0)
   longestStreak    Int      @default(0)
@@ -923,8 +1019,8 @@ model StudentGamification {
 }
 
 model Badge {
-  id          String         @id @default(uuid())
-  tenantId    String
+  id          String         @id @default(uuid()) @db.VarChar(36)
+  tenantId    String         @db.VarChar(36)
   name        String
   description String
   imageUrl    String
@@ -932,9 +1028,9 @@ model Badge {
 }
 
 model StudentBadge {
-  id                    String   @id @default(uuid())
-  badgeId               String
-  studentGamificationId String
+  id                    String   @id @default(uuid()) @db.VarChar(36)
+  badgeId               String   @db.VarChar(36)
+  studentGamificationId String   @db.VarChar(36)
   awardedAt             DateTime @default(now())
 
   badge               Badge               @relation(fields: [badgeId], references: [id])
@@ -942,11 +1038,11 @@ model StudentBadge {
 }
 
 model StudentTrophy {
-  id                    String   @id @default(uuid())
-  tenantId              String
+  id                    String   @id @default(uuid()) @db.VarChar(36)
+  tenantId              String   @db.VarChar(36)
   title                 String
   description           String
-  studentGamificationId String
+  studentGamificationId String   @db.VarChar(36)
   unlockedAt            DateTime @default(now())
 
   studentGamification StudentGamification @relation(fields: [studentGamificationId], references: [id])
@@ -956,9 +1052,9 @@ model StudentTrophy {
 // ASSIGNMENTS, RUBRICS & PLAGIARISM
 // ==========================================
 model Assignment {
-  id              String   @id @default(uuid())
-  tenantId        String
-  courseId        String
+  id              String   @id @default(uuid()) @db.VarChar(36)
+  tenantId        String   @db.VarChar(36)
+  courseId        String   @db.VarChar(36)
   title           String
   description     String
   maxScore        Float
@@ -971,8 +1067,8 @@ model Assignment {
 }
 
 model AssignmentRubric {
-  id           String @id @default(uuid())
-  assignmentId String
+  id           String @id @default(uuid()) @db.VarChar(36)
+  assignmentId String @db.VarChar(36)
   criterion    String
   maxPoints    Float
 
@@ -980,9 +1076,9 @@ model AssignmentRubric {
 }
 
 model AssignmentSubmission {
-  id              String   @id @default(uuid())
-  assignmentId    String
-  studentId       String
+  id              String   @id @default(uuid()) @db.VarChar(36)
+  assignmentId    String   @db.VarChar(36)
+  studentId       String   @db.VarChar(36)
   fileUrl         String? // PDF, Video, Audio, or Image
   fileType        String? // PDF | AUDIO | VIDEO | IMAGE
   plagiarismScore Float? // Percentage similarity index
@@ -997,9 +1093,9 @@ model AssignmentSubmission {
 // INSTRUCTOR REVENUE & FINANCE MODULE
 // ==========================================
 model InstructorPayout {
-  id            String       @id @default(uuid())
-  tenantId      String
-  instructorId  String
+  id            String       @id @default(uuid()) @db.VarChar(36)
+  tenantId      String       @db.VarChar(36)
+  instructorId  String       @db.VarChar(36)
   grossEarnings Float
   platformFee   Float
   netPayout     Float
@@ -1013,8 +1109,8 @@ model InstructorPayout {
 // BATCH, HOSTEL & PARENT PORTAL OPERATIONAL
 // ==========================================
 model StudentBatch {
-  id         String  @id @default(uuid())
-  tenantId   String
+  id         String  @id @default(uuid()) @db.VarChar(36)
+  tenantId   String  @db.VarChar(36)
   name       String
   schedule   Json // Timetable matrix
   hostelRoom String?
@@ -1024,11 +1120,11 @@ model StudentBatch {
 }
 
 model ParentProfile {
-  id          String  @id @default(uuid())
-  tenantId    String
+  id          String  @id @default(uuid()) @db.VarChar(36)
+  tenantId    String  @db.VarChar(36)
   batchId     String  @unique
   parentName  String
-  phoneNumber String  @unique
+  phoneNumber String  @unique @db.VarChar(191)
   email       String?
 
   studentBatch StudentBatch @relation(fields: [batchId], references: [id])
@@ -1038,13 +1134,109 @@ model ParentProfile {
 // CMS & LANDING PAGE BUILDER
 // ==========================================
 model CMSPage {
-  id          String   @id @default(uuid())
-  tenantId    String
-  slug        String   @unique
+  id          String   @id @default(uuid()) @db.VarChar(36)
+  tenantId    String   @db.VarChar(36)
+  slug        String   @unique @db.VarChar(191)
   title       String
   pageSchema  Json // Drag-and-drop component layout JSON
   seoTitle    String?
   seoKeywords Json? // Using Json for array compatibility in MySQL
   isPublished Boolean  @default(false)
   createdAt   DateTime @default(now())
+}
+
+// ==========================================
+// AI MICRO-TUTORING & CONVERSATION HISTORY
+// ==========================================
+model AITutorSession {
+  id        String   @id @default(uuid()) @db.VarChar(36)
+  tenantId  String   @map("tenant_id") @db.VarChar(36)
+  userId    String   @map("user_id") @db.VarChar(36)
+  contextId String?  @map("context_id") @db.VarChar(36) // e.g., lessonId or examId context
+  startedAt DateTime @default(now()) @map("started_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  prompts AIPromptHistory[]
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, userId])
+  @@map("ai_tutor_sessions")
+}
+
+model AIPromptHistory {
+  id         String   @id @default(uuid()) @db.VarChar(36)
+  sessionId  String   @map("session_id") @db.VarChar(36)
+  role       String   @db.VarChar(20) // "user" or "assistant"
+  content    String   @db.Text
+  tokensUsed Int?     @map("tokens_used")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  session AITutorSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
+  @@map("ai_prompt_history")
+}
+
+// ==========================================
+// CRM & MARKETING ENGINE
+// ==========================================
+model Lead {
+  id             String    @id @default(uuid()) @db.VarChar(36)
+  tenantId       String    @map("tenant_id") @db.VarChar(36)
+  name           String
+  email          String?   @db.VarChar(191)
+  phone          String?   @db.VarChar(191)
+  source         String? // e.g., "LANDING_PAGE", "ABANDONED_CHECKOUT"
+  stage          LeadStage @default(NEW)
+  courseInterest String?   @map("course_interest") @db.VarChar(36)
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, stage])
+  @@map("crm_leads")
+}
+
+enum LeadStage {
+  NEW
+  CONTACTED
+  DEMO_SCHEDULED
+  CONVERTED
+  LOST
+}
+
+model MarketingCampaign {
+  id          String   @id @default(uuid()) @db.VarChar(36)
+  tenantId    String   @map("tenant_id") @db.VarChar(36)
+  name        String
+  triggerType String // e.g., "ABANDONED_CART", "MANUAL_BROADCAST"
+  isActive    Boolean  @default(true) @map("is_active")
+  templateId  String?  @map("template_id") // Reference to Meta WhatsApp Template
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, triggerType])
+  @@map("marketing_campaigns")
+}
+
+// ==========================================
+// COURSE MANAGEMENT & CERTIFICATES
+// ==========================================
+model CertificateTemplate {
+  id           String   @id @default(uuid()) @db.VarChar(36)
+  tenantId     String   @map("tenant_id") @db.VarChar(36)
+  courseId     String   @map("course_id") @db.VarChar(36)
+  templateUrl  String   @map("template_url")
+  qrConfigJson Json     @map("qr_config_json")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, courseId])
+  @@map("certificate_templates")
 }

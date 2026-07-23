@@ -1,6 +1,6 @@
 "use client";
 import React, { useState } from "react";
-import { User, Lock, Bell, Moon, Sun, Monitor, Palette, CreditCard } from "lucide-react";
+import { User, Lock, Bell, Moon, Sun, Monitor, Palette, CreditCard, CheckCircle2 } from "lucide-react";
 
 export default function SettingsPage() {
   const [activeTab, setActiveTab] = useState("profile");

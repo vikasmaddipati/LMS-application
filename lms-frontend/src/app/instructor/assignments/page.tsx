@@ -1,241 +1,266 @@
 "use client";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { 
-  FileText, 
-  Plus, 
-  Search, 
-  Filter, 
-  MoreVertical, 
-  Clock, 
-  CheckCircle,
-  AlertTriangle,
-  BrainCircuit,
-  MessageSquare,
-  Eye,
-  BarChart,
-  Calendar
+  FileText, CheckCircle, Clock, Search, Filter, 
+  ChevronRight, Mic, Play, MessageSquare, Award, AlertTriangle 
 } from "lucide-react";
+import axios from "axios";
+import Link from "next/link";
 
-export default function InstructorAssignmentsPage() {
-  const [activeTab, setActiveTab] = useState("active");
+export default function AssignmentGradingPortal() {
+  const [assignments, setAssignments] = useState<any[]>([]);
+  const [selectedSubmission, setSelectedSubmission] = useState<any>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [gradeInput, setGradeInput] = useState("");
+  const [feedbackInput, setFeedbackInput] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [message, setMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
 
-  const assignments = [
-    {
-      id: 1,
-      title: "Module 3: React Hooks Implementation",
-      course: "Advanced React",
-      dueDate: "Today, 11:59 PM",
-      status: "Active",
-      submitted: 42,
-      total: 45,
-      toGrade: 12
-    },
-    {
-      id: 2,
-      title: "System Architecture Design Document",
-      course: "System Design",
-      dueDate: "Tomorrow, 5:00 PM",
-      status: "Active",
-      submitted: 15,
-      total: 30,
-      toGrade: 5
-    },
-    {
-      id: 3,
-      title: "TypeScript Generics Quiz",
-      course: "TypeScript Basics",
-      dueDate: "Past Due",
-      status: "Needs Grading",
-      submitted: 85,
-      total: 89,
-      toGrade: 45
+  useEffect(() => {
+    fetchAssignments();
+  }, []);
+
+  const fetchAssignments = async () => {
+    try {
+      const res = await axios.get("/assignments/instructor");
+      setAssignments(res.data.data || []);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsLoading(false);
     }
-  ];
+  };
+
+  const handleGradeSubmit = async () => {
+    if (!selectedSubmission) return;
+    setIsSubmitting(true);
+    setMessage(null);
+    try {
+      await axios.put(`/assignments/submissions/${selectedSubmission.id}/grade`, {
+        gradedScore: parseFloat(gradeInput),
+        teacherNote: feedbackInput
+      });
+      setMessage({ text: "Grade submitted successfully!", type: 'success' });
+      setSelectedSubmission(null);
+      fetchAssignments(); // Refresh list
+      setTimeout(() => setMessage(null), 3000);
+    } catch (err) {
+      console.error(err);
+      setMessage({ text: "Failed to submit grade.", type: 'error' });
+      setTimeout(() => setMessage(null), 3000);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  if (isLoading) {
+    return <div className="p-8 text-center text-gray-500 font-bold animate-pulse">Loading assignments...</div>;
+  }
 
   return (
-    <div className="max-w-7xl mx-auto space-y-8 pb-12">
+    <div className="max-w-7xl mx-auto h-[calc(100vh-6rem)] flex flex-col md:flex-row gap-6 relative">
       
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white flex items-center gap-3">
-            <FileText className="text-blue-600" size={32} /> Assignment Center
-          </h1>
-          <p className="text-gray-500 mt-1">Manage, evaluate, and provide AI-assisted feedback on student submissions.</p>
+      {message && (
+        <div className={`absolute top-0 left-1/2 -translate-x-1/2 z-50 p-4 rounded-xl shadow-lg text-sm font-bold flex items-center justify-center min-w-[300px] ${message.type === 'success' ? 'bg-green-100 text-green-800 border border-green-200' : 'bg-red-100 text-red-800 border border-red-200'}`}>
+          {message.text}
         </div>
-        <div className="flex gap-3">
-          <button className="px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-lg text-sm font-bold shadow-sm hover:from-blue-700 hover:to-indigo-700 transition-colors flex items-center gap-2">
-            <Plus size={18} /> Create Assignment
-          </button>
-          <button className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg text-sm font-bold shadow-sm transition-colors flex items-center gap-2">
-            <BrainCircuit size={18} /> AI Generate
-          </button>
-        </div>
-      </div>
+      )}
 
-      {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white dark:bg-gray-900 p-5 rounded-xl border border-gray-200 dark:border-gray-800 shadow-sm">
-          <p className="text-sm font-bold text-gray-500 mb-1">Active Assignments</p>
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center justify-between">
-            12 <FileText size={20} className="text-blue-500" />
+      {/* Left Column: Submissions Inbox */}
+      <div className={`${selectedSubmission ? 'hidden md:flex md:w-1/3' : 'w-full'} flex-col bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-800 overflow-hidden`}>
+        <div className="p-6 border-b border-gray-200 dark:border-gray-800">
+          <h2 className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
+            <FileText className="text-indigo-600" /> Grading Inbox
           </h2>
-        </div>
-        <div className="bg-white dark:bg-gray-900 p-5 rounded-xl border border-gray-200 dark:border-gray-800 shadow-sm">
-          <p className="text-sm font-bold text-gray-500 mb-1">To Grade</p>
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center justify-between">
-            62 <CheckCircle size={20} className="text-green-500" />
-          </h2>
-        </div>
-        <div className="bg-white dark:bg-gray-900 p-5 rounded-xl border border-gray-200 dark:border-gray-800 shadow-sm">
-          <p className="text-sm font-bold text-gray-500 mb-1">Avg. Turnaround</p>
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center justify-between">
-            2.4 Days <Clock size={20} className="text-orange-500" />
-          </h2>
-        </div>
-        <div className="bg-red-50 dark:bg-red-900/10 p-5 rounded-xl border border-red-100 dark:border-red-900/30 shadow-sm">
-          <p className="text-sm font-bold text-red-800 dark:text-red-400 mb-1 flex items-center gap-1">
-            <AlertTriangle size={16} /> Plagiarism Alerts
-          </p>
-          <h2 className="text-2xl font-bold text-red-700 dark:text-red-400">3</h2>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        
-        {/* Left Column (Main List) */}
-        <div className="lg:col-span-2 space-y-6">
-          <div className="bg-white dark:bg-gray-900 p-4 rounded-xl border border-gray-200 dark:border-gray-800 shadow-sm flex flex-col md:flex-row justify-between items-center gap-4">
-            <div className="flex gap-1 bg-gray-100 dark:bg-gray-800 p-1 rounded-lg w-full md:w-auto">
-              {['Active', 'Needs Grading', 'Completed', 'Drafts'].map(tab => (
-                <button
-                  key={tab}
-                  onClick={() => setActiveTab(tab.toLowerCase())}
-                  className={`px-4 py-1.5 rounded-md text-sm font-bold transition-colors flex-1 md:flex-none text-center ${
-                    activeTab === tab.toLowerCase() 
-                      ? "bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm" 
-                      : "text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
-                  }`}
-                >
-                  {tab}
-                </button>
-              ))}
+          <div className="mt-4 flex gap-2">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
+              <input 
+                type="text" 
+                placeholder="Search student or task..." 
+                className="w-full pl-9 pr-4 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-sm focus:outline-none focus:border-indigo-500"
+              />
             </div>
-            <div className="flex gap-3 w-full md:w-auto">
-              <div className="relative flex-1 md:w-48">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
-                <input 
-                  type="text"
-                  placeholder="Search..."
-                  className="w-full pl-9 pr-3 py-1.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-              </div>
-              <button className="p-1.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-500 hover:text-gray-900">
-                <Filter size={18} />
-              </button>
-            </div>
-          </div>
-
-          <div className="space-y-4">
-            {assignments.map(assignment => (
-              <div key={assignment.id} className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow">
-                <div className="flex justify-between items-start mb-4">
-                  <div>
-                    <h3 className="font-bold text-lg text-gray-900 dark:text-white">{assignment.title}</h3>
-                    <p className="text-sm text-gray-500 mt-1">{assignment.course}</p>
-                  </div>
-                  <button className="text-gray-400 hover:text-gray-900 dark:hover:text-white">
-                    <MoreVertical size={18} />
-                  </button>
-                </div>
-                
-                <div className="flex items-center gap-6 mb-6">
-                  <div className="flex flex-col">
-                    <span className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Due Date</span>
-                    <span className={`text-sm font-bold flex items-center gap-1.5 ${assignment.dueDate === 'Past Due' ? 'text-red-600' : 'text-gray-700 dark:text-gray-300'}`}>
-                      <Calendar size={14} /> {assignment.dueDate}
-                    </span>
-                  </div>
-                  <div className="flex flex-col">
-                    <span className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Status</span>
-                    <span className="text-sm font-bold text-gray-700 dark:text-gray-300">{assignment.status}</span>
-                  </div>
-                </div>
-
-                <div className="space-y-2 mb-6">
-                  <div className="flex justify-between text-sm font-bold">
-                    <span className="text-gray-700 dark:text-gray-300">Submissions ({assignment.submitted}/{assignment.total})</span>
-                    <span className="text-blue-600">{Math.round((assignment.submitted/assignment.total)*100)}%</span>
-                  </div>
-                  <div className="w-full h-2 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
-                    <div className="h-full bg-blue-500 rounded-full" style={{ width: `${(assignment.submitted/assignment.total)*100}%` }}></div>
-                  </div>
-                </div>
-
-                <div className="flex gap-3 border-t border-gray-100 dark:border-gray-800 pt-4">
-                  <button className="flex-1 py-2 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400 font-bold text-sm rounded-lg hover:bg-blue-100 dark:hover:bg-blue-900/40 transition-colors flex items-center justify-center gap-2">
-                    <CheckCircle size={16} /> Grade ({assignment.toGrade})
-                  </button>
-                  <button className="px-4 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 rounded-lg text-sm font-bold hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors flex items-center gap-2">
-                    <Eye size={16} /> View All
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Right Column (AI & Insights) */}
-        <div className="space-y-6">
-          <div className="bg-gradient-to-br from-indigo-600 to-purple-700 rounded-2xl p-6 text-white shadow-sm">
-            <h3 className="font-bold mb-4 flex items-center gap-2"><BrainCircuit size={18} /> Grading Copilot</h3>
-            <div className="space-y-3">
-              <div className="bg-white/10 backdrop-blur-sm p-3 rounded-lg">
-                <p className="text-xs font-bold mb-1">Bulk Evaluation Ready</p>
-                <p className="text-xs text-indigo-100 mb-2">AI has pre-evaluated 45 submissions for "TypeScript Quiz" based on your rubric.</p>
-                <button className="text-xs font-bold bg-white text-indigo-700 px-3 py-1.5 rounded w-full hover:bg-indigo-50">Review AI Grades</button>
-              </div>
-              <div className="bg-white/10 backdrop-blur-sm p-3 rounded-lg flex items-start gap-3">
-                <AlertTriangle size={16} className="text-orange-300 shrink-0 mt-0.5" />
-                <div>
-                  <p className="text-xs font-bold mb-1 text-orange-200">Plagiarism Detected</p>
-                  <p className="text-xs text-indigo-100">3 submissions show >40% similarity in the React Hooks assignment.</p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-5 shadow-sm">
-            <h3 className="font-bold text-gray-900 dark:text-white flex items-center gap-2 mb-4">
-              <BarChart size={18} className="text-gray-400" /> Recent Performance
-            </h3>
-            <div className="space-y-4">
-              <div>
-                <div className="flex justify-between text-xs font-bold mb-1">
-                  <span className="text-gray-600 dark:text-gray-400">Class Average</span>
-                  <span className="text-gray-900 dark:text-white">82%</span>
-                </div>
-                <div className="w-full h-1.5 bg-gray-100 dark:bg-gray-800 rounded-full">
-                  <div className="h-full bg-green-500 rounded-full" style={{ width: '82%' }}></div>
-                </div>
-              </div>
-              <div>
-                <div className="flex justify-between text-xs font-bold mb-1">
-                  <span className="text-gray-600 dark:text-gray-400">On-Time Submissions</span>
-                  <span className="text-gray-900 dark:text-white">94%</span>
-                </div>
-                <div className="w-full h-1.5 bg-gray-100 dark:bg-gray-800 rounded-full">
-                  <div className="h-full bg-blue-500 rounded-full" style={{ width: '94%' }}></div>
-                </div>
-              </div>
-            </div>
-            <button className="w-full mt-6 py-2 border border-gray-200 dark:border-gray-700 rounded-lg text-sm font-bold text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors flex items-center justify-center gap-2">
-              View Detailed Analytics
+            <button className="p-2 rounded-lg border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800">
+              <Filter size={16} />
             </button>
           </div>
         </div>
 
+        <div className="flex-1 overflow-y-auto">
+          {assignments.map(assignment => (
+            <div key={assignment.id} className="border-b border-gray-100 dark:border-gray-800">
+              <div className="px-6 py-3 bg-gray-50 dark:bg-gray-800/50 text-xs font-bold text-gray-500 uppercase tracking-wider">
+                {assignment.title}
+              </div>
+              {assignment.submissions && assignment.submissions.length > 0 ? (
+                assignment.submissions.map((sub: any) => (
+                  <div 
+                    key={sub.id} 
+                    onClick={() => setSelectedSubmission({ ...sub, assignment })}
+                    className={`px-6 py-4 cursor-pointer hover:bg-indigo-50 dark:hover:bg-indigo-900/20 transition-colors flex items-center justify-between group ${selectedSubmission?.id === sub.id ? 'bg-indigo-50 dark:bg-indigo-900/30 border-l-4 border-indigo-600' : 'border-l-4 border-transparent'}`}
+                  >
+                    <div>
+                      <h4 className="font-bold text-gray-900 dark:text-white text-sm">Student ID: {sub.studentId.substring(0,8)}...</h4>
+                      <p className="text-xs text-gray-500 mt-1 flex items-center gap-1">
+                        <Clock size={12} /> Submitted {new Date(sub.submittedAt).toLocaleDateString()}
+                      </p>
+                    </div>
+                    {sub.gradedScore ? (
+                      <div className="flex items-center gap-1 text-green-600 bg-green-50 px-2 py-1 rounded text-xs font-bold">
+                        <CheckCircle size={14} /> {sub.gradedScore}/{assignment.maxScore}
+                      </div>
+                    ) : (
+                      <div className="flex items-center gap-1 text-orange-600 bg-orange-50 px-2 py-1 rounded text-xs font-bold">
+                        <AlertTriangle size={14} /> Pending
+                      </div>
+                    )}
+                  </div>
+                ))
+              ) : (
+                <div className="px-6 py-4 text-sm text-gray-500 italic">No submissions yet.</div>
+              )}
+            </div>
+          ))}
+          {assignments.length === 0 && (
+            <div className="p-6 text-center text-gray-500 text-sm">No assignments found. Ensure you have created assignments in your courses.</div>
+          )}
+        </div>
       </div>
+
+      {/* Right Column: Grading Workspace */}
+      {selectedSubmission ? (
+        <div className="flex-1 flex flex-col min-w-0 bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-800 overflow-hidden">
+          
+          {/* Header */}
+          <div className="p-4 border-b border-gray-200 dark:border-gray-800 flex justify-between items-center bg-gray-50 dark:bg-gray-900">
+            <div>
+              <button 
+                onClick={() => setSelectedSubmission(null)}
+                className="md:hidden text-gray-500 mb-2 flex items-center gap-1 text-sm hover:text-indigo-600"
+              >
+                ← Back to Inbox
+              </button>
+              <h2 className="font-bold text-gray-900 dark:text-white">{selectedSubmission.assignment.title}</h2>
+              <p className="text-xs text-gray-500">Student: {selectedSubmission.studentId}</p>
+            </div>
+            {selectedSubmission.plagiarismScore && (
+              <div className="flex items-center gap-2 px-3 py-1.5 bg-red-50 text-red-700 rounded-lg text-sm font-bold border border-red-200">
+                <AlertTriangle size={16} /> AI Plagiarism: {selectedSubmission.plagiarismScore}% Match
+              </div>
+            )}
+          </div>
+
+          <div className="flex-1 overflow-y-auto flex flex-col lg:flex-row">
+            {/* Document Viewer Simulation */}
+            <div className="flex-1 p-6 bg-gray-100 dark:bg-black border-r border-gray-200 dark:border-gray-800 overflow-y-auto">
+              <div className="max-w-2xl mx-auto bg-white dark:bg-gray-900 p-8 rounded-lg shadow-sm min-h-[600px] border border-gray-200 dark:border-gray-700 prose dark:prose-invert">
+                <div className="text-center text-gray-400 mb-8 border-b border-gray-200 dark:border-gray-800 pb-4">
+                  <FileText size={48} className="mx-auto mb-2 opacity-50" />
+                  <p className="text-sm font-bold">Simulated Submission Document Viewer</p>
+                  <p className="text-xs">File: {selectedSubmission.fileUrl || "No file attached"}</p>
+                </div>
+                
+                <h2>Essay Submission: Architecture Patterns</h2>
+                <p>In this essay, I will discuss the differences between the virtual DOM and the real DOM. The virtual DOM is a lightweight copy of the real DOM...</p>
+                <p>When state changes in a React component, a new virtual DOM tree is created. React then compares this new tree with the previous one, a process known as reconciliation.</p>
+                
+                {/* Simulated highlight for plagiarism */}
+                <p className="bg-red-100 dark:bg-red-900/30 border-l-4 border-red-500 p-2 text-red-900 dark:text-red-200">
+                  <span className="text-xs font-bold uppercase block text-red-500 mb-1">Warning: 92% Source Match</span>
+                  "Next.js App Router introduces Server Components, allowing developers to render UI on the server, sending zero client-side JavaScript for those components, significantly improving initial page load performance."
+                </p>
+
+                <p>In conclusion, choosing the right rendering strategy depends heavily on the specific requirements of your application.</p>
+              </div>
+            </div>
+
+            {/* Rubric & Grading Panel */}
+            <div className="w-full lg:w-96 flex flex-col bg-white dark:bg-gray-900 shrink-0">
+              <div className="p-6 flex-1 overflow-y-auto space-y-6">
+                
+                {/* Rubric */}
+                <div>
+                  <h3 className="font-bold text-gray-900 dark:text-white flex items-center gap-2 mb-4">
+                    <Award size={18} className="text-indigo-600" /> Scoring Rubric
+                  </h3>
+                  <div className="space-y-3">
+                    {selectedSubmission.assignment.rubrics?.map((rubric: any, idx: number) => (
+                      <div key={idx} className="p-3 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 flex justify-between items-center">
+                        <span className="text-sm font-medium text-gray-700 dark:text-gray-300">{rubric.criterion}</span>
+                        <span className="text-sm font-bold text-indigo-600">/{rubric.maxPoints} pts</span>
+                      </div>
+                    ))}
+                    {(!selectedSubmission.assignment.rubrics || selectedSubmission.assignment.rubrics.length === 0) && (
+                      <p className="text-sm text-gray-500 italic">No rubric attached to this assignment.</p>
+                    )}
+                  </div>
+                </div>
+
+                {/* Teacher Notes */}
+                <div>
+                  <h3 className="font-bold text-gray-900 dark:text-white flex items-center gap-2 mb-4">
+                    <MessageSquare size={18} className="text-indigo-600" /> Teacher Feedback
+                  </h3>
+                  
+                  {/* Voice Feedback Tool */}
+                  <div className="mb-3 flex items-center gap-3">
+                    <button className="flex-1 flex items-center justify-center gap-2 py-2 bg-red-50 text-red-600 rounded-lg text-sm font-bold hover:bg-red-100 transition-colors">
+                      <Mic size={16} /> Record Voice Note
+                    </button>
+                    {selectedSubmission.teacherNote?.includes('audio') && (
+                      <button className="p-2 bg-gray-100 dark:bg-gray-800 text-gray-600 rounded-lg hover:bg-gray-200">
+                        <Play size={16} />
+                      </button>
+                    )}
+                  </div>
+
+                  <textarea 
+                    value={feedbackInput}
+                    onChange={(e) => setFeedbackInput(e.target.value)}
+                    placeholder="Type detailed feedback here..."
+                    className="w-full bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-3 text-sm focus:outline-none focus:border-indigo-500 min-h-[120px]"
+                  ></textarea>
+                </div>
+
+              </div>
+
+              {/* Action Footer */}
+              <div className="p-4 border-t border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900">
+                <div className="flex items-center gap-4 mb-4">
+                  <div className="flex-1">
+                    <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Final Score</label>
+                    <div className="flex items-center gap-2">
+                      <input 
+                        type="number" 
+                        value={gradeInput}
+                        onChange={(e) => setGradeInput(e.target.value)}
+                        placeholder="0"
+                        className="w-20 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-2 font-bold text-lg focus:outline-none focus:border-indigo-500"
+                      />
+                      <span className="text-gray-500 font-bold">/ {selectedSubmission.assignment.maxScore}</span>
+                    </div>
+                  </div>
+                </div>
+                <button 
+                  onClick={handleGradeSubmit}
+                  disabled={isSubmitting || !gradeInput}
+                  className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold transition-colors disabled:opacity-50"
+                >
+                  {isSubmitting ? "Submitting..." : "Submit Final Grade"}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="hidden md:flex flex-1 flex-col items-center justify-center bg-gray-50 dark:bg-gray-900/50 rounded-2xl border-2 border-dashed border-gray-200 dark:border-gray-800">
+          <FileText size={64} className="text-gray-300 mb-4" />
+          <h3 className="text-xl font-bold text-gray-500">Select a submission</h3>
+          <p className="text-gray-400 mt-2">Choose a student's work from the inbox to start grading.</p>
+        </div>
+      )}
+
     </div>
   );
 }

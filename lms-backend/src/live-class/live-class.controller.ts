@@ -15,6 +15,22 @@ export class LiveClassController {
     return this.liveClassService.generateRoomToken(body.roomName, userId, role);
   }
 
+  @Post('schedule')
+  @UseGuards(JwtAuthGuard)
+  async scheduleLiveClass(@Body() body: any, @Req() req: any) {
+    // Scaffold implementation for scheduling a class and creating a LiveKit room
+    // The real implementation would persist to DB and optionally pre-create room via LiveKit Server SDK
+    return {
+      success: true,
+      data: {
+        id: 'lc_' + Date.now(),
+        roomName: body.roomName,
+        scheduledAt: body.scheduledAt,
+        status: 'SCHEDULED'
+      }
+    };
+  }
+
   @Post('webhook')
   async handleWebhook(
     @Body() payload: any,

@@ -1,4 +1,4 @@
-import { IsEmail, IsNotEmpty, IsString } from 'class-validator';
+import { IsEmail, IsNotEmpty, IsOptional, IsString } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class LoginDto {
@@ -12,10 +12,10 @@ export class LoginDto {
   @IsNotEmpty()
   password: string;
 
-  @ApiProperty({ example: 'uuid-tenant-123' })
+  @ApiProperty({ example: 'global-university', required: false })
   @IsString()
-  @IsNotEmpty()
-  tenantId: string;
+  @IsOptional()
+  tenantId?: string;
 }
 
 export class WhatsAppLoginDto {
@@ -29,8 +29,8 @@ export class WhatsAppLoginDto {
   @IsNotEmpty()
   otp: string;
 
-  @ApiProperty({ example: 'uuid-tenant-123' })
+  @ApiProperty({ example: 'global-university', required: false })
   @IsString()
-  @IsNotEmpty()
-  tenantId: string;
+  @IsOptional()
+  tenantId?: string;
 }

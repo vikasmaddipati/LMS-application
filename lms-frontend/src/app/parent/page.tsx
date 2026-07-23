@@ -1,8 +1,34 @@
 "use client";
-import React from "react";
+import React, { useEffect, useState } from "react";
+import axios from "axios";
 import { TrendingUp, Clock, AlertTriangle, CheckCircle2, ChevronRight, BrainCircuit, Calendar, FileText, Bell } from "lucide-react";
 
 export default function ParentDashboard() {
+  const [data, setData] = useState<any>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchInsights = async () => {
+      try {
+        const res = await axios.get('/users/parent/insights');
+        setData(res.data);
+      } catch (err) {
+        console.error("Failed to load parent insights", err);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchInsights();
+  }, []);
+
+  if (isLoading) {
+    return <div className="max-w-7xl mx-auto py-12 text-center text-gray-500">Loading your command center...</div>;
+  }
+
+  if (!data) {
+    return <div className="max-w-7xl mx-auto py-12 text-center text-red-500">Failed to load data.</div>;
+  }
+
   return (
     <div className="max-w-7xl mx-auto space-y-8 pb-12">
       
@@ -12,8 +38,8 @@ export default function ParentDashboard() {
         <div className="absolute bottom-0 right-1/4 w-48 h-48 bg-blue-400 opacity-20 rounded-full blur-2xl translate-y-1/2"></div>
         
         <div className="relative z-10">
-          <h1 className="text-3xl font-bold mb-2">Welcome back, Sarah!</h1>
-          <p className="text-blue-100 mb-6 max-w-2xl text-lg">Here is your daily command center for Emma's academic journey. All systems are looking healthy today.</p>
+          <h1 className="text-3xl font-bold mb-2">Welcome to your Command Center!</h1>
+          <p className="text-blue-100 mb-6 max-w-2xl text-lg">Here is your daily command center for your child's academic journey. All systems are looking healthy today.</p>
           
           <div className="flex flex-wrap gap-4">
             <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-xl px-4 py-3 flex items-center gap-4">
@@ -22,7 +48,7 @@ export default function ParentDashboard() {
               </div>
               <div>
                 <p className="text-xs font-medium text-blue-100 uppercase tracking-wider">Academic Health</p>
-                <p className="text-xl font-bold">Excellent (92%)</p>
+                <p className="text-xl font-bold">{data.academicHealth.label} ({data.academicHealth.score}%)</p>
               </div>
             </div>
             
@@ -32,7 +58,7 @@ export default function ParentDashboard() {
               </div>
               <div>
                 <p className="text-xs font-medium text-blue-100 uppercase tracking-wider">Current GPA</p>
-                <p className="text-xl font-bold">3.8 / 4.0</p>
+                <p className="text-xl font-bold">{data.gpa.current} / {data.gpa.max}</p>
               </div>
             </div>
 
@@ -42,7 +68,7 @@ export default function ParentDashboard() {
               </div>
               <div>
                 <p className="text-xs font-medium text-blue-100 uppercase tracking-wider">Attendance</p>
-                <p className="text-xl font-bold">98%</p>
+                <p className="text-xl font-bold">{data.attendance}%</p>
               </div>
             </div>
           </div>
@@ -65,29 +91,19 @@ export default function ParentDashboard() {
             </div>
             
             <div className="space-y-4">
-              <div className="flex items-start gap-4 p-4 rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-800">
-                <div className="w-16 text-center shrink-0">
-                  <p className="text-sm font-bold text-gray-900 dark:text-white">10:00 AM</p>
-                  <p className="text-xs text-gray-500">45 mins</p>
+              {data.todaySchedule.map((cls: any, idx: number) => (
+                <div key={idx} className="flex items-start gap-4 p-4 rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-800">
+                  <div className="w-16 text-center shrink-0">
+                    <p className="text-sm font-bold text-gray-900 dark:text-white">{cls.time}</p>
+                    <p className="text-xs text-gray-500">{cls.duration}</p>
+                  </div>
+                  <div className={`w-1 h-12 rounded-full shrink-0 ${idx % 2 === 0 ? 'bg-blue-500' : 'bg-purple-500'}`}></div>
+                  <div>
+                    <h3 className="font-bold text-gray-900 dark:text-white">{cls.title}</h3>
+                    <p className="text-sm text-gray-500">{cls.location} • {cls.teacher}</p>
+                  </div>
                 </div>
-                <div className="w-1 h-12 bg-blue-500 rounded-full shrink-0"></div>
-                <div>
-                  <h3 className="font-bold text-gray-900 dark:text-white">Advanced Mathematics</h3>
-                  <p className="text-sm text-gray-500">Room 302 • Dr. Peterson</p>
-                </div>
-              </div>
-              
-              <div className="flex items-start gap-4 p-4 rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-800">
-                <div className="w-16 text-center shrink-0">
-                  <p className="text-sm font-bold text-gray-900 dark:text-white">11:30 AM</p>
-                  <p className="text-xs text-gray-500">60 mins</p>
-                </div>
-                <div className="w-1 h-12 bg-purple-500 rounded-full shrink-0"></div>
-                <div>
-                  <h3 className="font-bold text-gray-900 dark:text-white">Physics Lab</h3>
-                  <p className="text-sm text-gray-500">Lab 4 • Mrs. Smith</p>
-                </div>
-              </div>
+              ))}
             </div>
           </div>
 
@@ -98,20 +114,22 @@ export default function ParentDashboard() {
             </h2>
             
             <div className="space-y-4">
-              <div className="flex items-center justify-between p-4 rounded-xl bg-orange-50 dark:bg-orange-900/10 border border-orange-100 dark:border-orange-900/30">
-                <div className="flex items-center gap-4">
-                  <div className="p-2 bg-orange-100 dark:bg-orange-900/30 text-orange-600 rounded-lg">
-                    <FileText size={20} />
+              {data.actionRequired.map((action: any) => (
+                <div key={action.id} className="flex items-center justify-between p-4 rounded-xl bg-orange-50 dark:bg-orange-900/10 border border-orange-100 dark:border-orange-900/30">
+                  <div className="flex items-center gap-4">
+                    <div className="p-2 bg-orange-100 dark:bg-orange-900/30 text-orange-600 rounded-lg">
+                      <FileText size={20} />
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-gray-900 dark:text-white">{action.type}</h3>
+                      <p className="text-sm text-gray-600 dark:text-gray-400">{action.title} ({action.detail})</p>
+                    </div>
                   </div>
-                  <div>
-                    <h3 className="font-bold text-gray-900 dark:text-white">Missing Assignment</h3>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">History Essay - Chapter 4 (Due Yesterday)</p>
-                  </div>
+                  <button className="px-4 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-sm font-bold text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 shadow-sm">
+                    View
+                  </button>
                 </div>
-                <button className="px-4 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-sm font-bold text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 shadow-sm">
-                  View
-                </button>
-              </div>
+              ))}
             </div>
           </div>
 
@@ -130,10 +148,10 @@ export default function ParentDashboard() {
             </h2>
             <div className="space-y-4 relative z-10">
               <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
-                Emma is showing a **15% improvement** in Mathematics this month compared to last month. Her engagement in class discussions has also increased.
+                {data.aiInsights.split("Encourage")[0]}
               </p>
               <div className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-100 dark:border-gray-700 text-sm">
-                <span className="font-bold text-gray-900 dark:text-white">Recommendation:</span> Encourage her to review the upcoming Physics module ahead of time, as this topic historically challenges her cohort.
+                <span className="font-bold text-gray-900 dark:text-white">Recommendation:</span> Encourage {data.aiInsights.split("Encourage")[1]}
               </div>
             </div>
           </div>
@@ -144,27 +162,15 @@ export default function ParentDashboard() {
               <Bell className="text-gray-400" /> Recent Updates
             </h2>
             <div className="space-y-4">
-              <div className="flex gap-3">
-                <div className="w-2 h-2 mt-1.5 rounded-full bg-blue-500 shrink-0"></div>
-                <div>
-                  <p className="text-sm font-bold text-gray-900 dark:text-white">Grade Posted: A-</p>
-                  <p className="text-xs text-gray-500">English Literature Midterm</p>
+              {data.recentUpdates.map((update: any, idx: number) => (
+                <div key={idx} className="flex gap-3">
+                  <div className={`w-2 h-2 mt-1.5 rounded-full shrink-0 ${update.type === 'grade' ? 'bg-blue-500' : update.type === 'attendance' ? 'bg-green-500' : 'bg-purple-500'}`}></div>
+                  <div>
+                    <p className="text-sm font-bold text-gray-900 dark:text-white">{update.text}</p>
+                    <p className="text-xs text-gray-500">{update.detail}</p>
+                  </div>
                 </div>
-              </div>
-              <div className="flex gap-3">
-                <div className="w-2 h-2 mt-1.5 rounded-full bg-green-500 shrink-0"></div>
-                <div>
-                  <p className="text-sm font-bold text-gray-900 dark:text-white">Attendance Logged</p>
-                  <p className="text-xs text-gray-500">Arrived on time at 8:15 AM</p>
-                </div>
-              </div>
-              <div className="flex gap-3">
-                <div className="w-2 h-2 mt-1.5 rounded-full bg-purple-500 shrink-0"></div>
-                <div>
-                  <p className="text-sm font-bold text-gray-900 dark:text-white">New Announcement</p>
-                  <p className="text-xs text-gray-500">Science Fair registration open</p>
-                </div>
-              </div>
+              ))}
             </div>
             <button className="w-full mt-6 py-2 bg-gray-50 dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg text-sm font-bold text-gray-600 dark:text-gray-300 transition-colors">
               View All Notifications

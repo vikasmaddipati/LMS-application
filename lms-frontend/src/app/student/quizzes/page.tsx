@@ -1,42 +1,52 @@
 "use client";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { CheckCircle2, Clock, AlertTriangle, Search, Filter, PlayCircle, Lock } from "lucide-react";
+import { examApi } from "@/lib/exam-api";
+import { useRouter } from "next/navigation";
 
 export default function QuizzesPage() {
+  const router = useRouter();
   const [activeTab, setActiveTab] = useState("active");
+  const [exams, setExams] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
 
-  const quizzes = [
-    {
-      id: 1,
-      title: "Mid-Term Evaluation: React Patterns",
-      course: "Advanced Next.js Architecture",
-      status: "active",
-      questions: 45,
-      timeLimit: "60 mins",
-      due: "Today, 11:59 PM",
-      priority: "high"
-    },
-    {
-      id: 2,
-      title: "Module 3 Checkpoint",
-      course: "Design Systems & UI Engineering",
-      status: "upcoming",
-      questions: 15,
-      timeLimit: "20 mins",
-      due: "Oct 25, 2026",
-      locked: true
-    },
-    {
-      id: 3,
-      title: "TypeScript Fundamentals Assessment",
-      course: "TypeScript for Enterprise",
-      status: "graded",
-      score: "92%",
-      questions: 30,
-      timeTaken: "42 mins",
-      completedDate: "Oct 12, 2026"
+  useEffect(() => {
+    fetchExams();
+  }, []);
+
+  const fetchExams = async () => {
+    setLoading(true);
+    try {
+      const res = await examApi.list();
+      setExams(res.data?.data || res.data || []);
+    } catch (err) {
+      console.error("Failed to load exams", err);
+    } finally {
+      setLoading(false);
     }
-  ];
+  };
+
+  const handleStartExam = async (examId: string) => {
+    try {
+      const res = await examApi.startAttempt(examId);
+      const attempt = res.data?.data || res.data;
+      if (attempt?.id) {
+        router.push(`/student/exam/${attempt.id}/play`);
+      }
+    } catch (err) {
+      console.error("Failed to start attempt", err);
+      alert("Could not start exam attempt.");
+    }
+  };
+
+  const filteredExams = exams.filter((e) => {
+    if (search && !e.title?.toLowerCase().includes(search.toLowerCase())) return false;
+    if (activeTab === "active") return e.status === "PUBLISHED" || e.status === "DRAFT";
+    if (activeTab === "upcoming") return e.status === "SCHEDULED";
+    if (activeTab === "graded") return e.status === "COMPLETED" || e.status === "GRADED";
+    return true;
+  });
 
   return (
     <div className="max-w-7xl mx-auto space-y-8 pb-12">
@@ -52,6 +62,8 @@ export default function QuizzesPage() {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
             <input 
               type="text" 
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
               placeholder="Search assessments..." 
               className="w-full pl-10 pr-4 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
             />
@@ -69,8 +81,8 @@ export default function QuizzesPage() {
             <AlertTriangle size={24} />
           </div>
           <div>
-            <p className="text-sm font-bold text-gray-500 uppercase">Action Required</p>
-            <p className="text-2xl font-bold text-gray-900 dark:text-white">1 Active</p>
+            <p className="text-sm font-bold text-gray-500 uppercase">Available</p>
+            <p className="text-2xl font-bold text-gray-900 dark:text-white">{exams.length} Total</p>
           </div>
         </div>
         <div className="bg-white dark:bg-gray-800 p-6 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm flex items-center gap-4">
@@ -78,8 +90,8 @@ export default function QuizzesPage() {
             <Clock size={24} />
           </div>
           <div>
-            <p className="text-sm font-bold text-gray-500 uppercase">Average Time</p>
-            <p className="text-2xl font-bold text-gray-900 dark:text-white">24 Mins</p>
+            <p className="text-sm font-bold text-gray-500 uppercase">Average Duration</p>
+            <p className="text-2xl font-bold text-gray-900 dark:text-white">60 Mins</p>
           </div>
         </div>
         <div className="bg-white dark:bg-gray-800 p-6 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm flex items-center gap-4">
@@ -87,8 +99,8 @@ export default function QuizzesPage() {
             <CheckCircle2 size={24} />
           </div>
           <div>
-            <p className="text-sm font-bold text-gray-500 uppercase">Avg. Score</p>
-            <p className="text-2xl font-bold text-gray-900 dark:text-white">88%</p>
+            <p className="text-sm font-bold text-gray-500 uppercase">Passing Score</p>
+            <p className="text-2xl font-bold text-gray-900 dark:text-white">40%</p>
           </div>
         </div>
       </div>
@@ -110,51 +122,43 @@ export default function QuizzesPage() {
         </div>
         
         <div className="p-6">
-          <div className="space-y-4">
-            {quizzes.filter(q => q.status === activeTab).map((quiz) => (
-              <div key={quiz.id} className="flex flex-col lg:flex-row items-start lg:items-center justify-between p-5 border border-gray-200 dark:border-gray-700 rounded-xl hover:border-primary-300 transition-colors">
-                <div className="mb-4 lg:mb-0">
-                  <div className="flex items-center gap-3 mb-1">
-                    <h3 className="font-bold text-lg text-gray-900 dark:text-white">{quiz.title}</h3>
-                    {quiz.priority === "high" && <span className="bg-red-100 text-red-700 text-xs font-bold px-2 py-0.5 rounded">Urgent</span>}
-                  </div>
-                  <p className="text-sm text-gray-500 font-medium mb-3">{quiz.course}</p>
-                  
-                  <div className="flex flex-wrap items-center gap-4 text-sm text-gray-600 dark:text-gray-400">
-                    <div className="flex items-center gap-1.5"><CheckCircle2 size={16} /> {quiz.questions} Questions</div>
-                    {quiz.timeLimit && <div className="flex items-center gap-1.5"><Clock size={16} /> {quiz.timeLimit} Limit</div>}
-                    {quiz.due && <div className="flex items-center gap-1.5 text-orange-600 font-medium"><AlertTriangle size={16} /> Due: {quiz.due}</div>}
-                    {quiz.completedDate && <div>Completed: {quiz.completedDate}</div>}
-                  </div>
-                </div>
-
-                <div className="w-full lg:w-auto flex justify-end">
-                  {quiz.status === 'active' && (
-                    <button className="flex items-center gap-2 px-6 py-2.5 bg-primary-600 hover:bg-primary-700 text-white font-bold rounded-lg transition-colors w-full lg:w-auto justify-center shadow-sm">
-                      <PlayCircle size={18} /> Start Quiz
-                    </button>
-                  )}
-                  {quiz.status === 'upcoming' && (
-                    <button disabled className="flex items-center gap-2 px-6 py-2.5 bg-gray-100 dark:bg-gray-700 text-gray-400 font-bold rounded-lg cursor-not-allowed w-full lg:w-auto justify-center">
-                      <Lock size={18} /> Locked
-                    </button>
-                  )}
-                  {quiz.status === 'graded' && (
-                    <div className="flex flex-col items-end">
-                      <span className="text-2xl font-black text-green-600">{quiz.score}</span>
-                      <button className="text-sm text-primary-600 font-bold hover:underline mt-1">View Results</button>
+          {loading ? (
+            <div className="py-12 text-center text-gray-500">Loading assessments...</div>
+          ) : (
+            <div className="space-y-4">
+              {filteredExams.map((quiz) => (
+                <div key={quiz.id} className="flex flex-col lg:flex-row items-start lg:items-center justify-between p-5 border border-gray-200 dark:border-gray-700 rounded-xl hover:border-primary-300 transition-colors">
+                  <div className="mb-4 lg:mb-0">
+                    <div className="flex items-center gap-3 mb-1">
+                      <h3 className="font-bold text-lg text-gray-900 dark:text-white">{quiz.title}</h3>
+                      {quiz.isProctored && <span className="bg-purple-100 text-purple-700 text-xs font-bold px-2 py-0.5 rounded">Proctored</span>}
                     </div>
-                  )}
-                </div>
-              </div>
-            ))}
+                    <p className="text-sm text-gray-500 font-medium mb-3">Total Marks: {quiz.totalMarks}</p>
+                    
+                    <div className="flex flex-wrap items-center gap-4 text-sm text-gray-600 dark:text-gray-400">
+                      <div className="flex items-center gap-1.5"><Clock size={16} /> {quiz.durationMinutes} mins</div>
+                      <div className="flex items-center gap-1.5 text-green-600 font-medium">Pass: {quiz.passingMarks} marks</div>
+                    </div>
+                  </div>
 
-            {quizzes.filter(q => q.status === activeTab).length === 0 && (
-              <div className="text-center py-12 text-gray-500">
-                No {activeTab} quizzes found.
-              </div>
-            )}
-          </div>
+                  <div className="w-full lg:w-auto flex justify-end">
+                    <button 
+                      onClick={() => handleStartExam(quiz.id)}
+                      className="flex items-center gap-2 px-6 py-2.5 bg-primary-600 hover:bg-primary-700 text-white font-bold rounded-lg transition-colors w-full lg:w-auto justify-center shadow-sm"
+                    >
+                      <PlayCircle size={18} /> Start Exam
+                    </button>
+                  </div>
+                </div>
+              ))}
+
+              {filteredExams.length === 0 && (
+                <div className="text-center py-12 text-gray-500">
+                  No {activeTab} assessments available right now.
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </div>

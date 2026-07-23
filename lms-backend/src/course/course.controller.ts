@@ -1,35 +1,204 @@
-import { Controller, Post, Get, Body, Param, UseGuards, Req } from '@nestjs/common';
+import { Controller, Post, Get, Put, Delete, Body, Param, Query, UseGuards, Req } from '@nestjs/common';
 import { CourseService } from './course.service';
+import { CreateCourseDto } from './dto/create-course.dto';
+import { UpdateCourseDto } from './dto/update-course.dto';
+import { CreateModuleDto, UpdateModuleDto, CreateLessonDto, UpdateLessonDto } from './dto/create-lesson.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
+import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 
+@ApiTags('Courses')
 @Controller('api/v1/courses')
 @UseGuards(JwtAuthGuard, RolesGuard)
+@ApiBearerAuth()
 export class CourseController {
   constructor(private readonly courseService: CourseService) {}
 
+  @Get()
+  @ApiOperation({ summary: 'List all courses for tenant' })
+  async listCourses(@Req() req: any, @Query() query: any) {
+    const tenantId = req.user.tenantId;
+    const result = await this.courseService.listCourses(tenantId, query);
+    return { status: 'success', data: result };
+  }
+
   @Post()
   @Roles('INSTRUCTOR', 'ADMIN', 'SUPER_ADMIN')
-  async createCourse(@Body() body: any, @Req() req: any) {
+  @ApiOperation({ summary: 'Create a new course' })
+  async createCourse(@Req() req: any, @Body() dto: CreateCourseDto) {
+    const tenantId = req.user.tenantId;
     const instructorId = req.user.sub;
-    return this.courseService.createCourse(body, instructorId);
+    const result = await this.courseService.createCourse(tenantId, instructorId, dto);
+    return { status: 'success', data: result };
+  }
+
+  @Get('my-enrollments')
+  @ApiOperation({ summary: 'Get current user enrollments' })
+  async getMyEnrollments(@Req() req: any) {
+    const tenantId = req.user.tenantId;
+    const studentId = req.user.sub;
+    const result = await this.courseService.getStudentEnrollments(tenantId, studentId);
+    return { status: 'success', data: result };
   }
 
   @Get(':id')
-  async getCourse(@Param('id') id: string) {
-    return this.courseService.getCourse(id);
+  @ApiOperation({ summary: 'Get course details' })
+  async getCourseById(@Req() req: any, @Param('id') id: string) {
+    const tenantId = req.user.tenantId;
+    const result = await this.courseService.getCourseById(tenantId, id);
+    return { status: 'success', data: result };
   }
 
-  @Post(':id/sections')
+  @Put(':id')
   @Roles('INSTRUCTOR', 'ADMIN', 'SUPER_ADMIN')
-  async createSection(@Param('id') courseId: string, @Body() body: any) {
-    return this.courseService.addSection(courseId, body);
+  @ApiOperation({ summary: 'Update course' })
+  async updateCourse(@Req() req: any, @Param('id') id: string, @Body() dto: UpdateCourseDto) {
+    const tenantId = req.user.tenantId;
+    const result = await this.courseService.updateCourse(tenantId, id, dto);
+    return { status: 'success', data: result };
   }
 
-  @Post(':courseId/sections/:sectionId/lessons')
+  @Post(':id/publish')
   @Roles('INSTRUCTOR', 'ADMIN', 'SUPER_ADMIN')
-  async createLesson(@Param('sectionId') sectionId: string, @Body() body: any) {
-    return this.courseService.addLesson(sectionId, body);
+  @ApiOperation({ summary: 'Publish course' })
+  async publishCourse(@Req() req: any, @Param('id') id: string) {
+    const tenantId = req.user.tenantId;
+    const result = await this.courseService.publishCourse(tenantId, id);
+    return { status: 'success', data: result };
+  }
+
+  @Post(':id/unpublish')
+  @Roles('INSTRUCTOR', 'ADMIN', 'SUPER_ADMIN')
+  @ApiOperation({ summary: 'Unpublish course' })
+  async unpublishCourse(@Req() req: any, @Param('id') id: string) {
+    const tenantId = req.user.tenantId;
+    const result = await this.courseService.unpublishCourse(tenantId, id);
+    return { status: 'success', data: result };
+  }
+
+  @Delete(':id')
+  @Roles('INSTRUCTOR', 'ADMIN', 'SUPER_ADMIN')
+  @ApiOperation({ summary: 'Soft delete course' })
+  async deleteCourse(@Req() req: any, @Param('id') id: string) {
+    const tenantId = req.user.tenantId;
+    const result = await this.courseService.deleteCourse(tenantId, id);
+    return { status: 'success', data: result };
+  }
+
+  // --- Modules ---
+
+  @Post(':id/modules')
+  @Roles('INSTRUCTOR', 'ADMIN', 'SUPER_ADMIN')
+  @ApiOperation({ summary: 'Add module to course' })
+  async createModule(@Req() req: any, @Param('id') courseId: string, @Body() dto: CreateModuleDto) {
+    const tenantId = req.user.tenantId;
+    const result = await this.courseService.createModule(tenantId, courseId, dto);
+    return { status: 'success', data: result };
+  }
+
+  @Put(':id/modules/:moduleId')
+  @Roles('INSTRUCTOR', 'ADMIN', 'SUPER_ADMIN')
+  @ApiOperation({ summary: 'Update module' })
+  async updateModule(@Req() req: any, @Param('id') courseId: string, @Param('moduleId') moduleId: string, @Body() dto: UpdateModuleDto) {
+    const tenantId = req.user.tenantId;
+    const result = await this.courseService.updateModule(tenantId, courseId, moduleId, dto);
+    return { status: 'success', data: result };
+  }
+
+  @Delete(':id/modules/:moduleId')
+  @Roles('INSTRUCTOR', 'ADMIN', 'SUPER_ADMIN')
+  @ApiOperation({ summary: 'Delete module' })
+  async deleteModule(@Req() req: any, @Param('id') courseId: string, @Param('moduleId') moduleId: string) {
+    const tenantId = req.user.tenantId;
+    const result = await this.courseService.deleteModule(tenantId, courseId, moduleId);
+    return { status: 'success', data: result };
+  }
+
+  @Put(':id/modules-reorder')
+  @Roles('INSTRUCTOR', 'ADMIN', 'SUPER_ADMIN')
+  @ApiOperation({ summary: 'Reorder modules' })
+  async reorderModules(@Req() req: any, @Param('id') courseId: string, @Body() body: { orderedIds: string[] }) {
+    const tenantId = req.user.tenantId;
+    const result = await this.courseService.reorderModules(tenantId, courseId, body.orderedIds);
+    return { status: 'success', data: result };
+  }
+
+  // --- Lessons ---
+
+  @Post(':id/modules/:moduleId/lessons')
+  @Roles('INSTRUCTOR', 'ADMIN', 'SUPER_ADMIN')
+  @ApiOperation({ summary: 'Add lesson to module' })
+  async createLesson(@Req() req: any, @Param('id') courseId: string, @Param('moduleId') moduleId: string, @Body() dto: CreateLessonDto) {
+    const tenantId = req.user.tenantId;
+    const result = await this.courseService.createLesson(tenantId, courseId, moduleId, dto);
+    return { status: 'success', data: result };
+  }
+
+  @Put(':id/modules/:moduleId/lessons/:lessonId')
+  @Roles('INSTRUCTOR', 'ADMIN', 'SUPER_ADMIN')
+  @ApiOperation({ summary: 'Update lesson' })
+  async updateLesson(@Req() req: any, @Param('id') courseId: string, @Param('moduleId') moduleId: string, @Param('lessonId') lessonId: string, @Body() dto: UpdateLessonDto) {
+    const tenantId = req.user.tenantId;
+    const result = await this.courseService.updateLesson(tenantId, courseId, moduleId, lessonId, dto);
+    return { status: 'success', data: result };
+  }
+
+  @Delete(':id/modules/:moduleId/lessons/:lessonId')
+  @Roles('INSTRUCTOR', 'ADMIN', 'SUPER_ADMIN')
+  @ApiOperation({ summary: 'Delete lesson' })
+  async deleteLesson(@Req() req: any, @Param('id') courseId: string, @Param('moduleId') moduleId: string, @Param('lessonId') lessonId: string) {
+    const tenantId = req.user.tenantId;
+    const result = await this.courseService.deleteLesson(tenantId, courseId, moduleId, lessonId);
+    return { status: 'success', data: result };
+  }
+
+  @Put(':id/modules/:moduleId/lessons-reorder')
+  @Roles('INSTRUCTOR', 'ADMIN', 'SUPER_ADMIN')
+  @ApiOperation({ summary: 'Reorder lessons' })
+  async reorderLessons(@Req() req: any, @Param('id') courseId: string, @Param('moduleId') moduleId: string, @Body() body: { orderedIds: string[] }) {
+    const tenantId = req.user.tenantId;
+    const result = await this.courseService.reorderLessons(tenantId, courseId, moduleId, body.orderedIds);
+    return { status: 'success', data: result };
+  }
+
+  // --- Enrollment ---
+
+  @Post(':id/enroll')
+  @ApiOperation({ summary: 'Enroll current user in course' })
+  async enrollStudent(@Req() req: any, @Param('id') courseId: string) {
+    const tenantId = req.user.tenantId;
+    const studentId = req.user.sub;
+    const result = await this.courseService.enrollStudent(tenantId, courseId, studentId);
+    return { status: 'success', data: result };
+  }
+
+  @Get(':id/enrollments')
+  @Roles('INSTRUCTOR', 'ADMIN', 'SUPER_ADMIN')
+  @ApiOperation({ summary: 'Get course enrollments' })
+  async getEnrollments(@Req() req: any, @Param('id') courseId: string) {
+    const tenantId = req.user.tenantId;
+    const result = await this.courseService.getEnrollments(tenantId, courseId);
+    return { status: 'success', data: result };
+  }
+
+  // --- Progress ---
+
+  @Get(':id/progress')
+  @ApiOperation({ summary: 'Get user progress for course' })
+  async getCourseProgress(@Req() req: any, @Param('id') courseId: string) {
+    const tenantId = req.user.tenantId;
+    const studentId = req.user.sub;
+    const result = await this.courseService.getCourseProgress(tenantId, studentId, courseId);
+    return { status: 'success', data: result };
+  }
+
+  @Put(':id/progress/:lessonId')
+  @ApiOperation({ summary: 'Update lesson progress' })
+  async updateProgress(@Req() req: any, @Param('id') courseId: string, @Param('lessonId') lessonId: string, @Body() progressData: any) {
+    const tenantId = req.user.tenantId;
+    const studentId = req.user.sub;
+    const result = await this.courseService.updateProgress(tenantId, studentId, lessonId, progressData);
+    return { status: 'success', data: result };
   }
 }

@@ -1,6 +1,7 @@
 "use client";
 import React, { useState } from "react";
-import { Award, ShieldCheck, Download, Share2, Linkedin, CheckCircle2 } from "lucide-react";
+import { Award, ShieldCheck, Download, Share2, CheckCircle2 } from "lucide-react";
+import { FaLinkedin } from "react-icons/fa6";
 
 export default function CertificatesPage() {
   const [activeTab, setActiveTab] = useState("certificates");
@@ -94,7 +95,7 @@ export default function CertificatesPage() {
 
                 <div className="flex flex-wrap gap-3 pt-4 border-t border-gray-100 dark:border-gray-700/50">
                   <button className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-lg transition-colors">
-                    <Linkedin size={18} /> Add to Profile
+                    <FaLinkedin size={18} /> Add to Profile
                   </button>
                   <button className="flex items-center justify-center gap-2 px-4 py-2.5 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 text-sm font-bold rounded-lg transition-colors">
                     <Download size={18} /> PDF

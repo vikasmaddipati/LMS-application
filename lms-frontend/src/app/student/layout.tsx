@@ -1,7 +1,6 @@
 import React from "react";
 import Header from "@/components/layout/Header";
 import StudentSideNav from "@/components/layout/StudentSideNav";
-import Footer from "@/components/layout/Footer";
 
 export default function StudentLayout({
   children,

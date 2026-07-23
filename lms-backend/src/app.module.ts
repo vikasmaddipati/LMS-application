@@ -22,6 +22,9 @@ import { ProctoringModule } from './proctoring/proctoring.module';
 import { ErpModule } from './erp/erp.module';
 import { WebsiteBuilderModule } from './website-builder/website-builder.module';
 import { WhatsappModule } from './whatsapp/whatsapp.module';
+import { TenantModule } from './tenant/tenant.module';
+import { GamificationModule } from './gamification/gamification.module';
+import { AssignmentModule } from './assignment/assignment.module';
 
 @Module({
   imports: [
@@ -42,7 +45,10 @@ import { WhatsappModule } from './whatsapp/whatsapp.module';
     ProctoringModule,
     ErpModule,
     WebsiteBuilderModule,
-    WhatsappModule
+    WhatsappModule,
+    TenantModule,
+    GamificationModule,
+    AssignmentModule
   ],
   controllers: [AppController],
   providers: [AppService],

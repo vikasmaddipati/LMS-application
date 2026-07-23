@@ -2,9 +2,26 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, CheckCircle2 } from "lucide-react";
+import axios from "axios";
 
 export default function CreateOrgWizard() {
   const [step, setStep] = useState(1);
+  const [name, setName] = useState("");
+  const [customDomain, setCustomDomain] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
+
+  const handleSubmit = async () => {
+    setIsLoading(true);
+    setErrorMsg("");
+    try {
+      await axios.post('/tenants', { name, customDomain });
+      window.location.href = "/tenant-management";
+    } catch (err: any) {
+      setErrorMsg(err.response?.data?.message || 'Failed to create organization');
+      setIsLoading(false);
+    }
+  };
 
   return (
     <div className="max-w-4xl mx-auto space-y-8">
@@ -47,18 +64,36 @@ export default function CreateOrgWizard() {
 
       {/* Form Area */}
       <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 p-8 mt-4">
+        {errorMsg && (
+          <div className="mb-4 bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 p-3 rounded-md text-sm font-medium">
+            {errorMsg}
+          </div>
+        )}
+        
         {step === 1 && (
           <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
             <h3 className="text-xl font-semibold">Organization Details</h3>
             <div className="grid grid-cols-1 gap-6">
               <div>
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Organization Name</label>
-                <input type="text" className="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 px-4 py-2 focus:ring-2 focus:ring-primary-500 outline-none" placeholder="e.g. Global University" />
+                <input 
+                  type="text" 
+                  value={name}
+                  onChange={e => setName(e.target.value)}
+                  className="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 px-4 py-2 focus:ring-2 focus:ring-primary-500 outline-none" 
+                  placeholder="e.g. Global University" 
+                />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Custom Subdomain</label>
                 <div className="flex">
-                  <input type="text" className="w-full rounded-l-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 px-4 py-2 focus:ring-2 focus:ring-primary-500 outline-none border-r-0" placeholder="global-university" />
+                  <input 
+                    type="text" 
+                    value={customDomain}
+                    onChange={e => setCustomDomain(e.target.value)}
+                    className="w-full rounded-l-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 px-4 py-2 focus:ring-2 focus:ring-primary-500 outline-none border-r-0" 
+                    placeholder="global-university" 
+                  />
                   <span className="inline-flex items-center px-4 rounded-r-md border border-l-0 border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800 text-gray-500 text-sm">
                     .lms-platform.com
                   </span>
@@ -113,7 +148,7 @@ export default function CreateOrgWizard() {
         <div className="mt-10 pt-6 border-t border-gray-200 dark:border-gray-700 flex justify-between">
           <button 
             onClick={() => setStep(s => Math.max(1, s - 1))}
-            disabled={step === 1}
+            disabled={step === 1 || isLoading}
             className="px-6 py-2 rounded-md font-medium text-gray-600 disabled:opacity-50 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
           >
             Back
@@ -122,17 +157,19 @@ export default function CreateOrgWizard() {
           {step < 4 ? (
             <button 
               onClick={() => setStep(s => Math.min(4, s + 1))}
-              className="px-6 py-2 bg-primary-600 text-white rounded-md font-medium hover:bg-primary-700 transition-colors shadow-sm"
+              disabled={isLoading || (step === 1 && (!name || !customDomain))}
+              className="px-6 py-2 bg-primary-600 text-white rounded-md font-medium hover:bg-primary-700 transition-colors shadow-sm disabled:opacity-50"
             >
               Continue
             </button>
           ) : (
-            <Link 
-              href="/tenant-management"
-              className="px-6 py-2 bg-green-600 text-white rounded-md font-medium hover:bg-green-700 transition-colors shadow-sm"
+            <button 
+              onClick={handleSubmit}
+              disabled={isLoading}
+              className="px-6 py-2 bg-green-600 text-white rounded-md font-medium hover:bg-green-700 transition-colors shadow-sm disabled:opacity-50 flex items-center"
             >
-              Create Organization
-            </Link>
+              {isLoading ? "Creating..." : "Create Organization"}
+            </button>
           )}
         </div>
       </div>

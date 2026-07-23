@@ -152,7 +152,7 @@ export default function InstructorExaminationsPage() {
                   <div>
                     <h3 className="font-bold text-lg text-gray-900 dark:text-white flex items-center gap-2">
                       {exam.title}
-                      {exam.integrity === "High" && <Lock size={14} className="text-orange-500" title="High Security Proctoring" />}
+                      {exam.integrity === "High" && <span title="High Security Proctoring"><Lock size={14} className="text-orange-500" /></span>}
                     </h3>
                     <p className="text-sm text-gray-500 mt-1">{exam.type}</p>
                   </div>

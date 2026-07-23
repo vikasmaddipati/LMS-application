@@ -12,13 +12,17 @@ import {
   LogOut,
   ChevronRight,
   ChevronLeft,
+  Trophy,
+  ShoppingCart,
 } from "lucide-react";
 
 const navItems = [
   { href: "/student", icon: LayoutDashboard, label: "Dashboard" },
+  { href: "/student/marketplace", icon: ShoppingCart, label: "Marketplace" },
   { href: "/student/my-learning", icon: BookOpen, label: "My Courses" },
   { href: "/student/calendar", icon: Calendar, label: "Calendar" },
   { href: "/student/chat", icon: MessageSquare, label: "Messages" },
+  { href: "/student/achievements", icon: Trophy, label: "Achievements" },
   { href: "/student/certificates", icon: Award, label: "Certificates" },
   { href: "/student/billing", icon: CreditCard, label: "Billing" },
   { href: "/student/settings", icon: Settings, label: "Settings" },

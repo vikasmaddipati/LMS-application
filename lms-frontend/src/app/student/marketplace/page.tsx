@@ -1,108 +1,141 @@
-import React from "react";
-import CourseCard from "@/components/student/marketplace/CourseCard";
-import MarketplaceSidebar from "@/components/student/marketplace/MarketplaceSidebar";
-import { Search } from "lucide-react";
+"use client";
+import React, { useState } from "react";
+import { motion } from "framer-motion";
+import { Star, Clock, Users, ShieldCheck, CreditCard, ShoppingCart } from "lucide-react";
+import Image from "next/image";
+
+interface Course {
+  id: string;
+  title: string;
+  instructor: string;
+  price: number;
+  rating: number;
+  students: number;
+  duration: string;
+  image: string;
+  category: string;
+}
 
 export default function MarketplacePage() {
-  const mockCourses = [
+  const [courses] = useState<Course[]>([
     {
-      id: "course-1",
-      title: "Enterprise React Architecture",
-      instructor: "Sarah Drasner",
-      category: "Engineering",
+      id: "c1",
+      title: "Advanced System Design for Enterprise Architects",
+      instructor: "David Peterson",
+      price: 199.99,
       rating: 4.9,
-      reviews: 1240,
-      duration: "12h 30m",
-      level: "Advanced",
-      price: "$149",
-      imageUrl: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=600&auto=format&fit=crop",
-      isAiRecommended: true,
+      students: 12450,
+      duration: "45h 20m",
+      image: "https://via.placeholder.com/600x400/1E3A8A/FFFFFF?text=System+Design",
+      category: "Engineering"
     },
     {
-      id: "course-2",
-      title: "Product Design Leadership",
-      instructor: "Julie Zhuo",
-      category: "Design",
+      id: "c2",
+      title: "Financial Modeling & Valuation Analysis",
+      instructor: "Sarah Jenkins",
+      price: 149.99,
       rating: 4.8,
-      reviews: 892,
-      duration: "8h 15m",
-      level: "Intermediate",
-      price: "$99",
-      imageUrl: "https://images.unsplash.com/photo-1561070791-2526d30994b5?q=80&w=600&auto=format&fit=crop",
+      students: 8320,
+      duration: "32h 15m",
+      image: "https://via.placeholder.com/600x400/065F46/FFFFFF?text=Finance",
+      category: "Business"
     },
     {
-      id: "course-3",
-      title: "Advanced System Design",
-      instructor: "Alex Xu",
-      category: "Engineering",
+      id: "c3",
+      title: "Full-Stack React & Next.js Masterclass",
+      instructor: "Alex Chen",
+      price: 129.99,
       rating: 4.9,
-      reviews: 3200,
-      duration: "15h 00m",
-      level: "Expert",
-      price: "$199",
-      imageUrl: "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?q=80&w=600&auto=format&fit=crop",
-    },
-    {
-      id: "course-4",
-      title: "Cloud Native DevOps",
-      instructor: "Kelsey Hightower",
-      category: "Engineering",
-      rating: 4.7,
-      reviews: 540,
-      duration: "6h 45m",
-      level: "Intermediate",
-      price: "$89",
-      imageUrl: "https://images.unsplash.com/photo-1667372393119-3d4c48d07fc9?q=80&w=600&auto=format&fit=crop",
+      students: 21000,
+      duration: "68h 10m",
+      image: "https://via.placeholder.com/600x400/4C1D95/FFFFFF?text=Web+Dev",
+      category: "Development"
     }
-  ];
+  ]);
+
+  const handleCheckout = (courseId: string) => {
+    alert(`Initiating checkout for course ${courseId} via Stripe/Razorpay webhook.`);
+    // In production, this would trigger an API call to /api/v1/payment/checkout
+  };
 
   return (
-    <div className="max-w-7xl mx-auto space-y-8">
-      {/* Search Header */}
-      <div className="bg-gradient-to-r from-gray-900 to-primary-900 rounded-2xl p-8 md:p-12 text-white shadow-xl">
-        <h1 className="text-3xl md:text-5xl font-bold mb-4">What will you learn next?</h1>
-        <p className="text-lg text-primary-100 mb-8 max-w-2xl">Discover thousands of courses from industry experts. Master new skills, advance your career, and achieve your goals.</p>
-        
-        <div className="relative max-w-2xl">
-          <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-400">
-            <Search size={20} />
-          </div>
-          <input 
-            type="text" 
-            className="w-full bg-white text-gray-900 rounded-xl py-4 pl-12 pr-4 shadow-lg focus:outline-none focus:ring-2 focus:ring-primary-500 font-medium placeholder:text-gray-400"
-            placeholder="Search for skills, topics, or software..."
-          />
-          <button className="absolute inset-y-2 right-2 bg-primary-600 hover:bg-primary-700 text-white px-6 rounded-lg font-bold transition-colors">
-            Search
-          </button>
-        </div>
+    <div className="p-8 max-w-7xl mx-auto">
+      {/* Header */}
+      <div className="mb-12 text-center">
+        <h1 className="text-4xl font-extrabold text-gray-900 dark:text-white mb-4">Discover Your Next Skill</h1>
+        <p className="text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
+          Browse premium courses taught by industry experts. Secure checkout powered by Stripe & Razorpay.
+        </p>
       </div>
 
-      <div className="flex flex-col md:flex-row gap-8">
-        <MarketplaceSidebar />
-        
-        <div className="flex-1">
-          <div className="flex justify-between items-center mb-6">
-            <h2 className="text-xl font-bold text-gray-900 dark:text-white">Recommended for You</h2>
-            <div className="flex items-center gap-2">
-              <span className="text-sm text-gray-500">Sort by:</span>
-              <select className="text-sm font-medium bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-primary-500">
-                <option>Most Relevant</option>
-                <option>Highest Rated</option>
-                <option>Newest</option>
-              </select>
+      {/* Category Filters (Mocked) */}
+      <div className="flex justify-center gap-4 mb-10 overflow-x-auto pb-2">
+        {['All Categories', 'Development', 'Business', 'Design', 'Marketing'].map((cat, i) => (
+          <button key={i} className={`px-6 py-2.5 rounded-full text-sm font-medium transition-all ${
+            i === 0 
+              ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/20' 
+              : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700'
+          }`}>
+            {cat}
+          </button>
+        ))}
+      </div>
+
+      {/* Course Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        {courses.map((course) => (
+          <motion.div 
+            key={course.id}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="bg-white dark:bg-gray-800 rounded-2xl overflow-hidden border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col"
+          >
+            {/* Thumbnail */}
+            <div className="relative h-48 w-full">
+              <img src={course.image} alt={course.title} className="w-full h-full object-cover" />
+              <div className="absolute top-3 left-3 px-2.5 py-1 bg-white/90 dark:bg-gray-900/90 backdrop-blur text-xs font-bold rounded text-indigo-700 dark:text-indigo-400">
+                {course.category}
+              </div>
             </div>
-          </div>
-          
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-6">
-            {mockCourses.map((course) => (
-              <CourseCard key={course.id} {...course} />
-            ))}
-            {/* Duplicate for demo filling */}
-            {mockCourses.map((course) => (
-              <CourseCard key={`${course.id}-dup`} {...course} />
-            ))}
-          </div>
+
+            {/* Content */}
+            <div className="p-6 flex-1 flex flex-col">
+              <h3 className="font-bold text-lg text-gray-900 dark:text-white leading-tight mb-2 line-clamp-2">
+                {course.title}
+              </h3>
+              <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">{course.instructor}</p>
+
+              <div className="flex items-center gap-4 text-xs font-medium text-gray-500 dark:text-gray-400 mb-4">
+                <span className="flex items-center gap-1.5"><Star size={14} className="text-amber-500 fill-amber-500" /> {course.rating}</span>
+                <span className="flex items-center gap-1.5"><Users size={14} /> {course.students.toLocaleString()}</span>
+                <span className="flex items-center gap-1.5"><Clock size={14} /> {course.duration}</span>
+              </div>
+
+              <div className="mt-auto pt-4 border-t border-gray-100 dark:border-gray-700/50 flex items-center justify-between">
+                <span className="text-2xl font-bold text-gray-900 dark:text-white">
+                  ${course.price}
+                </span>
+                <button 
+                  onClick={() => handleCheckout(course.id)}
+                  className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-lg text-sm font-semibold transition-colors"
+                >
+                  <ShoppingCart size={16} /> Enroll
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        ))}
+      </div>
+      
+      {/* Trust Badges */}
+      <div className="mt-16 pt-8 border-t border-gray-200 dark:border-gray-800 flex justify-center items-center gap-12 opacity-60">
+        <div className="flex items-center gap-2 text-gray-500">
+          <ShieldCheck size={24} />
+          <span className="text-sm font-medium">30-Day Money-Back Guarantee</span>
+        </div>
+        <div className="flex items-center gap-2 text-gray-500">
+          <CreditCard size={24} />
+          <span className="text-sm font-medium">Secure Encrypted Checkout</span>
         </div>
       </div>
     </div>

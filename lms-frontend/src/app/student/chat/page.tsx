@@ -1,6 +1,6 @@
 "use client";
 import React, { useState } from "react";
-import { Search, MoreVertical, Paperclip, Send, Image as ImageIcon, Smile, Phone, Video } from "lucide-react";
+import { Search, MoreVertical, Paperclip, Send, Image as ImageIcon, Smile, Phone, Video, MessageSquare } from "lucide-react";
 
 export default function ChatPage() {
   const [activeChat, setActiveChat] = useState<number | null>(1);

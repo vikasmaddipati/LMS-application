@@ -26,4 +26,9 @@ export class RegisterDto {
   @IsString()
   @IsOptional()
   tenantId?: string;
+
+  @ApiPropertyOptional({ example: 'STUDENT' })
+  @IsString()
+  @IsOptional()
+  role?: any;
 }

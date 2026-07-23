@@ -2,9 +2,11 @@
 // src/components/landing/Header.tsx
 import Link from "next/link";
 import { useState } from "react";
+import { useAuth } from "@/context/AuthContext";
 
 export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { user, isLoading, logout } = useAuth();
 
   return (
     <header className="sticky top-0 z-50 bg-white dark:bg-gray-900 shadow-sm transition-colors">
@@ -12,11 +14,38 @@ export default function Header() {
         <Link href="/" className="text-2xl font-bold text-primary-600 dark:text-primary-400">
           LMS Enterprise
         </Link>
-        <ul className="hidden md:flex space-x-6 text-gray-700 dark:text-gray-200">
-          <li><Link href="#features">Features</Link></li>
-          <li><Link href="#pricing">Pricing</Link></li>
-          <li><Link href="#demo">Demo</Link></li>
-          <li><Link href="#contact">Contact</Link></li>
+        <ul className="hidden md:flex space-x-6 text-gray-700 dark:text-gray-200 items-center">
+          <li><Link href="#features" className="hover:text-primary-600">Features</Link></li>
+          <li><Link href="#pricing" className="hover:text-primary-600">Pricing</Link></li>
+          {!isLoading && user ? (
+            <>
+              <li>
+                <Link 
+                  href={user.role === 'SUPERADMIN' ? '/tenant-management' : user.role === 'ADMIN' ? '/admin' : user.role === 'INSTRUCTOR' ? '/instructor' : '/student'} 
+                  className="font-semibold hover:text-primary-600 ml-4"
+                >
+                  Dashboard
+                </Link>
+              </li>
+              <li>
+                <button 
+                  onClick={logout}
+                  className="bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 px-4 py-2 rounded-md font-semibold transition-colors"
+                >
+                  Log out
+                </button>
+              </li>
+            </>
+          ) : (
+            <>
+              <li><Link href="/login" className="font-semibold hover:text-primary-600 ml-4">Log in</Link></li>
+              <li>
+                <Link href="/register" className="bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-md font-semibold transition-colors">
+                  Sign up
+                </Link>
+              </li>
+            </>
+          )}
         </ul>
         <button
           className="md:hidden p-2 rounded-md hover:bg-gray-200 dark:hover:bg-gray-700"

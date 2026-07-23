@@ -30,17 +30,16 @@ export default function Hero() {
           transition={{ duration: 0.8, delay: 0.4 }}
         >
           <Link
-            href="/login"
-            className="inline-flex items-center justify-center rounded-md bg-white px-5 py-3 text-base font-medium text-primary-600 hover:bg-primary-50 focus:outline-none focus:ring-2 focus:ring-primary-400"
+            href="/register"
+            className="inline-flex items-center justify-center rounded-md bg-white px-6 py-3 text-lg font-bold text-primary-600 hover:bg-primary-50 shadow-lg hover:shadow-xl transition-all"
           >
-            Request a Demo
+            Get Started
           </Link>
           <Link
-            href="https://github.com/yourorg/lms"
-            target="_blank"
-            className="inline-flex items-center justify-center rounded-md bg-primary-700 px-5 py-3 text-base font-medium text-white hover:bg-primary-800 focus:outline-none focus:ring-2 focus:ring-primary-500"
+            href="/login"
+            className="inline-flex items-center justify-center rounded-md border-2 border-white px-6 py-3 text-lg font-bold text-white hover:bg-white/10 transition-colors"
           >
-            View on GitHub
+            Sign In
           </Link>
         </motion.div>
       </div>

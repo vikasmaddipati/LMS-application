@@ -144,7 +144,7 @@ export default function LiveClassesPage() {
                   <XAxis dataKey="time" axisLine={false} tickLine={false} tick={{fill: '#6b7280', fontSize: 12}} />
                   <YAxis hide domain={[0, 100]} />
                   <Tooltip contentStyle={{ borderRadius: '8px' }} />
-                  <Line type="smooth" dataKey="score" stroke="#8b5cf6" strokeWidth={3} dot={false} />
+                  <Line type="monotone" dataKey="score" stroke="#8b5cf6" strokeWidth={3} dot={false} />
                 </LineChart>
               </ResponsiveContainer>
             </div>

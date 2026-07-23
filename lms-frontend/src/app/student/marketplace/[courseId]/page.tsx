@@ -1,5 +1,5 @@
 import React from "react";
-import { Star, Clock, BookOpen, Users, Check, PlayCircle, FileText, Lock } from "lucide-react";
+import { Star, Clock, BookOpen, Users, Check, PlayCircle, FileText, Lock, Video } from "lucide-react";
 import Link from "next/link";
 
 export default function CourseDetailPage({ params }: { params: { courseId: string } }) {

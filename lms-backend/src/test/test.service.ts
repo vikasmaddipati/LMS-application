@@ -1,15 +1,15 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { Redis } from 'ioredis';
+import { RedisService } from '../core/redis/redis.service';
 import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
 export class TestService {
-  private readonly redis: Redis;
   private readonly logger = new Logger(TestService.name);
 
-  constructor(private readonly prisma: PrismaService) {
-    this.redis = new Redis(process.env.REDIS_URL || 'redis://localhost:6379');
-  }
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly redis: RedisService
+  ) {}
 
   /**
    * Instantly caches a student's answer into Redis.

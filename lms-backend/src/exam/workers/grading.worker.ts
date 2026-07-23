@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { RedisService } from '../../core/redis/redis.service';
@@ -13,18 +12,17 @@ export class GradingWorker {
   ) {}
 
   /**
-   * BullMQ worker process method
+   * Async grading process
    */
-  async processGradingJob(job: { data: { attemptId: string } }) {
-    const { attemptId } = job.data;
+  async processGrading(attemptId: string) {
     this.logger.log(`Grading attempt: ${attemptId}`);
 
-    // 1. Fetch selections from Redis
+    // 1. Fetch selections from local MemoryCache (formerly Redis)
     const redisKey = `exam_attempt:${attemptId}`;
     const cachedStateStr = await this.redis.get(redisKey);
     
     if (!cachedStateStr) {
-      this.logger.warn(`No state found in Redis for attempt ${attemptId}`);
+      this.logger.warn(`No state found in cache for attempt ${attemptId}`);
       return;
     }
 
@@ -56,7 +54,7 @@ export class GradingWorker {
       for (const question of section.questions) {
         const studentAnswerId = selections[question.id];
         if (studentAnswerId) {
-          const correctOption = question.options.find(opt => opt.isCorrect);
+          const correctOption = question.options.find((opt: any) => opt.isCorrect);
           if (correctOption && studentAnswerId === correctOption.id) {
             totalScore += Number(question.marks);
           } else {
@@ -76,10 +74,9 @@ export class GradingWorker {
       }
     });
 
-    // 5. Cleanup Redis
+    // 5. Cleanup Cache
     await this.redis.del(redisKey);
 
     this.logger.log(`Attempt ${attemptId} graded successfully. Score: ${totalScore}`);
   }
 }
-

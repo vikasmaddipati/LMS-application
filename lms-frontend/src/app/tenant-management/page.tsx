@@ -1,6 +1,6 @@
 // src/app/tenant-management/page.tsx
 import React from "react";
-import OrgCard from "@/components/tenant-management/OrgCard";
+import MetricsCards from "@/components/tenant-management/MetricsCards";
 import DashboardCharts from "@/components/tenant-management/DashboardCharts";
 import OrgTable from "@/components/tenant-management/OrgTable";
 import OrgFilters from "@/components/tenant-management/OrgFilters";
@@ -17,12 +17,7 @@ export default function TenantManagementHome() {
       </div>
 
       {/* Summary cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <OrgCard title="Total Organizations" value="12,345" />
-        <OrgCard title="Active Users" value="3.2M" />
-        <OrgCard title="Courses" value="45,678" />
-        <OrgCard title="Revenue" value="$12.4M" />
-      </div>
+      <MetricsCards />
 
       {/* Charts */}
       <DashboardCharts />

@@ -29,8 +29,21 @@ export default function RegisterPage() {
     const password = (form.elements.namedItem('password') as HTMLInputElement).value;
 
     try {
-      await register({ firstName, lastName, email, password });
-      window.location.href = `/${activeTab}`; // Redirect to dashboard based on role
+      const userData = await register({ 
+        firstName, 
+        lastName, 
+        email, 
+        password,
+        role: activeTab.toUpperCase(),
+        tenantId: 'default' 
+      });
+      
+      // Navigate based on their actual role in the database
+      if (userData?.role === 'SUPERADMIN') window.location.href = '/tenant-management';
+      else if (userData?.role === 'ADMIN') window.location.href = '/admin';
+      else if (userData?.role === 'INSTRUCTOR') window.location.href = '/instructor';
+      else if (userData?.role === 'PARENT') window.location.href = '/parent';
+      else window.location.href = '/student';
     } catch (err: any) {
       setErrorMsg(err.response?.data?.message || 'Registration failed. Please try again.');
     } finally {
@@ -78,7 +91,12 @@ export default function RegisterPage() {
                 </CardDescription>
               </CardHeader>
               <form onSubmit={handleRegister}>
-                <CardContent className="space-y-5">
+                <CardContent className="space-y-4">
+                  {errorMsg && (
+                    <div className="bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 p-3 rounded-md text-sm font-medium">
+                      {errorMsg}
+                    </div>
+                  )}
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label htmlFor="firstName" className="font-semibold text-slate-700 dark:text-slate-300">First Name</Label>

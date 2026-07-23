@@ -1,22 +1,38 @@
-import { Controller, Post, Body, Get, Param, UseGuards, Req } from '@nestjs/common';
+import {
+  Controller, Get, Post, Delete, Body, Param, Query, Request, UseGuards
+} from '@nestjs/common';
 import { QuestionBankService } from './question-bank.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { RolesGuard } from '../auth/guards/roles.guard';
-import { Roles } from '../auth/decorators/roles.decorator';
+import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 
-@Controller('api/v1/questions')
-@UseGuards(JwtAuthGuard, RolesGuard)
-@Roles('ADMIN', 'INSTRUCTOR')
+@ApiTags('Question Bank')
+@ApiBearerAuth()
+@UseGuards(JwtAuthGuard)
+@Controller('questions')
 export class QuestionBankController {
-  constructor(private readonly qbService: QuestionBankService) {}
+  constructor(private readonly questionBankService: QuestionBankService) {}
 
-  @Post()
-  async createQuestion(@Body() dto: any) {
-    return this.qbService.createQuestion(dto);
+  @Get()
+  @ApiOperation({ summary: 'List questions with optional filters' })
+  async listQuestions(@Request() req: any, @Query() query: any) {
+    return this.questionBankService.listQuestions(req.user.tenantId, query);
   }
 
-  @Get('section/:sectionId')
-  async getQuestionsBySection(@Param('sectionId') sectionId: string) {
-    return this.qbService.getQuestionsBySection(sectionId);
+  @Post()
+  @ApiOperation({ summary: 'Create a new question' })
+  async createQuestion(@Request() req: any, @Body() dto: any) {
+    return this.questionBankService.createQuestion(req.user.tenantId, dto);
+  }
+
+  @Get(':id')
+  @ApiOperation({ summary: 'Get question details' })
+  async getQuestion(@Request() req: any, @Param('id') id: string) {
+    return this.questionBankService.getQuestionById(req.user.tenantId, id);
+  }
+
+  @Delete(':id')
+  @ApiOperation({ summary: 'Delete a question' })
+  async deleteQuestion(@Request() req: any, @Param('id') id: string) {
+    return this.questionBankService.deleteQuestion(req.user.tenantId, id);
   }
 }

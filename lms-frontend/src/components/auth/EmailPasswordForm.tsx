@@ -3,9 +3,13 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
-import { signInWithEmail } from "@/services/authService"; // placeholder service
 import { PasswordField } from "./PasswordField";
-import { PasswordMeter } from "./PasswordMeter";
+import PasswordMeter from "./PasswordMeter";
+
+// Inline stub – replace with real service when backend auth is integrated
+const signInWithEmail = async (email: string, password: string) => {
+  console.log("Sign in:", email);
+};
 
 const emailPasswordSchema = z.object({
   email: z.string().email({ message: "Invalid email address" }),

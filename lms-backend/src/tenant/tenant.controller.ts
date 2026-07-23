@@ -1,26 +1,126 @@
-import { Controller, Post, Body, Get, Param } from '@nestjs/common';
+import { Controller, Post, Body, Get, Param, UseGuards, Put, Delete, Query } from '@nestjs/common';
 import { TenantService } from './tenant.service';
 import { CreateTenantDto } from './dto/create-tenant.dto';
-import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { UpdateTenantDto } from './dto/update-tenant.dto';
+import { WhiteLabelDto } from './dto/whitelabel.dto';
+import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { RolesGuard } from '../auth/guards/roles.guard';
+import { Roles } from '../auth/decorators/roles.decorator';
 
 @ApiTags('Tenant Management')
 @Controller('api/v1/tenants')
 export class TenantController {
   constructor(private readonly tenantService: TenantService) {}
 
-  // NOTE: This endpoint should be protected by a SuperAdmin Guard in production.
-  @Post()
-  @ApiOperation({ summary: 'Provision a new Tenant (Organization).' })
-  @ApiResponse({ status: 201, description: 'Tenant created.' })
-  async createTenant(@Body() createTenantDto: CreateTenantDto) {
-    const result = await this.tenantService.createTenant(createTenantDto);
+  @Get()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('SUPER_ADMIN')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'List all tenants (SuperAdmin only).' })
+  async getAllTenants(@Query() query: any) {
+    const result = await this.tenantService.findAllOrgs(query);
     return { status: 'success', data: result };
   }
 
-  @Get('domain/:domain')
-  @ApiOperation({ summary: 'Fetch tenant branding settings by custom domain (Used by Flutter App).' })
-  async getTenantByDomain(@Param('domain') domain: string) {
-    const result = await this.tenantService.getTenantByDomain(domain);
+  @Post()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('SUPER_ADMIN')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Provision a new Tenant (Organization).' })
+  @ApiResponse({ status: 201, description: 'Tenant created.' })
+  async createTenant(@Body() createTenantDto: CreateTenantDto) {
+    const result = await this.tenantService.createOrg(createTenantDto);
+    return { status: 'success', data: result };
+  }
+
+  @Get('stats')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('SUPER_ADMIN')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Get global SaaS metrics (SuperAdmin only).' })
+  async getSystemStats() {
+    const result = await this.tenantService.getSystemStats();
+    return { status: 'success', data: result };
+  }
+
+  @Get(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('SUPER_ADMIN')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Get tenant by id' })
+  async getTenantById(@Param('id') id: string) {
+    const result = await this.tenantService.findOrgById(id);
+    return { status: 'success', data: result };
+  }
+
+  @Put(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('SUPER_ADMIN')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Update tenant by id' })
+  async updateTenant(@Param('id') id: string, @Body() dto: UpdateTenantDto) {
+    const result = await this.tenantService.updateOrg(id, dto);
+    return { status: 'success', data: result };
+  }
+
+  @Post(':id/suspend')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('SUPER_ADMIN')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Suspend tenant' })
+  async suspendTenant(@Param('id') id: string) {
+    const result = await this.tenantService.suspendOrg(id);
+    return { status: 'success', data: result };
+  }
+
+  @Post(':id/activate')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('SUPER_ADMIN')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Activate tenant' })
+  async activateTenant(@Param('id') id: string) {
+    const result = await this.tenantService.activateOrg(id);
+    return { status: 'success', data: result };
+  }
+
+  @Delete(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('SUPER_ADMIN')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Soft delete tenant' })
+  async deleteTenant(@Param('id') id: string) {
+    const result = await this.tenantService.deleteOrg(id);
+    return { status: 'success', data: result };
+  }
+
+  @Get(':id/stats')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('SUPER_ADMIN', 'ADMIN')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Get tenant stats' })
+  async getTenantStats(@Param('id') id: string) {
+    const result = await this.tenantService.getOrgStats(id);
+    return { status: 'success', data: result };
+  }
+
+  @Get(':id/whitelabel')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('SUPER_ADMIN', 'ADMIN')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Get White Label config for tenant' })
+  async getWhiteLabel(@Param('id') id: string) {
+    const result = await this.tenantService.getWhiteLabel(id);
+    return { status: 'success', data: result };
+  }
+
+  @Put(':id/whitelabel')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('SUPER_ADMIN', 'ADMIN')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Update White Label config for tenant' })
+  async updateWhiteLabel(@Param('id') id: string, @Body() dto: WhiteLabelDto) {
+    const result = await this.tenantService.updateWhiteLabel(id, dto);
     return { status: 'success', data: result };
   }
 }

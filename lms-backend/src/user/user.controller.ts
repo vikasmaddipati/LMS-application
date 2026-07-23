@@ -1,32 +1,117 @@
-import { Controller, Get, Param, UseGuards, NotFoundException } from '@nestjs/common';
-import { PrismaService } from '../prisma/prisma.service';
+import {
+  Controller, Get, Put, Post, Delete,
+  Body, Param, Query, Request,
+  UseGuards, HttpCode, HttpStatus,
+} from '@nestjs/common';
+import { UserService } from './user.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
-import { Roles } from '../auth/decorators/roles.decorator';
+import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 
-@Controller('api/v1/users')
-@UseGuards(JwtAuthGuard, RolesGuard)
+@ApiTags('Users')
+@ApiBearerAuth()
+@UseGuards(JwtAuthGuard)
+@Controller('users')
 export class UserController {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly userService: UserService) {}
+
+  // ─── OWN PROFILE ─────────────────────────────────────────────────────────────
+
+  @Get('me')
+  @ApiOperation({ summary: 'Get own profile' })
+  async getMe(@Request() req: any) {
+    return this.userService.getProfile(req.user.tenantId, req.user.sub);
+  }
+
+  @Put('me')
+  @ApiOperation({ summary: 'Update own profile' })
+  async updateMe(
+    @Request() req: any,
+    @Body() body: { firstName?: string; lastName?: string; phone?: string; avatarUrl?: string },
+  ) {
+    return this.userService.updateProfile(req.user.tenantId, req.user.sub, body);
+  }
+
+  @Put('me/password')
+  @ApiOperation({ summary: 'Change own password' })
+  async changePassword(
+    @Request() req: any,
+    @Body() body: { oldPassword: string; newPassword: string },
+  ) {
+    return this.userService.changePassword(req.user.tenantId, req.user.sub, body);
+  }
+
+  @Get('me/dashboard')
+  @ApiOperation({ summary: 'Get personal dashboard stats' })
+  async getDashboard(@Request() req: any) {
+    return this.userService.getDashboardStats(req.user.tenantId, req.user.sub);
+  }
+
+  // ─── SESSION MANAGEMENT ───────────────────────────────────────────────────────
+
+  @Get('me/sessions')
+  @ApiOperation({ summary: 'List active sessions' })
+  async getSessions(@Request() req: any) {
+    return this.userService.getSessions(req.user.sub);
+  }
+
+  @Delete('me/sessions')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Revoke all sessions' })
+  async revokeAllSessions(@Request() req: any) {
+    return this.userService.revokeAllSessions(req.user.sub);
+  }
+
+  @Delete('me/sessions/:sessionId')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Revoke a specific session' })
+  async revokeSession(@Request() req: any, @Param('sessionId') sessionId: string) {
+    return this.userService.revokeSession(req.user.sub, sessionId);
+  }
+
+  // ─── ADMIN: USER MANAGEMENT ───────────────────────────────────────────────────
 
   @Get()
-  @Roles('ADMIN', 'SUPER_ADMIN')
-  async findAll() {
-    // Uses the extended client to automatically inject the tenant ID from context
-    return this.prisma.extended.user.findMany();
+  @ApiOperation({ summary: 'List all users in tenant (Admin+)' })
+  async listUsers(
+    @Request() req: any,
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+    @Query('role') role?: string,
+    @Query('search') search?: string,
+  ) {
+    return this.userService.listUsers(req.user.tenantId, {
+      page: page ? parseInt(page) : 1,
+      limit: limit ? parseInt(limit) : 20,
+      role,
+      search,
+    });
   }
 
   @Get(':id')
-  @Roles('ADMIN', 'SUPER_ADMIN')
-  async findOne(@Param('id') id: string) {
-    const user = await this.prisma.extended.user.findUnique({
-      where: { id }
-    });
-    
-    if (!user) {
-      throw new NotFoundException(`User with ID ${id} not found.`);
-    }
-    
-    return user;
+  @ApiOperation({ summary: 'Get user by ID (Admin+)' })
+  async getUserById(@Request() req: any, @Param('id') id: string) {
+    return this.userService.getUserById(req.user.tenantId, id);
+  }
+
+  @Post(':id/suspend')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Suspend a user (Admin+)' })
+  async suspendUser(@Request() req: any, @Param('id') id: string) {
+    return this.userService.suspendUser(req.user.tenantId, id);
+  }
+
+  @Post(':id/unsuspend')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Unsuspend a user (Admin+)' })
+  async unsuspendUser(@Request() req: any, @Param('id') id: string) {
+    return this.userService.unsuspendUser(req.user.tenantId, id);
+  }
+
+  @Delete(':id')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Soft-delete a user (Admin+)' })
+  async deleteUser(@Request() req: any, @Param('id') id: string) {
+    return this.userService.softDeleteUser(req.user.tenantId, id);
   }
 }

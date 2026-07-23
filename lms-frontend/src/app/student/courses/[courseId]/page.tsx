@@ -1,23 +1,66 @@
 "use client";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { 
   ArrowLeft, PlayCircle, CheckCircle, MessageSquare, Download, FileText, 
   Share2, BrainCircuit, Bookmark, Settings, Maximize, X 
 } from "lucide-react";
+import axios from "axios";
 
 export default function CoursePlayer({ params }: { params: { courseId: string } }) {
+  const [course, setCourse] = useState<any>(null);
+  const [activeLesson, setActiveLesson] = useState<any>(null);
   const [activeTab, setActiveTab] = useState("overview");
   const [showAiTutor, setShowAiTutor] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  const modules = [
-    { title: "1. Introduction to the Course", duration: "5:20", completed: true, active: false, type: 'video' },
-    { title: "2. Setting up your environment", duration: "12:45", completed: true, active: false, type: 'video' },
-    { title: "3. Architecture Patterns Overview", duration: "15 min read", completed: false, active: true, type: 'reading' },
-    { title: "4. Building your first component", duration: "25:15", completed: false, active: false, type: 'video' },
-    { title: "5. State management deep dive", duration: "32:00", completed: false, active: false, type: 'video' },
-    { title: "6. Project: Dashboard UI", duration: "45:00", completed: false, active: false, type: 'video' },
-  ];
+  useEffect(() => {
+    fetchCourse();
+  }, []);
+
+  const fetchCourse = async () => {
+    try {
+      // Use the public or student-facing endpoint (we built GET /api/v1/courses/:id which returns the nested structure)
+      const res = await axios.get(`/courses/${params.courseId}`);
+      if (res.data?.data) {
+        setCourse(res.data.data);
+        
+        // Auto-select the first lesson of the first section if available
+        if (res.data.data.sections && res.data.data.sections.length > 0) {
+          const firstSection = res.data.data.sections[0];
+          if (firstSection.lessons && firstSection.lessons.length > 0) {
+            setActiveLesson(firstSection.lessons[0]);
+          }
+        }
+      } else {
+        setError("Course not found.");
+      }
+    } catch (err) {
+      console.error(err);
+      setError("Failed to load course details.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="flex flex-col h-[calc(100vh-6rem)] -m-4 md:-m-8 bg-black items-center justify-center text-white">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-500 mb-4"></div>
+        <p className="font-bold text-gray-400">Loading course player...</p>
+      </div>
+    );
+  }
+
+  if (error || !course) {
+    return (
+      <div className="flex flex-col h-[calc(100vh-6rem)] -m-4 md:-m-8 bg-black items-center justify-center text-white">
+        <p className="font-bold text-red-500 mb-4">{error}</p>
+        <Link href="/student" className="px-6 py-2 bg-indigo-600 rounded-lg font-bold">Return to Dashboard</Link>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col h-[calc(100vh-6rem)] -m-4 md:-m-8 bg-black">
@@ -28,16 +71,16 @@ export default function CoursePlayer({ params }: { params: { courseId: string } 
             <ArrowLeft size={18} /> Back to Dashboard
           </Link>
           <div className="h-6 w-px bg-gray-700 hidden sm:block"></div>
-          <h1 className="text-sm font-semibold truncate max-w-sm hidden sm:block">Advanced React & Next.js Patterns</h1>
+          <h1 className="text-sm font-semibold truncate max-w-sm hidden sm:block">{course.title}</h1>
         </div>
         
         <div className="flex items-center gap-6">
           <div className="hidden lg:flex items-center gap-4 text-xs">
             <span className="text-gray-400">Course Progress</span>
             <div className="w-32 bg-gray-800 rounded-full h-1.5 overflow-hidden border border-gray-700">
-              <div className="bg-green-500 h-full" style={{ width: '33%' }}></div>
+              <div className="bg-green-500 h-full" style={{ width: '0%' }}></div>
             </div>
-            <span className="font-bold">33%</span>
+            <span className="font-bold">0%</span>
           </div>
           <button 
             onClick={() => setShowAiTutor(!showAiTutor)}
@@ -57,7 +100,7 @@ export default function CoursePlayer({ params }: { params: { courseId: string } 
           <div className="w-full aspect-video bg-black relative flex flex-col group">
             <div className="absolute inset-0">
               <img 
-                src="https://images.unsplash.com/photo-1633356122544-f134324a6cee?q=80&w=1600&auto=format&fit=crop" 
+                src={course.thumbnailUrl || "https://images.unsplash.com/photo-1633356122544-f134324a6cee?q=80&w=1600&auto=format&fit=crop"} 
                 alt="Video Background" 
                 className="w-full h-full object-cover opacity-30"
               />
@@ -79,7 +122,7 @@ export default function CoursePlayer({ params }: { params: { courseId: string } 
               <div className="flex justify-between items-center text-white">
                 <div className="flex items-center gap-4">
                   <PlayCircle size={24} className="cursor-pointer hover:text-primary-400" />
-                  <span className="text-sm font-medium">03:45 / 18:30</span>
+                  <span className="text-sm font-medium">00:00 / {activeLesson?.duration || "10:00"}</span>
                 </div>
                 <div className="flex items-center gap-4">
                   <button className="text-sm font-bold hover:text-primary-400">1.0x</button>
@@ -93,7 +136,9 @@ export default function CoursePlayer({ params }: { params: { courseId: string } 
           {/* Interactive Tabs */}
           <div className="flex-1 bg-white dark:bg-gray-900 overflow-y-auto">
             <div className="px-6 md:px-10 py-6 max-w-4xl mx-auto">
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">3. Architecture Patterns Overview</h2>
+              <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">
+                {activeLesson ? activeLesson.title : "No lesson selected"}
+              </h2>
               
               <div className="flex space-x-6 border-b border-gray-200 dark:border-gray-800 mb-6">
                 {['Overview', 'Notes', 'Discussions', 'Resources'].map((tab) => (
@@ -111,13 +156,7 @@ export default function CoursePlayer({ params }: { params: { courseId: string } 
 
               {activeTab === 'overview' && (
                 <div className="prose dark:prose-invert max-w-none text-gray-600 dark:text-gray-300 text-sm md:text-base leading-relaxed">
-                  <p>In this lesson, we will dive deep into the core concepts of React architecture. We'll cover reconciliation, the virtual DOM, and how Next.js handles server-side rendering compared to traditional SPAs.</p>
-                  <p>By the end of this module, you should be able to clearly articulate why and when components re-render, and how to optimize them using <code>useMemo</code> and <code>useCallback</code>.</p>
-                  
-                  <div className="bg-blue-50 dark:bg-blue-900/20 border-l-4 border-blue-500 p-4 my-6">
-                    <p className="font-bold text-blue-900 dark:text-blue-100 m-0">Learning Objective:</p>
-                    <p className="text-blue-800 dark:text-blue-200 m-0 mt-1">Understand the difference between Client Components and Server Components in the App Router.</p>
-                  </div>
+                  <p>{activeLesson?.content || course.description}</p>
                 </div>
               )}
 
@@ -128,7 +167,7 @@ export default function CoursePlayer({ params }: { params: { courseId: string } 
                     placeholder="Type your notes here. They will be saved and synced automatically..."
                   ></textarea>
                   <button className="bg-gray-900 dark:bg-white text-white dark:text-gray-900 px-6 py-2 rounded-lg font-bold text-sm hover:opacity-90">
-                    Save Note @ 03:45
+                    Save Note
                   </button>
                 </div>
               )}
@@ -147,21 +186,8 @@ export default function CoursePlayer({ params }: { params: { courseId: string } 
                     </div>
                   </div>
                   
-                  <div className="border-t border-gray-100 dark:border-gray-800 pt-6 space-y-6">
-                    <div className="flex gap-4">
-                      <img src="https://i.pravatar.cc/150?img=33" className="w-10 h-10 rounded-full" alt="User" />
-                      <div>
-                        <div className="flex items-center gap-2 mb-1">
-                          <span className="font-bold text-gray-900 dark:text-white text-sm">Mike Johnson</span>
-                          <span className="text-xs text-gray-500">2 days ago</span>
-                        </div>
-                        <p className="text-sm text-gray-700 dark:text-gray-300">I'm still a bit confused about when exactly to use Server Actions versus a traditional API route. Can anyone clarify?</p>
-                        <div className="mt-2 flex gap-4 text-xs font-bold text-gray-500">
-                          <button className="hover:text-primary-600">Reply</button>
-                          <button className="hover:text-primary-600">Upvote (12)</button>
-                        </div>
-                      </div>
-                    </div>
+                  <div className="border-t border-gray-100 dark:border-gray-800 pt-6 space-y-6 text-center text-gray-500">
+                    No discussions yet for this lesson.
                   </div>
                 </div>
               )}
@@ -180,7 +206,7 @@ export default function CoursePlayer({ params }: { params: { courseId: string } 
             </div>
             <div className="flex-1 p-4 overflow-y-auto space-y-4 text-sm">
               <div className="bg-gray-200 dark:bg-gray-800 text-gray-900 dark:text-white p-3 rounded-xl rounded-tl-none max-w-[90%]">
-                Hi! I noticed you paused at 03:45. The instructor is discussing Server Components. Would you like me to generate a quick summary or quiz you on this concept?
+                Hi! Would you like me to generate a quick summary or quiz you on this concept?
               </div>
             </div>
             <div className="p-4 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800 shrink-0">
@@ -198,31 +224,48 @@ export default function CoursePlayer({ params }: { params: { courseId: string } 
           <div className="w-full lg:w-80 shrink-0 bg-white dark:bg-gray-900 border-l border-gray-200 dark:border-gray-800 flex flex-col z-10 hidden md:flex">
             <div className="p-4 border-b border-gray-200 dark:border-gray-800 font-bold text-gray-900 dark:text-white flex justify-between items-center bg-gray-50 dark:bg-gray-900">
               Course Content
-              <span className="text-xs font-bold text-gray-500 bg-gray-200 dark:bg-gray-800 px-2 py-0.5 rounded">2/6</span>
+              <span className="text-xs font-bold text-gray-500 bg-gray-200 dark:bg-gray-800 px-2 py-0.5 rounded">0 / {course.sections?.reduce((acc: number, sec: any) => acc + (sec.lessons?.length || 0), 0)}</span>
             </div>
             <div className="flex-1 overflow-y-auto">
-              <div className="p-4">
-                <h4 className="text-xs font-bold text-gray-900 dark:text-white uppercase tracking-wider mb-3">Module 1: Fundamentals</h4>
-                <ul className="space-y-1">
-                  {modules.map((mod, idx) => (
-                    <li key={idx}>
-                      <button className={`w-full text-left flex items-start gap-3 p-3 rounded-lg transition-colors ${mod.active ? 'bg-primary-50 dark:bg-primary-900/10 border border-primary-100 dark:border-primary-900/50' : 'hover:bg-gray-50 dark:hover:bg-gray-800'}`}>
-                        {mod.completed ? (
-                          <CheckCircle size={16} className="text-green-500 shrink-0 mt-0.5" />
-                        ) : mod.type === 'reading' ? (
-                          <FileText size={16} className={`${mod.active ? 'text-primary-600' : 'text-gray-400'} shrink-0 mt-0.5`} />
-                        ) : (
-                          <PlayCircle size={16} className={`${mod.active ? 'text-primary-600' : 'text-gray-400'} shrink-0 mt-0.5`} />
-                        )}
-                        <div>
-                          <p className={`text-sm ${mod.active ? 'font-bold text-primary-700 dark:text-primary-400' : 'font-medium text-gray-700 dark:text-gray-300'}`}>{mod.title}</p>
-                          <p className="text-xs text-gray-500 mt-1">{mod.duration}</p>
-                        </div>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              {course.sections?.map((section: any, sIdx: number) => (
+                <div key={section.id} className="border-b border-gray-100 dark:border-gray-800 last:border-0">
+                  <div className="p-4 bg-gray-50/50 dark:bg-gray-800/20">
+                    <h4 className="text-xs font-bold text-gray-900 dark:text-white uppercase tracking-wider mb-1">Module {sIdx + 1}: {section.title}</h4>
+                    <p className="text-xs text-gray-500 line-clamp-1">{section.description}</p>
+                  </div>
+                  <ul className="space-y-0 py-2">
+                    {section.lessons?.map((lesson: any, lIdx: number) => {
+                      const isActive = activeLesson?.id === lesson.id;
+                      return (
+                        <li key={lesson.id} className="px-2">
+                          <button 
+                            onClick={() => setActiveLesson(lesson)}
+                            className={`w-full text-left flex items-start gap-3 p-3 rounded-lg transition-colors ${isActive ? 'bg-primary-50 dark:bg-primary-900/10 border border-primary-100 dark:border-primary-900/50' : 'hover:bg-gray-50 dark:hover:bg-gray-800 border border-transparent'}`}
+                          >
+                            {lesson.type === 'PDF' || lesson.type === 'READING' ? (
+                              <FileText size={16} className={`${isActive ? 'text-primary-600' : 'text-gray-400'} shrink-0 mt-0.5`} />
+                            ) : (
+                              <PlayCircle size={16} className={`${isActive ? 'text-primary-600' : 'text-gray-400'} shrink-0 mt-0.5`} />
+                            )}
+                            <div>
+                              <p className={`text-sm ${isActive ? 'font-bold text-primary-700 dark:text-primary-400' : 'font-medium text-gray-700 dark:text-gray-300'}`}>
+                                {lIdx + 1}. {lesson.title}
+                              </p>
+                              <p className="text-xs text-gray-500 mt-1">{lesson.duration || "10 min"}</p>
+                            </div>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              ))}
+              
+              {(!course.sections || course.sections.length === 0) && (
+                <div className="p-8 text-center text-gray-500 font-medium">
+                  No modules or lessons available for this course yet.
+                </div>
+              )}
             </div>
           </div>
         )}

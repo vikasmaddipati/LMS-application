@@ -1,114 +1,135 @@
-"use client";
+'use client';
 
-import React, { useState } from 'react';
-import Link from 'next/link';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { GraduationCap, Briefcase, Shield, Users } from 'lucide-react';
-import { useAuth } from '@/context/AuthContext';
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
+import { motion } from 'framer-motion';
+import { Lock, Mail, ArrowRight, ShieldCheck, AlertCircle } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useAuth } from '@/hooks/useAuth';
+
+const loginSchema = z.object({
+  email: z.string().email({ message: 'Valid email required' }),
+  password: z.string().min(8, { message: 'Password must be at least 8 characters' }),
+  rememberMe: z.boolean().optional(),
+});
+
+type LoginFormValues = z.infer<typeof loginSchema>;
 
 export default function LoginPage() {
-  const [activeTab, setActiveTab] = useState("student");
-  const [isLoading, setIsLoading] = useState(false);
-  const [errorMsg, setErrorMsg] = useState("");
+  const router = useRouter();
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
   const { login } = useAuth();
 
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsLoading(true);
-    setErrorMsg("");
-    
-    const form = e.target as HTMLFormElement;
-    const email = (form.elements.namedItem('email') as HTMLInputElement).value;
-    const password = (form.elements.namedItem('password') as HTMLInputElement).value;
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<LoginFormValues>({
+    resolver: zodResolver(loginSchema),
+  });
+
+  const onSubmit = async (data: LoginFormValues) => {
+    setLoading(true);
+    setError(null);
 
     try {
-      // Simulate tenant ID for now or leave undefined if not needed for login
-      // Usually login needs tenantId in a multi-tenant system. We will pass a dummy or let the backend handle it.
-      await login({ email, password, tenantId: 'default' }); // Ensure 'default' matches your default tenant slug/id
-      window.location.href = `/${activeTab}`; // Redirect to dashboard based on role
+      const userData = await login({
+        email: data.email,
+        password: data.password,
+        tenantId: 'global-university',
+      } as any);
+      
+      // Navigate based on user role
+      if (userData?.userRole === 'SUPER_ADMIN') router.push('/super-admin');
+      else if (userData?.userRole === 'ADMIN') router.push('/admin');
+      else if (userData?.userRole === 'INSTRUCTOR') router.push('/instructor');
+      else if (userData?.userRole === 'PARENT') router.push('/parent');
+      else router.push('/student');
     } catch (err: any) {
-      setErrorMsg(err.response?.data?.message || 'Login failed. Please check your credentials.');
+      setError(err.response?.data?.message || err.message || 'Login failed. Please check your credentials.');
     } finally {
-      setIsLoading(false);
+      setLoading(false);
     }
   };
 
-  const roles = [
-    { id: "student", label: "Student", icon: GraduationCap },
-    { id: "instructor", label: "Teacher", icon: Briefcase },
-    { id: "parent", label: "Parent", icon: Users },
-    { id: "admin", label: "Admin", icon: Shield },
-  ];
-
   return (
-    <div className="w-full">
-      <div className="text-center mb-8">
-        <h2 className="text-3xl font-bold tracking-tight">Welcome back</h2>
-        <p className="text-muted-foreground mt-2">Sign in to your account to continue</p>
-      </div>
+    <div className="min-h-screen w-full flex items-center justify-center bg-slate-950 text-white p-4 relative overflow-hidden">
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-96 bg-gradient-to-b from-indigo-500/10 to-transparent blur-3xl pointer-events-none" />
 
-      <Tabs defaultValue="student" onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid grid-cols-4 w-full mb-8 h-14 bg-slate-100 dark:bg-slate-800 rounded-lg p-1">
-          {roles.map((role) => (
-            <TabsTrigger key={role.id} value={role.id} className="flex flex-col items-center justify-center py-1.5 h-full gap-1 rounded-md data-[state=active]:bg-white data-[state=active]:text-indigo-600 data-[state=active]:shadow-sm transition-all">
-              <role.icon className="w-4 h-4" />
-              <span className="text-xs hidden sm:block font-medium">{role.label}</span>
-            </TabsTrigger>
-          ))}
-        </TabsList>
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5 }}
+        className="w-full max-w-md bg-slate-900/80 border border-slate-800 backdrop-blur-xl p-8 rounded-2xl shadow-2xl z-10"
+      >
+        <div className="flex items-center justify-center gap-2 mb-6">
+          <div className="p-3 bg-indigo-600/20 rounded-xl border border-indigo-500/30 text-indigo-400">
+            <ShieldCheck className="w-8 h-8" />
+          </div>
+        </div>
 
-        <AnimatePresence mode="wait">
+        <h2 className="text-2xl font-bold text-center tracking-tight mb-1">Welcome Back</h2>
+        <p className="text-sm text-slate-400 text-center mb-6">Sign in to your enterprise learning space</p>
+
+        {error && (
           <motion.div
-            key={activeTab}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.2 }}
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            className="mb-4 p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-sm flex items-center gap-2"
           >
-            <Card className="border-0 shadow-xl bg-white/70 dark:bg-slate-900/70 backdrop-blur-md rounded-2xl">
-              <CardHeader>
-                <CardTitle className="capitalize text-2xl font-bold">{activeTab} Login</CardTitle>
-                <CardDescription>
-                  Enter your credentials to access the {activeTab} portal.
-                </CardDescription>
-              </CardHeader>
-              <form onSubmit={handleLogin}>
-                <CardContent className="space-y-5">
-                  <div className="space-y-2">
-                    <Label htmlFor="email" className="font-semibold text-slate-700 dark:text-slate-300">Email or Username</Label>
-                    <Input id="email" type="email" placeholder="john@example.com" required className="h-11 rounded-lg" />
-                  </div>
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <Label htmlFor="password" className="font-semibold text-slate-700 dark:text-slate-300">Password</Label>
-                      <Link href="/forgot-password" className="text-sm font-semibold text-indigo-600 hover:text-indigo-700 dark:text-indigo-400">
-                        Forgot password?
-                      </Link>
-                    </div>
-                    <Input id="password" type="password" placeholder="••••••••" required className="h-11 rounded-lg" />
-                  </div>
-                </CardContent>
-                <CardFooter className="flex flex-col space-y-4 pb-8">
-                  <Button type="submit" className="w-full h-12 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg shadow-md font-bold text-base transition-colors" disabled={isLoading}>
-                    {isLoading ? "Signing in..." : "Sign in"}
-                  </Button>
-                  <div className="text-center text-sm font-medium text-slate-600 dark:text-slate-400">
-                    Don't have an account?{" "}
-                    <Link href="/register" className="text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 font-bold transition-colors">
-                      Create one
-                    </Link>
-                  </div>
-                </CardFooter>
-              </form>
-            </Card>
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            <span>{error}</span>
           </motion.div>
-        </AnimatePresence>
-      </Tabs>
+        )}
+
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          <div>
+            <label className="block text-xs font-medium text-slate-300 mb-1">Email Address</label>
+            <div className="relative">
+              <Mail className="absolute left-3 top-3 w-4 h-4 text-slate-500" />
+              <input
+                {...register('email')}
+                type="email"
+                placeholder="name@institute.com"
+                className="w-full bg-slate-950/50 border border-slate-800 rounded-lg pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all"
+              />
+            </div>
+            {errors.email && <p className="text-xs text-red-400 mt-1">{errors.email.message}</p>}
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium text-slate-300 mb-1">Password</label>
+            <div className="relative">
+              <Lock className="absolute left-3 top-3 w-4 h-4 text-slate-500" />
+              <input
+                {...register('password')}
+                type="password"
+                placeholder="••••••••"
+                className="w-full bg-slate-950/50 border border-slate-800 rounded-lg pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all"
+              />
+            </div>
+            {errors.password && <p className="text-xs text-red-400 mt-1">{errors.password.message}</p>}
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full mt-2 bg-indigo-600 hover:bg-indigo-500 text-white font-medium py-2.5 rounded-lg flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
+          >
+            {loading ? (
+              <span className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent" />
+            ) : (
+              <>
+                <span>Sign In to Platform</span>
+                <ArrowRight className="w-4 h-4" />
+              </>
+            )}
+          </button>
+        </form>
+      </motion.div>
     </div>
   );
 }

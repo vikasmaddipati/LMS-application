@@ -12,7 +12,7 @@ import {
   MonitorUp,
   BrainCircuit,
   MessageSquare,
-  RecordCircle
+  CircleDot as RecordCircle
 } from "lucide-react";
 
 export default function InstructorLiveClassesPage() {

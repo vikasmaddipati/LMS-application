@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { Injectable, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 
@@ -7,10 +6,6 @@ export class PaymentService {
   constructor(private readonly prisma: PrismaService) {}
 
   async handleRazorpayWebhook(payload: any, signature: string) {
-    // In production: Verify Razorpay webhook signature using crypto
-    // const expectedSignature = crypto.createHmac('sha256', process.env.RAZORPAY_WEBHOOK_SECRET).update(JSON.stringify(payload)).digest('hex');
-    // if (expectedSignature !== signature) throw new BadRequestException('Invalid signature');
-
     if (payload.event === 'payment.captured' || payload.event === 'order.paid') {
       const orderId = payload.payload.payment.entity.notes.orderId;
       const transactionId = payload.payload.payment.entity.id;
@@ -22,19 +17,19 @@ export class PaymentService {
       await this.prisma.extended.order.update({
         where: { id: orderId },
         data: {
-          status: 'SUCCESS',
+          status: 'PAID',
           transactionId: transactionId
         }
       });
 
-      // Grant access to courses by creating enrollments
       const order = await this.prisma.extended.order.findUnique({
         where: { id: orderId },
         include: { items: true }
       });
 
       if (order && order.items.length > 0) {
-        const enrollments = order.items.map(item => ({
+        const enrollments = order.items.map((item: any) => ({
+          tenantId: order.tenantId,
           userId: order.userId,
           courseId: item.courseId,
         }));
@@ -44,15 +39,59 @@ export class PaymentService {
           skipDuplicates: true
         });
 
-        // Emit event to background worker for invoice generation
         this.triggerInvoiceGeneration(order.id);
       }
     }
   }
 
   private triggerInvoiceGeneration(orderId: string) {
-    // Placeholder: Send a message to BullMQ / AWS SQS for background processing
     console.log(`[Queue] Triggered Invoice Generation for Order ${orderId}`);
   }
-}
 
+  async checkout(tenantId: string, userId: string, courseId: string) {
+    // Simulated Checkout: Find the course price (using a default of 99.00 if course price doesn't exist directly on schema)
+    const price = 99.00;
+
+    // Create the order as PAID to simulate a successful checkout immediately
+    const order = await this.prisma.extended.order.create({
+      data: {
+        tenantId,
+        userId,
+        totalAmount: price,
+        netAmount: price,
+        status: 'PAID',
+        paymentDriver: 'SIMULATED',
+        transactionId: `txn_${Date.now()}`,
+        items: {
+          create: [{
+            courseId,
+            price
+          }]
+        }
+      }
+    });
+
+    // Grant access to course by creating enrollment
+    await this.prisma.extended.enrollment.create({
+      data: {
+        tenantId,
+        userId,
+        courseId,
+      }
+    });
+
+    return order;
+  }
+
+  async getOrders(tenantId: string, userId: string) {
+    return this.prisma.extended.order.findMany({
+      where: { tenantId, userId },
+      include: {
+        items: {
+          include: { course: true }
+        }
+      },
+      orderBy: { createdAt: 'desc' }
+    });
+  }
+}

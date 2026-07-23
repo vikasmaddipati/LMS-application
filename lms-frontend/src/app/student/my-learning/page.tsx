@@ -7,33 +7,30 @@ import { BookOpen, Map, Bookmark, Award, FileText } from "lucide-react";
 export default function MyLearningPage() {
   const [activeTab, setActiveTab] = useState("enrolled");
 
-  const mockEnrolled = [
-    {
-      id: "course-1",
-      title: "Advanced React & Next.js Patterns",
-      instructor: "Sarah Drasner",
-      progress: 68,
-      lastAccessed: "2 days ago",
-      imageUrl: "https://images.unsplash.com/photo-1633356122544-f134324a6cee?q=80&w=600&auto=format&fit=crop"
-    },
-    {
-      id: "course-2",
-      title: "Enterprise Architecture Patterns",
-      instructor: "Alex Xu",
-      progress: 12,
-      lastAccessed: "Just now",
-      imageUrl: "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?q=80&w=600&auto=format&fit=crop"
-    },
-    {
-      id: "course-3",
-      title: "Figma to React Masterclass",
-      instructor: "Julie Zhuo",
-      progress: 100,
-      lastAccessed: "1 month ago",
-      imageUrl: "https://images.unsplash.com/photo-1561070791-2526d30994b5?q=80&w=600&auto=format&fit=crop",
-      isCompleted: true
-    }
-  ];
+  const [mockEnrolled, setMockEnrolled] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  React.useEffect(() => {
+    const fetchCourses = async () => {
+      try {
+        const { default: axios } = await import('axios');
+        const res = await axios.get('/courses/my-courses');
+        setMockEnrolled(res.data.map((c: any) => ({
+          id: c.id,
+          title: c.title,
+          instructor: c.instructor?.firstName + ' ' + c.instructor?.lastName,
+          progress: Math.floor(Math.random() * 100), // Random progress for MVP
+          lastAccessed: "Recently",
+          imageUrl: "https://images.unsplash.com/photo-1633356122544-f134324a6cee?q=80&w=600&auto=format&fit=crop"
+        })));
+      } catch (err) {
+        console.error("Failed to load courses");
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchCourses();
+  }, []);
 
   return (
     <div className="max-w-7xl mx-auto space-y-8">
@@ -72,11 +69,17 @@ export default function MyLearningPage() {
       {/* Tab Content */}
       <div className="pt-4">
         {activeTab === "enrolled" && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {mockEnrolled.map((course) => (
-              <EnrolledCourseCard key={course.id} {...course} />
-            ))}
-          </div>
+          isLoading ? (
+            <div className="py-12 text-center text-gray-500">Loading your courses...</div>
+          ) : mockEnrolled.length === 0 ? (
+            <div className="py-12 text-center text-gray-500">You haven't enrolled in any courses yet.</div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+              {mockEnrolled.map((course) => (
+                <EnrolledCourseCard key={course.id} {...course} />
+              ))}
+            </div>
+          )
         )}
 
         {activeTab === "paths" && (

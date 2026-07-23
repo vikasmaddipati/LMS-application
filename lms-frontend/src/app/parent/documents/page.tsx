@@ -108,7 +108,7 @@ export default function DocumentsPage() {
                         <div>
                           <p className="text-sm font-bold text-gray-900 dark:text-white flex items-center gap-2">
                             {doc.name} 
-                            {doc.verified && <ShieldCheck size={14} className="text-green-500" title="Officially Verified" />}
+                            {doc.verified && <span title="Officially Verified"><ShieldCheck size={14} className="text-green-500" /></span>}
                           </p>
                           <p className="text-xs text-gray-500 flex items-center gap-1 mt-0.5"><Clock size={12}/> Added by Institution</p>
                         </div>

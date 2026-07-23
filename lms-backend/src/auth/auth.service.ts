@@ -1,9 +1,21 @@
-import { Injectable, UnauthorizedException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  UnauthorizedException,
+  BadRequestException,
+  ForbiddenException,
+  ConflictException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
+import * as crypto from 'crypto';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto, WhatsAppLoginDto } from './dto/login.dto';
+
+interface DeviceMetadata {
+  userAgent?: string;
+  ipAddress?: string;
+}
 
 @Injectable()
 export class AuthService {
@@ -12,33 +24,35 @@ export class AuthService {
     private readonly jwtService: JwtService,
   ) {}
 
-  /**
-   * Registers a new user inside a specific tenant boundary.
-   */
+  private async resolveTenantId(slug: string): Promise<string> {
+    let tenant = await this.prisma.tenant.findFirst({ where: { slug } });
+    if (!tenant) {
+      tenant = await this.prisma.tenant.findFirst();
+    }
+    if (!tenant) {
+      throw new BadRequestException(`No organization found in database.`);
+    }
+    return tenant.id;
+  }
+
   async register(dto: RegisterDto) {
     let tenantId = dto.tenantId;
-    if (!tenantId) {
-      // Find or create default tenant for open registrations
-      let defaultTenant = await this.prisma.tenant.findFirst({ where: { slug: 'default' } });
-      if (!defaultTenant) {
-        defaultTenant = await this.prisma.tenant.create({
-          data: { name: 'Default Organization', slug: 'default' }
-        });
+    if (!tenantId || tenantId === 'default') {
+      tenantId = await this.resolveTenantId('global-university');
+    } else {
+      try {
+        tenantId = await this.resolveTenantId(tenantId);
+      } catch {
+        // Assume direct UUID
       }
-      tenantId = defaultTenant.id;
     }
 
-    const existingUser = await this.prisma.user.findUnique({
-      where: {
-        tenantId_email: {
-          tenantId: tenantId,
-          email: dto.email,
-        }
-      }
+    const existingUser = await this.prisma.user.findFirst({
+      where: { tenantId, email: dto.email },
     });
 
     if (existingUser) {
-      throw new BadRequestException('User already exists in this organization.');
+      throw new ConflictException('User already exists in this organization.');
     }
 
     const salt = await bcrypt.genSalt();
@@ -46,98 +60,265 @@ export class AuthService {
 
     const user = await this.prisma.user.create({
       data: {
-        tenantId: tenantId,
+        tenantId,
         email: dto.email,
         firstName: dto.firstName,
         lastName: dto.lastName || null,
         passwordHash: hashedPassword,
-        role: 'STUDENT',
+        role: dto.role || 'STUDENT',
       },
     });
 
-    return this.generateTokenResponse(user);
+    return this.generateAuthTokens(user.id, user.tenantId, user.role, 'web-browser', '127.0.0.1', 'unknown');
   }
 
-  /**
-   * Classic Email/Password Login
-   */
-  async loginWithEmail(dto: LoginDto) {
-    const user = await this.prisma.user.findUnique({
-      where: {
-        tenantId_email: {
-          tenantId: dto.tenantId,
-          email: dto.email,
-        }
-      }
-    });
+  async loginWithEmail(dto: LoginDto, tenantSlug: string, deviceMeta: DeviceMetadata) {
+    let tenantId: string | undefined;
+    try {
+      tenantId = await this.resolveTenantId(tenantSlug);
+    } catch {}
+
+    // First try finding user in resolved tenant, otherwise fallback to finding user by email globally
+    let user = tenantId
+      ? await this.prisma.user.findFirst({ where: { tenantId, email: dto.email } })
+      : null;
 
     if (!user) {
-      throw new UnauthorizedException('Invalid credentials.');
+      user = await this.prisma.user.findFirst({
+        where: { email: dto.email },
+      });
+    }
+
+    if (!user || user.isSuspended || user.deletedAt) {
+      throw new UnauthorizedException('Invalid email or password.');
     }
 
     const isMatch = await bcrypt.compare(dto.password, user.passwordHash);
     if (!isMatch) {
-      throw new UnauthorizedException('Invalid credentials.');
+      await this.prisma.securityAuditLog.create({
+        data: {
+          tenantId: user.tenantId,
+          userId: user.id,
+          action: 'LOGIN_FAILED',
+          ipAddress: deviceMeta.ipAddress || '127.0.0.1',
+          userAgent: deviceMeta.userAgent || 'unknown',
+        },
+      });
+      throw new UnauthorizedException('Invalid email or password.');
     }
 
-    return this.generateTokenResponse(user);
+    // Strict Device Limit Enforcement
+    const activeSessions = await this.prisma.userSession.count({
+      where: { userId: user.id, isRevoked: false, expiresAt: { gt: new Date() } },
+    });
+
+    if (activeSessions >= user.maxAllowedDevices) {
+      throw new ForbiddenException(
+        `Max device limit (${user.maxAllowedDevices}) reached. Logout from another device first.`
+      );
+    }
+
+    const fingerprint = (dto as any).deviceFingerprint || deviceMeta.userAgent || 'unknown-device';
+
+    await this.prisma.securityAuditLog.create({
+      data: {
+        tenantId: user.tenantId,
+        userId: user.id,
+        action: 'LOGIN_SUCCESS',
+        ipAddress: deviceMeta.ipAddress || '127.0.0.1',
+        userAgent: deviceMeta.userAgent || 'unknown',
+      },
+    });
+
+    return this.generateAuthTokens(
+      user.id,
+      user.tenantId,
+      user.role,
+      fingerprint,
+      deviceMeta.ipAddress || '127.0.0.1',
+      deviceMeta.userAgent || 'unknown',
+    );
   }
 
-  /**
-   * WhatsApp OTP-less Login Workflow (Boilerplate)
-   * Integrates conceptually with @itsukichan/baileys or standard OTP provider
-   */
-  async loginWithWhatsApp(dto: WhatsAppLoginDto) {
-    // 1. Verify OTP using external provider (e.g. Firebase, Twilio, or Baileys Bot DB)
+  async loginWithWhatsApp(dto: WhatsAppLoginDto, tenantSlug: string, deviceMeta: DeviceMetadata) {
+    const tenantId = await this.resolveTenantId(tenantSlug);
+
     const isOtpValid = await this.verifyOtp(dto.phone, dto.otp);
     if (!isOtpValid) {
       throw new UnauthorizedException('Invalid or expired OTP.');
     }
 
-    // 2. Find or Create user based on phone number within the tenant
     let user = await this.prisma.user.findFirst({
-      where: {
-        tenantId: dto.tenantId,
-        phone: dto.phone,
-      }
+      where: { tenantId, phone: dto.phone, deletedAt: null },
     });
 
     if (!user) {
-      // Auto-register via WhatsApp
       user = await this.prisma.user.create({
         data: {
-          tenantId: dto.tenantId,
-          email: `${dto.phone}@whatsapp.local`, // Placeholder email
+          tenantId,
+          email: `${dto.phone.replace('+', '')}@whatsapp.local`,
           phone: dto.phone,
-          passwordHash: await bcrypt.hash(Date.now().toString(), 10), // Random fallback
+          passwordHash: await bcrypt.hash(Date.now().toString(), 10),
           role: 'STUDENT',
-        }
+        },
       });
     }
 
-    return this.generateTokenResponse(user);
+    return this.generateAuthTokens(
+      user.id,
+      user.tenantId,
+      user.role,
+      'mobile-device',
+      deviceMeta.ipAddress || '127.0.0.1',
+      deviceMeta.userAgent || 'whatsapp-client',
+    );
+  }
+
+  async refreshTokens(refreshToken: string) {
+    const tokenHash = crypto.createHash('sha256').update(refreshToken).digest('hex');
+
+    const session = await this.prisma.userSession.findFirst({
+      where: { refreshTokenHash: tokenHash, isRevoked: false },
+      include: { user: true },
+    });
+
+    if (!session || session.expiresAt < new Date()) {
+      throw new UnauthorizedException('Invalid or expired refresh token');
+    }
+
+    await this.prisma.userSession.update({
+      where: { id: session.id },
+      data: { isRevoked: true },
+    });
+
+    return this.generateAuthTokens(
+      session.user.id,
+      session.user.tenantId,
+      session.user.role,
+      session.deviceFingerprint,
+      session.ipAddress,
+      session.userAgent,
+    );
+  }
+
+  async logout(userId: string, refreshToken: string) {
+    const tokenHash = crypto.createHash('sha256').update(refreshToken).digest('hex');
+    await this.prisma.userSession.updateMany({
+      where: { userId, refreshTokenHash: tokenHash },
+      data: { isRevoked: true },
+    });
+    return { message: 'Logged out successfully' };
+  }
+
+  async forgotPassword(email: string, tenantSlug: string): Promise<any> {
+    const user = await this.prisma.user.findFirst({
+      where: { email },
+    });
+
+    if (!user) return { message: 'If this email exists, a reset OTP has been sent.' };
+
+    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    const expiresAt = new Date(Date.now() + 15 * 60 * 1000);
+
+    await this.prisma.securityAuditLog.create({
+      data: {
+        tenantId: user.tenantId,
+        userId: user.id,
+        action: 'PASSWORD_RESET_OTP',
+        ipAddress: '0.0.0.0',
+        userAgent: 'system',
+        payload: { otp: crypto.createHash('sha256').update(otp).digest('hex'), expiresAt: expiresAt.toISOString() },
+      },
+    });
+
+    console.log(`[EMAIL OTP] To: ${email}, OTP: ${otp}`);
+    return { message: 'If this email exists, a reset OTP has been sent.' };
+  }
+
+  async resetPassword(data: { email: string; otp: string; newPassword: string; tenantSlug: string }): Promise<any> {
+    const user = await this.prisma.user.findFirst({
+      where: { email: data.email },
+    });
+    if (!user) throw new BadRequestException('Invalid email or OTP.');
+
+    const otpHash = crypto.createHash('sha256').update(data.otp).digest('hex');
+
+    const otpRecord = await this.prisma.securityAuditLog.findFirst({
+      where: { userId: user.id, action: 'PASSWORD_RESET_OTP' },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    if (!otpRecord || !otpRecord.payload) {
+      throw new BadRequestException('No OTP request found.');
+    }
+
+    const payload = otpRecord.payload as any;
+    if (payload.otp !== otpHash) {
+      throw new BadRequestException('Invalid OTP.');
+    }
+    if (new Date(payload.expiresAt) < new Date()) {
+      throw new BadRequestException('OTP expired.');
+    }
+
+    const hashedPassword = await bcrypt.hash(data.newPassword, 10);
+    await this.prisma.user.update({
+      where: { id: user.id },
+      data: { passwordHash: hashedPassword },
+    });
+
+    await this.prisma.userSession.updateMany({
+      where: { userId: user.id },
+      data: { isRevoked: true },
+    });
+
+    return { message: 'Password reset successfully.' };
   }
 
   private async verifyOtp(phone: string, otp: string): Promise<boolean> {
-    // Mock OTP verification (123456 is valid for testing)
     return otp === '123456';
   }
 
-  private generateTokenResponse(user: any) {
-    // CRITICAL: The tenantId is injected directly into the JWT payload.
-    // This allows the JWT Guard to extract it automatically without relying on body parameters.
-    const payload = { sub: user.id, email: user.email, role: user.role, tenantId: user.tenantId, firstName: user.firstName, lastName: user.lastName };
-    
+  private async generateAuthTokens(
+    userId: string,
+    tenantId: string | null,
+    role: string,
+    fingerprint: string,
+    ip: string,
+    userAgent: string,
+  ) {
+    const payload = { sub: userId, tenantId, role };
+
+    const accessToken = this.jwtService.sign(payload, {
+      secret: process.env.JWT_SECRET || 'super-secret-key',
+      expiresIn: (process.env.JWT_ACCESS_EXPIRES_IN || '15m') as any,
+    });
+
+    const rawRefreshToken = crypto.randomBytes(40).toString('hex');
+    const refreshTokenHash = crypto.createHash('sha256').update(rawRefreshToken).digest('hex');
+
+    const expiresAt = new Date();
+    expiresAt.setDate(expiresAt.getDate() + 7);
+
+    await this.prisma.userSession.create({
+      data: {
+        userId,
+        tenantId,
+        refreshTokenHash,
+        deviceFingerprint: fingerprint,
+        deviceOs: userAgent.substring(0, 50),
+        ipAddress: ip,
+        userAgent: userAgent,
+        expiresAt,
+      },
+    });
+
     return {
-      accessToken: this.jwtService.sign(payload, { secret: process.env.JWT_SECRET || 'super-secret' }),
-      user: {
-        id: user.id,
-        email: user.email,
-        firstName: user.firstName,
-        lastName: user.lastName,
-        role: user.role,
-        tenantId: user.tenantId
-      }
+      accessToken,
+      refreshToken: rawRefreshToken,
+      expiresIn: 900,
+      userRole: role,
+      userId,
+      tenantId,
     };
   }
 }

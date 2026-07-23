@@ -4,7 +4,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import axios from 'axios';
 
 // Configure Axios Defaults
-axios.defaults.baseURL = 'http://localhost:3000/api/v1';
+axios.defaults.baseURL = 'http://localhost:3001/api/v1';
 
 export type User = {
   id: string;
@@ -19,8 +19,8 @@ type AuthContextType = {
   user: User | null;
   token: string | null;
   isLoading: boolean;
-  login: (data: any) => Promise<void>;
-  register: (data: any) => Promise<void>;
+  login: (data: any) => Promise<User>;
+  register: (data: any) => Promise<User>;
   logout: () => void;
 };
 
@@ -53,10 +53,11 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     localStorage.setItem('lms_token', accessToken);
     localStorage.setItem('lms_user', JSON.stringify(userData));
     axios.defaults.headers.common['Authorization'] = `Bearer ${accessToken}`;
+    return userData;
   };
 
-  const register = async (userData: any) => {
-    const response = await axios.post('/auth/register', userData);
+  const register = async (userDataPayload: any) => {
+    const response = await axios.post('/auth/register', userDataPayload);
     const { accessToken, user: newUserData } = response.data.data;
     
     setToken(accessToken);
@@ -64,6 +65,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     localStorage.setItem('lms_token', accessToken);
     localStorage.setItem('lms_user', JSON.stringify(newUserData));
     axios.defaults.headers.common['Authorization'] = `Bearer ${accessToken}`;
+    return newUserData;
   };
 
   const logout = () => {

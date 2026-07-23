@@ -17,7 +17,8 @@ import {
   FileCode2,
   FolderOpen,
   BrainCircuit,
-  MessageSquare
+  MessageSquare,
+  Edit3
 } from "lucide-react";
 
 export default function CourseContentManager() {

@@ -1,6 +1,6 @@
 "use client";
 import React, { useState } from "react";
-import { UserPlus, Shield, HeartPulse, GraduationCap, MapPin, Bus, Phone, AlertCircle, Calendar } from "lucide-react";
+import { UserPlus, Shield, HeartPulse, GraduationCap, MapPin, Bus, Phone, AlertCircle, Calendar, FileText } from "lucide-react";
 
 export default function ChildManagementPage() {
   const children = [

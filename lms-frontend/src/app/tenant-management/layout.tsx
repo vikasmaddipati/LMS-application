@@ -2,7 +2,6 @@
 import React from "react";
 import Header from "@/components/layout/Header";
 import SideNav from "@/components/layout/SideNav";
-import Footer from "@/components/layout/Footer";
 
 export default function TenantManagementLayout({
   children,
@@ -18,7 +17,6 @@ export default function TenantManagementLayout({
           {children}
         </main>
       </div>
-      <Footer />
     </div>
   );
 }
