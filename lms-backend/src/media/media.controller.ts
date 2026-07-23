@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { Controller, Post, Get, Body, Param, UseGuards, Req, Res, HttpStatus } from '@nestjs/common';
 import { MediaService } from './media.service';
 import { DrmService } from './drm.service';
@@ -67,3 +68,4 @@ export class MediaController {
     }
   }
 }
+

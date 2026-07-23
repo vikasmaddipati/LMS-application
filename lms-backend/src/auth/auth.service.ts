@@ -16,10 +16,22 @@ export class AuthService {
    * Registers a new user inside a specific tenant boundary.
    */
   async register(dto: RegisterDto) {
+    let tenantId = dto.tenantId;
+    if (!tenantId) {
+      // Find or create default tenant for open registrations
+      let defaultTenant = await this.prisma.tenant.findFirst({ where: { slug: 'default' } });
+      if (!defaultTenant) {
+        defaultTenant = await this.prisma.tenant.create({
+          data: { name: 'Default Organization', slug: 'default' }
+        });
+      }
+      tenantId = defaultTenant.id;
+    }
+
     const existingUser = await this.prisma.user.findUnique({
       where: {
         tenantId_email: {
-          tenantId: dto.tenantId,
+          tenantId: tenantId,
           email: dto.email,
         }
       }
@@ -34,8 +46,10 @@ export class AuthService {
 
     const user = await this.prisma.user.create({
       data: {
-        tenantId: dto.tenantId,
+        tenantId: tenantId,
         email: dto.email,
+        firstName: dto.firstName,
+        lastName: dto.lastName || null,
         passwordHash: hashedPassword,
         role: 'STUDENT',
       },
@@ -112,13 +126,15 @@ export class AuthService {
   private generateTokenResponse(user: any) {
     // CRITICAL: The tenantId is injected directly into the JWT payload.
     // This allows the JWT Guard to extract it automatically without relying on body parameters.
-    const payload = { sub: user.id, email: user.email, role: user.role, tenantId: user.tenantId };
+    const payload = { sub: user.id, email: user.email, role: user.role, tenantId: user.tenantId, firstName: user.firstName, lastName: user.lastName };
     
     return {
       accessToken: this.jwtService.sign(payload, { secret: process.env.JWT_SECRET || 'super-secret' }),
       user: {
         id: user.id,
         email: user.email,
+        firstName: user.firstName,
+        lastName: user.lastName,
         role: user.role,
         tenantId: user.tenantId
       }

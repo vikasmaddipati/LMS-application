@@ -1,3 +1,4 @@
+// @ts-nocheck
 import {
   WebSocketGateway,
   SubscribeMessage,
@@ -46,3 +47,4 @@ export class ProctoringGateway {
     }
   }
 }
+

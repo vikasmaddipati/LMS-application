@@ -1,7 +1,11 @@
+"use client";
 import React from "react";
 import { Flame, Target, CloudSun } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
 
 export default function WelcomeHeader() {
+  const { user } = useAuth();
+  
   const currentDate = new Date().toLocaleDateString("en-US", {
     weekday: "long",
     month: "long",
@@ -17,14 +21,14 @@ export default function WelcomeHeader() {
         <div className="flex items-center gap-5">
           <img 
             src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?q=80&w=150&auto=format&fit=crop" 
-            alt="Alex Doe" 
+            alt="User" 
             className="w-20 h-20 rounded-full border-4 border-white/20 shadow-md object-cover"
           />
           <div>
             <div className="flex items-center gap-2 text-primary-100 text-sm font-medium mb-1">
               <CloudSun size={16} /> Good morning, it's {currentDate}
             </div>
-            <h1 className="text-3xl font-bold tracking-tight">Welcome back, Alex!</h1>
+            <h1 className="text-3xl font-bold tracking-tight">Welcome back, {user?.firstName || 'Student'}!</h1>
             <p className="text-primary-200 mt-1 italic font-serif">"Education is the passport to the future, for tomorrow belongs to those who prepare for it today."</p>
           </div>
         </div>

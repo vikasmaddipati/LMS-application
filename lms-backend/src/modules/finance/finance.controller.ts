@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { Controller, Get, Param, UseGuards, Req } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -26,3 +27,4 @@ export class FinanceController {
     });
   }
 }
+

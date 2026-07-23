@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { Injectable, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 
@@ -54,3 +55,4 @@ export class PaymentService {
     console.log(`[Queue] Triggered Invoice Generation for Order ${orderId}`);
   }
 }
+

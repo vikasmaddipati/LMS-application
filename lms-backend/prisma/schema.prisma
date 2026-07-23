@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "mysql"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
@@ -54,6 +54,8 @@ model User {
   tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
   email        String  @db.VarChar(255)
+  firstName    String  @map("first_name") @db.VarChar(100) @default("")
+  lastName     String? @map("last_name") @db.VarChar(100)
   passwordHash String  @map("password_hash") @db.VarChar(255)
   role         Role    @default(STUDENT)
   phone        String? @db.VarChar(20)

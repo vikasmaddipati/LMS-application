@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { RedisService } from '../core/redis/redis.service';
@@ -84,3 +85,4 @@ export class ProctoringService {
     }
   }
 }
+

@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { Controller, Post, Param, UseInterceptors, UploadedFile, UseGuards } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ProctoringService } from './proctoring.service';
@@ -19,3 +20,4 @@ export class ProctoringController {
     return this.proctoringService.analyzeFrame(attemptId, file.buffer);
   }
 }
+

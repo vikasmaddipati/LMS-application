@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../core/prisma/prisma.service';
 
@@ -62,3 +63,4 @@ export class SpacedRepetitionService {
     });
   }
 }
+

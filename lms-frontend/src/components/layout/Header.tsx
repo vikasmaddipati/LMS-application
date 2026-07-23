@@ -1,35 +1,52 @@
 "use client";
 // src/components/layout/Header.tsx
+"use client";
 import React from "react";
 import Link from "next/link";
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
+import { useAuth } from "@/context/AuthContext";
 
 export default function Header() {
   const { theme, setTheme } = useTheme();
+  const { user } = useAuth();
+  
+  const getInitials = () => {
+    if (user?.firstName && user?.lastName) {
+      return `${user.firstName[0]}${user.lastName[0]}`.toUpperCase();
+    }
+    if (user?.firstName) {
+      return user.firstName.substring(0, 2).toUpperCase();
+    }
+    return "JD";
+  };
+
   return (
-    <header className="flex items-center justify-between bg-white dark:bg-gray-800 px-6 py-3 shadow-md">
+    <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b bg-background px-4 shadow-sm sm:px-6">
       <Link href="/" className="text-2xl font-bold text-primary-600">
         LMS Admin
       </Link>
-      <div className="flex items-center gap-4">
-        {/* Global Search placeholder */}
-        <input
-          type="text"
-          placeholder="Search orgs, users…"
-          className="rounded-md border border-gray-300 bg-gray-50 dark:bg-gray-700 dark:border-gray-600 px-3 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
-        />
-        {/* Theme toggle */}
+      {/* Search Bar Placeholder */}
+      <div className="flex flex-1 items-center gap-4 md:ml-auto md:w-auto md:justify-end">
+        <div className="w-full max-w-sm hidden sm:block">
+          <input
+            type="search"
+            placeholder="Search orgs, users..."
+            className="w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          />
+        </div>
         <button
-          aria-label="Toggle theme"
           onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-          className="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
+          className="rounded-full p-2 hover:bg-muted"
         >
-          {theme === "dark" ? <Sun size={20} /> : <Moon size={20} />}
+          {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
         </button>
-        {/* User avatar placeholder */}
-        <div className="w-8 h-8 rounded-full bg-primary-500 flex items-center justify-center text-white cursor-pointer" aria-label="User menu">
-          JD
+        {/* User Profile Dropdown Placeholder */}
+        <div className="relative">
+          <div className="h-8 w-8 rounded-full bg-primary flex items-center justify-center text-primary-foreground text-xs font-bold shadow-sm">
+            {getInitials()}
+          </div>
+          <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-background bg-green-500"></span>
         </div>
       </div>
     </header>

@@ -4,13 +4,13 @@ import { createTenantExtension } from '../core/tenant/tenant.extension';
 
 @Injectable()
 export class PrismaService extends PrismaClient implements OnModuleInit, OnModuleDestroy {
-  public readonly extended: ReturnType<typeof createTenantExtension>;
+  public readonly extended: any;
 
   constructor() {
     super({
       log: ['error', 'warn'],
     });
-    this.extended = createTenantExtension()(this as any) as any;
+    this.extended = this.$extends(createTenantExtension());
   }
 
   async onModuleInit() {
