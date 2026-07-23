@@ -1,5 +1,6 @@
 import axios from 'axios';
 
+// Always target NestJS backend directly on port 5000
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
 
 export const api = axios.create({
@@ -8,7 +9,7 @@ export const api = axios.create({
   withCredentials: true,
 });
 
-// Attach JWT token from localStorage
+// Attach JWT token & tenant slug from localStorage
 api.interceptors.request.use((config) => {
   if (typeof window !== 'undefined') {
     const token = localStorage.getItem('lms_access_token');

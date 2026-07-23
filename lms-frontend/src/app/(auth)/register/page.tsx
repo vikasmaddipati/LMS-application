@@ -9,9 +9,11 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { GraduationCap, Briefcase, Shield, Users } from 'lucide-react';
-import { useAuth } from '@/context/AuthContext';
+import { useAuth } from '@/hooks/useAuth';
+import { useRouter } from 'next/navigation';
 
 export default function RegisterPage() {
+  const router = useRouter();
   const [activeTab, setActiveTab] = useState("student");
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
@@ -35,17 +37,18 @@ export default function RegisterPage() {
         email, 
         password,
         role: activeTab.toUpperCase(),
-        tenantId: 'default' 
-      });
+        tenantId: 'global-university' 
+      } as any);
       
-      // Navigate based on their actual role in the database
-      if (userData?.role === 'SUPERADMIN') window.location.href = '/tenant-management';
-      else if (userData?.role === 'ADMIN') window.location.href = '/admin';
-      else if (userData?.role === 'INSTRUCTOR') window.location.href = '/instructor';
-      else if (userData?.role === 'PARENT') window.location.href = '/parent';
-      else window.location.href = '/student';
+      const role = userData?.userRole || userData?.role || activeTab.toUpperCase();
+
+      if (role === 'SUPER_ADMIN') router.push('/super-admin');
+      else if (role === 'ADMIN') router.push('/admin');
+      else if (role === 'INSTRUCTOR') router.push('/instructor');
+      else if (role === 'PARENT') router.push('/parent');
+      else router.push('/student');
     } catch (err: any) {
-      setErrorMsg(err.response?.data?.message || 'Registration failed. Please try again.');
+      setErrorMsg(err.response?.data?.message || err.message || 'Registration failed. Please try again.');
     } finally {
       setIsLoading(false);
     }
@@ -59,10 +62,10 @@ export default function RegisterPage() {
   ];
 
   return (
-    <div className="w-full">
+    <div className="w-full max-w-lg mx-auto py-8 px-4">
       <div className="text-center mb-8">
-        <h2 className="text-3xl font-bold tracking-tight">Create an account</h2>
-        <p className="text-muted-foreground mt-2">Join our learning ecosystem today</p>
+        <h2 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white">Create an account</h2>
+        <p className="text-gray-500 mt-2">Join our enterprise learning platform today</p>
       </div>
 
       <Tabs defaultValue="student" onValueChange={setActiveTab} className="w-full">
@@ -83,62 +86,49 @@ export default function RegisterPage() {
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.2 }}
           >
-            <Card className="border-0 shadow-xl bg-white/70 dark:bg-slate-900/70 backdrop-blur-md rounded-2xl">
-              <CardHeader>
+            <Card className="border border-slate-800 shadow-2xl bg-slate-900/90 text-white rounded-2xl p-6">
+              <CardHeader className="px-0 pt-0">
                 <CardTitle className="capitalize text-2xl font-bold">{activeTab} Registration</CardTitle>
-                <CardDescription>
+                <CardDescription className="text-slate-400">
                   Enter your details to create a new {activeTab} account.
                 </CardDescription>
               </CardHeader>
               <form onSubmit={handleRegister}>
-                <CardContent className="space-y-4">
+                <CardContent className="space-y-4 px-0">
                   {errorMsg && (
-                    <div className="bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 p-3 rounded-md text-sm font-medium">
+                    <div className="bg-red-500/10 border border-red-500/20 text-red-400 p-3 rounded-lg text-sm font-medium">
                       {errorMsg}
                     </div>
                   )}
                   <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="firstName" className="font-semibold text-slate-700 dark:text-slate-300">First Name</Label>
-                      <Input id="firstName" placeholder="John" required className="h-11 rounded-lg" />
+                    <div className="space-y-1.5">
+                      <Label htmlFor="firstName" className="font-semibold text-slate-300 text-xs">First Name</Label>
+                      <Input id="firstName" name="firstName" placeholder="John" required className="h-11 bg-slate-950/50 border-slate-800 rounded-lg text-white" />
                     </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="lastName" className="font-semibold text-slate-700 dark:text-slate-300">Last Name</Label>
-                      <Input id="lastName" placeholder="Doe" required className="h-11 rounded-lg" />
+                    <div className="space-y-1.5">
+                      <Label htmlFor="lastName" className="font-semibold text-slate-300 text-xs">Last Name</Label>
+                      <Input id="lastName" name="lastName" placeholder="Doe" required className="h-11 bg-slate-950/50 border-slate-800 rounded-lg text-white" />
                     </div>
                   </div>
                   
-                  <div className="space-y-2">
-                    <Label htmlFor="email" className="font-semibold text-slate-700 dark:text-slate-300">Email Address</Label>
-                    <Input id="email" type="email" placeholder="john@example.com" required className="h-11 rounded-lg" />
+                  <div className="space-y-1.5">
+                    <Label htmlFor="email" className="font-semibold text-slate-300 text-xs">Email Address</Label>
+                    <Input id="email" name="email" type="email" placeholder="john@example.com" required className="h-11 bg-slate-950/50 border-slate-800 rounded-lg text-white" />
                   </div>
                   
-                  {activeTab === "instructor" && (
-                    <div className="space-y-2">
-                      <Label htmlFor="department" className="font-semibold text-slate-700 dark:text-slate-300">Department / Specialization</Label>
-                      <Input id="department" placeholder="E.g. Mathematics" required className="h-11 rounded-lg" />
-                    </div>
-                  )}
-
-                  {activeTab === "student" && (
-                    <div className="space-y-2">
-                      <Label htmlFor="enrollmentId" className="font-semibold text-slate-700 dark:text-slate-300">Enrollment ID (Optional)</Label>
-                      <Input id="enrollmentId" placeholder="LMS-2026-..." className="h-11 rounded-lg" />
-                    </div>
-                  )}
-                  
-                  <div className="space-y-2">
-                    <Label htmlFor="password" className="font-semibold text-slate-700 dark:text-slate-300">Password</Label>
-                    <Input id="password" type="password" placeholder="••••••••" required className="h-11 rounded-lg" />
+                  <div className="space-y-1.5">
+                    <Label htmlFor="password" className="font-semibold text-slate-300 text-xs">Password</Label>
+                    <Input id="password" name="password" type="password" placeholder="••••••••" required className="h-11 bg-slate-950/50 border-slate-800 rounded-lg text-white" />
                   </div>
                 </CardContent>
-                <CardFooter className="flex flex-col space-y-4 pb-8">
-                  <Button type="submit" className="w-full h-12 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg shadow-md font-bold text-base transition-colors" disabled={isLoading}>
-                    {isLoading ? "Creating account..." : "Create account"}
+
+                <CardFooter className="flex flex-col space-y-4 px-0 pt-6 pb-0">
+                  <Button type="submit" className="w-full h-12 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg shadow-md font-bold text-base transition-colors" disabled={isLoading}>
+                    {isLoading ? "Creating account..." : "Create Account"}
                   </Button>
-                  <div className="text-center text-sm font-medium text-slate-600 dark:text-slate-400">
+                  <div className="text-center text-sm font-medium text-slate-400">
                     Already have an account?{" "}
-                    <Link href="/login" className="text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 font-bold transition-colors">
+                    <Link href="/login" className="text-indigo-400 hover:text-indigo-300 font-bold transition-colors">
                       Sign in
                     </Link>
                   </div>

@@ -5,7 +5,6 @@ import {
 } from '@nestjs/common';
 import { UserService } from './user.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { RolesGuard } from '../auth/guards/roles.guard';
 import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 
 @ApiTags('Users')
@@ -14,6 +13,14 @@ import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 @Controller('users')
 export class UserController {
   constructor(private readonly userService: UserService) {}
+
+  // ─── ADMIN DASHBOARD ─────────────────────────────────────────────────────────
+
+  @Get('admin/dashboard')
+  @ApiOperation({ summary: 'Get Admin Institute Dashboard metrics' })
+  async getAdminDashboard(@Request() req: any) {
+    return this.userService.getAdminDashboard(req.user.tenantId);
+  }
 
   // ─── OWN PROFILE ─────────────────────────────────────────────────────────────
 
@@ -88,10 +95,22 @@ export class UserController {
     });
   }
 
+  @Post()
+  @ApiOperation({ summary: 'Create user in tenant (Admin+)' })
+  async createUser(@Request() req: any, @Body() body: any) {
+    return this.userService.createUser(req.user.tenantId, body);
+  }
+
   @Get(':id')
   @ApiOperation({ summary: 'Get user by ID (Admin+)' })
   async getUserById(@Request() req: any, @Param('id') id: string) {
     return this.userService.getUserById(req.user.tenantId, id);
+  }
+
+  @Put(':id')
+  @ApiOperation({ summary: 'Update user by ID (Admin+)' })
+  async updateUser(@Request() req: any, @Param('id') id: string, @Body() body: any) {
+    return this.userService.updateUser(req.user.tenantId, id, body);
   }
 
   @Post(':id/suspend')
