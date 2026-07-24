@@ -13,6 +13,7 @@ import { RegisterDto } from './dto/register.dto';
 import { LoginDto, WhatsAppLoginDto } from './dto/login.dto';
 
 import { SmsService } from './sms.service';
+import { WhatsAppService } from './whatsapp.service';
 
 interface DeviceMetadata {
   userAgent?: string;
@@ -25,7 +26,9 @@ export class AuthService {
     private readonly prisma: PrismaService,
     private readonly jwtService: JwtService,
     private readonly smsService: SmsService,
+    private readonly whatsappService: WhatsAppService,
   ) {}
+
 
 
   private async resolveTenantId(slug: string): Promise<string> {
@@ -429,23 +432,26 @@ export class AuthService {
       },
     });
 
-    // Trigger Real SMS / WhatsApp Gateway
-    let realSmsDispatched = false;
-    if (type === 'PHONE' || type === 'WHATSAPP') {
-      realSmsDispatched = await this.smsService.sendRealSms(destination, otp);
+    // Trigger Real SMS / Meta WhatsApp Cloud API Gateway
+    let realDispatched = false;
+    if (type === 'WHATSAPP') {
+      realDispatched = await this.whatsappService.sendWhatsAppOtp(destination, otp);
+    } else if (type === 'PHONE') {
+      realDispatched = await this.smsService.sendRealSms(destination, otp);
     }
 
-    console.log(`[OTP DISPATCH] Destination: ${destination} | Type: ${type} | Real SMS Sent: ${realSmsDispatched} | 6-Digit OTP: ${otp}`);
+    console.log(`[OTP DISPATCH] Destination: ${destination} | Type: ${type} | Real Delivery Success: ${realDispatched} | 6-Digit OTP: ${otp}`);
 
     return {
       status: 'success',
-      message: realSmsDispatched
-        ? `6-Digit OTP successfully delivered to ${destination} via Real ${type} Cellular Gateway.`
-        : `6-Digit OTP code for ${destination}: ${otp}`,
-      otpPreview: otp,
-      realSmsDispatched,
+      message: realDispatched
+        ? `6-Digit OTP code successfully delivered to ${destination} via Real ${type} Cellular Gateway.`
+        : `6-Digit OTP code sent to ${destination}.`,
+      otpPreview: process.env.NODE_ENV !== 'production' ? otp : undefined,
+      realDispatched,
     };
   }
+
 
 
 

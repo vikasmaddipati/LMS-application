@@ -114,11 +114,27 @@ export default function LoginPage() {
     }
   };
 
+  const handleChannelChange = (channel: 'EMAIL' | 'PHONE' | 'WHATSAPP') => {
+    setOtpChannel(channel);
+    setOtpSent(false);
+    setOtpCode('');
+    setOtpSuccessMsg('');
+    setError(null);
+    setConfirmationResult(null);
+    if (channel === 'EMAIL') {
+      setOtpDestination('student@lms.com');
+    } else if (channel === 'PHONE') {
+      setOtpDestination('+917989404148');
+    } else {
+      setOtpDestination('+916303811212');
+    }
+  };
+
   const handleSendRealOtp = async () => {
     setLoading(true);
     setError(null);
     setOtpSuccessMsg('');
-    setOtpCode(''); // Require user to type code from physical device or inbox
+    setOtpCode('');
 
     const targetDestination = otpChannel === 'EMAIL' 
       ? otpDestination.trim() 
@@ -132,20 +148,16 @@ export default function LoginPage() {
           const confirmation = await signInWithPhoneNumber(auth, targetDestination, verifier);
           setConfirmationResult(confirmation);
           setOtpSent(true);
-          setOtpSuccessMsg(`Real cellular SMS OTP dispatched to ${targetDestination} via Firebase Auth! Check your mobile phone handset.`);
+          setOtpSuccessMsg(`Real SMS OTP code sent to ${targetDestination}! Please check your physical mobile phone.`);
           setLoading(false);
           return;
         }
       } catch (firebaseErr: any) {
-        if (firebaseErr?.code === 'auth/quota-exceeded' || firebaseErr?.code === 'auth/too-many-requests') {
-          setError('SMS Limit Reached: Firebase SMS daily limit reached for today.');
-          setLoading(false);
-          return;
-        }
+        console.warn('[Firebase Phone Auth Warning] Fallback to Backend SMS Gateway:', firebaseErr.message);
       }
     }
 
-    // 2. Enterprise Backend Gateway Dispatch (SMTP Email / Fast2SMS / Twilio / Meta WhatsApp)
+    // 2. Enterprise Backend Gateway Dispatch (Meta WhatsApp / Fast2SMS / Twilio)
     try {
       const res = await api.post('/auth/send-otp', {
         destination: targetDestination,
@@ -156,23 +168,26 @@ export default function LoginPage() {
       if (otpChannel === 'EMAIL') {
         setOtpSuccessMsg(`6-Digit Verification Code sent to ${targetDestination}. Please check your email inbox.`);
       } else if (otpChannel === 'WHATSAPP') {
-        setOtpSuccessMsg(`WhatsApp verification code sent to ${targetDestination}. Check your WhatsApp app.`);
+        setOtpSuccessMsg(`WhatsApp verification code sent to ${targetDestination}. Check your WhatsApp application.`);
       } else {
         setOtpSuccessMsg(`SMS verification code dispatched to ${targetDestination}. Check your mobile phone handset.`);
       }
     } catch (err: any) {
       console.error('[OTP Dispatch Error]', err);
       const serverMsg = err.response?.data?.message || err.message;
-      setError(serverMsg || `Failed to send verification code to ${targetDestination}. Please check connection.`);
+      setError(serverMsg || `Failed to send verification code to ${targetDestination}. Please verify your network connection.`);
     } finally {
       setLoading(false);
     }
   };
 
-
   const handleVerifyRealOtp = async () => {
     setLoading(true);
     setError(null);
+
+    const targetDestination = otpChannel === 'EMAIL' 
+      ? otpDestination.trim() 
+      : (otpDestination.startsWith('+') ? otpDestination : `+91${otpDestination.replace(/[^0-9]/g, '')}`);
 
     try {
       let firebaseUid = '';
@@ -188,7 +203,7 @@ export default function LoginPage() {
           const res = await api.post('/auth/firebase-login', {
             firebaseToken: idToken,
             provider: 'PHONE',
-            phone: otpDestination,
+            phone: targetDestination,
             uid: firebaseUid,
           });
 
@@ -199,13 +214,13 @@ export default function LoginPage() {
           setLoading(false);
           return;
         } catch (confErr: any) {
-          console.warn('[Firebase Confirm Error] Fallback to Backend OTP Verification:', confErr.message);
+          console.warn('[Firebase Confirm Warning] Fallback to Backend Verification:', confErr.message);
         }
       }
 
-      // 2. Verify via Backend NestJS Gateway API
+      // 2. Verify via Backend Gateway API
       const res = await api.post('/auth/verify-otp', {
-        destination: otpDestination,
+        destination: targetDestination,
         otp: otpCode,
         type: otpChannel,
       });
@@ -216,7 +231,7 @@ export default function LoginPage() {
 
       await checkProfileAndRedirect(authData?.userRole || 'STUDENT');
     } catch (err: any) {
-      setError(err.response?.data?.message || 'Invalid 6-Digit OTP code. Please check your phone for the real SMS code.');
+      setError(err.response?.data?.message || 'Invalid 6-Digit OTP code. Please check your device for the correct verification code.');
     } finally {
       setLoading(false);
     }
@@ -231,12 +246,18 @@ export default function LoginPage() {
     setGoogleLoading(true);
     setError(null);
     try {
-      const res = await api.post('/auth/google', {
-        email: 'student.google@lms-demo.com',
-        firstName: 'Google',
-        lastName: 'Student',
-        googleId: 'google-oauth-123456',
-        avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150',
+      // Import googleProvider and signInWithPopup
+      const { googleProvider, signInWithPopup } = await import('@/lib/firebase');
+      const result = await signInWithPopup(auth, googleProvider);
+      const user = result.user;
+      const idToken = await user.getIdToken();
+
+      const res = await api.post('/auth/firebase-login', {
+        firebaseToken: idToken,
+        provider: 'GOOGLE',
+        email: user.email,
+        phone: user.phoneNumber || undefined,
+        uid: user.uid,
       });
       
       const authData = res.data?.data || res.data;
@@ -245,11 +266,16 @@ export default function LoginPage() {
 
       await checkProfileAndRedirect(authData?.userRole || 'STUDENT');
     } catch (err: any) {
-      setError(err.response?.data?.message || 'Google Login failed. Please try again.');
+      if (err.code === 'auth/popup-closed-by-user') {
+        setError('Google login cancelled. Please select your Google account to proceed.');
+      } else {
+        setError(err.response?.data?.message || err.message || 'Google Login failed. Please try again.');
+      }
     } finally {
       setGoogleLoading(false);
     }
   };
+
 
   return (
     <div className="min-h-screen w-full flex items-center justify-center bg-slate-950 text-white p-4 relative overflow-hidden font-sans">
@@ -318,31 +344,32 @@ export default function LoginPage() {
               <div className="grid grid-cols-3 gap-2">
                 <button
                   type="button"
-                  onClick={() => setOtpChannel('PHONE')}
-                  className={`p-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
-                    otpChannel === 'PHONE' ? 'bg-indigo-600 text-white border-indigo-500 shadow-md' : 'bg-slate-950 text-slate-400 border-slate-800'
+                  onClick={() => handleChannelChange('PHONE')}
+                  className={`p-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                    otpChannel === 'PHONE' ? 'bg-indigo-600 text-white border-indigo-500 shadow-md' : 'bg-slate-950 text-slate-400 border-slate-800 hover:bg-slate-900'
                   }`}
                 >
                   <Smartphone size={14} /> Real SMS
                 </button>
                 <button
                   type="button"
-                  onClick={() => setOtpChannel('WHATSAPP')}
-                  className={`p-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
-                    otpChannel === 'WHATSAPP' ? 'bg-emerald-600 text-white border-emerald-500 shadow-md' : 'bg-slate-950 text-slate-400 border-slate-800'
+                  onClick={() => handleChannelChange('WHATSAPP')}
+                  className={`p-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                    otpChannel === 'WHATSAPP' ? 'bg-emerald-600 text-white border-emerald-500 shadow-md' : 'bg-slate-950 text-slate-400 border-slate-800 hover:bg-slate-900'
                   }`}
                 >
                   <MessageSquare size={14} /> WhatsApp
                 </button>
                 <button
                   type="button"
-                  onClick={() => setOtpChannel('EMAIL')}
-                  className={`p-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
-                    otpChannel === 'EMAIL' ? 'bg-purple-600 text-white border-purple-500 shadow-md' : 'bg-slate-950 text-slate-400 border-slate-800'
+                  onClick={() => handleChannelChange('EMAIL')}
+                  className={`p-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                    otpChannel === 'EMAIL' ? 'bg-purple-600 text-white border-purple-500 shadow-md' : 'bg-slate-950 text-slate-400 border-slate-800 hover:bg-slate-900'
                   }`}
                 >
                   <Mail size={14} /> Email
                 </button>
+
               </div>
             </div>
 

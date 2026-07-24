@@ -13,7 +13,7 @@ export class UserService {
 
   async getProfile(tenantId: string, userId: string) {
     const user = await this.prisma.user.findFirst({
-      where: { id: userId, tenantId, deletedAt: null },
+      where: { id: userId, deletedAt: null },
       select: {
         id: true,
         email: true,
@@ -29,9 +29,10 @@ export class UserService {
         studentProfile: true,
       },
     });
-    if (!user) throw new NotFoundException('User not found.');
+    if (!user) throw new NotFoundException('User profile not found.');
     return user;
   }
+
 
   async getFullProfile(tenantId: string, userId: string) {
     const user = await this.getProfile(tenantId, userId);

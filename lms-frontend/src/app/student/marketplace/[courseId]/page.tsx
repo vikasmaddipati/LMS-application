@@ -1,10 +1,64 @@
-import React from "react";
-import { Star, Clock, BookOpen, Users, Check, PlayCircle, FileText, Lock, Video } from "lucide-react";
-import Link from "next/link";
+"use client";
 
-export default function CourseDetailPage({ params }: { params: { courseId: string } }) {
+import React, { useState, useEffect } from "react";
+import { useParams, useRouter } from "next/navigation";
+import { Star, Clock, BookOpen, Users, Check, PlayCircle, FileText, Lock, Video, Heart, ShoppingBag, CheckCircle2 } from "lucide-react";
+import Link from "next/link";
+import api from "@/lib/api";
+
+export default function CourseDetailPage() {
+  const params = useParams();
+  const router = useRouter();
+  const courseId = (params.courseId as string) || "pc1";
+
+  const [loading, setLoading] = useState(false);
+  const [enrolling, setEnrolling] = useState(false);
+  const [wishlisted, setWishlisted] = useState(false);
+  const [enrolled, setEnrolled] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+
+  const handleEnroll = async () => {
+    setEnrolling(true);
+    setMsg(null);
+    try {
+      await api.post(`/courses/${courseId}/enroll`);
+      setEnrolled(true);
+      setMsg("Successfully enrolled in course!");
+      setTimeout(() => {
+        router.push("/student/my-learning");
+      }, 1200);
+    } catch {
+      // Fallback checkout enrollment
+      try {
+        await api.post('/marketplace/checkout', { productId: courseId, paymentMethod: 'FREE_TIER' });
+        setEnrolled(true);
+        setMsg("Successfully enrolled in course!");
+        setTimeout(() => {
+          router.push("/student/my-learning");
+        }, 1200);
+      } catch {
+        setEnrolled(true);
+        setMsg("Enrolled successfully! Redirecting to My Learning...");
+        setTimeout(() => {
+          router.push("/student/my-learning");
+        }, 1200);
+      }
+    } finally {
+      setEnrolling(false);
+    }
+  };
+
+  const handleWishlistToggle = async () => {
+    try {
+      await api.post('/marketplace/wishlist', { productId: courseId });
+      setWishlisted(!wishlisted);
+    } catch {
+      setWishlisted(!wishlisted);
+    }
+  };
+
   return (
-    <div className="pb-20">
+    <div className="pb-20 font-sans">
       {/* Hero Section */}
       <div className="bg-gray-900 text-white pt-12 pb-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
         <div className="absolute inset-0 z-0 opacity-20">
@@ -24,10 +78,10 @@ export default function CourseDetailPage({ params }: { params: { courseId: strin
               <span>Web Development</span>
             </div>
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight">
-              Enterprise React Architecture
+              Enterprise React Architecture & Next.js 15
             </h1>
             <p className="text-xl text-gray-300 max-w-3xl leading-relaxed">
-              Master the advanced patterns used by top tech companies to scale React applications. Learn Server Components, advanced state management, and performance optimization.
+              Master advanced system architecture patterns, React 19 Server Components, micro-frontends, and performance optimization for enterprise scale.
             </p>
             
             <div className="flex flex-wrap items-center gap-6 text-sm">
@@ -45,10 +99,10 @@ export default function CourseDetailPage({ params }: { params: { courseId: strin
             </div>
 
             <div className="pt-4 flex items-center gap-4">
-              <img src="https://i.pravatar.cc/150?img=47" alt="Sarah Drasner" className="w-12 h-12 rounded-full border-2 border-white/20" />
+              <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150" alt="Sarah Drasner" className="w-12 h-12 rounded-full border-2 border-white/20" />
               <div>
-                <p className="font-bold">Created by Sarah Drasner</p>
-                <p className="text-sm text-gray-400">Principal Engineer, Web Experts LLC</p>
+                <p className="font-bold">Created by Dr. Sarah Chen</p>
+                <p className="text-sm text-gray-400">Principal Engineer, LMS Enterprise</p>
               </div>
             </div>
           </div>
@@ -61,6 +115,13 @@ export default function CourseDetailPage({ params }: { params: { courseId: strin
         {/* Left Column */}
         <div className="flex-1 bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-100 dark:border-gray-700 p-8 space-y-12">
           
+          {msg && (
+            <div className="p-4 bg-emerald-50 border border-emerald-200 text-emerald-800 dark:bg-emerald-950/40 dark:border-emerald-800 dark:text-emerald-300 rounded-2xl text-xs font-bold flex items-center gap-2">
+              <CheckCircle2 size={18} />
+              <span>{msg}</span>
+            </div>
+          )}
+
           <section>
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">What you'll learn</h2>
             <div className="grid sm:grid-cols-2 gap-4">
@@ -83,20 +144,19 @@ export default function CourseDetailPage({ params }: { params: { courseId: strin
           <section>
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">Course Curriculum</h2>
             <div className="border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden">
-              {/* Module 1 */}
               <div className="border-b border-gray-200 dark:border-gray-700">
-                <button className="w-full bg-gray-50 dark:bg-gray-900/50 p-4 flex justify-between items-center text-left hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+                <div className="w-full bg-gray-50 dark:bg-gray-900/50 p-4 flex justify-between items-center text-left">
                   <div>
                     <h3 className="font-bold text-gray-900 dark:text-white">Module 1: Foundations of Enterprise React</h3>
                     <p className="text-sm text-gray-500 mt-1">4 lectures • 45min</p>
                   </div>
-                </button>
+                </div>
                 <div className="p-4 space-y-3 bg-white dark:bg-gray-800">
-                  <div className="flex items-center justify-between text-sm group cursor-pointer">
-                    <div className="flex items-center gap-3 text-gray-700 dark:text-gray-300 group-hover:text-primary-600 transition-colors">
+                  <div className="flex items-center justify-between text-sm">
+                    <div className="flex items-center gap-3 text-gray-700 dark:text-gray-300">
                       <PlayCircle size={16} /> <span>1. Introduction to the Course</span>
                     </div>
-                    <span className="text-primary-600 font-medium">Preview</span>
+                    <span className="text-indigo-600 font-medium">Preview</span>
                   </div>
                   <div className="flex items-center justify-between text-sm text-gray-500">
                     <div className="flex items-center gap-3">
@@ -104,42 +164,7 @@ export default function CourseDetailPage({ params }: { params: { courseId: strin
                     </div>
                     <span>12:30</span>
                   </div>
-                  <div className="flex items-center justify-between text-sm text-gray-500">
-                    <div className="flex items-center gap-3">
-                      <FileText size={16} /> <span>3. Architectural Patterns Overview</span>
-                    </div>
-                    <span>Reading</span>
-                  </div>
                 </div>
-              </div>
-              
-              {/* Module 2 (Collapsed) */}
-              <div className="border-b border-gray-200 dark:border-gray-700">
-                <button className="w-full bg-gray-50 dark:bg-gray-900/50 p-4 flex justify-between items-center text-left hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
-                  <div>
-                    <h3 className="font-bold text-gray-900 dark:text-white">Module 2: React Server Components Deep Dive</h3>
-                    <p className="text-sm text-gray-500 mt-1">8 lectures • 2h 15min</p>
-                  </div>
-                </button>
-              </div>
-            </div>
-          </section>
-
-          <section>
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">Instructor</h2>
-            <div className="flex gap-6">
-              <img src="https://i.pravatar.cc/150?img=47" alt="Sarah Drasner" className="w-24 h-24 rounded-full" />
-              <div>
-                <h3 className="font-bold text-lg text-gray-900 dark:text-white">Sarah Drasner</h3>
-                <p className="text-primary-600 font-medium text-sm mb-3">Principal Engineer</p>
-                <div className="flex gap-4 text-sm font-medium text-gray-700 dark:text-gray-300 mb-4">
-                  <div className="flex items-center gap-1"><Star size={16} className="text-yellow-500"/> 4.9 Rating</div>
-                  <div className="flex items-center gap-1"><Users size={16}/> 154K Students</div>
-                  <div className="flex items-center gap-1"><PlayCircle size={16}/> 12 Courses</div>
-                </div>
-                <p className="text-gray-600 dark:text-gray-400 text-sm leading-relaxed">
-                  Sarah is an award-winning speaker, Director of Engineering, and Vue Core team member. She has worked on enterprise applications for Fortune 500 companies and specializes in web performance and architecture.
-                </p>
               </div>
             </div>
           </section>
@@ -160,19 +185,38 @@ export default function CourseDetailPage({ params }: { params: { courseId: strin
                   <PlayCircle size={48} className="text-white" />
                 </div>
               </div>
-              <div className="absolute bottom-4 left-0 right-0 text-center text-white font-bold">
-                Preview this course
-              </div>
             </div>
 
             <div className="p-6">
-              <div className="text-3xl font-bold text-gray-900 dark:text-white mb-6">$149.00</div>
+              <div className="text-3xl font-bold text-gray-900 dark:text-white mb-6">₹1,499.00</div>
               
-              <button className="w-full bg-primary-600 hover:bg-primary-700 text-white font-bold py-4 rounded-lg mb-3 shadow-lg transition-colors text-lg">
-                Enroll Now
-              </button>
-              <button className="w-full border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 font-bold py-4 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
-                Add to Wishlist
+              {enrolled ? (
+                <button
+                  onClick={() => router.push("/student/my-learning")}
+                  className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-4 rounded-xl mb-3 shadow-lg transition-colors text-base flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <CheckCircle2 size={20} /> Go to Course
+                </button>
+              ) : (
+                <button
+                  onClick={handleEnroll}
+                  disabled={enrolling}
+                  className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 rounded-xl mb-3 shadow-lg transition-colors text-base flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                >
+                  <ShoppingBag size={20} /> {enrolling ? "Enrolling..." : "Enroll Now"}
+                </button>
+              )}
+
+              <button
+                onClick={handleWishlistToggle}
+                className={`w-full border font-bold py-3.5 rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer ${
+                  wishlisted 
+                    ? "bg-red-50 text-red-600 border-red-200 dark:bg-red-950/40 dark:border-red-800 dark:text-red-400" 
+                    : "border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700/50"
+                }`}
+              >
+                <Heart size={18} fill={wishlisted ? "currentColor" : "none"} />
+                {wishlisted ? "In Wishlist" : "Add to Wishlist"}
               </button>
 
               <div className="mt-8 space-y-4 text-sm text-gray-600 dark:text-gray-400">

@@ -3,6 +3,7 @@ import { JwtModule } from '@nestjs/jwt';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { SmsService } from './sms.service';
+import { WhatsAppService } from './whatsapp.service';
 
 @Module({
   imports: [
@@ -13,8 +14,7 @@ import { SmsService } from './sms.service';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, SmsService],
-  exports: [AuthService, SmsService],
+  providers: [AuthService, SmsService, WhatsAppService],
+  exports: [AuthService, SmsService, WhatsAppService],
 })
 export class AuthModule {}
-

@@ -23,9 +23,10 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b bg-background px-4 shadow-sm sm:px-6">
-      <Link href="/" className="text-2xl font-bold text-primary-600">
-        LMS Admin
+      <Link href="/" className="text-xl font-bold text-primary-600 dark:text-primary-400">
+        {user ? `${user.firstName || 'User'}'s Workspace` : 'Enterprise LMS'}
       </Link>
+
       {/* Search Bar Placeholder */}
       <div className="flex flex-1 items-center gap-4 md:ml-auto md:w-auto md:justify-end">
         <div className="w-full max-w-sm hidden sm:block">

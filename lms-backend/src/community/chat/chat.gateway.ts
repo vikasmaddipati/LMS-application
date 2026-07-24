@@ -9,7 +9,8 @@ import {
 } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
 import { CommunityService } from '../community.service';
-import { NotificationService } from '../notification/notification.service';
+import { NotificationService } from '../../notification/notification.service';
+
 import { Logger } from '@nestjs/common';
 
 @WebSocketGateway({

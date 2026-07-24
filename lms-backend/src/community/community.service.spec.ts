@@ -1,12 +1,16 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { CommunityService } from './community.service';
+import { PrismaService } from '../prisma/prisma.service';
 
 describe('CommunityService', () => {
   let service: CommunityService;
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
-      providers: [CommunityService],
+      providers: [
+        CommunityService,
+        { provide: PrismaService, useValue: {} },
+      ],
     }).compile();
 
     service = module.get<CommunityService>(CommunityService);

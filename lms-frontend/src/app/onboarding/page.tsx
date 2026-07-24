@@ -10,14 +10,15 @@ export default function OnboardingPage() {
   const [currentSlide, setCurrentSlide] = useState(0);
 
   useEffect(() => {
-    // Check if onboarding is already completed
     if (typeof window !== "undefined") {
+      const token = localStorage.getItem("lms_access_token");
       const completed = localStorage.getItem("isOnboardingCompleted");
-      if (completed === "true") {
-        router.push("/login");
+      if (token && completed === "true") {
+        router.push("/student");
       }
     }
   }, [router]);
+
 
   const slides = [
     {
