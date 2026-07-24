@@ -16,4 +16,6 @@ export const authApi = {
   changePassword: (data: { oldPassword: string; newPassword: string }) => api.put('/users/me/password', data),
   getSessions: () => api.get('/users/me/sessions'),
   revokeSession: (sessionId: string) => api.delete(`/users/me/sessions/${sessionId}`),
+  firebaseLogin: (data: { firebaseToken: string; provider: string; email?: string; phone?: string; uid: string }) => api.post<AuthResponse>('/auth/firebase-login', data),
 };
+

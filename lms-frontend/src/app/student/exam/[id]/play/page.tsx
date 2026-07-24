@@ -172,9 +172,14 @@ export default function EnterpriseExamPlayerPage() {
     );
   }
 
-  const activeQuestions = exam?.questions || [];
-  const currentQ = activeQuestions[activeQuestionIdx] || activeQuestions[0];
-  const qOptions = currentQ.options || [];
+  const currentSection = exam?.sections?.[activeSectionIdx];
+  const allQuestions = exam?.questions || [];
+  const activeQuestions = currentSection && allQuestions.some((q: any) => q.section?.toLowerCase() === currentSection.title?.toLowerCase())
+    ? allQuestions.filter((q: any) => q.section?.toLowerCase() === currentSection.title?.toLowerCase())
+    : allQuestions;
+  const currentQ = activeQuestions[activeQuestionIdx] || activeQuestions[0] || allQuestions[0];
+  const qOptions = currentQ?.options || [];
+
 
   const answeredCount = Object.keys(answers).length;
   const reviewCount = Object.keys(markedForReview).filter(k => markedForReview[k]).length;
@@ -219,15 +224,19 @@ export default function EnterpriseExamPlayerPage() {
             {exam?.sections?.map((sec: any, idx: number) => (
               <button
                 key={sec.id}
-                onClick={() => setActiveSectionIdx(idx)}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-                  activeSectionIdx === idx ? "bg-indigo-600 text-white shadow-md" : "bg-gray-900 text-gray-400 border border-gray-800"
+                onClick={() => {
+                  setActiveSectionIdx(idx);
+                  setActiveQuestionIdx(0);
+                }}
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  activeSectionIdx === idx ? "bg-indigo-600 text-white shadow-md" : "bg-gray-900 text-gray-400 border border-gray-800 hover:bg-gray-800"
                 }`}
               >
                 {sec.title}
               </button>
             ))}
           </div>
+
 
           {/* Question Box */}
           <div className="p-8 bg-gray-900 border border-gray-800 rounded-3xl space-y-6 shadow-xl">

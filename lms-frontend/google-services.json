@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "563149696446",
+    "project_id": "lms-project-34534",
+    "storage_bucket": "lms-project-34534.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:563149696446:android:9c5c9e6820b6b7fb9fddef",
+        "android_client_info": {
+          "package_name": "com.lms.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDGsBOkBvm_Urub9asN19NFs4CuOuOwI6w"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

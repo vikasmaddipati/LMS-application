@@ -117,5 +117,38 @@ export class AuthController {
     const result = await this.authService.googleLogin(body, slug, { userAgent, ipAddress });
     return { status: 'success', data: result };
   }
+
+  @Post('firebase-login')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Firebase Identity Provider authentication with multi-provider identity merging.' })
+  async firebaseLogin(
+    @Body() body: { firebaseToken: string; provider: string; email?: string; phone?: string; uid: string },
+    @Headers('user-agent') userAgent?: string,
+    @Headers('x-forwarded-for') ipAddress?: string,
+  ) {
+    const result = await this.authService.loginWithFirebase(body, { userAgent, ipAddress });
+    return { status: 'success', data: result };
+  }
+
+  @Post('send-otp')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Dispatch 6-Digit OTP via Email, Phone SMS, or WhatsApp Business API.' })
+  async sendOtp(@Body() body: { destination: string; type: 'EMAIL' | 'PHONE' | 'WHATSAPP' }) {
+    return this.authService.sendOtp(body.destination, body.type || 'EMAIL');
+  }
+
+  @Post('verify-otp')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Verify 6-Digit OTP code and issue application tokens.' })
+  async verifyOtp(
+    @Body() body: { destination: string; otp: string; type: 'EMAIL' | 'PHONE' | 'WHATSAPP' },
+    @Headers('user-agent') userAgent?: string,
+    @Headers('x-forwarded-for') ipAddress?: string,
+  ) {
+    const result = await this.authService.verifyOtp(body.destination, body.otp, body.type || 'EMAIL', { userAgent, ipAddress });
+    return { status: 'success', data: result };
+  }
 }
+
+
 

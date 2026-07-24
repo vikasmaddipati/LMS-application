@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-// Always target NestJS backend directly on port 5000
+// Target NestJS backend directly on port 5000
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
 
 export const api = axios.create({
@@ -9,26 +9,107 @@ export const api = axios.create({
   withCredentials: true,
 });
 
+// Queue for failed requests while refreshing token
+let isRefreshing = false;
+let failedQueue: Array<{
+  resolve: (value?: unknown) => void;
+  reject: (reason?: unknown) => void;
+}> = [];
+
+const processQueue = (error: any, token: string | null = null) => {
+  failedQueue.forEach((prom) => {
+    if (error) {
+      prom.reject(error);
+    } else {
+      prom.resolve(token);
+    }
+  });
+  failedQueue = [];
+};
+
 // Attach JWT token & tenant slug from localStorage
 api.interceptors.request.use((config) => {
   if (typeof window !== 'undefined') {
     const token = localStorage.getItem('lms_access_token');
-    if (token) config.headers.Authorization = `Bearer ${token}`;
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
     const tenantSlug = localStorage.getItem('lms_tenant_slug') || 'global-university';
     config.headers['x-tenant-slug'] = tenantSlug;
   }
   return config;
 });
 
-// Auto-logout on 401
+// Response interceptor with Silent Token Refresh (Prevents unexpected 20-30 min logouts)
 api.interceptors.response.use(
   (res) => res,
   async (err) => {
-    if (err.response?.status === 401 && typeof window !== 'undefined') {
-      localStorage.removeItem('lms_access_token');
-      localStorage.removeItem('lms_refresh_token');
-      window.location.href = '/login';
+    const originalRequest = err.config;
+
+    // Do not attempt refresh on auth endpoints to prevent infinite loops
+    if (
+      err.response?.status === 401 &&
+      !originalRequest._retry &&
+      !originalRequest.url?.includes('/auth/login') &&
+      !originalRequest.url?.includes('/auth/refresh') &&
+      typeof window !== 'undefined'
+    ) {
+      if (isRefreshing) {
+        return new Promise((resolve, reject) => {
+          failedQueue.push({ resolve, reject });
+        })
+          .then((token) => {
+            originalRequest.headers.Authorization = `Bearer ${token}`;
+            return api(originalRequest);
+          })
+          .catch((err) => Promise.reject(err));
+      }
+
+      originalRequest._retry = true;
+      isRefreshing = true;
+
+      const refreshToken = localStorage.getItem('lms_refresh_token');
+
+      if (!refreshToken) {
+        isRefreshing = false;
+        localStorage.removeItem('lms_access_token');
+        localStorage.removeItem('lms_refresh_token');
+        window.location.href = '/login';
+        return Promise.reject(err);
+      }
+
+      try {
+        const response = await axios.post(`${API_BASE}/auth/refresh`, {
+          refreshToken,
+        });
+
+        const authData = response.data?.data || response.data;
+        const newAccessToken = authData?.accessToken;
+        const newRefreshToken = authData?.refreshToken;
+
+        if (newAccessToken) {
+          localStorage.setItem('lms_access_token', newAccessToken);
+          if (newRefreshToken) {
+            localStorage.setItem('lms_refresh_token', newRefreshToken);
+          }
+          api.defaults.headers.common.Authorization = `Bearer ${newAccessToken}`;
+          originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
+          processQueue(null, newAccessToken);
+          return api(originalRequest);
+        } else {
+          throw new Error('Refresh token invalid');
+        }
+      } catch (refreshErr) {
+        processQueue(refreshErr, null);
+        localStorage.removeItem('lms_access_token');
+        localStorage.removeItem('lms_refresh_token');
+        window.location.href = '/login';
+        return Promise.reject(refreshErr);
+      } finally {
+        isRefreshing = false;
+      }
     }
+
     return Promise.reject(err);
   }
 );

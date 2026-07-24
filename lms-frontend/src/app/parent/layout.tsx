@@ -2,6 +2,8 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useAuth } from "@/hooks/useAuth";
+
 import { 
   LayoutDashboard, Users, GraduationCap, CalendarCheck, FileText, 
   BookOpenCheck, ShieldAlert, CreditCard, Calendar, MessageSquare, 
@@ -13,6 +15,7 @@ export default function ParentLayout({ children }: { children: React.ReactNode }
   const pathname = usePathname();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [childDropdownOpen, setChildDropdownOpen] = useState(false);
+  const { logout } = useAuth();
 
   // Mock Active Child
   const activeChild = {
@@ -132,7 +135,10 @@ export default function ParentLayout({ children }: { children: React.ReactNode }
         </nav>
 
         <div className="p-4 border-t border-gray-200 dark:border-gray-800 shrink-0">
-          <button className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-bold text-red-600 hover:bg-red-50 dark:hover:bg-red-900/10 transition-colors">
+          <button 
+            onClick={() => logout()}
+            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-bold text-red-600 hover:bg-red-50 dark:hover:bg-red-900/10 transition-colors cursor-pointer"
+          >
             <LogOut size={20} /> Logout
           </button>
         </div>

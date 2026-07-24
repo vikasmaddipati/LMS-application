@@ -1,6 +1,7 @@
 "use client";
 import React, { useState } from "react";
 import Link from "next/link";
+import { useAuth } from "@/hooks/useAuth";
 import {
   BookOpen,
   LayoutDashboard,
@@ -30,6 +31,7 @@ const navItems = [
 
 export default function StudentSideNav() {
   const [collapsed, setCollapsed] = useState(false);
+  const { logout } = useAuth();
   
   return (
     <nav
@@ -68,6 +70,7 @@ export default function StudentSideNav() {
 
       <div className="p-4 border-t border-gray-200 dark:border-gray-700">
         <button 
+          onClick={() => logout()}
           className="flex items-center gap-3 px-3 py-2.5 w-full text-left text-gray-700 dark:text-gray-200 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/20 dark:hover:text-red-400 rounded-lg transition-colors group"
           title={collapsed ? "Sign out" : ""}
         >

@@ -65,5 +65,19 @@ export function useAuth() {
     window.location.href = '/login';
   };
 
-  return { user, loading, login, register, logout, reload: loadUser };
+  const firebaseLogin = async (data: { firebaseToken: string; provider: string; email?: string; phone?: string; uid: string }) => {
+    const res = await authApi.firebaseLogin(data);
+    const authData = (res.data as any)?.data || res.data;
+    if (authData?.accessToken) {
+      localStorage.setItem('lms_access_token', authData.accessToken);
+    }
+    if (authData?.refreshToken) {
+      localStorage.setItem('lms_refresh_token', authData.refreshToken);
+    }
+    await loadUser();
+    return authData;
+  };
+
+  return { user, loading, login, register, firebaseLogin, logout, reload: loadUser };
 }
+

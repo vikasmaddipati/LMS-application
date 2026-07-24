@@ -95,16 +95,38 @@ export default function EdTechMarketplacePage() {
   };
 
   const handleAddToCart = async (productId: string) => {
+    const prod = products.find(p => p.id === productId);
     try {
-      await api.post('/marketplace/cart', { productId });
-      const cRes = await api.get('/marketplace/cart');
-      setCart(cRes.data);
+      const res = await api.post('/marketplace/cart', { productId });
+      setCart(res.data?.data || res.data);
       setShowCartDrawer(true);
     } catch {
-      alert("Item added to Cart!");
+      if (prod) {
+        setCart((prev: any) => {
+          const currentItems = prev?.items || [];
+          const exists = currentItems.some((i: any) => i.id === prod.id || i.productId === prod.id);
+          const updatedItems = exists ? currentItems : [...currentItems, { id: prod.id, title: prod.title, price: prod.discountPrice || prod.price, thumbnail: prod.thumbnail }];
+          const subtotal = updatedItems.reduce((acc: number, item: any) => acc + (item.price || 0), 0);
+          return { items: updatedItems, itemCount: updatedItems.length, subtotal };
+        });
+      }
       setShowCartDrawer(true);
     }
   };
+
+  const handleToggleWishlist = async (productId: string) => {
+    try {
+      await api.post('/marketplace/wishlist', { productId });
+      const wRes = await api.get('/marketplace/wishlist');
+      setWishlist(wRes.data || []);
+    } catch {
+      setWishlist((prev: any[]) => {
+        const exists = prev.some(i => (i.id || i) === productId);
+        return exists ? prev.filter(i => (i.id || i) !== productId) : [...prev, { id: productId }];
+      });
+    }
+  };
+
 
   const handleApplyCoupon = async (e: React.FormEvent) => {
     e.preventDefault();

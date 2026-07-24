@@ -46,7 +46,20 @@ export class UserController {
     };
   }
 
+  @Get('users/me/preferences')
+  @ApiOperation({ summary: 'Get user preferences and notification settings' })
+  async getPreferences(@Request() req: any) {
+    return this.userService.getUserPreferences(req.user.tenantId, req.user.sub);
+  }
+
+  @Put('users/me/preferences')
+  @ApiOperation({ summary: 'Update user preferences and notification settings' })
+  async updatePreferences(@Request() req: any, @Body() body: any) {
+    return this.userService.updateUserPreferences(req.user.tenantId, req.user.sub, body);
+  }
+
   @Post('profile/avatar')
+
   @ApiOperation({ summary: 'Update user profile avatar' })
   async updateAvatar(@Request() req: any, @Body() body: { avatarUrl: string }) {
     return this.userService.updateAvatar(req.user.tenantId, req.user.sub, body.avatarUrl);

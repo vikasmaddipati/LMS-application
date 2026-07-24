@@ -59,68 +59,116 @@ export class UserService {
   }
 
   async updateFullProfile(tenantId: string, userId: string, data: any) {
-    const user = await this.getProfile(tenantId, userId);
-    
-    // Update core user attributes
-    if (data.firstName || data.lastName !== undefined || data.phone !== undefined || data.avatarUrl !== undefined) {
-      await this.prisma.user.update({
-        where: { id: userId },
+    try {
+      const user = await this.getProfile(tenantId, userId);
+
+      // Update core user attributes safely
+      if (data.firstName || data.lastName !== undefined || data.phone !== undefined || data.avatarUrl !== undefined) {
+        await this.prisma.user.update({
+          where: { id: userId },
+          data: {
+            ...(data.firstName && { firstName: data.firstName }),
+            ...(data.lastName !== undefined && { lastName: data.lastName }),
+            ...(data.phone !== undefined && { phone: data.phone }),
+            ...(data.avatarUrl !== undefined && { avatarUrl: data.avatarUrl }),
+          },
+        });
+      }
+
+      // Upsert StudentProfile
+      const existingProfile = await this.prisma.studentProfile.findUnique({ where: { userId } });
+      
+      let goalsArray = existingProfile?.goals;
+      if (Array.isArray(data.goals)) {
+        goalsArray = data.goals;
+      } else if (typeof data.goals === 'string') {
+        try { goalsArray = JSON.parse(data.goals); } catch { goalsArray = [data.goals]; }
+      }
+
+      let interestsArray = existingProfile?.interests;
+      if (Array.isArray(data.interests)) {
+        interestsArray = data.interests;
+      } else if (typeof data.interests === 'string') {
+        try { interestsArray = JSON.parse(data.interests); } catch { interestsArray = [data.interests]; }
+      }
+
+      const profileData = {
+        mobile: data.mobile ?? existingProfile?.mobile ?? data.phone ?? user.phone,
+        countryCode: data.countryCode ?? existingProfile?.countryCode ?? '+91',
+        gender: data.gender ?? existingProfile?.gender,
+        dob: data.dob ?? existingProfile?.dob,
+        city: data.city ?? existingProfile?.city,
+        state: data.state ?? existingProfile?.state,
+        country: data.country ?? existingProfile?.country ?? 'India',
+        college: data.college ?? existingProfile?.college,
+        school: data.school ?? existingProfile?.school,
+        university: data.university ?? existingProfile?.university,
+        gradeClass: data.gradeClass ?? existingProfile?.gradeClass,
+        year: data.year ?? existingProfile?.year,
+        branch: data.branch ?? existingProfile?.branch,
+        goals: goalsArray ?? [],
+        interests: interestsArray ?? [],
+        learningStyle: data.learningStyle ?? existingProfile?.learningStyle,
+        preferredLanguage: data.preferredLanguage ?? existingProfile?.preferredLanguage ?? 'English',
+        timezone: data.timezone ?? existingProfile?.timezone ?? 'Asia/Kolkata',
+        bio: data.bio ?? existingProfile?.bio,
+        isOnboardingDone: data.isOnboardingDone ?? existingProfile?.isOnboardingDone ?? true,
+      };
+
+      const updatedUser = await this.prisma.user.findUnique({ where: { id: userId } });
+      const updatedProfile = await this.prisma.studentProfile.upsert({
+        where: { userId },
+        create: { userId, ...profileData },
+        update: profileData,
+      });
+
+      const completion = this.calculateCompletion(updatedUser, updatedProfile);
+
+      // Update completion percentage in DB
+      await this.prisma.studentProfile.update({
+        where: { userId },
+        data: { completionPct: completion.percentage },
+      });
+
+      return {
+        message: 'Profile updated successfully.',
+        user: updatedUser,
+        profile: { ...updatedProfile, completionPct: completion.percentage },
+        completion,
+      };
+    } catch (err: any) {
+      throw new BadRequestException(`Profile update failed: ${err.message || 'Invalid profile data provided.'}`);
+    }
+  }
+
+  async getUserPreferences(tenantId: string, userId: string) {
+    let pref = await this.prisma.studentDashboardPreference.findUnique({
+      where: { userId },
+    });
+    if (!pref) {
+      pref = await this.prisma.studentDashboardPreference.create({
         data: {
-          ...(data.firstName && { firstName: data.firstName }),
-          ...(data.lastName !== undefined && { lastName: data.lastName }),
-          ...(data.phone !== undefined && { phone: data.phone }),
-          ...(data.avatarUrl !== undefined && { avatarUrl: data.avatarUrl }),
+          tenantId,
+          userId,
+          darkMode: false,
+          widgetLayout: { emailNotifications: true, smsNotifications: true, whatsappNotifications: true },
         },
       });
     }
-
-    // Upsert StudentProfile
-    const existingProfile = await this.prisma.studentProfile.findUnique({ where: { userId } });
-    const profileData = {
-      mobile: data.mobile ?? existingProfile?.mobile,
-      countryCode: data.countryCode ?? existingProfile?.countryCode ?? '+91',
-      gender: data.gender ?? existingProfile?.gender,
-      dob: data.dob ?? existingProfile?.dob,
-      city: data.city ?? existingProfile?.city,
-      state: data.state ?? existingProfile?.state,
-      country: data.country ?? existingProfile?.country ?? 'India',
-      college: data.college ?? existingProfile?.college,
-      school: data.school ?? existingProfile?.school,
-      university: data.university ?? existingProfile?.university,
-      gradeClass: data.gradeClass ?? existingProfile?.gradeClass,
-      year: data.year ?? existingProfile?.year,
-      branch: data.branch ?? existingProfile?.branch,
-      goals: data.goals ?? existingProfile?.goals ?? [],
-      interests: data.interests ?? existingProfile?.interests ?? [],
-      learningStyle: data.learningStyle ?? existingProfile?.learningStyle,
-      preferredLanguage: data.preferredLanguage ?? existingProfile?.preferredLanguage ?? 'English',
-      timezone: data.timezone ?? existingProfile?.timezone ?? 'Asia/Kolkata',
-      bio: data.bio ?? existingProfile?.bio,
-      isOnboardingDone: data.isOnboardingDone ?? existingProfile?.isOnboardingDone ?? true,
-    };
-
-    const updatedUser = await this.prisma.user.findUnique({ where: { id: userId } });
-    const updatedProfile = await this.prisma.studentProfile.upsert({
-      where: { userId },
-      create: { userId, ...profileData },
-      update: profileData,
-    });
-
-    const completion = this.calculateCompletion(updatedUser, updatedProfile);
-
-    // Update completion percentage in DB
-    await this.prisma.studentProfile.update({
-      where: { userId },
-      data: { completionPct: completion.percentage },
-    });
-
-    return {
-      message: 'Profile updated successfully.',
-      user: updatedUser,
-      profile: { ...updatedProfile, completionPct: completion.percentage },
-      completion,
-    };
+    return pref;
   }
+
+  async updateUserPreferences(tenantId: string, userId: string, data: any) {
+    const existing = await this.getUserPreferences(tenantId, userId);
+    return this.prisma.studentDashboardPreference.update({
+      where: { userId },
+      data: {
+        darkMode: data.darkMode !== undefined ? data.darkMode : existing.darkMode,
+        widgetLayout: data.widgetLayout ? data.widgetLayout : data,
+      },
+    });
+  }
+
 
   calculateCompletion(user: any, profile: any) {
     let score = 0;

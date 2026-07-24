@@ -1,0 +1,90 @@
+{
+  "project_info": {
+    "project_number": "563149696446",
+    "project_id": "lms-project-34534",
+    "storage_bucket": "lms-project-34534.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:563149696446:android:9c5c9e6820b6b7fb9fddef",
+        "android_client_info": {
+          "package_name": "com.lms.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "563149696446-a5lg7l5k1n7ljbg1piipacjb4f6jui3n.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.lms.app",
+            "certificate_hash": "08579c1589445e8b07164c3e78a8cc2c68104196"
+          }
+        },
+        {
+          "client_id": "563149696446-8a9nhc6pmat0qnc0j019vhmp9l60t1ef.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDGsBOkBvm_Urub9asN19NFs4CuOuOwI6w"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "563149696446-8a9nhc6pmat0qnc0j019vhmp9l60t1ef.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "563149696446-95gpll9aioa7nmavkork9kajo90polka.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.lms.lmsFlutter"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:563149696446:android:d6f81315826da5719fddef",
+        "android_client_info": {
+          "package_name": "com.lms.lms_flutter"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "563149696446-8a9nhc6pmat0qnc0j019vhmp9l60t1ef.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDGsBOkBvm_Urub9asN19NFs4CuOuOwI6w"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "563149696446-8a9nhc6pmat0qnc0j019vhmp9l60t1ef.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "563149696446-95gpll9aioa7nmavkork9kajo90polka.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.lms.lmsFlutter"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
