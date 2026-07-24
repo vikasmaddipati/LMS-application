@@ -69,7 +69,8 @@ model User {
   isPhoneVerified   Boolean   @default(false) @map("is_phone_verified")
   mfaStatus         MFAStatus @default(DISABLED) @map("mfa_status")
   mfaSecret         String?   @map("mfa_secret")
-  maxAllowedDevices Int       @default(2) @map("max_allowed_devices")
+  maxAllowedDevices Int       @default(100) @map("max_allowed_devices")
+
   isSuspended       Boolean   @default(false) @map("is_suspended")
   deletedAt         DateTime? @map("deleted_at")
 

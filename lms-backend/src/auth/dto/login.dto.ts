@@ -16,7 +16,12 @@ export class LoginDto {
   @IsString()
   @IsOptional()
   tenantId?: string;
+
+  @ApiProperty({ example: true, required: false })
+  @IsOptional()
+  forceLogoutOthers?: boolean;
 }
+
 
 export class WhatsAppLoginDto {
   @ApiProperty({ example: '+1234567890' })

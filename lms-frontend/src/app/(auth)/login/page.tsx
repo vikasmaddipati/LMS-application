@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { motion } from 'framer-motion';
-import { Lock, Mail, ArrowRight, ShieldCheck, AlertCircle } from 'lucide-react';
+import { Lock, Mail, ArrowRight, ShieldCheck, AlertCircle, LogOut } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
 import api from '@/lib/api';
@@ -21,6 +21,7 @@ type LoginFormValues = z.infer<typeof loginSchema>;
 export default function LoginPage() {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
+  const [isDeviceLimitError, setIsDeviceLimitError] = useState(false);
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const { login } = useAuth();
@@ -28,6 +29,7 @@ export default function LoginPage() {
   const {
     register,
     handleSubmit,
+    getValues,
     formState: { errors },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -52,23 +54,34 @@ export default function LoginPage() {
     }
   };
 
-  const onSubmit = async (data: LoginFormValues) => {
+  const onSubmit = async (data: LoginFormValues, forceLogoutOthers = false) => {
     setLoading(true);
     setError(null);
+    setIsDeviceLimitError(false);
 
     try {
       const userData = await login({
         email: data.email,
         password: data.password,
         tenantId: 'global-university',
+        forceLogoutOthers,
       } as any);
       
       await checkProfileAndRedirect(userData?.userRole || 'STUDENT');
     } catch (err: any) {
-      setError(err.response?.data?.message || err.message || 'Login failed. Please check your credentials.');
+      const errMsg = err.response?.data?.message || err.message || 'Login failed. Please check your credentials.';
+      setError(errMsg);
+      if (errMsg.toLowerCase().includes('device limit')) {
+        setIsDeviceLimitError(true);
+      }
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleForceLogoutLogin = () => {
+    const values = getValues();
+    onSubmit(values, true);
   };
 
   const handleGoogleLogin = async () => {
@@ -118,9 +131,22 @@ export default function LoginPage() {
         </div>
 
         {error && (
-          <div className="mb-6 p-4 bg-red-500/10 border border-red-500/20 rounded-2xl flex items-center gap-3 text-red-400 text-xs font-medium">
-            <AlertCircle size={18} className="shrink-0" />
-            <span>{error}</span>
+          <div className="mb-6 p-4 bg-red-500/10 border border-red-500/20 rounded-2xl space-y-3 text-red-400 text-xs font-medium">
+            <div className="flex items-center gap-3">
+              <AlertCircle size={18} className="shrink-0" />
+              <span>{error}</span>
+            </div>
+
+            {isDeviceLimitError && (
+              <button
+                type="button"
+                onClick={handleForceLogoutLogin}
+                disabled={loading}
+                className="w-full py-2.5 px-4 bg-red-600 hover:bg-red-700 text-white font-bold text-xs rounded-xl shadow-md transition-colors flex items-center justify-center gap-2"
+              >
+                <LogOut size={14} /> Force Logout All Other Devices & Login
+              </button>
+            )}
           </div>
         )}
 
@@ -145,7 +171,7 @@ export default function LoginPage() {
           <div className="flex-1 h-px bg-slate-800" />
         </div>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        <form onSubmit={handleSubmit((data) => onSubmit(data, false))} className="space-y-4">
           <div>
             <label className="block text-xs font-bold text-slate-400 uppercase mb-1.5">Email Address</label>
             <div className="relative">
@@ -192,4 +218,3 @@ export default function LoginPage() {
     </div>
   );
 }
-

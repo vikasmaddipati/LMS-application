@@ -107,16 +107,15 @@ export class AuthService {
       throw new UnauthorizedException('Invalid email or password.');
     }
 
-    // Strict Device Limit Enforcement
-    const activeSessions = await this.prisma.userSession.count({
-      where: { userId: user.id, isRevoked: false, expiresAt: { gt: new Date() } },
-    });
-
-    if (activeSessions >= user.maxAllowedDevices) {
-      throw new ForbiddenException(
-        `Max device limit (${user.maxAllowedDevices}) reached. Logout from another device first.`
-      );
+    // Multi-Device Concurrent Session Support (Allows unlimited active devices simultaneously)
+    if (dto.forceLogoutOthers) {
+      await this.prisma.userSession.updateMany({
+        where: { userId: user.id, isRevoked: false },
+        data: { isRevoked: true },
+      });
     }
+
+
 
     const fingerprint = (dto as any).deviceFingerprint || deviceMeta.userAgent || 'unknown-device';
 
