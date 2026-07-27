@@ -7,6 +7,8 @@ import {
   Calendar, Users, Radio, Sparkles, AlertCircle, Play, Settings, X, Plus, ThumbsUp
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import LiveKitRoomContainer from "@/components/live-class/LiveKitRoomContainer";
+
 
 export default function EnterpriseLiveClassesAndWebinarsPage() {
   const [activeMode, setActiveMode] = useState<"LIVE_CLASSES" | "WEBINARS">("LIVE_CLASSES");
@@ -15,6 +17,9 @@ export default function EnterpriseLiveClassesAndWebinarsPage() {
   const [liveSessions, setLiveSessions] = useState<any[]>([]);
   const [webinars, setWebinars] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [liveKitToken, setLiveKitToken] = useState("");
+
+
 
   // Classroom state
   const [isMicOn, setIsMicOn] = useState(true);
@@ -59,9 +64,15 @@ export default function EnterpriseLiveClassesAndWebinarsPage() {
     setActiveSession(session);
     setInVirtualClassroom(true);
     try {
-      await api.post('/live-class/token', { roomName: session.roomName });
+      const [tokRes] = await Promise.all([
+        api.post('/live-class/token', { roomName: session.roomName || 'lms-room-12' }),
+        api.post('/attendance/livekit-join', { sessionId: session.id || 's1', durationMinutes: 60 }),
+      ]);
+      if (tokRes.data?.token) {
+        setLiveKitToken(tokRes.data.token);
+      }
     } catch {
-      // Mock LiveKit token used
+      // LiveKit token fallback
     }
   };
 
@@ -86,127 +97,15 @@ export default function EnterpriseLiveClassesAndWebinarsPage() {
 
   if (inVirtualClassroom) {
     return (
-      <div className="fixed inset-0 z-50 bg-gray-950 flex flex-col text-white font-sans">
-        {/* Top Header Bar */}
-        <div className="h-16 border-b border-gray-800 px-6 flex justify-between items-center bg-gray-900">
-          <div className="flex items-center gap-3">
-            <span className="w-3 h-3 rounded-full bg-red-500 animate-ping"></span>
-            <h1 className="font-extrabold text-base">{activeSession?.title || "Live Virtual Classroom"}</h1>
-            <span className="px-2.5 py-0.5 bg-gray-800 text-gray-300 text-xs font-bold rounded-full">
-              Host: {activeSession?.instructor || "Dr. Sarah Chen"}
-            </span>
-          </div>
-
-          <button onClick={() => setInVirtualClassroom(false)} className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white font-bold text-xs rounded-xl shadow-md">
-            Leave Virtual Classroom
-          </button>
-        </div>
-
-        {/* Main Stage & Interactive Sidebar */}
-        <div className="flex-1 flex overflow-hidden">
-          
-          {/* Main Stage Video / Whiteboard */}
-          <div className="flex-1 p-6 flex flex-col gap-4">
-            <div className="flex-1 bg-gray-900 rounded-2xl border border-gray-800 relative overflow-hidden flex items-center justify-center">
-              <div className="text-center space-y-3 z-10">
-                <Video size={56} className="text-indigo-400 mx-auto" />
-                <p className="font-bold text-sm text-gray-300">LiveKit HD Virtual Stage Active</p>
-                <span className="px-3 py-1 bg-indigo-500/20 text-indigo-300 text-xs font-mono rounded-full border border-indigo-500/30">
-                  Low Latency WebRTC Stream • 1080p 60fps
-                </span>
-              </div>
-            </div>
-
-            {/* Controls Bar */}
-            <div className="h-16 bg-gray-900 border border-gray-800 rounded-xl px-6 flex justify-between items-center">
-              <div className="flex items-center gap-3">
-                <button onClick={() => setIsMicOn(!isMicOn)} className={`p-3 rounded-xl font-bold text-xs flex items-center gap-2 ${isMicOn ? "bg-gray-800 text-white" : "bg-red-600 text-white"}`}>
-                  {isMicOn ? <Mic size={16} /> : <MicOff size={16} />} {isMicOn ? "Mute" : "Unmuted"}
-                </button>
-                <button onClick={() => setIsCamOn(!isCamOn)} className={`p-3 rounded-xl font-bold text-xs flex items-center gap-2 ${isCamOn ? "bg-gray-800 text-white" : "bg-red-600 text-white"}`}>
-                  <Video size={16} /> {isCamOn ? "Camera On" : "Camera Off"}
-                </button>
-              </div>
-
-              <button
-                onClick={() => setIsHandRaised(!isHandRaised)}
-                className={`px-4 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 ${
-                  isHandRaised ? "bg-yellow-400 text-gray-900 shadow-md" : "bg-gray-800 text-white"
-                }`}
-              >
-                <Hand size={16} /> {isHandRaised ? "Hand Raised" : "Raise Hand"}
-              </button>
-            </div>
-          </div>
-
-          {/* Interactive Side Panel */}
-          <div className="w-80 border-l border-gray-800 bg-gray-900 flex flex-col justify-between">
-            <div>
-              <div className="flex border-b border-gray-800 text-xs font-bold">
-                {["CHAT", "POLLS", "SUMMARY"].map((tab) => (
-                  <button
-                    key={tab}
-                    onClick={() => setActiveClassTab(tab as any)}
-                    className={`flex-1 py-3 transition-all ${activeClassTab === tab ? "border-b-2 border-indigo-500 text-indigo-400" : "text-gray-400"}`}
-                  >
-                    {tab}
-                  </button>
-                ))}
-              </div>
-
-              {activeClassTab === "CHAT" && (
-                <div className="p-4 space-y-3 max-h-[400px] overflow-y-auto">
-                  {chatMessages.map((msg) => (
-                    <div key={msg.id} className="p-2.5 rounded-lg bg-gray-800 text-xs space-y-1">
-                      <span className={`font-bold ${msg.isHost ? "text-indigo-400" : "text-gray-300"}`}>{msg.sender}</span>
-                      <p className="text-gray-200">{msg.text}</p>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {activeClassTab === "POLLS" && (
-                <div className="p-4 space-y-3">
-                  <h4 className="font-bold text-xs text-white">Live Poll: Which caching strategy is best for read-heavy workloads?</h4>
-                  <div className="space-y-2 text-xs">
-                    <button onClick={() => setPollVotes(prev => ({ ...prev, optionA: prev.optionA + 1 }))} className="w-full p-2.5 bg-gray-800 border rounded-lg flex justify-between font-bold">
-                      <span>Cache-Aside Strategy</span>
-                      <span>{pollVotes.optionA} votes</span>
-                    </button>
-                    <button onClick={() => setPollVotes(prev => ({ ...prev, optionB: prev.optionB + 1 }))} className="w-full p-2.5 bg-gray-800 border rounded-lg flex justify-between font-bold">
-                      <span>Write-Through Strategy</span>
-                      <span>{pollVotes.optionB} votes</span>
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {activeClassTab === "SUMMARY" && (
-                <div className="p-4 space-y-3">
-                  <button onClick={handleGenerateAiSummary} disabled={loadingAiSummary} className="w-full py-2 bg-indigo-600 text-white font-bold text-xs rounded-lg shadow-sm flex items-center justify-center gap-1">
-                    <Sparkles size={14} /> {loadingAiSummary ? "Generating AI Summary..." : "Generate AI Summary"}
-                  </button>
-                  {aiSummary && <div className="p-3 bg-gray-950 rounded-lg text-xs font-mono whitespace-pre-line text-indigo-200">{aiSummary}</div>}
-                </div>
-              )}
-            </div>
-
-            {activeClassTab === "CHAT" && (
-              <form onSubmit={handleSendMessage} className="p-3 border-t border-gray-800 flex gap-2">
-                <input
-                  type="text"
-                  value={chatInput}
-                  onChange={(e) => setChatInput(e.target.value)}
-                  placeholder="Type live message..."
-                  className="flex-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-xs text-white"
-                />
-                <button type="submit" className="px-3 py-2 bg-indigo-600 text-white text-xs font-bold rounded-lg">Send</button>
-              </form>
-            )}
-          </div>
-
-        </div>
-      </div>
+      <LiveKitRoomContainer
+        token={liveKitToken}
+        serverUrl={process.env.NEXT_PUBLIC_LIVEKIT_URL || "wss://webrtc.hacksinfo.org:15001"}
+        roomName={activeSession?.roomName || "lms-room-12"}
+        identity="stu-101"
+        userName="Deekshith Jamalpuram"
+        isHost={false}
+        onLeave={() => setInVirtualClassroom(false)}
+      />
     );
   }
 

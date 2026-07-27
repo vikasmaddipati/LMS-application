@@ -25,7 +25,9 @@ import { GamificationModule } from './gamification/gamification.module';
 import { AssignmentModule } from './assignment/assignment.module';
 import { AiModule } from './ai/ai.module';
 import { DashboardModule } from './dashboard/dashboard.module';
+import { AttendanceModule } from './attendance/attendance.module';
 import { CrmModule } from './crm/crm.module';
+import { ZoomModule } from './zoom/zoom.module';
 
 @Module({
   imports: [
@@ -53,6 +55,8 @@ import { CrmModule } from './crm/crm.module';
     AiModule,
     DashboardModule,
     CrmModule,
+    AttendanceModule,
+    ZoomModule,
   ],
 
   controllers: [AppController],

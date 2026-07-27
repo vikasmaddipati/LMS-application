@@ -14,10 +14,44 @@ export class LiveClassController {
 
   @Post('token')
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Generate LiveKit Virtual Classroom token' })
-  async generateToken(@Request() req: any, @Body('roomName') roomName: string) {
-    return this.liveClassService.generateRoomToken(roomName || 'lms-room-1', req.user.sub, req.user.role);
+  @ApiOperation({ summary: 'Generate LiveKit Virtual Classroom signed JWT token' })
+  async generateToken(@Request() req: any, @Body('roomName') roomName: string, @Body('userName') userName?: string) {
+    return this.liveClassService.generateRoomToken(roomName || 'lms-room-1', req.user.sub, req.user.role, userName);
   }
+
+  @Post('create-room')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Create & schedule LiveKit virtual classroom' })
+  async createRoom(@Request() req: any, @Body() dto: { title: string; courseId?: string; startTime?: string }) {
+    return this.liveClassService.createRoom(req.user.tenantId, req.user.sub, dto);
+  }
+
+  @Post('delete-room')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Delete LiveKit virtual classroom' })
+  async deleteRoom(@Request() req: any, @Body('roomName') roomName: string) {
+    return this.liveClassService.deleteRoom(req.user.tenantId, roomName);
+  }
+
+  @Get('rooms')
+  @ApiOperation({ summary: 'List active LiveKit virtual classrooms' })
+  async listRooms(@Request() req: any) {
+    return this.liveClassService.getLiveSessions(req.user.tenantId);
+  }
+
+  @Get('participants/:room')
+  @ApiOperation({ summary: 'Get active LiveKit classroom participants' })
+  async getParticipants(@Param('room') room: string) {
+    return this.liveClassService.getParticipants(room);
+  }
+
+  @Post('end-room')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'End LiveKit classroom and trigger AI post-class summary' })
+  async endRoom(@Request() req: any, @Body('roomName') roomName: string) {
+    return this.liveClassService.endRoom(req.user.tenantId, roomName);
+  }
+
 
   @Post('notes')
   @ApiOperation({ summary: 'Save timestamped note during video playback' })
@@ -70,5 +104,12 @@ export class LiveClassController {
   @ApiOperation({ summary: 'Get Live & Simulated Evergreen Webinars' })
   async getWebinars(@Request() req: any) {
     return this.liveClassService.getWebinars(req.user.tenantId);
+  }
+
+  @Post('post-summary')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Generate post-class AI summary, notes & follow-up quiz' })
+  async generatePostClassSummary(@Request() req: any, @Body('roomName') roomName: string, @Body('transcript') transcript?: string) {
+    return this.liveClassService.generatePostClassAutomation(req.user.tenantId, roomName || 'main-room', transcript);
   }
 }

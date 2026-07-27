@@ -6,11 +6,31 @@ import { StudyPlannerController } from './study-planner.controller';
 import { PredictionService } from './prediction.service';
 import { PredictionController } from './prediction.controller';
 import { PrismaModule } from '../prisma/prisma.module';
+import { ModelRouterService } from './agent/model-router.service';
+import { ToolRegistryService } from './agent/tool-registry.service';
+import { AiObservabilityService } from './agent/ai-observability.service';
+import { CoordinatorAgentService } from './agent/coordinator-agent.service';
 
 @Module({
   imports: [PrismaModule],
   controllers: [AiController, StudyPlannerController, PredictionController],
-  providers: [AiService, StudyPlannerService, PredictionService],
-  exports: [AiService, StudyPlannerService, PredictionService],
+  providers: [
+    AiService,
+    StudyPlannerService,
+    PredictionService,
+    ModelRouterService,
+    ToolRegistryService,
+    AiObservabilityService,
+    CoordinatorAgentService,
+  ],
+  exports: [
+    AiService,
+    StudyPlannerService,
+    PredictionService,
+    ModelRouterService,
+    ToolRegistryService,
+    AiObservabilityService,
+    CoordinatorAgentService,
+  ],
 })
 export class AiModule {}

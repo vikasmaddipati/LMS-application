@@ -5,12 +5,20 @@ import { AiService } from './ai.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 
+import { CoordinatorAgentService } from './agent/coordinator-agent.service';
+import { AiObservabilityService } from './agent/ai-observability.service';
+
 @ApiTags('AI Tutor Engine')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
 @Controller('ai')
 export class AiController {
-  constructor(private readonly aiService: AiService) {}
+  constructor(
+    private readonly aiService: AiService,
+    private readonly coordinatorAgent: CoordinatorAgentService,
+    private readonly observability: AiObservabilityService,
+  ) {}
+
 
   @Post('session')
   @ApiOperation({ summary: 'Start a new AI Tutor session' })
@@ -116,5 +124,38 @@ export class AiController {
   ) {
     return this.aiService.generateWorksheet(req.user.tenantId, subject, topic);
   }
+
+  // ─── INSTRUCTOR AGENT MULTI-STEP REASONING & OBSERVABILITY ───────────────────
+
+  @Post('agent/chat')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Instructor AI Agent chat with tool execution' })
+  async agentChat(@Request() req: any, @Body('prompt') prompt: string) {
+    return this.coordinatorAgent.processInstructorPrompt(
+      req.user.tenantId,
+      req.user.sub,
+      req.user.role,
+      prompt || 'Help me prepare for tomorrow class'
+    );
+  }
+
+  @Post('agent/command')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Execute Command Palette (Ctrl+K) quick AI action' })
+  async agentCommand(@Request() req: any, @Body('command') command: string, @Body('params') params?: any) {
+    return this.coordinatorAgent.processInstructorPrompt(
+      req.user.tenantId,
+      req.user.sub,
+      req.user.role,
+      command
+    );
+  }
+
+  @Get('agent/analytics')
+  @ApiOperation({ summary: 'Get AI request observability metrics, token usage & latency' })
+  async getAgentAnalytics(@Request() req: any) {
+    return this.observability.getAnalytics(req.user.tenantId);
+  }
 }
+
 

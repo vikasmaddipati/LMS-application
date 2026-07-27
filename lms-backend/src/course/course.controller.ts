@@ -9,7 +9,7 @@ import { Roles } from '../auth/decorators/roles.decorator';
 import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 
 @ApiTags('Courses')
-@Controller('api/v1/courses')
+@Controller('courses')
 @UseGuards(JwtAuthGuard, RolesGuard)
 @ApiBearerAuth()
 export class CourseController {
@@ -22,6 +22,15 @@ export class CourseController {
     const result = await this.courseService.listCourses(tenantId, query);
     return { status: 'success', data: result };
   }
+
+  @Get('instructor-courses')
+  @ApiOperation({ summary: 'List courses taught by current instructor' })
+  async getInstructorCourses(@Req() req: any) {
+    const tenantId = req.user.tenantId;
+    const result = await this.courseService.listCourses(tenantId, {});
+    return result?.data || result || [];
+  }
+
 
   @Post()
   @Roles('INSTRUCTOR', 'ADMIN', 'SUPER_ADMIN')
@@ -49,6 +58,15 @@ export class CourseController {
     const result = await this.courseService.getCourseById(tenantId, id);
     return { status: 'success', data: result };
   }
+
+  @Get(':id/full')
+  @ApiOperation({ summary: 'Get full course with complete nested curriculum and metrics' })
+  async getCourseWithFullCurriculum(@Req() req: any, @Param('id') id: string) {
+    const tenantId = req.user.tenantId;
+    const result = await this.courseService.getCourseWithFullCurriculum(tenantId, id);
+    return { status: 'success', data: result };
+  }
+
 
   @Put(':id')
   @Roles('INSTRUCTOR', 'ADMIN', 'SUPER_ADMIN')
@@ -201,4 +219,32 @@ export class CourseController {
     const result = await this.courseService.updateProgress(tenantId, studentId, lessonId, progressData);
     return { status: 'success', data: result };
   }
+
+  @Post(':id/modules/:moduleId/duplicate')
+  @Roles('INSTRUCTOR', 'ADMIN', 'SUPER_ADMIN')
+  @ApiOperation({ summary: 'Duplicate module with all nested lessons' })
+  async duplicateModule(@Req() req: any, @Param('id') courseId: string, @Param('moduleId') moduleId: string) {
+    const tenantId = req.user.tenantId;
+    const result = await this.courseService.duplicateModule(tenantId, courseId, moduleId);
+    return { status: 'success', data: result };
+  }
+
+  @Post(':id/modules/:moduleId/lessons/:lessonId/duplicate')
+  @Roles('INSTRUCTOR', 'ADMIN', 'SUPER_ADMIN')
+  @ApiOperation({ summary: 'Duplicate lesson' })
+  async duplicateLesson(@Req() req: any, @Param('id') courseId: string, @Param('moduleId') moduleId: string, @Param('lessonId') lessonId: string) {
+    const tenantId = req.user.tenantId;
+    const result = await this.courseService.duplicateLesson(tenantId, courseId, moduleId, lessonId);
+    return { status: 'success', data: result };
+  }
+
+  @Post(':id/validate-publish')
+  @Roles('INSTRUCTOR', 'ADMIN', 'SUPER_ADMIN')
+  @ApiOperation({ summary: 'Validate course requirements and publish' })
+  async validateAndPublishCourse(@Req() req: any, @Param('id') courseId: string) {
+    const tenantId = req.user.tenantId;
+    const result = await this.courseService.validateAndPublishCourse(tenantId, courseId);
+    return { status: 'success', data: result };
+  }
 }
+
