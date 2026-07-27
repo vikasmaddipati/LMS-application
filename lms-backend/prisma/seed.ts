@@ -143,6 +143,68 @@ async function main() {
 
   console.log('✅ Courses: 3 created');
 
+  // ─── MARKETPLACE PRODUCTS ───────────────────────────────────────────────────
+  await prisma.marketplaceProduct.upsert({
+    where: { id: 'prod-1' },
+    update: {},
+    create: {
+      id: 'prod-1',
+      tenantId: tenant1.id,
+      title: 'Advanced React & Next.js Architecture',
+
+      description: 'Master enterprise-grade React patterns, Next.js App Router, Server Components, and production deployment strategies.',
+      thumbnail: 'https://images.unsplash.com/photo-1633356122544-f134324a6cee?w=800',
+      price: 4999,
+      discountPrice: 1499,
+      instructorName: 'Dr. Sarah Chen',
+      category: 'Web Development',
+      rating: 4.9,
+      enrolledStudents: 15402,
+
+    },
+  });
+
+  await prisma.marketplaceProduct.upsert({
+    where: { id: 'prod-2' },
+    update: {},
+    create: {
+      id: 'prod-2',
+      tenantId: tenant1.id,
+      title: 'System Design for Software Engineers',
+
+      description: 'Design scalable distributed systems — load balancing, caching, databases, microservices, real-world case studies.',
+      thumbnail: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=800',
+      price: 5999,
+      discountPrice: 2499,
+      instructorName: 'Prof. James Wilson',
+      category: 'Software Engineering',
+      rating: 4.8,
+      enrolledStudents: 8900,
+
+    },
+  });
+
+  await prisma.marketplaceProduct.upsert({
+    where: { id: 'prod-3' },
+    update: {},
+    create: {
+      id: 'prod-3',
+      tenantId: tenant1.id,
+      title: 'Machine Learning Fundamentals with Python',
+
+      description: 'From linear regression to neural networks. Hands-on projects with scikit-learn, pandas, and real datasets.',
+      thumbnail: 'https://images.unsplash.com/photo-1555949963-ff9fe0c870eb?w=800',
+      price: 3999,
+      discountPrice: 1999,
+      instructorName: 'Dr. Priya Sharma',
+      category: 'Data Science & AI',
+      rating: 4.9,
+      enrolledStudents: 12100,
+
+    },
+  });
+
+
   // ─── ENROLLMENTS ──────────────────────────────────────────────────────────────
   for (let i = 0; i < 5; i++) {
     await prisma.enrollment.upsert({

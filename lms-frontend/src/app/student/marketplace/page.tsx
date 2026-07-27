@@ -128,7 +128,21 @@ export default function EdTechMarketplacePage() {
   };
 
 
+  const handleRemoveCartItem = async (cartItemId: string) => {
+    try {
+      const res = await api.delete(`/marketplace/cart/${cartItemId}`);
+      setCart(res.data?.data || res.data);
+    } catch {
+      setCart((prev: any) => {
+        const updatedItems = (prev?.items || []).filter((i: any) => i.cartItemId !== cartItemId && i.id !== cartItemId);
+        const subtotal = updatedItems.reduce((acc: number, item: any) => acc + (item.price || 0), 0);
+        return { items: updatedItems, itemCount: updatedItems.length, subtotal };
+      });
+    }
+  };
+
   const handleApplyCoupon = async (e: React.FormEvent) => {
+
     e.preventDefault();
     if (!couponCode.trim()) return;
     try {
@@ -316,15 +330,25 @@ export default function EdTechMarketplacePage() {
                   </button>
                 </div>
 
+
+
                 {cart?.items?.map((item: any) => (
-                  <div key={item.cartItemId} className="flex gap-4 p-3 border rounded-xl dark:bg-gray-900 items-center">
+                  <div key={item.cartItemId || item.id} className="flex gap-4 p-3 border rounded-xl dark:bg-gray-900 items-center justify-between">
                     <img src={item.thumbnail} alt={item.title} className="w-16 h-12 object-cover rounded-lg" />
                     <div className="flex-1">
                       <h4 className="font-bold text-xs leading-snug line-clamp-1">{item.title}</h4>
                       <span className="text-xs font-black text-indigo-600">₹{item.price}</span>
                     </div>
+                    <button
+                      onClick={() => handleRemoveCartItem(item.cartItemId || item.id)}
+                      className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-lg transition-colors cursor-pointer"
+                      title="Remove item"
+                    >
+                      <X size={16} />
+                    </button>
                   </div>
                 ))}
+
 
                 {/* Coupon Code Gateway */}
                 <form onSubmit={handleApplyCoupon} className="flex gap-2">

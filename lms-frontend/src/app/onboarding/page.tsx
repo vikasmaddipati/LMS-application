@@ -62,9 +62,15 @@ export default function OnboardingPage() {
   const handleFinish = () => {
     if (typeof window !== "undefined") {
       localStorage.setItem("isOnboardingCompleted", "true");
+      const token = localStorage.getItem("lms_access_token");
+      if (token) {
+        router.push("/student");
+        return;
+      }
     }
     router.push("/login");
   };
+
 
   const nextSlide = () => {
     if (currentSlide < slides.length - 1) {

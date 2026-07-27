@@ -90,16 +90,19 @@ export class StoreService {
       where: { userId, productId },
     });
 
-    if (existing) return existing;
+    if (!existing) {
+      await this.prisma.marketplaceCartItem.create({
+        data: {
+          userId,
+          productId,
+          price: product.discountPrice || product.price,
+        },
+      });
+    }
 
-    return this.prisma.marketplaceCartItem.create({
-      data: {
-        userId,
-        productId,
-        price: product.discountPrice || product.price,
-      },
-    });
+    return this.getCart(userId);
   }
+
 
   async getCart(userId: string) {
     const cartItems = await this.prisma.marketplaceCartItem.findMany({
@@ -136,10 +139,12 @@ export class StoreService {
   }
 
   async removeFromCart(userId: string, cartItemId: string) {
-    return this.prisma.marketplaceCartItem.deleteMany({
+    await this.prisma.marketplaceCartItem.deleteMany({
       where: { id: cartItemId, userId },
     });
+    return this.getCart(userId);
   }
+
 
   async applyCoupon(code: string, subtotal: number) {
     const coupon = code.toUpperCase();
