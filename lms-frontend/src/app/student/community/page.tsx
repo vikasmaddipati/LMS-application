@@ -8,6 +8,8 @@ import {
   Paperclip, Plus, Play, Clock, Volume2, ShieldAlert
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import UserAvatar from "@/components/ui/UserAvatar";
+
 
 export default function EnterpriseCommunityPage() {
   const [loading, setLoading] = useState(true);
@@ -188,7 +190,7 @@ export default function EnterpriseCommunityPage() {
             {searchResults.map((user) => (
               <div key={user.id} className="p-4 border rounded-xl flex justify-between items-center dark:bg-gray-900">
                 <div className="flex items-center gap-3">
-                  <img src={user.avatar} alt={user.name} className="w-12 h-12 rounded-full object-cover" />
+                  <UserAvatar user={{ name: user.name, avatarUrl: user.avatar, id: user.id }} size="lg" />
                   <div>
                     <h4 className="font-bold text-sm">{user.name}</h4>
                     <p className="text-xs text-gray-500">{user.email} • {user.role}</p>
@@ -222,13 +224,14 @@ export default function EnterpriseCommunityPage() {
                 {communityData?.recommendedConnections?.map((c: any) => (
                   <div key={c.id} className="p-4 border rounded-xl flex justify-between items-center dark:bg-gray-900">
                     <div className="flex items-center gap-3">
-                      <img src={c.avatar} alt={c.name} className="w-12 h-12 rounded-full object-cover" />
+                      <UserAvatar user={{ name: c.name, avatarUrl: c.avatar, id: c.id }} size="lg" />
                       <div>
                         <h4 className="font-bold text-sm">{c.name}</h4>
                         <p className="text-xs text-gray-500">{c.course} • Lvl {c.level}</p>
                         <span className="text-[10px] text-indigo-600 font-bold">{c.mutualConnections} mutual connections</span>
                       </div>
                     </div>
+
                     <button onClick={() => handleSendConnection(c.id)} className="px-3 py-1.5 bg-indigo-600 text-white text-xs font-bold rounded-lg shadow-sm">
                       Connect
                     </button>

@@ -2,6 +2,7 @@
 import React from "react";
 import { Flame, Target, CloudSun } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import UserAvatar from "@/components/ui/UserAvatar";
 
 export default function WelcomeHeader() {
   const { user } = useAuth();
@@ -19,11 +20,8 @@ export default function WelcomeHeader() {
       
       <div className="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
         <div className="flex items-center gap-5">
-          <img 
-            src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?q=80&w=150&auto=format&fit=crop" 
-            alt="User" 
-            className="w-20 h-20 rounded-full border-4 border-white/20 shadow-md object-cover"
-          />
+          <UserAvatar user={user} size="xl" showOnlineStatus={false} />
+
           <div>
             <div className="flex items-center gap-2 text-primary-100 text-sm font-medium mb-1">
               <CloudSun size={16} /> Good morning, it's {currentDate}

@@ -14,6 +14,26 @@ export default function EdTechMarketplacePage() {
   const [cart, setCart] = useState<any>(null);
   const [wishlist, setWishlist] = useState<any[]>([]);
   const [selectedCategory, setSelectedCategory] = useState("All");
+
+  useEffect(() => {
+    const saved = localStorage.getItem('marketplace_category');
+    if (saved) setSelectedCategory(saved);
+  }, []);
+
+  const handleSelectCategory = (cat: string) => {
+    setSelectedCategory(cat);
+    localStorage.setItem('marketplace_category', cat);
+  };
+
+  const categories = ['All', 'Computer Science', 'Engineering Exam', 'Medical Exam', 'Business Course'];
+
+  const filteredProducts = products.filter(p => {
+    if (selectedCategory === 'All') return true;
+    const cat = p.category?.toLowerCase() || '';
+    const sel = selectedCategory.toLowerCase();
+    return cat.includes(sel) || sel.includes(cat);
+  });
+
   const [searchQuery, setSearchQuery] = useState("");
   const [showCartDrawer, setShowCartDrawer] = useState(false);
   const [showCompareModal, setShowCompareModal] = useState(false);
@@ -106,8 +126,10 @@ export default function EdTechMarketplacePage() {
           const currentItems = prev?.items || [];
           const exists = currentItems.some((i: any) => i.id === prod.id || i.productId === prod.id);
           const updatedItems = exists ? currentItems : [...currentItems, { id: prod.id, title: prod.title, price: prod.discountPrice || prod.price, thumbnail: prod.thumbnail }];
-          const subtotal = updatedItems.reduce((acc: number, item: any) => acc + (item.price || 0), 0);
-          return { items: updatedItems, itemCount: updatedItems.length, subtotal };
+          const subtotal = Number(updatedItems.reduce((acc: number, item: any) => acc + Number(item.price || 0), 0).toFixed(2));
+          const gstAmount = Number((subtotal * 0.18).toFixed(2));
+          const totalAmount = Number((subtotal + gstAmount).toFixed(2));
+          return { items: updatedItems, itemCount: updatedItems.length, subtotal, gstAmount, totalAmount };
         });
       }
       setShowCartDrawer(true);
@@ -135,11 +157,14 @@ export default function EdTechMarketplacePage() {
     } catch {
       setCart((prev: any) => {
         const updatedItems = (prev?.items || []).filter((i: any) => i.cartItemId !== cartItemId && i.id !== cartItemId);
-        const subtotal = updatedItems.reduce((acc: number, item: any) => acc + (item.price || 0), 0);
-        return { items: updatedItems, itemCount: updatedItems.length, subtotal };
+        const subtotal = Number(updatedItems.reduce((acc: number, item: any) => acc + Number(item.price || 0), 0).toFixed(2));
+        const gstAmount = Number((subtotal * 0.18).toFixed(2));
+        const totalAmount = Number((subtotal + gstAmount).toFixed(2));
+        return { items: updatedItems, itemCount: updatedItems.length, subtotal, gstAmount, totalAmount };
       });
     }
   };
+
 
   const handleApplyCoupon = async (e: React.FormEvent) => {
 
@@ -200,7 +225,7 @@ export default function EdTechMarketplacePage() {
     }
   };
 
-  const categories = ['All', 'Computer Science', 'Engineering Exam', 'Medical Exam', 'Business'];
+
 
   return (
     <div className="max-w-7xl mx-auto space-y-8 pb-12 font-sans text-gray-900 dark:text-white">
@@ -252,11 +277,11 @@ export default function EdTechMarketplacePage() {
         {categories.map((cat) => (
           <button
             key={cat}
-            onClick={() => setSelectedCategory(cat)}
-            className={`px-5 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
+            onClick={() => handleSelectCategory(cat)}
+            className={`px-5 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
               selectedCategory === cat
                 ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/30"
-                : "bg-white dark:bg-gray-800 border text-gray-600 dark:text-gray-300 hover:bg-gray-50"
+                : "bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
             }`}
           >
             {cat}
@@ -265,8 +290,17 @@ export default function EdTechMarketplacePage() {
       </div>
 
       {/* Product Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {products.map((p) => {
+      {filteredProducts.length === 0 ? (
+        <div className="p-12 text-center bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-3xl space-y-3">
+          <Tag className="mx-auto text-indigo-500" size={36} />
+          <h3 className="text-base font-bold text-gray-900 dark:text-white">No Courses Available in "{selectedCategory}"</h3>
+          <p className="text-xs text-gray-500 max-w-sm mx-auto">Try selecting another category or clear your search filters to explore all available courses.</p>
+          <button onClick={() => handleSelectCategory("All")} className="px-4 py-2 bg-indigo-600 text-white font-bold text-xs rounded-xl shadow-md cursor-pointer">View All Courses</button>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {filteredProducts.map((p) => {
+
           const isComparing = compareItems.includes(p.id);
           return (
             <div key={p.id} className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
@@ -313,7 +347,9 @@ export default function EdTechMarketplacePage() {
             </div>
           );
         })}
-      </div>
+        </div>
+      )}
+
 
       {/* Cart & Checkout Drawer Modal */}
       <AnimatePresence>
@@ -371,34 +407,44 @@ export default function EdTechMarketplacePage() {
               </div>
 
               {/* Order Summary & Checkout */}
-              <div className="border-t pt-4 space-y-4">
-                <div className="space-y-1.5 text-xs text-gray-500">
-                  <div className="flex justify-between"><span>Subtotal</span><span>₹{cart?.subtotal || 0}</span></div>
-                  <div className="flex justify-between"><span>GST (18%)</span><span>₹{cart?.gstAmount || 0}</span></div>
-                  {appliedCoupon && <div className="flex justify-between text-emerald-600 font-bold"><span>Discount</span><span>-₹{appliedCoupon.discountAmount}</span></div>}
-                  <div className="flex justify-between font-black text-base text-gray-900 dark:text-white pt-2 border-t">
-                    <span>Total Amount</span>
-                    <span>₹{Math.max(0, (cart?.totalAmount || 0) - (appliedCoupon?.discountAmount || 0))}</span>
+              {(() => {
+                const subtotal = cart?.subtotal ?? (cart?.items || []).reduce((acc: number, i: any) => acc + Number(i.price || 0), 0);
+                const gstAmount = cart?.gstAmount ?? Number((subtotal * 0.18).toFixed(2));
+                const discountAmount = appliedCoupon?.discountAmount || 0;
+                const grandTotal = Math.max(0, Number((subtotal + gstAmount - discountAmount).toFixed(2)));
+
+                return (
+                  <div className="border-t pt-4 space-y-4">
+                    <div className="space-y-1.5 text-xs text-gray-500">
+                      <div className="flex justify-between"><span>Subtotal</span><span>₹{subtotal}</span></div>
+                      <div className="flex justify-between"><span>GST (18%)</span><span>₹{gstAmount}</span></div>
+                      {appliedCoupon && <div className="flex justify-between text-emerald-600 font-bold"><span>Discount ({appliedCoupon.code})</span><span>-₹{discountAmount}</span></div>}
+                      <div className="flex justify-between font-black text-base text-gray-900 dark:text-white pt-2 border-t">
+                        <span>Total Amount</span>
+                        <span>₹{grandTotal}</span>
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <label className="block text-[10px] font-bold uppercase text-gray-400">Payment Gateway</label>
+                      <select value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value)} className="w-full p-2.5 border rounded-xl dark:bg-gray-900 text-xs font-bold">
+                        <option value="UPI">UPI Instant Payment (GPay, PhonePe, Paytm)</option>
+                        <option value="RAZORPAY">Razorpay Secured Checkout</option>
+                        <option value="CREDIT_CARD">Credit / Debit Card</option>
+                      </select>
+                    </div>
+
+                    <button
+                      onClick={handleCheckout}
+                      disabled={checkingOut || !cart?.items?.length}
+                      className="w-full py-3.5 bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold text-xs rounded-xl shadow-lg flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                    >
+                      <CreditCard size={16} /> {checkingOut ? "Processing Payment..." : `Complete Checkout (₹${grandTotal})`}
+                    </button>
                   </div>
-                </div>
+                );
+              })()}
 
-                <div className="space-y-2">
-                  <label className="block text-[10px] font-bold uppercase text-gray-400">Payment Gateway</label>
-                  <select value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value)} className="w-full p-2.5 border rounded-xl dark:bg-gray-900 text-xs font-bold">
-                    <option value="UPI">UPI Instant Payment (GPay, PhonePe, Paytm)</option>
-                    <option value="RAZORPAY">Razorpay Secured Checkout</option>
-                    <option value="CREDIT_CARD">Credit / Debit Card</option>
-                  </select>
-                </div>
-
-                <button
-                  onClick={handleCheckout}
-                  disabled={checkingOut || !cart?.items?.length}
-                  className="w-full py-3.5 bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold text-xs rounded-xl shadow-lg flex items-center justify-center gap-2"
-                >
-                  <CreditCard size={16} /> {checkingOut ? "Processing Payment..." : "Complete Checkout & Enroll Now"}
-                </button>
-              </div>
             </motion.div>
           </div>
         )}

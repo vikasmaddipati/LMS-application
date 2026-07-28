@@ -59,6 +59,13 @@ export class UserService {
     };
   }
 
+  async updateAvatarUrl(tenantId: string, userId: string, avatarUrl: string | null) {
+    return this.prisma.user.update({
+      where: { id: userId },
+      data: { avatarUrl },
+    });
+  }
+
   async updateFullProfile(tenantId: string, userId: string, data: any) {
     try {
       const user = await this.getProfile(tenantId, userId);
@@ -79,18 +86,32 @@ export class UserService {
       // Upsert StudentProfile
       const existingProfile = await this.prisma.studentProfile.findUnique({ where: { userId } });
       
-      let goalsArray = existingProfile?.goals;
+      let goalsArray = (existingProfile as any)?.goals;
       if (Array.isArray(data.goals)) {
         goalsArray = data.goals;
       } else if (typeof data.goals === 'string') {
-        try { goalsArray = JSON.parse(data.goals); } catch { goalsArray = [data.goals]; }
+        try { goalsArray = JSON.parse(data.goals); } catch { goalsArray = data.goals.split(',').map((s: string) => s.trim()); }
       }
 
-      let interestsArray = existingProfile?.interests;
+      let interestsArray = (existingProfile as any)?.interests;
       if (Array.isArray(data.interests)) {
         interestsArray = data.interests;
       } else if (typeof data.interests === 'string') {
-        try { interestsArray = JSON.parse(data.interests); } catch { interestsArray = [data.interests]; }
+        try { interestsArray = JSON.parse(data.interests); } catch { interestsArray = data.interests.split(',').map((s: string) => s.trim()); }
+      }
+
+      let skillsArray = (existingProfile as any)?.skills;
+      if (Array.isArray(data.skills)) {
+        skillsArray = data.skills;
+      } else if (typeof data.skills === 'string') {
+        try { skillsArray = JSON.parse(data.skills); } catch { skillsArray = data.skills.split(',').map((s: string) => s.trim()); }
+      }
+
+      let socialLinksObj = (existingProfile as any)?.socialLinks;
+      if (data.socialLinks && typeof data.socialLinks === 'object') {
+        socialLinksObj = data.socialLinks;
+      } else if (typeof data.socialLinks === 'string') {
+        try { socialLinksObj = JSON.parse(data.socialLinks); } catch { socialLinksObj = {}; }
       }
 
       const profileData = {
@@ -105,10 +126,13 @@ export class UserService {
         school: data.school ?? existingProfile?.school,
         university: data.university ?? existingProfile?.university,
         gradeClass: data.gradeClass ?? existingProfile?.gradeClass,
+        academicLevel: data.academicLevel ?? (existingProfile as any)?.academicLevel ?? data.gradeClass ?? existingProfile?.gradeClass,
         year: data.year ?? existingProfile?.year,
         branch: data.branch ?? existingProfile?.branch,
         goals: goalsArray ?? [],
         interests: interestsArray ?? [],
+        skills: skillsArray ?? [],
+        socialLinks: socialLinksObj ?? {},
         learningStyle: data.learningStyle ?? existingProfile?.learningStyle,
         preferredLanguage: data.preferredLanguage ?? existingProfile?.preferredLanguage ?? 'English',
         timezone: data.timezone ?? existingProfile?.timezone ?? 'Asia/Kolkata',
@@ -185,30 +209,40 @@ export class UserService {
     score += mobileDone ? 10 : 0;
     checklist.push({ field: 'mobile', label: 'Mobile Number', points: 10, completed: mobileDone });
 
-    // City (10%)
-    const cityDone = !!(profile?.city);
-    score += cityDone ? 10 : 0;
-    checklist.push({ field: 'city', label: 'City / Location', points: 10, completed: cityDone });
+    // Bio (10%)
+    const bioDone = !!(profile?.bio && profile.bio.trim().length > 0);
+    score += bioDone ? 10 : 0;
+    checklist.push({ field: 'bio', label: 'Bio / About You', points: 10, completed: bioDone });
 
-    // Class (10%)
-    const classDone = !!(profile?.gradeClass);
-    score += classDone ? 10 : 0;
-    checklist.push({ field: 'gradeClass', label: 'Class / Grade', points: 10, completed: classDone });
+    // Academic Level (10%)
+    const academicDone = !!(profile?.academicLevel || profile?.gradeClass);
+    score += academicDone ? 10 : 0;
+    checklist.push({ field: 'academicLevel', label: 'Academic Level / Grade', points: 10, completed: academicDone });
 
-    // College / School (20%)
+    // College / School (10%)
     const instDone = !!(profile?.college || profile?.school || profile?.university);
-    score += instDone ? 20 : 0;
-    checklist.push({ field: 'college', label: 'College / Institution', points: 20, completed: instDone });
+    score += instDone ? 10 : 0;
+    checklist.push({ field: 'college', label: 'College / Institution', points: 10, completed: instDone });
 
-    // Goals (20%)
+    // Goals (15%)
     const goalsDone = Array.isArray(profile?.goals) && profile.goals.length > 0;
-    score += goalsDone ? 20 : 0;
-    checklist.push({ field: 'goals', label: 'Learning Goals', points: 20, completed: goalsDone });
+    score += goalsDone ? 15 : 0;
+    checklist.push({ field: 'goals', label: 'Learning Goals', points: 15, completed: goalsDone });
 
-    // Interests (20%)
+    // Interests (15%)
     const interestsDone = Array.isArray(profile?.interests) && profile.interests.length > 0;
-    score += interestsDone ? 20 : 0;
-    checklist.push({ field: 'interests', label: 'Interests', points: 20, completed: interestsDone });
+    score += interestsDone ? 15 : 0;
+    checklist.push({ field: 'interests', label: 'Interests', points: 15, completed: interestsDone });
+
+    // Skills (10%)
+    const skillsDone = Array.isArray(profile?.skills) && profile.skills.length > 0;
+    score += skillsDone ? 10 : 0;
+    checklist.push({ field: 'skills', label: 'Skills', points: 10, completed: skillsDone });
+
+    // Social Links (10%)
+    const socialDone = profile?.socialLinks && typeof profile.socialLinks === 'object' && Object.keys(profile.socialLinks).length > 0;
+    score += socialDone ? 10 : 0;
+    checklist.push({ field: 'socialLinks', label: 'Social Links', points: 10, completed: !!socialDone });
 
     return {
       percentage: score,
@@ -216,6 +250,7 @@ export class UserService {
       checklist,
     };
   }
+
 
   async updateAvatar(tenantId: string, userId: string, avatarUrl: string) {
     await this.getProfile(tenantId, userId);

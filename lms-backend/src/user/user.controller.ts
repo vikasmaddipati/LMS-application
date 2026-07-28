@@ -1,11 +1,17 @@
 import {
   Controller, Get, Put, Post, Delete,
   Body, Param, Query, Request,
-  UseGuards, HttpCode, HttpStatus,
+  UseGuards, HttpCode, HttpStatus, UseInterceptors, UploadedFile, UploadedFiles, BadRequestException,
 } from '@nestjs/common';
+import { FileInterceptor, AnyFilesInterceptor } from '@nestjs/platform-express';
+import { diskStorage } from 'multer';
+import { extname, join } from 'path';
+import { existsSync, mkdirSync } from 'fs';
 import { UserService } from './user.service';
+
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
+
 
 @ApiTags('Users')
 @ApiBearerAuth()
@@ -27,6 +33,65 @@ export class UserController {
   async updateProfile(@Request() req: any, @Body() body: any) {
     return this.userService.updateFullProfile(req.user.tenantId, req.user.sub, body);
   }
+
+  @Post('profile/avatar')
+  @ApiOperation({ summary: 'Upload profile photo avatar' })
+  @UseInterceptors(
+    AnyFilesInterceptor({
+      limits: { fileSize: 5 * 1024 * 1024 }, // 5MB limit
+      fileFilter: (req, file, cb) => {
+        const isImage = 
+          !file.mimetype ||
+          file.mimetype.startsWith('image/') || 
+          file.mimetype === 'application/octet-stream' ||
+          /\.(jpg|jpeg|png|webp)$/i.test(file.originalname);
+        
+        if (!isImage) {
+          return cb(null, false);
+        }
+        cb(null, true);
+      },
+      storage: diskStorage({
+        destination: (req, file, cb) => {
+          const dir = join(process.cwd(), 'uploads', 'avatars');
+          if (!existsSync(dir)) {
+            mkdirSync(dir, { recursive: true });
+          }
+          cb(null, dir);
+        },
+        filename: (req, file, cb) => {
+          const uniqueSuffix = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
+          const ext = extname(file.originalname).toLowerCase() || '.jpg';
+          cb(null, `avatar-${uniqueSuffix}${ext}`);
+        },
+      }),
+    }),
+  )
+  async uploadAvatar(@Request() req: any, @UploadedFiles() files: Express.Multer.File[]) {
+    const file = files && files.length > 0 ? files[0] : null;
+    if (!file) {
+      throw new BadRequestException({ success: false, message: 'No file received or invalid image file.' });
+    }
+    const userId = req.user?.sub || req.user?.id || req.user?.userId;
+    const tenantId = req.user?.tenantId || 'default';
+    const avatarUrl = `http://localhost:5000/uploads/avatars/${file.filename}`;
+    await this.userService.updateAvatarUrl(tenantId, userId, avatarUrl);
+    return { success: true, avatarUrl };
+  }
+
+
+
+
+  @Delete('profile/avatar')
+  @ApiOperation({ summary: 'Remove profile photo avatar' })
+  async removeAvatar(@Request() req: any) {
+    const userId = req.user?.sub || req.user?.id || req.user?.userId;
+    const tenantId = req.user?.tenantId || 'default';
+    await this.userService.updateAvatarUrl(tenantId, userId, null);
+    return { success: true, avatarUrl: null };
+  }
+
+
 
   @Get('profile/completion')
   @ApiOperation({ summary: 'Get profile completion checklist and progress' })

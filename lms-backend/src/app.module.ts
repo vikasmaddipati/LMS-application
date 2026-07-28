@@ -28,6 +28,7 @@ import { DashboardModule } from './dashboard/dashboard.module';
 import { AttendanceModule } from './attendance/attendance.module';
 import { CrmModule } from './crm/crm.module';
 import { ZoomModule } from './zoom/zoom.module';
+import { SearchModule } from './search/search.module';
 
 @Module({
   imports: [
@@ -57,6 +58,7 @@ import { ZoomModule } from './zoom/zoom.module';
     CrmModule,
     AttendanceModule,
     ZoomModule,
+    SearchModule,
   ],
 
   controllers: [AppController],

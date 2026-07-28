@@ -13,14 +13,19 @@ export class DashboardService {
     });
 
     const hour = new Date().getHours();
-    const greeting = hour < 12 ? 'Good Morning' : hour < 18 ? 'Good Afternoon' : 'Good Evening';
+    const greetingTime = hour < 12 ? 'Good Morning' : hour < 18 ? 'Good Afternoon' : 'Good Evening';
+    const displayName = user?.firstName || 'Student';
+    const greeting = `${greetingTime}, ${displayName}! 👋`;
     const studentName = user ? `${user.firstName} ${user.lastName || ''}`.trim() : 'Student';
 
     // 2. Check Enrolled / Purchased Courses
     const enrollments = await this.prisma.enrollment.findMany({
       where: { userId },
       include: { course: true },
-    }).catch(() => []);
+    }).then(list => list.filter(e => e.course != null)).catch(() => []);
+
+
+
 
 
     const hasPurchasedCourses = enrollments.length > 0;
@@ -51,9 +56,10 @@ export class DashboardService {
       where: { userId },
     }).catch(() => 0);
 
-    const totalLessonsInCourses = await (this.prisma as any).lesson?.count({
-      where: { module: { courseId: { in: enrollments.map(e => e.courseId) } } },
+    const totalLessonsInCourses = await this.prisma.lesson.count({
+      where: { section: { courseId: { in: enrollments.map(e => e.courseId) } } },
     }).catch(() => 0);
+
 
 
 

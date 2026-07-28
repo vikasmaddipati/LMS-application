@@ -9,14 +9,14 @@ export class StoreService {
     const products = await this.prisma.marketplaceProduct.findMany({
       where: {
         tenantId: tenantId || 'default',
-        ...(query.category ? { category: query.category } : {}),
+        ...(query.category && query.category !== 'All' ? { category: { contains: query.category } } : {}),
         ...(query.type ? { productType: query.type } : {}),
         ...(query.search ? { title: { contains: query.search } } : {}),
       },
       orderBy: { createdAt: 'desc' },
     });
 
-    if (products.length === 0) {
+    if (products.length === 0 && !query.category && !query.search) {
       // Seed sample products
       const seedProducts = [
         {
@@ -64,6 +64,21 @@ export class StoreService {
           isFeatured: false,
           isTrending: true,
         },
+        {
+          tenantId: tenantId || 'default',
+          title: "Executive Business Leadership & Strategy Masterclass",
+          productType: "COURSE",
+          category: "Business Course",
+          price: 2999.0,
+          discountPrice: 1799.0,
+          rating: 4.9,
+          enrolledStudents: 6300,
+          instructorName: "Elena Rostova",
+          thumbnail: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600",
+          description: "Comprehensive financial modeling, venture strategy, and enterprise decision frameworks.",
+          isFeatured: true,
+          isTrending: true,
+        },
       ];
 
       for (const p of seedProducts) {
@@ -75,6 +90,7 @@ export class StoreService {
 
     return products;
   }
+
 
   async getProductById(productId: string) {
     const product = await this.prisma.marketplaceProduct.findUnique({
@@ -116,26 +132,29 @@ export class StoreService {
 
     const items = cartItems.map(ci => {
       const prod = products.find(p => p.id === ci.productId);
+      const price = Number(ci.price || prod?.discountPrice || prod?.price || 0);
       return {
         cartItemId: ci.id,
         productId: ci.productId,
         title: prod?.title || "Course",
-        price: ci.price,
+        price,
         thumbnail: prod?.thumbnail,
         instructorName: prod?.instructorName,
       };
     });
 
-    const subtotal = items.reduce((acc, i) => acc + i.price, 0);
+    const subtotal = Number(items.reduce((acc, i) => acc + (Number(i.price) || 0), 0).toFixed(2));
     const gstAmount = Number((subtotal * 0.18).toFixed(2));
     const totalAmount = Number((subtotal + gstAmount).toFixed(2));
 
     return {
       items,
+      itemCount: items.length,
       subtotal,
       gstAmount,
       totalAmount,
     };
+
   }
 
   async removeFromCart(userId: string, cartItemId: string) {

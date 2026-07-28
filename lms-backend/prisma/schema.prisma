@@ -151,6 +151,9 @@ model StudentProfile {
   learningStyle     String?  @map("learning_style") @db.VarChar(50)
   preferredLanguage String?  @default("English") @map("preferred_language") @db.VarChar(50)
   timezone          String?  @default("Asia/Kolkata") @db.VarChar(50)
+  academicLevel     String?  @map("academic_level") @db.VarChar(100)
+  skills            Json?    @default("[]")
+  socialLinks       Json?    @default("{}") @map("social_links")
   bio               String?  @db.Text
   referralCode      String?  @map("referral_code") @db.VarChar(50)
 
@@ -162,6 +165,7 @@ model StudentProfile {
 
   @@map("student_profiles")
 }
+
 
 
 enum Role {

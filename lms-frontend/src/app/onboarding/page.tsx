@@ -4,21 +4,31 @@ import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { CheckCircle2, ChevronRight, ChevronLeft, Sparkles, BookOpen, Trophy, Users, Rocket } from "lucide-react";
+import api from "@/lib/api";
 
 export default function OnboardingPage() {
   const router = useRouter();
   const [currentSlide, setCurrentSlide] = useState(0);
 
+  // Restore onboarding progress from localStorage on refresh
   useEffect(() => {
     if (typeof window !== "undefined") {
-      const token = localStorage.getItem("lms_access_token");
-      const completed = localStorage.getItem("isOnboardingCompleted");
-      if (token && completed === "true") {
-        router.push("/student");
+      const savedSlide = localStorage.getItem("lms_onboarding_slide");
+      if (savedSlide) {
+        const slideIndex = parseInt(savedSlide, 10);
+        if (!isNaN(slideIndex) && slideIndex >= 0 && slideIndex < 3) {
+          setCurrentSlide(slideIndex);
+        }
       }
     }
-  }, [router]);
+  }, []);
 
+  const saveSlideProgress = (index: number) => {
+    setCurrentSlide(index);
+    if (typeof window !== "undefined") {
+      localStorage.setItem("lms_onboarding_slide", index.toString());
+    }
+  };
 
   const slides = [
     {
@@ -59,9 +69,14 @@ export default function OnboardingPage() {
     },
   ];
 
-  const handleFinish = () => {
+  const handleFinish = async () => {
     if (typeof window !== "undefined") {
       localStorage.setItem("isOnboardingCompleted", "true");
+      try {
+        await api.put('/profile', { isOnboardingDone: true });
+      } catch {
+        // Fallback if offline or unauthenticated
+      }
       const token = localStorage.getItem("lms_access_token");
       if (token) {
         router.push("/student");
@@ -71,10 +86,9 @@ export default function OnboardingPage() {
     router.push("/login");
   };
 
-
   const nextSlide = () => {
     if (currentSlide < slides.length - 1) {
-      setCurrentSlide((prev) => prev + 1);
+      saveSlideProgress(currentSlide + 1);
     } else {
       handleFinish();
     }
@@ -82,7 +96,7 @@ export default function OnboardingPage() {
 
   const prevSlide = () => {
     if (currentSlide > 0) {
-      setCurrentSlide((prev) => prev - 1);
+      saveSlideProgress(currentSlide - 1);
     }
   };
 
@@ -101,7 +115,7 @@ export default function OnboardingPage() {
         </div>
         <button
           onClick={handleFinish}
-          className="text-xs font-bold uppercase tracking-wider text-slate-400 hover:text-white px-4 py-2 rounded-lg border border-slate-800 hover:bg-slate-900 transition-colors"
+          className="text-xs font-bold uppercase tracking-wider text-slate-400 hover:text-white px-4 py-2 rounded-lg border border-slate-800 hover:bg-slate-900 transition-colors cursor-pointer"
         >
           Skip
         </button>
@@ -152,8 +166,8 @@ export default function OnboardingPage() {
           {slides.map((s, index) => (
             <button
               key={s.id}
-              onClick={() => setCurrentSlide(index)}
-              className={`h-2.5 rounded-full transition-all duration-300 ${
+              onClick={() => saveSlideProgress(index)}
+              className={`h-2.5 rounded-full transition-all duration-300 cursor-pointer ${
                 index === currentSlide
                   ? "w-8 bg-indigo-500 shadow-lg shadow-indigo-500/50"
                   : "w-2.5 bg-slate-800 hover:bg-slate-700"
@@ -168,7 +182,7 @@ export default function OnboardingPage() {
           {currentSlide > 0 && (
             <button
               onClick={prevSlide}
-              className="flex-1 md:flex-none flex items-center justify-center gap-2 px-5 py-3 rounded-xl border border-slate-800 bg-slate-900/50 hover:bg-slate-800 text-slate-300 font-bold text-sm transition-all"
+              className="flex-1 md:flex-none flex items-center justify-center gap-2 px-5 py-3 rounded-xl border border-slate-800 bg-slate-900/50 hover:bg-slate-800 text-slate-300 font-bold text-sm transition-all cursor-pointer"
             >
               <ChevronLeft size={18} /> Previous
             </button>
@@ -176,7 +190,7 @@ export default function OnboardingPage() {
 
           <button
             onClick={nextSlide}
-            className="flex-1 md:flex-none flex items-center justify-center gap-2 px-8 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-xl shadow-indigo-600/30 transition-all hover:scale-105 active:scale-95"
+            className="flex-1 md:flex-none flex items-center justify-center gap-2 px-8 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-xl shadow-indigo-600/30 transition-all hover:scale-105 active:scale-95 cursor-pointer"
           >
             {currentSlide === slides.length - 1 ? (
               <>

@@ -30,15 +30,28 @@ const processQueue = (error: any, token: string | null = null) => {
 // Attach JWT token & tenant slug from localStorage
 api.interceptors.request.use((config) => {
   if (typeof window !== 'undefined') {
-    const token = localStorage.getItem('lms_access_token');
+    const token = localStorage.getItem('lms_access_token') || localStorage.getItem('lms_token');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
     const tenantSlug = localStorage.getItem('lms_tenant_slug') || 'global-university';
     config.headers['x-tenant-slug'] = tenantSlug;
   }
+
+  // Remove default Content-Type header if body is FormData so browser sets multipart/form-data with boundary
+  if (config.data instanceof FormData) {
+    if (typeof config.headers.unset === 'function') {
+      config.headers.unset('Content-Type');
+    } else {
+      delete config.headers['Content-Type'];
+      delete config.headers['content-type'];
+    }
+  }
+
   return config;
 });
+
+
 
 // Response interceptor with Silent Token Refresh (Prevents unexpected 20-30 min logouts)
 api.interceptors.response.use(

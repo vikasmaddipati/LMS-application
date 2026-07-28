@@ -1,10 +1,7 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import axios from 'axios';
-
-// Configure Axios Defaults
-axios.defaults.baseURL = 'http://localhost:3001/api/v1';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import api from '@/lib/api';
 
 export type User = {
   id: string;
@@ -12,8 +9,13 @@ export type User = {
   firstName: string;
   lastName: string | null;
   role: string;
+  userRole?: string;
   tenantId: string;
+  avatarUrl?: string | null;
+  avatar?: string | null;
+  name?: string | null;
 };
+
 
 type AuthContextType = {
   user: User | null;
@@ -22,6 +24,9 @@ type AuthContextType = {
   login: (data: any) => Promise<User>;
   register: (data: any) => Promise<User>;
   logout: () => void;
+  reload: () => Promise<void>;
+  updateUserAvatar: (avatarUrl: string | null) => void;
+  setUser: React.Dispatch<React.SetStateAction<User | null>>;
 };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -31,54 +36,99 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [token, setToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
+  const reload = useCallback(async () => {
+    try {
+      const res = await api.get('/users/me');
+      const userData = res.data?.data || res.data;
+      if (userData) {
+        setUser(userData);
+        localStorage.setItem('lms_user', JSON.stringify(userData));
+      }
+    } catch {
+      // Ignore reload failures
+    }
+  }, []);
+
   useEffect(() => {
     // Check for saved auth state on mount
-    const savedToken = localStorage.getItem('lms_token');
+    const savedToken = localStorage.getItem('lms_access_token') || localStorage.getItem('lms_token');
     const savedUser = localStorage.getItem('lms_user');
 
     if (savedToken && savedUser) {
       setToken(savedToken);
-      setUser(JSON.parse(savedUser));
-      axios.defaults.headers.common['Authorization'] = `Bearer ${savedToken}`;
+      try {
+        setUser(JSON.parse(savedUser));
+      } catch {
+        setUser(null);
+      }
+      reload();
     }
     setIsLoading(false);
-  }, []);
+  }, [reload]);
 
   const login = async (credentials: any) => {
-    const response = await axios.post('/auth/login', credentials);
-    const { accessToken, user: userData } = response.data.data;
+    const response = await api.post('/auth/login', credentials);
+    const { accessToken, refreshToken, user: userData } = response.data?.data || response.data;
     
-    setToken(accessToken);
+    const authToken = accessToken || response.data?.token;
+    setToken(authToken);
     setUser(userData);
-    localStorage.setItem('lms_token', accessToken);
-    localStorage.setItem('lms_user', JSON.stringify(userData));
-    axios.defaults.headers.common['Authorization'] = `Bearer ${accessToken}`;
+    
+    if (authToken) {
+      localStorage.setItem('lms_token', authToken);
+      localStorage.setItem('lms_access_token', authToken);
+    }
+    if (refreshToken) {
+      localStorage.setItem('lms_refresh_token', refreshToken);
+    }
+    if (userData) {
+      localStorage.setItem('lms_user', JSON.stringify(userData));
+    }
     return userData;
   };
 
   const register = async (userDataPayload: any) => {
-    const response = await axios.post('/auth/register', userDataPayload);
-    const { accessToken, user: newUserData } = response.data.data;
+    const response = await api.post('/auth/register', userDataPayload);
+    const { accessToken, refreshToken, user: newUserData } = response.data?.data || response.data;
     
-    setToken(accessToken);
+    const authToken = accessToken || response.data?.token;
+    setToken(authToken);
     setUser(newUserData);
-    localStorage.setItem('lms_token', accessToken);
-    localStorage.setItem('lms_user', JSON.stringify(newUserData));
-    axios.defaults.headers.common['Authorization'] = `Bearer ${accessToken}`;
+    
+    if (authToken) {
+      localStorage.setItem('lms_token', authToken);
+      localStorage.setItem('lms_access_token', authToken);
+    }
+    if (refreshToken) {
+      localStorage.setItem('lms_refresh_token', refreshToken);
+    }
+    if (newUserData) {
+      localStorage.setItem('lms_user', JSON.stringify(newUserData));
+    }
     return newUserData;
+  };
+
+  const updateUserAvatar = (avatarUrl: string | null) => {
+    setUser((prevUser) => {
+      if (!prevUser) return null;
+      const updated = { ...prevUser, avatarUrl, avatar: avatarUrl };
+      localStorage.setItem('lms_user', JSON.stringify(updated));
+      return updated;
+    });
   };
 
   const logout = () => {
     setToken(null);
     setUser(null);
     localStorage.removeItem('lms_token');
+    localStorage.removeItem('lms_access_token');
+    localStorage.removeItem('lms_refresh_token');
     localStorage.removeItem('lms_user');
-    delete axios.defaults.headers.common['Authorization'];
     window.location.href = '/login';
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, isLoading, login, register, logout }}>
+    <AuthContext.Provider value={{ user, token, isLoading, login, register, logout, reload, updateUserAvatar, setUser }}>
       {children}
     </AuthContext.Provider>
   );
@@ -91,3 +141,4 @@ export const useAuth = () => {
   }
   return context;
 };
+

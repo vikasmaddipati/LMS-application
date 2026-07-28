@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import api from "@/lib/api";
 import Link from "next/link";
+import { useAuth } from "@/context/AuthContext";
 import {
   Sparkles, Play, Video, Clock, FileText, Target, Calendar, Award, Flame,
   Star, Bell, Search, AlertCircle, ArrowRight, CheckCircle2, RefreshCw, Zap, BookOpen, ShieldAlert, Tag, Gift
@@ -10,9 +11,17 @@ import {
 import { motion } from "framer-motion";
 
 export default function DynamicStudentDashboard() {
+  const { user } = useAuth();
   const [loading, setLoading] = useState(true);
   const [dashboardData, setDashboardData] = useState<any>(null);
   const [searchQuery, setSearchQuery] = useState("");
+
+  const getGreeting = () => {
+    const hour = new Date().getHours();
+    const timeOfDay = hour < 12 ? "Good Morning" : hour < 18 ? "Good Afternoon" : "Good Evening";
+    const name = user?.firstName || (user?.name ? user.name.split(" ")[0] : "Student");
+    return `${timeOfDay}, ${name}! 👋`;
+  };
 
   useEffect(() => {
     fetchDashboard();
@@ -29,15 +38,16 @@ export default function DynamicStudentDashboard() {
       setDashboardData({
         hasPurchasedCourses: true,
         welcomeHeader: {
-          greeting: "Good Evening, Deekshith! 👋",
-          studentName: "Deekshith Jamalpuram",
-          email: "deekshith@lms.com",
-          profileImage: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150",
+          greeting: getGreeting(),
+          studentName: user ? `${user.firstName || ''} ${user.lastName || ''}`.trim() : "Student",
+          email: user?.email || "student@lms.com",
+          profileImage: user?.avatarUrl || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150",
           streakDays: 14,
           currentLevel: 4,
           xp: 1250,
           rankTitle: "Scholar III",
           unreadNotifications: 3,
+
           currentDate: new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }),
         },
         continueLearning: {
@@ -150,7 +160,8 @@ export default function DynamicStudentDashboard() {
           <div className="flex items-center gap-2 text-indigo-300 text-xs font-bold uppercase tracking-wider">
             <span>{welcome?.currentDate}</span> • <span>Rank: {welcome?.rankTitle || 'Scholar'}</span>
           </div>
-          <h1 className="text-3xl md:text-4xl font-black tracking-tight">{welcome?.greeting}</h1>
+          <h1 className="text-3xl md:text-4xl font-black tracking-tight">{getGreeting()}</h1>
+
           <p className="text-indigo-200 text-xs leading-relaxed">
             Welcome back to your personalized LMS dashboard. Here is your daily agenda and AI learning recommendations.
           </p>
