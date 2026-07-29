@@ -68,8 +68,27 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   const login = async (credentials: any) => {
     const response = await api.post('/auth/login', credentials);
-    const { accessToken, refreshToken, user: userData } = response.data?.data || response.data;
+    const data = response.data?.data || response.data;
+    const { accessToken, refreshToken } = data;
     
+    const userRole = data.userRole || data.role || data.user?.userRole || data.user?.role || 'STUDENT';
+    const emailStr = data.user?.email || data.email || credentials.email || 'user@lms.com';
+    const defaultFirstName = emailStr.split('@')[0].split('.')[0] || 'Instructor';
+    const defaultLastName = emailStr.split('@')[0].split('.')[1] || '';
+
+    const userData = data.user
+      ? { ...data.user, role: userRole, userRole: userRole }
+      : { 
+          id: data.userId || `user-${Date.now()}`,
+          tenantId: data.tenantId || 'default',
+          role: userRole,
+          userRole: userRole,
+          email: emailStr,
+          firstName: data.firstName || defaultFirstName,
+          lastName: data.lastName || defaultLastName,
+          avatarUrl: data.avatarUrl || data.avatar || null,
+        };
+
     const authToken = accessToken || response.data?.token;
     setToken(authToken);
     setUser(userData);
@@ -84,6 +103,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     if (userData) {
       localStorage.setItem('lms_user', JSON.stringify(userData));
     }
+    
+    // Fetch full profile immediately
+    setTimeout(() => {
+      reload();
+    }, 100);
+
     return userData;
   };
 

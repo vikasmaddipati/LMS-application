@@ -1,9 +1,10 @@
-import { Injectable, OnModuleInit, OnModuleDestroy } from '@nestjs/common';
+import { Injectable, Logger, OnModuleInit, OnModuleDestroy, ServiceUnavailableException } from '@nestjs/common';
 import { PrismaClient } from '@prisma/client';
 import { createTenantExtension } from '../core/tenant/tenant.extension';
 
 @Injectable()
 export class PrismaService extends PrismaClient implements OnModuleInit, OnModuleDestroy {
+  private readonly logger = new Logger(PrismaService.name);
   public readonly extended: any;
 
   constructor() {
@@ -14,10 +15,20 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
   }
 
   async onModuleInit() {
-    await this.$connect();
+    try {
+      await this.$connect();
+      this.logger.log('Database Connected - Prisma client initialized successfully.');
+    } catch (err: any) {
+      this.logger.error(`Database Connection Failed on localhost:3306: ${err.message}`, err.stack);
+    }
   }
 
   async onModuleDestroy() {
-    await this.$disconnect();
+    try {
+      await this.$disconnect();
+      this.logger.log('Database Disconnected.');
+    } catch (err: any) {
+      this.logger.error(`Database Disconnect Error: ${err.message}`);
+    }
   }
 }

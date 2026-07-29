@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common';
-import { AssignmentController } from './assignment.controller';
+import { AssignmentController, AssignmentsPluralController } from './assignment.controller';
 import { AssignmentService } from './assignment.service';
 
 @Module({
-  controllers: [AssignmentController],
+  controllers: [AssignmentController, AssignmentsPluralController],
   providers: [AssignmentService],
   exports: [AssignmentService]
 })

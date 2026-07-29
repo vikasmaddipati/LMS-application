@@ -46,10 +46,11 @@ export default function LoginPage() {
     resolver: zodResolver(loginSchema),
   });
 
-  const checkProfileAndRedirect = async (role: string) => {
+  const checkProfileAndRedirect = async (roleRaw?: string) => {
+    const role = (roleRaw || '').toUpperCase();
     if (role === 'SUPER_ADMIN') router.push('/super-admin');
     else if (role === 'ADMIN') router.push('/admin');
-    else if (role === 'INSTRUCTOR') router.push('/instructor');
+    else if (role === 'INSTRUCTOR' || role === 'TEACHER') router.push('/instructor');
     else if (role === 'PARENT') router.push('/parent');
     else {
       try {
@@ -78,7 +79,7 @@ export default function LoginPage() {
         forceLogoutOthers,
       } as any);
       
-      await checkProfileAndRedirect(userData?.userRole || 'STUDENT');
+      await checkProfileAndRedirect(userData?.userRole || userData?.role);
     } catch (err: any) {
       const errMsg = err.response?.data?.message || err.message || 'Login failed. Please check your credentials.';
       setError(errMsg);
@@ -210,7 +211,7 @@ export default function LoginPage() {
           const authData = res.data?.data || res.data;
           if (authData?.accessToken) localStorage.setItem('lms_access_token', authData.accessToken);
           if (authData?.refreshToken) localStorage.setItem('lms_refresh_token', authData.refreshToken);
-          await checkProfileAndRedirect(authData?.userRole || 'STUDENT');
+          await checkProfileAndRedirect(authData?.userRole || authData?.role);
           setLoading(false);
           return;
         } catch (confErr: any) {
@@ -229,7 +230,7 @@ export default function LoginPage() {
       if (authData?.accessToken) localStorage.setItem('lms_access_token', authData.accessToken);
       if (authData?.refreshToken) localStorage.setItem('lms_refresh_token', authData.refreshToken);
 
-      await checkProfileAndRedirect(authData?.userRole || 'STUDENT');
+      await checkProfileAndRedirect(authData?.userRole || authData?.role);
     } catch (err: any) {
       setError(err.response?.data?.message || 'Invalid 6-Digit OTP code. Please check your device for the correct verification code.');
     } finally {
@@ -264,7 +265,7 @@ export default function LoginPage() {
       if (authData?.accessToken) localStorage.setItem('lms_access_token', authData.accessToken);
       if (authData?.refreshToken) localStorage.setItem('lms_refresh_token', authData.refreshToken);
 
-      await checkProfileAndRedirect(authData?.userRole || 'STUDENT');
+      await checkProfileAndRedirect(authData?.userRole || authData?.role);
     } catch (err: any) {
       if (err.code === 'auth/popup-closed-by-user') {
         setError('Google login cancelled. Please select your Google account to proceed.');

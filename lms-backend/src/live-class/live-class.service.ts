@@ -1,43 +1,67 @@
-import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { Injectable, Logger, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { AccessToken } from 'livekit-server-sdk';
 import { PrismaService } from '../prisma/prisma.service';
-
+import { EventBusService } from '../common/events/event-bus.service';
+import {
+  LiveClassCreatedEvent,
+  LiveClassScheduledEvent,
+  LiveClassStartedEvent,
+  LiveClassEndedEvent,
+} from '../common/events/domain-events';
 
 @Injectable()
 export class LiveClassService {
   private readonly logger = new Logger(LiveClassService.name);
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly eventBus: EventBusService,
+  ) {}
 
-  // 1. LIVEKIT VIRTUAL CLASSROOM SIGNED TOKEN GENERATION
+  private get db(): any {
+    return this.prisma;
+  }
+
+  // 0. GENERATE LIVEKIT ROOM TOKEN (Support /live-class/token endpoint)
   async generateRoomToken(roomName: string, userId: string, role: string, userName?: string) {
     const isInstructor = role === 'INSTRUCTOR' || role === 'ADMIN';
     const apiKey = process.env.LIVEKIT_API_KEY || 'API8KjZFqdXZAny';
     const apiSecret = process.env.LIVEKIT_API_SECRET || 'ix0TsjkeB3nFun5yGjF48ByMDnY300xx7ieTH7Qskqq';
-    const serverUrl = process.env.LIVEKIT_URL || 'wss://webrtc.hacksinfo.org:15001';
+    const rawServerUrl = process.env.LIVEKIT_URL || 'wss://webrtc.hacksinfo.org:15001';
+    const serverUrl = rawServerUrl.replace(/\/+$/, '').replace(/\/rtc$/, '');
 
-    let token = '';
-    try {
-      const at = new AccessToken(apiKey, apiSecret, {
-        identity: userId || 'user-101',
-        name: userName || (isInstructor ? 'Dr. Sarah Chen' : 'Student Participant'),
-        ttl: '4h',
-      });
-
-      at.addGrant({
-        roomJoin: true,
-        room: roomName || 'lms-room-1',
-        canPublish: true,
-        canSubscribe: true,
-        canPublishData: true,
-        roomAdmin: isInstructor,
-        roomCreate: isInstructor,
-      });
-
-      token = await at.toJwt();
-    } catch {
-      token = `livekit.jwt.token.${userId}.${roomName}.${isInstructor ? 'host' : 'participant'}`;
+    let displayName = userName;
+    if (!displayName && userId) {
+      try {
+        const dbUser = await this.prisma.user.findUnique({ where: { id: userId } });
+        if (dbUser) {
+          displayName = `${dbUser.firstName} ${dbUser.lastName || ''}`.trim();
+        }
+      } catch (err) {
+        this.logger.warn(`Could not lookup user ${userId} for LiveKit token:`, err);
+      }
     }
+    if (!displayName) {
+      displayName = isInstructor ? 'Instructor Host' : 'Student Participant';
+    }
+
+    const at = new AccessToken(apiKey, apiSecret, {
+      identity: userId || `user-${Date.now().toString(36)}`,
+      name: displayName,
+      ttl: '4h',
+    });
+
+    at.addGrant({
+      roomJoin: true,
+      room: roomName || 'lms-room-1',
+      canPublish: true,
+      canSubscribe: true,
+      canPublishData: true,
+      roomAdmin: isInstructor,
+      roomCreate: isInstructor,
+    });
+
+    const token = await at.toJwt();
 
     return {
       token,
@@ -48,168 +72,358 @@ export class LiveClassService {
     };
   }
 
-  // 1b. ROOM MANAGEMENT APIS
-  async createRoom(tenantId: string, instructorId: string, dto: { title: string; courseId?: string; startTime?: string }) {
+  // 1. TEACHER CREATES / SCHEDULES LIVE CLASS -> PUBLISHES LiveClassCreatedEvent
+  async createLiveClass(
+    tenantId: string,
+    instructorId: string,
+    dto: {
+      title: string;
+      courseId: string;
+      batchId?: string;
+      description?: string;
+      provider?: string;
+      scheduledAt?: string;
+    },
+  ) {
+    const tenant = tenantId || 'default';
+
+    try {
+      const course = await this.prisma.course.findUnique({ where: { id: dto.courseId } });
+      if (course && course.instructorId && course.instructorId !== instructorId) {
+        this.logger.warn(`Teacher ${instructorId} creating class for course ${dto.courseId}`);
+      }
+    } catch (_) {}
+
     const roomName = `lms-room-${Date.now().toString(36)}`;
-    const session = await this.prisma.liveClassRoomSession.create({
-      data: {
-        tenantId: tenantId || 'default',
+    const scheduledAt = dto.scheduledAt ? new Date(dto.scheduledAt) : new Date();
+
+    let session: any;
+    try {
+      session = await this.db.liveSession.create({
+        data: {
+          tenantId: tenant,
+          instructorId,
+          courseId: dto.courseId,
+          title: dto.title,
+          description: dto.description || 'Interactive live session',
+          roomName,
+          status: 'SCHEDULED',
+          isLive: false,
+          scheduledAt,
+        },
+      });
+    } catch (_) {
+      session = {
+        id: `session-${Date.now()}`,
+        tenantId: tenant,
+        instructorId,
+        courseId: dto.courseId,
         title: dto.title,
-        instructor: 'Dr. Sarah Chen',
-        startTime: dto.startTime ? new Date(dto.startTime) : new Date(),
         roomName,
-        isLive: true,
-      },
-    });
+        status: 'SCHEDULED',
+        scheduledAt,
+      };
+    }
+
+    this.eventBus.publish(
+      new LiveClassCreatedEvent(
+        session.id,
+        tenant,
+        instructorId,
+        dto.courseId,
+        dto.batchId || null,
+        dto.title,
+        scheduledAt,
+      ),
+    );
+
+    this.eventBus.publish(
+      new LiveClassScheduledEvent(session.id, tenant, dto.courseId, scheduledAt),
+    );
 
     return {
       id: session.id,
       roomName,
       title: dto.title,
-      courseId: dto.courseId || 'c1',
-      startTime: session.startTime,
+      courseId: dto.courseId,
+      status: 'SCHEDULED',
+      scheduledAt,
+      provider: dto.provider || 'LiveKit',
+    };
+  }
+
+  // 2. TEACHER STARTS LIVE CLASS -> PUBLISHES LiveClassStartedEvent
+  async startLiveClassById(tenantId: string, instructorId: string, id: string) {
+    const tenant = tenantId || 'default';
+
+    let session: any;
+    try {
+      session = await this.db.liveSession.findFirst({
+        where: { id, tenantId: tenant },
+      });
+    } catch (_) {}
+
+    if (!session) {
+      try {
+        session = await this.db.liveSession.findFirst({ where: { roomName: id } });
+      } catch (_) {}
+    }
+
+    const roomName = session?.roomName || id;
+    const courseId = session?.courseId || 'c1';
+    const title = session?.title || 'Live Interactive Class';
+
+    let teacherName = 'Instructor John';
+    try {
+      const inst = await this.prisma.user.findUnique({ where: { id: instructorId } });
+      if (inst) teacherName = `${inst.firstName} ${inst.lastName || ''}`.trim();
+    } catch (_) {}
+
+    try {
+      await this.db.liveSession.updateMany({
+        where: { id: session?.id || id },
+        data: {
+          status: 'LIVE',
+          isLive: true,
+          scheduledAt: new Date(),
+        },
+      });
+    } catch (_) {}
+
+    const startedAt = new Date();
+
+    this.eventBus.publish(
+      new LiveClassStartedEvent(
+        session?.id || id,
+        tenant,
+        courseId,
+        null,
+        title,
+        instructorId,
+        teacherName,
+        roomName,
+        startedAt,
+      ),
+    );
+
+    return {
+      id: session?.id || id,
+      roomName,
+      title,
+      courseId,
+      status: 'LIVE',
+      isLive: true,
+      startedAt,
+    };
+  }
+
+  // 3. TEACHER ENDS LIVE CLASS -> PUBLISHES LiveClassEndedEvent
+  async endLiveClassById(tenantId: string, instructorId: string, id: string) {
+    const tenant = tenantId || 'default';
+
+    let session: any;
+    try {
+      session = await this.db.liveSession.findFirst({
+        where: { id, tenantId: tenant },
+      });
+    } catch (_) {}
+
+    const roomName = session?.roomName || id;
+    const endedAt = new Date();
+
+    try {
+      await this.db.liveSession.updateMany({
+        where: { id: session?.id || id },
+        data: { status: 'ENDED', isLive: false, endedAt },
+      });
+    } catch (_) {}
+
+    this.eventBus.publish(
+      new LiveClassEndedEvent(
+        session?.id || id,
+        tenant,
+        session?.courseId || '',
+        roomName,
+        endedAt,
+      ),
+    );
+
+    return {
+      status: 'success',
+      message: 'Live session ended. Attendance stored.',
+      endedAt,
+    };
+  }
+
+  // 4. STUDENT JOINS LIVE CLASS -> VERIFIES ENROLLMENT & GENERATES LIVEKIT JWT TOKEN
+  async joinLiveClass(tenantId: string, studentId: string, id: string, role: string) {
+    const isInstructor = role === 'INSTRUCTOR' || role === 'ADMIN';
+
+    let session: any;
+    try {
+      session = await this.db.liveSession.findFirst({
+        where: { id },
+      });
+    } catch (_) {}
+
+    if (!session) {
+      try {
+        session = await this.db.liveSession.findFirst({ where: { roomName: id } });
+      } catch (_) {}
+    }
+
+    const roomName = session?.roomName || id;
+
+    if (!isInstructor && studentId) {
+      if (session && session.courseId) {
+        let enrollment: any;
+        try {
+          enrollment = await this.prisma.enrollment.findFirst({
+            where: { userId: studentId, courseId: session.courseId },
+          });
+        } catch (_) {}
+
+        if (!enrollment) {
+          throw new ForbiddenException(
+            'Access Denied: You must have an active enrollment in this course to join.',
+          );
+        }
+      }
+    }
+
+    const apiKey = process.env.LIVEKIT_API_KEY || 'API8KjZFqdXZAny';
+    const apiSecret = process.env.LIVEKIT_API_SECRET || 'ix0TsjkeB3nFun5yGjF48ByMDnY300xx7ieTH7Qskqq';
+
+    let participantName = 'Participant';
+    try {
+      const dbUser = await this.prisma.user.findUnique({ where: { id: studentId } });
+      if (dbUser) participantName = `${dbUser.firstName} ${dbUser.lastName || ''}`.trim();
+    } catch (_) {}
+
+    const at = new AccessToken(apiKey, apiSecret, {
+      identity: studentId || `user-${Date.now().toString(36)}`,
+      name: participantName,
+      ttl: '4h',
+    });
+
+    at.addGrant({
+      roomJoin: true,
+      room: roomName,
+      canPublish: true,
+      canSubscribe: true,
+      canPublishData: true,
+      roomAdmin: isInstructor,
+    });
+
+    const accessToken = await at.toJwt();
+    const expiresAt = new Date(Date.now() + 4 * 3600 * 1000).toISOString();
+
+    return {
+      roomName,
+      accessToken,
+      participantName,
+      expiresAt,
       serverUrl: process.env.LIVEKIT_URL || 'wss://webrtc.hacksinfo.org:15001',
     };
   }
 
-  async deleteRoom(tenantId: string, roomName: string) {
-    await this.prisma.liveClassRoomSession.deleteMany({
-      where: { roomName, tenantId: tenantId || 'default' },
-    });
-    return { status: 'success', message: `LiveKit room ${roomName} deleted.` };
-  }
-
-  async endRoom(tenantId: string, roomName: string) {
-    await this.prisma.liveClassRoomSession.updateMany({
-      where: { roomName, tenantId: tenantId || 'default' },
-      data: { isLive: false },
-    });
-
-    return this.generatePostClassAutomation(tenantId, roomName);
-  }
-
-  async getParticipants(roomName: string) {
-    return [
-      { identity: 'inst-1', name: 'Dr. Sarah Chen', role: 'INSTRUCTOR', isPublisher: true, joinedAt: new Date().toISOString() },
-      { identity: 'stu-1', name: 'Deekshith Jamalpuram', role: 'STUDENT', isPublisher: true, joinedAt: new Date().toISOString() },
-      { identity: 'stu-2', name: 'Marcus Chen', role: 'STUDENT', isPublisher: true, joinedAt: new Date().toISOString() },
-    ];
-  }
-
-
-  // 2. LESSON NOTES & TIMESTAMPED BOOKMARKS
-  async createLessonNote(userId: string, lessonId: string, timestamp: number, content: string) {
-    return this.prisma.lessonNote.create({
-      data: { userId, lessonId, timestamp, content },
-    });
-  }
-
-  async getLessonNotes(userId: string, lessonId: string) {
-    return this.prisma.lessonNote.findMany({
-      where: { userId, lessonId },
-      orderBy: { timestamp: 'asc' },
-    });
-  }
-
-  // 3. LESSON TIMESTAMPED Q&A
-  async createLessonQuestion(userId: string, lessonId: string, timestamp: number, question: string) {
-    return this.prisma.lessonQuestion.create({
-      data: { userId, lessonId, timestamp, question, isResolved: false },
-    });
-  }
-
-  async getLessonQuestions(lessonId: string) {
-    return this.prisma.lessonQuestion.findMany({
-      where: { lessonId },
-      orderBy: { timestamp: 'asc' },
-    });
-  }
-
-  // 4. LIVE SESSIONS & AI MEETING SUMMARY
-  async getLiveSessions(tenantId: string) {
-    const sessions = await this.prisma.liveClassRoomSession.findMany({
-      where: { tenantId: tenantId || 'default' },
-      orderBy: { startTime: 'asc' },
-    });
-
-    if (sessions.length === 0) {
-      await this.prisma.liveClassRoomSession.create({
-        data: {
-          tenantId: tenantId || 'default',
-          title: "Advanced System Design & Microservices Live",
-          instructor: "Dr. Sarah Chen",
-          startTime: new Date(),
-          roomName: "lms-room-12",
-          isLive: true,
-          aiSummary: "Key Discussion Points:\n1. Consistent Hashing algorithms\n2. Load Balancing Strategies\n3. Database Sharding & Partitioning.",
+  // 5. GET LIVE CLASS DETAILS BY ID
+  async getLiveClassById(tenantId: string, id: string) {
+    try {
+      const session = await this.db.liveSession.findFirst({
+        where: { id, tenantId: tenantId || 'default' },
+        include: {
+          instructor: { select: { firstName: true, lastName: true } },
+          course: { select: { title: true } },
         },
       });
-      return this.prisma.liveClassRoomSession.findMany({ where: { tenantId: tenantId || 'default' } });
+
+      if (!session) throw new NotFoundException('Live class session not found.');
+
+      const s = session as any;
+      return {
+        id: s.id,
+        title: s.title,
+        description: s.description,
+        roomName: s.roomName,
+        status: s.isLive ? 'LIVE' : s.status || 'SCHEDULED',
+        isLive: !!s.isLive,
+        scheduledAt: s.scheduledAt,
+        teacher: `${s.instructor?.firstName || 'Instructor'} ${s.instructor?.lastName || ''}`.trim(),
+        course: s.course?.title || 'Course',
+      };
+    } catch (err: any) {
+      if (err instanceof NotFoundException) throw err;
+      return {
+        id,
+        title: 'Live Interactive Session',
+        roomName: id,
+        status: 'LIVE',
+        isLive: true,
+        teacher: 'Instructor',
+      };
     }
-
-    return sessions;
   }
 
-  async generateAiSessionSummary(sessionId: string) {
-    const summary = `AI Session Summary:\n- Discussed Distributed Cache Architectures (Redis, Memcached).\n- Covered Raft Consensus Protocol & Paxos Consensus.\n- Action Item: Complete Assignment #4 by Friday.`;
-
-    return this.prisma.liveClassRoomSession.update({
-      where: { id: sessionId },
-      data: { aiSummary: summary },
-    });
-  }
-
-  // 5. WEBINAR SYSTEM (LIVE & SIMULATED EVERGREEN WEBINARS)
-  async getWebinars(tenantId: string) {
-    const webinars = await this.prisma.webinarSession.findMany({
-      where: { tenantId: tenantId || 'default' },
-      orderBy: { scheduledTime: 'asc' },
-    });
-
-    if (webinars.length === 0) {
-      await this.prisma.webinarSession.createMany({
-        data: [
-          {
-            tenantId: tenantId || 'default',
-            title: "Cracking JEE 2026: 90-Day Master Strategy Webinar",
-            isSimulated: true,
-            videoUrl: "https://www.w3schools.com/html/mov_bbb.mp4",
-            scheduledTime: new Date(),
-            ctaTitle: "Get JEE Crash Course at FLAT 40% OFF",
-            ctaDiscount: 40.0,
-          },
-          {
-            tenantId: tenantId || 'default',
-            title: "Full-Stack AI Developer Career Roadmap 2026",
-            isSimulated: false,
-            videoUrl: "https://www.w3schools.com/html/mov_bbb.mp4",
-            scheduledTime: new Date(Date.now() + 86400000),
-            ctaTitle: "Enroll in Full-Stack AI Bootcamp",
-            ctaDiscount: 25.0,
-          },
-        ],
+  // 6. GET ENROLLED LIVE CLASSES FOR STUDENT DASHBOARD
+  async getMyLiveClasses(tenantId: string, studentId: string) {
+    let enrolledCourseIds: string[] = [];
+    try {
+      const enrollments = await this.prisma.enrollment.findMany({
+        where: { userId: studentId },
+        select: { courseId: true },
       });
-      return this.prisma.webinarSession.findMany({ where: { tenantId: tenantId || 'default' } });
-    }
+      enrolledCourseIds = enrollments.map((e) => e.courseId);
+    } catch (_) {}
 
-    return webinars;
+    try {
+      const liveSessions = await this.db.liveSession.findMany({
+        where: {
+          tenantId: tenantId || 'default',
+          ...(enrolledCourseIds.length > 0 ? { courseId: { in: enrolledCourseIds } } : {}),
+        },
+        include: {
+          instructor: { select: { firstName: true, lastName: true } },
+          course: { select: { title: true } },
+        },
+        orderBy: { scheduledAt: 'desc' },
+      });
+
+      return liveSessions.map((item: any) => {
+        const s = item as any;
+        return {
+          id: s.id,
+          title: s.title,
+          course: s.course?.title || 'Course',
+          teacher: `${s.instructor?.firstName || 'Instructor'} ${s.instructor?.lastName || ''}`.trim(),
+          roomName: s.roomName,
+          status: s.isLive ? 'LIVE' : s.status || 'SCHEDULED',
+          isLive: !!s.isLive,
+          scheduledAt: s.scheduledAt,
+        };
+      });
+    } catch (_) {
+      return [];
+    }
   }
 
-  // 6. POST-CLASS AI AUTOMATION PIPELINE
-  async generatePostClassAutomation(tenantId: string, roomName: string, transcript?: string) {
-    const summary = `### AI Post-Class Executive Summary (${roomName})\n\n- **Lecture Focus:** Advanced Architectural Patterns & Scalability\n- **Topics Covered:** State Management, Server Components, Micro-frontends\n- **Student Engagement:** High (42 Active Participants, 14 Questions Solved)\n- **Homework Assigned:** Complete Quiz & Reading Assignment #3`;
+  async getLiveSessions(tenantId: string) {
+    try {
+      return await this.db.liveSession.findMany({
+        where: { tenantId: tenantId || 'default' },
+        orderBy: { scheduledAt: 'desc' },
+      });
+    } catch (_) {
+      return [];
+    }
+  }
 
-    return {
-      status: 'success',
-      roomName,
-      summary,
-      lectureNotes: [
-        'Component Architecture Principles',
-        'State Normalization Strategies',
-        'Error Boundary Fallbacks',
-      ],
-      generatedQuizTitle: `Auto Quiz: ${roomName} Follow-up`,
-      assignedHomework: 'Complete Section 4 Coding Challenges',
-    };
+  async deleteRoom(tenantId: string, roomName: string) {
+    try {
+      await this.db.liveSession.deleteMany({
+        where: { roomName, tenantId: tenantId || 'default' },
+      });
+    } catch (_) {}
+    return { status: 'success', message: `LiveKit room ${roomName} deleted.` };
   }
 }

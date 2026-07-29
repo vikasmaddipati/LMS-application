@@ -116,30 +116,76 @@ class LiveKitBloc extends Bloc<LiveKitEvent, LiveKitState> {
   Future<void> _onJoinLiveRoom(JoinLiveRoom event, Emitter<LiveKitState> emit) async {
     emit(LiveKitConnecting());
     try {
-      final token = await repository.getLiveKitToken(event.roomId, event.userDisplayName);
-      
-      final roomOptions = const RoomOptions(
-        adaptiveStream: true,
-        dynacast: true,
+      final tokenResult = await repository.getLiveKitToken(event.roomId, event.userDisplayName);
+      final serverUrl = tokenResult.serverUrl.isNotEmpty 
+          ? tokenResult.serverUrl 
+          : 'wss://webrtc.hacksinfo.org:15001';
+
+      // Low Latency WebRTC Room Configurations
+      final roomOptions = RoomOptions(
+        fastConnect: true, // Sub-100ms connection initialization
+        adaptiveStream: true, // Downscales stream to visible tile size to avoid decode delay
+        dynacast: true, // Pauses un-rendered video layers to minimize network buffer latency
+        defaultAudioPublishOptions: const AudioPublishOptions(
+          audioBitrate: 32000, // 32kbps Opus optimized for speech
+          dtx: true, // Discontinuous Transmission reduces network packet jitter delay
+          stopMicTrackOnMute: false, // Prevents SDP re-negotiation delay on mute/unmute
+        ),
+        defaultVideoPublishOptions: const VideoPublishOptions(
+          simulcast: false, // Low latency encoding pipeline without multi-layer overhead
+          videoCodec: 'H264', // Hardware accelerated decoding/encoding (<50ms latency)
+          videoEncoding: VideoEncoding(
+            maxBitrate: 1500000, // 1.5 Mbps ceiling to prevent bufferbloat
+            maxFramerate: 30,
+          ),
+        ),
+        defaultAudioCaptureOptions: const AudioCaptureOptions(
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+          highpassFilter: true,
+          typingNoiseDetection: true,
+        ),
+        defaultVideoCaptureOptions: const VideoCaptureOptions(
+          resolution: VideoParameters.preset720p30,
+          cameraPosition: CameraPosition.front,
+        ),
       );
 
       _room = Room();
-      
-      // Setup Room Listeners
+
+      // Setup Room & Participant Listeners
       _listener = _room!.createListener();
       _listener!.on<RoomEvent>((e) {
-        if (!isClosed) {
+        if (!isClosed && _room != null) {
           add(_RoomUpdated(_room!));
         }
       });
 
-      await _room!.connect('ws://localhost:7880', token, roomOptions: roomOptions);
-      
+      if (tokenResult.token.isNotEmpty) {
+        await _room!.connect(serverUrl, tokenResult.token, roomOptions: roomOptions);
+        
+        // Optimize hardware audio routing for zero-delay speaker output
+        try {
+          await Hardware.instance.setPreferSpeakerOutput(true);
+          await _room!.startAudio();
+        } catch (_) {}
+      }
+
+      final allParticipants = <Participant>[];
+      if (_room!.localParticipant != null) {
+        allParticipants.add(_room!.localParticipant!);
+      }
+      allParticipants.addAll(_room!.remoteParticipants.values);
+
+      final isMicEnabled = _room!.localParticipant?.isMicrophoneEnabled() ?? false;
+      final isCamEnabled = _room!.localParticipant?.isCameraEnabled() ?? false;
+
       emit(LiveKitConnected(
         room: _room!,
-        participants: _room!.participants.values.toList(),
-        isMicMuted: true,
-        isCameraOff: true,
+        participants: allParticipants,
+        isMicMuted: !isMicEnabled,
+        isCameraOff: !isCamEnabled,
         isHandRaised: false,
       ));
     } catch (e) {
@@ -150,8 +196,14 @@ class LiveKitBloc extends Bloc<LiveKitEvent, LiveKitState> {
   void _onRoomUpdated(_RoomUpdated event, Emitter<LiveKitState> emit) {
     if (state is LiveKitConnected) {
       final current = state as LiveKitConnected;
-      
-      final sortedParticipants = event.room.participants.values.toList()
+
+      final allParticipants = <Participant>[];
+      if (event.room.localParticipant != null) {
+        allParticipants.add(event.room.localParticipant!);
+      }
+      allParticipants.addAll(event.room.remoteParticipants.values);
+
+      final sortedParticipants = List<Participant>.from(allParticipants)
         ..sort((a, b) {
           if (a.isSpeaking && !b.isSpeaking) return -1;
           if (!a.isSpeaking && b.isSpeaking) return 1;
@@ -163,10 +215,15 @@ class LiveKitBloc extends Bloc<LiveKitEvent, LiveKitState> {
         active = sortedParticipants.first;
       }
 
+      final isMicEnabled = event.room.localParticipant?.isMicrophoneEnabled() ?? false;
+      final isCamEnabled = event.room.localParticipant?.isCameraEnabled() ?? false;
+
       emit(current.copyWith(
         room: event.room,
         participants: sortedParticipants,
         activeSpeaker: active,
+        isMicMuted: !isMicEnabled,
+        isCameraOff: !isCamEnabled,
       ));
     }
   }
@@ -174,26 +231,40 @@ class LiveKitBloc extends Bloc<LiveKitEvent, LiveKitState> {
   Future<void> _onToggleMicrophone(ToggleMicrophone event, Emitter<LiveKitState> emit) async {
     if (state is LiveKitConnected && _room != null) {
       final current = state as LiveKitConnected;
-      final isMuted = !current.isMicMuted; // Toggle
-      await _room!.localParticipant?.setMicrophoneEnabled(!isMuted);
-      emit(current.copyWith(isMicMuted: isMuted));
+      final targetEnable = current.isMicMuted;
+      
+      try {
+        await _room!.localParticipant?.setMicrophoneEnabled(targetEnable);
+        final isEnabled = _room!.localParticipant?.isMicrophoneEnabled() ?? targetEnable;
+        emit(current.copyWith(isMicMuted: !isEnabled));
+      } catch (e) {
+        emit(current.copyWith(isMicMuted: !targetEnable));
+      }
     }
   }
 
   Future<void> _onToggleCamera(ToggleCamera event, Emitter<LiveKitState> emit) async {
     if (state is LiveKitConnected && _room != null) {
       final current = state as LiveKitConnected;
-      final isOff = !current.isCameraOff; // Toggle
-      await _room!.localParticipant?.setCameraEnabled(!isOff);
-      emit(current.copyWith(isCameraOff: isOff));
+      final targetEnable = current.isCameraOff;
+
+      try {
+        await _room!.localParticipant?.setCameraEnabled(targetEnable);
+        final isEnabled = _room!.localParticipant?.isCameraEnabled() ?? targetEnable;
+        emit(current.copyWith(isCameraOff: !isEnabled));
+      } catch (e) {
+        emit(current.copyWith(isCameraOff: !targetEnable));
+      }
     }
   }
 
   Future<void> _onToggleScreenShare(ToggleScreenShare event, Emitter<LiveKitState> emit) async {
     if (state is LiveKitConnected && _room != null) {
       final isSharing = _room!.localParticipant?.isScreenShareEnabled() ?? false;
-      await _room!.localParticipant?.setScreenShareEnabled(!isSharing);
-      // Room event listener will trigger state update
+      try {
+        await _room!.localParticipant?.setScreenShareEnabled(!isSharing);
+        add(_RoomUpdated(_room!));
+      } catch (_) {}
     }
   }
 
@@ -201,11 +272,12 @@ class LiveKitBloc extends Bloc<LiveKitEvent, LiveKitState> {
     if (state is LiveKitConnected && _room != null) {
       final current = state as LiveKitConnected;
       final isRaised = !current.isHandRaised;
-      
-      // Dispatch data packet to room
-      final strData = isRaised ? 'RAISE_HAND' : 'LOWER_HAND';
-      await _room!.localParticipant?.publishData(strData.codeUnits);
-      
+
+      try {
+        final strData = isRaised ? 'RAISE_HAND' : 'LOWER_HAND';
+        await _room!.localParticipant?.publishData(strData.codeUnits);
+      } catch (_) {}
+
       emit(current.copyWith(isHandRaised: isRaised));
     }
   }

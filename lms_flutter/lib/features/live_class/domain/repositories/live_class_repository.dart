@@ -1,4 +1,12 @@
+class LiveKitTokenResult {
+  final String token;
+  final String serverUrl;
+
+  const LiveKitTokenResult({required this.token, required this.serverUrl});
+}
+
 abstract class LiveClassRepository {
-  Future<String> getLiveKitToken(String roomId, String userDisplayName);
+  Future<LiveKitTokenResult> getLiveKitToken(String roomId, String userDisplayName);
   Future<String> getChatWebSocketUrl(String roomId);
 }
+

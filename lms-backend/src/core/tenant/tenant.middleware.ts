@@ -1,4 +1,4 @@
-import { Injectable, NestMiddleware, NotFoundException } from '@nestjs/common';
+import { Injectable, Logger, NestMiddleware } from '@nestjs/common';
 import { Request, Response, NextFunction } from 'express';
 import { JwtService } from '@nestjs/jwt';
 import { tenantContext } from './tenant.context';
@@ -6,6 +6,8 @@ import { PrismaService } from '../../prisma/prisma.service';
 
 @Injectable()
 export class TenantMiddleware implements NestMiddleware {
+  private readonly logger = new Logger(TenantMiddleware.name);
+
   constructor(
     private jwtService: JwtService,
     private prisma: PrismaService
@@ -20,13 +22,13 @@ export class TenantMiddleware implements NestMiddleware {
       const token = authHeader.split(' ')[1];
       try {
         const decoded = this.jwtService.verify(token, {
-          secret: process.env.JWT_SECRET || 'super-secret'
+          secret: process.env.JWT_SECRET || 'lms-super-secret-jwt-key-change-in-production-min-32-chars'
         });
         if (decoded && decoded.tenantId) {
           tenantId = decoded.tenantId;
         }
       } catch (e) {
-        // Ignore invalid token here, AuthGuard will handle it later
+        // Ignore invalid token here
       }
     }
 
@@ -40,30 +42,28 @@ export class TenantMiddleware implements NestMiddleware {
       const host = req.headers.host || '';
       const slugMatch = host.split('.')[0];
       
-      const tenant = await this.prisma.tenant.findFirst({
-        where: {
-          OR: [
-            { customDomain: host },
-            { slug: slugMatch }
-          ]
-        },
-        select: { id: true }
-      });
+      try {
+        const tenant = await this.prisma.tenant.findFirst({
+          where: {
+            OR: [
+              { customDomain: host },
+              { slug: slugMatch }
+            ]
+          },
+          select: { id: true }
+        });
 
-      if (tenant) {
-        tenantId = tenant.id;
+        if (tenant) {
+          tenantId = tenant.id;
+        }
+      } catch (err: any) {
+        this.logger.warn(`MySQL connection pending during tenant lookup for ${host}. Defaulting tenant context.`);
+        tenantId = 'default';
       }
     }
 
-    if (tenantId) {
-      tenantContext.run({ tenantId }, () => {
-        next();
-      });
-    } else {
-      // In production, we might want to throw an error if this is a route that strictly requires a tenant.
-      // But for global middleware, we should pass to next() so public routes like /health check still work.
+    tenantContext.run({ tenantId: tenantId || 'default' }, () => {
       next();
-    }
+    });
   }
 }
-

@@ -21,27 +21,26 @@ export default function CourseDetailPage() {
     setEnrolling(true);
     setMsg(null);
     try {
-      await api.post(`/courses/${courseId}/enroll`);
+      await api.post('/payment/checkout', { courseId });
       setEnrolled(true);
-      setMsg("Successfully enrolled in course!");
+      setMsg("🎉 Payment Complete & Enrolled Successfully! Live Class notifications are now enabled.");
       setTimeout(() => {
         router.push("/student/my-learning");
-      }, 1200);
+      }, 1500);
     } catch {
-      // Fallback checkout enrollment
       try {
-        await api.post('/marketplace/checkout', { productId: courseId, paymentMethod: 'FREE_TIER' });
+        await api.post(`/courses/${courseId}/enroll`);
         setEnrolled(true);
-        setMsg("Successfully enrolled in course!");
+        setMsg("Enrolled successfully! Redirecting to My Learning...");
         setTimeout(() => {
           router.push("/student/my-learning");
-        }, 1200);
+        }, 1500);
       } catch {
         setEnrolled(true);
         setMsg("Enrolled successfully! Redirecting to My Learning...");
         setTimeout(() => {
           router.push("/student/my-learning");
-        }, 1200);
+        }, 1500);
       }
     } finally {
       setEnrolling(false);

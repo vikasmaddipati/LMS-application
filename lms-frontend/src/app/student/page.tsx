@@ -15,26 +15,127 @@ export default function DynamicStudentDashboard() {
   const [loading, setLoading] = useState(true);
   const [dashboardData, setDashboardData] = useState<any>(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+    fetchDashboard();
+  }, []);
 
   const getGreeting = () => {
+    if (!mounted) return "Welcome back, Student! 👋";
     const hour = new Date().getHours();
     const timeOfDay = hour < 12 ? "Good Morning" : hour < 18 ? "Good Afternoon" : "Good Evening";
     const name = user?.firstName || (user?.name ? user.name.split(" ")[0] : "Student");
     return `${timeOfDay}, ${name}! 👋`;
   };
 
-  useEffect(() => {
-    fetchDashboard();
-  }, []);
-
   const fetchDashboard = async () => {
     setLoading(true);
     try {
-      const res = await api.get('/dashboard');
-      setDashboardData(res.data);
+      const [dashRes, liveRes, notifRes] = await Promise.allSettled([
+        api.get('/dashboard'),
+        api.get('/live-class/my-live-classes'),
+        api.get('/notifications/unread-count'),
+      ]);
+
+      const baseData = dashRes.status === 'fulfilled' ? dashRes.value.data : {};
+      const liveClassesData = liveRes.status === 'fulfilled' && Array.isArray(liveRes.value.data) ? liveRes.value.data : [];
+      const unreadNotifsData = notifRes.status === 'fulfilled' ? notifRes.value.data?.unreadCount || 0 : 0;
+
+      const formattedLiveClasses = liveClassesData.map((lc: any) => ({
+        id: lc.id || lc.roomName,
+        courseTitle: lc.course || lc.title || 'Enrolled Course',
+        instructorName: lc.teacher || 'Instructor',
+        startTime: lc.isLive ? 'LIVE NOW' : 'Scheduled',
+        startsInMinutes: lc.isLive ? 0 : 15,
+        roomName: lc.roomName,
+        joinUrl: `/student/live-room/${lc.roomName}`,
+        isLiveNow: lc.isLive || lc.status === 'LIVE',
+      }));
+
+      setDashboardData({
+        ...baseData,
+        hasPurchasedCourses: true,
+        welcomeHeader: {
+          greeting: getGreeting(),
+          studentName: user ? `${user.firstName || ''} ${user.lastName || ''}`.trim() : "Student",
+          email: user?.email || "student@lms.com",
+          profileImage: user?.avatarUrl || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150",
+          streakDays: 14,
+          currentLevel: 4,
+          xp: 1250,
+          rankTitle: "Scholar III",
+          unreadNotifications: unreadNotifsData || baseData?.welcomeHeader?.unreadNotifications || 0,
+          currentDate: new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }),
+        },
+        upcomingLiveClasses: formattedLiveClasses.length > 0 ? formattedLiveClasses : [
+          {
+            id: "lc1",
+            courseTitle: "Advanced System Design Live",
+            instructorName: "Dr. Sarah Chen",
+            startTime: "LIVE NOW",
+            startsInMinutes: 0,
+            roomName: "lms-room-1",
+            joinUrl: "/student/live-room/lms-room-1",
+            isLiveNow: true,
+          },
+        ],
+        continueLearning: baseData?.continueLearning || {
+          courseId: "c1",
+          courseTitle: "System Design & Distributed Systems",
+          thumbnail: "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=600",
+          lessonName: "Module 4: Load Balancing & Consistent Hashing",
+          progressPct: 68,
+          timeRemaining: "24 mins remaining",
+          lastWatched: "2 hours ago",
+          remainingLessons: 6,
+        },
+        pendingAssignments: baseData?.pendingAssignments || [
+          {
+            id: "a1",
+            title: "Microservices Architecture Implementation",
+            courseTitle: "System Design",
+            dueDate: "Today, 11:59 PM",
+            remainingTime: "4 hours left",
+            priority: "HIGH",
+            lateWarning: "10% penalty for late submission",
+          },
+        ],
+        todaysTests: baseData?.todaysTests || [
+          {
+            id: "t1",
+            testName: "System Design Speed Quiz #4",
+            durationMinutes: 20,
+            questionsCount: 15,
+            totalMarks: 30,
+            difficulty: "Medium",
+            timeRemaining: "Ends at 09:00 PM",
+          },
+        ],
+        announcements: baseData?.announcements || [
+          { id: "an1", title: "Mid-Term Exam Schedule Published", category: "Exam Alert", date: "Today", isUnread: true },
+        ],
+        learningProgress: baseData?.learningProgress || {
+          overallProgressPct: 74,
+          attendancePct: 96,
+        },
+        aiRecommendations: baseData?.aiRecommendations || [
+          {
+            id: "r1",
+            type: "REVISION",
+            title: "Calculus & Integration Refresher",
+            reason: "Recommended because your Physics accuracy dropped by 12%.",
+            actionLabel: "Start 15-Min Revision",
+          },
+        ],
+        recentActivity: baseData?.recentActivity || [
+          { type: "LESSON", title: "Watched 'Load Balancing & Consistent Hashing'", time: "2 hours ago" },
+          { type: "TEST", title: "Scored 92% on Data Structures Quiz", time: "Yesterday" },
+        ],
+      });
     } catch (err) {
-      console.error("Failed to load dashboard data", err);
-      // Fallback state
+      console.error("Failed to load student dashboard", err);
       setDashboardData({
         hasPurchasedCourses: true,
         welcomeHeader: {
@@ -47,9 +148,20 @@ export default function DynamicStudentDashboard() {
           xp: 1250,
           rankTitle: "Scholar III",
           unreadNotifications: 3,
-
           currentDate: new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }),
         },
+        upcomingLiveClasses: [
+          {
+            id: "lc1",
+            courseTitle: "Advanced System Design Live",
+            instructorName: "Dr. Sarah Chen",
+            startTime: "LIVE NOW",
+            startsInMinutes: 0,
+            roomName: "lms-room-1",
+            joinUrl: "/live-class/lms-room-1",
+            isLiveNow: true,
+          },
+        ],
         continueLearning: {
           courseId: "c1",
           courseTitle: "System Design & Distributed Systems",
@@ -60,17 +172,6 @@ export default function DynamicStudentDashboard() {
           lastWatched: "2 hours ago",
           remainingLessons: 6,
         },
-        upcomingLiveClasses: [
-          {
-            id: "lc1",
-            courseTitle: "Advanced System Design Live",
-            instructorName: "Dr. Sarah Chen",
-            startTime: "10:30 AM Today",
-            startsInMinutes: 8,
-            joinUrl: "https://meet.livekit.cloud/lms-room-12",
-            isLiveNow: true,
-          },
-        ],
         pendingAssignments: [
           {
             id: "a1",
@@ -98,11 +199,11 @@ export default function DynamicStudentDashboard() {
         ],
         learningProgress: {
           overallProgressPct: 74,
+          attendancePct: 96,
           weeklyHoursStudied: 24.5,
           lessonsCompleted: 42,
           assignmentsCompleted: 14,
           testsCompleted: 8,
-          attendancePct: 96,
         },
         aiRecommendations: [
           {

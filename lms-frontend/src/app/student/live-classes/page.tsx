@@ -65,8 +65,8 @@ export default function EnterpriseLiveClassesAndWebinarsPage() {
     setInVirtualClassroom(true);
     try {
       const [tokRes] = await Promise.all([
-        api.post('/live-class/token', { roomName: session.roomName || 'lms-room-12' }),
-        api.post('/attendance/livekit-join', { sessionId: session.id || 's1', durationMinutes: 60 }),
+        api.post('/live-class/token', { roomName: session.roomName || 'lms-room-1' }),
+        api.post('/attendance/join', { liveClassId: session.id || session.roomName || 'lms-room-1' }),
       ]);
       if (tokRes.data?.token) {
         setLiveKitToken(tokRes.data.token);

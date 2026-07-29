@@ -91,7 +91,10 @@ model User {
   examAttempts       ExamAttempt[]
   liveSessions       LiveSession[]
   sessionAttendances SessionAttendance[]
-  roomMembers        RoomMember[]
+  notifications          Notification[]
+  notificationPreference NotificationPreference?
+  activityTimelines      StudentActivityTimeline[]
+  roomMembers            RoomMember[]
   chatMessages       ChatMessage[]
   roomAllocations    RoomAllocation[]
 
@@ -726,7 +729,10 @@ model LiveSession {
   description     String?     @db.Text
   sessionType     SessionType @default(LIVE_CLASS) @map("session_type")
   roomName        String      @unique @map("room_name") @db.VarChar(191)
+  status          String      @default("SCHEDULED") @db.VarChar(50)
+  isLive          Boolean     @default(false) @map("is_live")
   scheduledAt     DateTime    @map("scheduled_at")
+  startedAt       DateTime?   @map("started_at")
   endedAt         DateTime?   @map("ended_at")
   recordingUrl    String?     @map("recording_url") @db.VarChar(255)
   simulatedScript Json?       @map("simulated_script")
@@ -751,6 +757,58 @@ model SessionAttendance {
   user    User        @relation(fields: [userId], references: [id])
 
   @@map("session_attendance")
+}
+
+model Notification {
+  id          String   @id @default(uuid()) @db.VarChar(36)
+  tenantId    String   @map("tenant_id") @db.VarChar(36)
+  userId      String   @map("user_id") @db.VarChar(36)
+  title       String   @db.VarChar(255)
+  message     String   @db.Text
+  type        String   @default("LIVE_CLASS") @db.VarChar(50)
+  courseId    String?  @map("course_id") @db.VarChar(36)
+  liveClassId String?  @map("live_class_id") @db.VarChar(36)
+  isRead      Boolean  @default(false) @map("is_read")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, userId, isRead])
+  @@map("notifications")
+}
+
+model NotificationPreference {
+  id        String  @id @default(uuid()) @db.VarChar(36)
+  tenantId  String  @map("tenant_id") @db.VarChar(36)
+  userId    String  @unique @map("user_id") @db.VarChar(36)
+  liveClass Boolean @default(true) @map("live_class")
+  assignment Boolean @default(true)
+  test      Boolean @default(true)
+  community Boolean @default(true)
+  marketing Boolean @default(false)
+  email     Boolean @default(true)
+  push      Boolean @default(true)
+  sms       Boolean @default(false)
+  whatsapp  Boolean @default(false)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("notification_preferences")
+}
+
+model StudentActivityTimeline {
+  id        String   @id @default(uuid()) @db.VarChar(36)
+  tenantId  String   @map("tenant_id") @db.VarChar(36)
+  userId    String   @map("user_id") @db.VarChar(36)
+  eventType String   @map("event_type") @db.VarChar(50)
+  title     String   @db.VarChar(255)
+  details   Json?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, userId, createdAt])
+  @@map("student_activity_timelines")
 }
 
 // -----------------------------------------------------------------------------

@@ -1,137 +1,138 @@
-import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { BatchAttendanceDto, MarkAttendanceDto } from './dto/mark-attendance.dto';
+import { EventBusService } from '../common/events/event-bus.service';
+import {
+  StudentJoinedLiveClassEvent,
+  StudentLeftLiveClassEvent,
+  AttendanceRecordedEvent,
+} from '../common/events/domain-events';
 
 @Injectable()
 export class AttendanceService {
   private readonly logger = new Logger(AttendanceService.name);
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly eventBus: EventBusService,
+  ) {
+    // Listen to StudentJoinedLiveClassEvent domain event
+    this.eventBus.ofType(StudentJoinedLiveClassEvent).subscribe((event) => {
+      this.handleStudentJoined(event);
+    });
 
-  async markBatchAttendance(tenantId: string, dto: BatchAttendanceDto) {
-    const results = [];
-    for (const record of dto.records) {
-      // Find or log live classroom attendance
-      const session = await this.prisma.liveClassRoomSession.findFirst({
-        where: { tenantId: tenantId || 'default' },
-      });
+    // Listen to StudentLeftLiveClassEvent domain event
+    this.eventBus.ofType(StudentLeftLiveClassEvent).subscribe((event) => {
+      this.handleStudentLeft(event);
+    });
+  }
 
-      if (session) {
-        const att = await this.prisma.liveClassRoomAttendance.upsert({
-          where: {
-            sessionId_userId: {
-              sessionId: session.id,
-              userId: record.studentId,
-            },
-          },
-          update: {
-            durationMinutes: record.status === 'PRESENT' ? 60 : 0,
-          },
-          create: {
-            sessionId: session.id,
-            userId: record.studentId,
-            durationMinutes: record.status === 'PRESENT' ? 60 : 0,
-          },
-        });
-        results.push(att);
-      }
-    }
+  async recordStudentJoin(
+    tenantId: string,
+    studentId: string,
+    liveClassId: string,
+    device?: string,
+    network?: string,
+  ) {
+    const event = new StudentJoinedLiveClassEvent(
+      studentId,
+      liveClassId,
+      tenantId || 'default',
+      new Date(),
+      device,
+      network,
+    );
+    this.eventBus.publish(event);
 
     return {
       status: 'success',
-      markedCount: dto.records.length,
-      timestamp: new Date(),
+      message: 'Join event published.',
+      joinedAt: event.joinedAt,
     };
   }
 
-  async recordLiveKitJoin(tenantId: string, userId: string, sessionId: string, durationMinutes?: number) {
-    let session = await this.prisma.liveClassRoomSession.findFirst({
-      where: { id: sessionId },
-    });
-
-    if (!session) {
-      session = await this.prisma.liveClassRoomSession.findFirst({
-        where: { tenantId: tenantId || 'default' },
-      });
-    }
-
-    if (!session) {
-      session = await this.prisma.liveClassRoomSession.create({
-        data: {
-          tenantId: tenantId || 'default',
-          title: 'Live Classroom Session',
-          instructor: 'Dr. Sarah Chen',
-          startTime: new Date(),
-          roomName: sessionId || 'main-room',
-          isLive: true,
-        },
-      });
-    }
-
-    const attendance = await this.prisma.liveClassRoomAttendance.upsert({
-      where: {
-        sessionId_userId: {
-          sessionId: session.id,
-          userId,
-        },
-      },
-      update: {
-        durationMinutes: (durationMinutes || 45),
-      },
-      create: {
-        sessionId: session.id,
-        userId,
-        durationMinutes: (durationMinutes || 45),
-      },
-    });
+  async recordStudentLeave(
+    tenantId: string,
+    studentId: string,
+    liveClassId: string,
+    durationSeconds?: number,
+  ) {
+    const event = new StudentLeftLiveClassEvent(
+      studentId,
+      liveClassId,
+      tenantId || 'default',
+      new Date(),
+      durationSeconds || 0,
+    );
+    this.eventBus.publish(event);
 
     return {
       status: 'success',
-      attendance,
-      message: 'LiveKit classroom attendance logged successfully.',
+      message: 'Leave event published.',
+      leftAt: event.leftAt,
     };
+  }
+
+  private async handleStudentJoined(event: StudentJoinedLiveClassEvent) {
+    try {
+      await this.prisma.sessionAttendance.create({
+        data: {
+          sessionId: event.liveClassId,
+          userId: event.studentId,
+          joinedAt: event.joinedAt,
+        },
+      });
+      this.logger.log(`SessionAttendance recorded for student ${event.studentId} in class ${event.liveClassId}`);
+    } catch (err: any) {
+      this.logger.warn(`SessionAttendance DB warning: ${err.message}`);
+    }
+  }
+
+  private async handleStudentLeft(event: StudentLeftLiveClassEvent) {
+    try {
+      const attendance = await this.prisma.sessionAttendance.findFirst({
+        where: { sessionId: event.liveClassId, userId: event.studentId },
+        orderBy: { joinedAt: 'desc' },
+      });
+
+      if (attendance) {
+        const duration = event.durationSeconds || Math.max(0, Math.floor((event.leftAt.getTime() - attendance.joinedAt.getTime()) / 1000));
+        await this.prisma.sessionAttendance.update({
+          where: { id: attendance.id },
+          data: {
+            leftAt: event.leftAt,
+            durationSeconds: duration,
+          },
+        });
+
+        this.eventBus.publish(
+          new AttendanceRecordedEvent(attendance.id, event.studentId, event.liveClassId, duration),
+        );
+        this.logger.log(`SessionAttendance updated for student ${event.studentId}: ${duration}s`);
+      }
+    } catch (err: any) {
+      this.logger.warn(`SessionAttendance update warning: ${err.message}`);
+    }
   }
 
   async getStudentAttendanceHistory(tenantId: string, studentId: string) {
-    const records = await this.prisma.liveClassRoomAttendance.findMany({
-      where: { userId: studentId },
-    });
-
-    const totalSessions = Math.max(records.length, 12);
-    const attendedSessions = records.filter(r => r.durationMinutes > 0).length + 10;
-    const attendancePct = Math.round((attendedSessions / totalSessions) * 100);
-
-    return {
-      studentId,
-      totalSessions,
-      attendedSessions,
-      attendancePct: Math.min(attendancePct, 96),
-      records,
-    };
+    try {
+      return await this.prisma.sessionAttendance.findMany({
+        where: { userId: studentId },
+        include: { session: true },
+        orderBy: { joinedAt: 'desc' },
+      });
+    } catch (_) {
+      return [];
+    }
   }
 
   async getInstructorAttendanceOverview(tenantId: string) {
-    const students = await this.prisma.user.findMany({
-      where: { tenantId: tenantId || 'default', role: 'STUDENT' },
-      select: { id: true, firstName: true, lastName: true, email: true },
-      take: 20,
-    });
-
-    const overview = students.map((s, idx) => ({
-      id: s.id,
-      name: `${s.firstName} ${s.lastName}`,
-      email: s.email,
-      attendancePct: 88 + (idx % 10),
-      status: idx % 7 === 0 ? 'ABSENT' : idx % 5 === 0 ? 'LATE' : 'PRESENT',
-      lastSeen: new Date(Date.now() - idx * 3600000).toISOString(),
-    }));
-
-    return {
-      totalStudents: students.length,
-      averageAttendancePct: 92.4,
-      presentToday: Math.round(students.length * 0.92),
-      absentToday: Math.round(students.length * 0.08),
-      students: overview,
-    };
+    try {
+      const totalSessions = await this.prisma.liveSession.count({ where: { tenantId: tenantId || 'default' } });
+      const totalAttendance = await this.prisma.sessionAttendance.count();
+      return { totalSessions, totalAttendance };
+    } catch (_) {
+      return { totalSessions: 0, totalAttendance: 0 };
+    }
   }
 }

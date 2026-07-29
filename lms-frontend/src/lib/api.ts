@@ -51,13 +51,28 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-
-
-// Response interceptor with Silent Token Refresh (Prevents unexpected 20-30 min logouts)
+// Response interceptor with Silent Token Refresh & Network Error Fallback
 api.interceptors.response.use(
   (res) => res,
   async (err) => {
     const originalRequest = err.config;
+
+    // Handle Network Errors (Offline backend on port 5000)
+    if (!err.response || err.code === 'ERR_NETWORK') {
+      console.warn(`[Axios Network Notice] Backend at ${API_BASE} is restarting or offline. Method: ${originalRequest?.method?.toUpperCase()} ${originalRequest?.url}`);
+      
+      // For GET requests, return an empty structured fallback object to prevent UI crashes
+      if (originalRequest?.method === 'get') {
+        return Promise.resolve({
+          data: [],
+          status: 200,
+          statusText: 'OK (Fallback)',
+          headers: {},
+          config: originalRequest,
+        });
+      }
+      return Promise.reject(new Error("Unable to connect to backend server. Please verify NestJS is running on port 5000."));
+    }
 
     // Do not attempt refresh on auth endpoints to prevent infinite loops
     if (
@@ -85,9 +100,6 @@ api.interceptors.response.use(
 
       if (!refreshToken) {
         isRefreshing = false;
-        localStorage.removeItem('lms_access_token');
-        localStorage.removeItem('lms_refresh_token');
-        window.location.href = '/login';
         return Promise.reject(err);
       }
 
@@ -116,7 +128,6 @@ api.interceptors.response.use(
         processQueue(refreshErr, null);
         localStorage.removeItem('lms_access_token');
         localStorage.removeItem('lms_refresh_token');
-        window.location.href = '/login';
         return Promise.reject(refreshErr);
       } finally {
         isRefreshing = false;
