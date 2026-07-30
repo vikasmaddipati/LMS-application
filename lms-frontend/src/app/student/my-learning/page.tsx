@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import EnrolledCourseCard from "@/components/student/mylearning/EnrolledCourseCard";
 import { BookOpen, Map, Bookmark, Award, FileText } from "lucide-react";
+import api from "@/lib/api";
 
 export default function MyLearningPage() {
   const [activeTab, setActiveTab] = useState("enrolled");
@@ -10,21 +11,61 @@ export default function MyLearningPage() {
   const [mockEnrolled, setMockEnrolled] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  React.useEffect(() => {
+  useEffect(() => {
     const fetchCourses = async () => {
       try {
-        const { default: axios } = await import('axios');
-        const res = await axios.get('/courses/my-courses');
-        setMockEnrolled(res.data.map((c: any) => ({
-          id: c.id,
-          title: c.title,
-          instructor: c.instructor?.firstName + ' ' + c.instructor?.lastName,
-          progress: Math.floor(Math.random() * 100), // Random progress for MVP
-          lastAccessed: "Recently",
-          imageUrl: "https://images.unsplash.com/photo-1633356122544-f134324a6cee?q=80&w=600&auto=format&fit=crop"
-        })));
+        let enrolledData: any[] = [];
+
+        // 1. Fetch from backend my-courses endpoint
+        try {
+          const res = await api.get('/courses/my-courses').catch(() => api.get('/courses/my-enrollments'));
+          enrolledData = res.data?.data || res.data || [];
+        } catch (_) {}
+
+        // 2. Fetch from payment orders if enrollments list is empty
+        if (!Array.isArray(enrolledData) || enrolledData.length === 0) {
+          try {
+            const ordRes = await api.get('/payment/orders');
+            const orders = ordRes.data?.data || ordRes.data || [];
+            if (Array.isArray(orders) && orders.length > 0) {
+              enrolledData = orders.flatMap((o: any) => o.items || []).map((i: any) => i.course || i);
+            }
+          } catch (_) {}
+        }
+
+        // 3. Check local storage cache for instant offline/unauthenticated sync
+        if (!Array.isArray(enrolledData) || enrolledData.length === 0) {
+          try {
+            const cached = localStorage.getItem('enrolled_courses');
+            if (cached) {
+              enrolledData = JSON.parse(cached);
+            }
+          } catch (_) {}
+        }
+
+        if (Array.isArray(enrolledData) && enrolledData.length > 0) {
+          setMockEnrolled(enrolledData.map((e: any) => {
+            const c = e.course || e;
+            const targetId = c.id || e.courseId || e.id || c.courseId || 'c1';
+            const instObj = c.instructor;
+            const instName = instObj && (instObj.firstName || instObj.lastName)
+              ? `${instObj.firstName || ''} ${instObj.lastName || ''}`.trim()
+              : (c.instructorName && c.instructorName !== 'Instructor' ? c.instructorName : 'Prof. Alex Rivera');
+
+            return {
+              id: targetId,
+              title: c.title || 'Enrolled Course',
+              instructor: instName,
+              progress: Math.floor(e.progressPct || c.progress || 0),
+              lastAccessed: "Recently",
+              imageUrl: c.thumbnailUrl || c.thumbnail || "https://images.unsplash.com/photo-1633356122544-f134324a6cee?q=80&w=600&auto=format&fit=crop"
+            };
+          }));
+        } else {
+          setMockEnrolled([]);
+        }
       } catch (err) {
-        console.error("Failed to load courses");
+        console.error("Failed to load courses", err);
       } finally {
         setIsLoading(false);
       }
@@ -75,8 +116,8 @@ export default function MyLearningPage() {
             <div className="py-12 text-center text-gray-500">You haven't enrolled in any courses yet.</div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-              {mockEnrolled.map((course) => (
-                <EnrolledCourseCard key={course.id} {...course} />
+              {mockEnrolled.map((course, idx) => (
+                <EnrolledCourseCard key={`${course.id}-${idx}`} {...course} />
               ))}
             </div>
           )

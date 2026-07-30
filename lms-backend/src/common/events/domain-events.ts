@@ -49,6 +49,9 @@ export class StudentEnrolledEvent {
     public readonly courseId: string,
     public readonly batchId: string | null,
     public readonly organizationId: string,
+    public readonly instructorId?: string | null,
+    public readonly studentName?: string | null,
+    public readonly courseTitle?: string | null,
   ) {}
 }
 

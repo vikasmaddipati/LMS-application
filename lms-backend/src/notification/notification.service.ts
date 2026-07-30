@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { LiveClassBroadcastGateway } from '../live-class/live-class-broadcast.gateway';
 import { EventBusService } from '../common/events/event-bus.service';
-import { LiveClassCreatedEvent, LiveClassScheduledEvent, LiveClassStartedEvent, NotificationCreatedEvent } from '../common/events/domain-events';
+import { LiveClassCreatedEvent, LiveClassScheduledEvent, LiveClassStartedEvent, NotificationCreatedEvent, StudentEnrolledEvent } from '../common/events/domain-events';
 
 @Injectable()
 export class NotificationService {
@@ -21,9 +21,23 @@ export class NotificationService {
       this.handleLiveClassCreatedEvent(event);
     });
 
-    this.eventBus.ofType(LiveClassScheduledEvent).subscribe((event) => {
-      this.logger.log(`[DomainEvent Subscribed] LiveClassScheduledEvent for session: ${event.liveClassId}`);
+    this.eventBus.ofType(StudentEnrolledEvent).subscribe((event) => {
+      this.handleStudentEnrolledEvent(event);
     });
+  }
+
+  private async handleStudentEnrolledEvent(event: StudentEnrolledEvent) {
+    this.logger.log(`[DomainEvent Subscribed] StudentEnrolledEvent for student: ${event.studentId}, course: ${event.courseId}`);
+    if (event.instructorId) {
+      this.broadcastGateway.broadcastStudentEnrolled({
+        instructorId: event.instructorId,
+        studentId: event.studentId,
+        studentName: event.studentName || 'Enrolled Student',
+        courseId: event.courseId,
+        courseTitle: event.courseTitle || 'Enrolled Course',
+        enrolledAt: new Date(),
+      });
+    }
   }
 
   private get db(): any {

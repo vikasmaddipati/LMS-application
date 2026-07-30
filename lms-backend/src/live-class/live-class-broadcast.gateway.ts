@@ -46,6 +46,26 @@ export class LiveClassBroadcastGateway implements OnGatewayConnection, OnGateway
     }
   }
 
+  @SubscribeMessage('join-instructor-room')
+  handleJoinInstructorRoom(@ConnectedSocket() client: Socket, @MessageBody() data: { instructorId: string }) {
+    if (data?.instructorId) {
+      client.join(`instructor:${data.instructorId}`);
+      this.logger.log(`Socket ${client.id} joined instructor room: instructor:${data.instructorId}`);
+    }
+  }
+
+  broadcastStudentEnrolled(payload: {
+    instructorId: string;
+    studentId: string;
+    studentName: string;
+    courseId: string;
+    courseTitle: string;
+    enrolledAt: Date;
+  }) {
+    if (!this.server || !payload.instructorId) return;
+    this.server.to(`instructor:${payload.instructorId}`).emit('student-enrolled', payload);
+  }
+
   // Helper method to emit live class start event to enrolled course channel & user rooms
   broadcastLiveClassStarted(payload: {
     liveClassId: string;

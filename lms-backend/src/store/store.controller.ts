@@ -13,9 +13,9 @@ export class StoreController {
   constructor(private readonly storeService: StoreService) {}
 
   @Get()
-  @ApiOperation({ summary: 'Get marketplace products with filters' })
+  @ApiOperation({ summary: 'Get marketplace products with filters and purchase state' })
   async getProducts(@Request() req: any, @Query() query: any) {
-    return this.storeService.getMarketplaceProducts(req.user.tenantId, query);
+    return this.storeService.getMarketplaceProducts(req.user?.tenantId || 'default', query, req.user?.sub || req.user?.userId);
   }
 
   @Get('product/:id')

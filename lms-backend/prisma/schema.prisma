@@ -339,11 +339,26 @@ enum PaymentType {
 
 enum OrderStatus {
   PENDING
+  PAID
   ACTIVE
   DEFAULTED
   COMPLETED
   REFUNDED
   FAILED
+  CANCELLED
+  EXPIRED
+}
+
+enum PaymentStatus {
+  CREATED
+  PENDING
+  AUTHORIZED
+  CAPTURED
+  FAILED
+  CANCELLED
+  REFUNDED
+  PARTIALLY_REFUNDED
+  EXPIRED
 }
 
 enum EmiStatus {
@@ -372,9 +387,54 @@ model Order {
 
   emiSchedules EmiSchedule[]
   invoice      Invoice?
+  payments     Payment[]
 
   @@index([tenantId, userId])
   @@map("orders")
+}
+
+model Payment {
+  id                String        @id @default(uuid()) @db.VarChar(36)
+  orderId           String        @map("order_id") @db.VarChar(36)
+  tenantId          String        @map("tenant_id") @db.VarChar(36)
+  userId            String        @map("user_id") @db.VarChar(36)
+  razorpayOrderId   String?       @unique @map("razorpay_order_id") @db.VarChar(191)
+  razorpayPaymentId String?       @unique @map("razorpay_payment_id") @db.VarChar(191)
+  signature         String?       @db.VarChar(255)
+  amount            Decimal       @db.Decimal(10, 2)
+  currency          String        @default("INR") @db.VarChar(10)
+  status            PaymentStatus @default(PENDING)
+  paymentMethod     String?       @map("payment_method") @db.VarChar(50)
+  gateway           String        @default("RAZORPAY") @db.VarChar(50)
+  couponCode        String?       @map("coupon_code") @db.VarChar(50)
+  discount          Decimal       @default(0.00) @db.Decimal(10, 2)
+  tax               Decimal       @default(0.00) @db.Decimal(10, 2)
+  courseIds         Json?         @map("course_ids")
+  createdAt         DateTime      @default(now()) @map("created_at")
+  updatedAt         DateTime      @updatedAt @map("updated_at")
+
+  order     Order            @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  purchases CoursePurchase[]
+
+  @@index([tenantId, userId])
+  @@index([razorpayOrderId])
+  @@map("payments")
+}
+
+model CoursePurchase {
+  id                  String   @id @default(uuid()) @db.VarChar(36)
+  userId              String   @map("user_id") @db.VarChar(36)
+  courseId            String   @map("course_id") @db.VarChar(36)
+  paymentId           String?  @map("payment_id") @db.VarChar(36)
+  purchaseDate        DateTime @default(now()) @map("purchase_date")
+  accessStatus        String   @default("ACTIVE") @db.VarChar(20)
+  certificateEligible Boolean  @default(true) @map("certificate_eligible")
+
+  payment Payment? @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, courseId])
+  @@index([userId])
+  @@map("course_purchases")
 }
 
 model OrderItem {

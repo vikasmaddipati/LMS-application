@@ -15,8 +15,10 @@ import {
   BookOpen
 } from "lucide-react";
 import api from "@/lib/api";
+import { useAuth } from "@/context/AuthContext";
 
 export default function InstructorStudentsPage() {
+  const { user } = useAuth();
   const [search, setSearch] = useState("");
   const [courseFilter, setCourseFilter] = useState("ALL");
   const [students, setStudents] = useState<any[]>([]);
@@ -30,53 +32,88 @@ export default function InstructorStudentsPage() {
 
   useEffect(() => {
     fetchStudents();
-  }, []);
+
+    if (user?.id) {
+      let socketInstance: any = null;
+      try {
+        const socketModule = 'socket.io-client';
+        import(/* webpackIgnore: true */ socketModule)
+          .then((mod: any) => {
+            const io = mod?.io || mod?.default || mod;
+            if (typeof io === 'function') {
+              socketInstance = io(process.env.NEXT_PUBLIC_SOCKET_URL || 'http://localhost:5000/live-broadcast', { transports: ['websocket'] });
+              socketInstance.emit('join-instructor-room', { instructorId: user.id });
+              socketInstance.on('student-enrolled', () => {
+                fetchStudents();
+              });
+            }
+          })
+          .catch(() => {});
+      } catch (_) {}
+
+      return () => {
+        if (socketInstance && typeof socketInstance.disconnect === 'function') {
+          socketInstance.disconnect();
+        }
+      };
+    }
+  }, [user?.id]);
 
   const fetchStudents = async () => {
     setLoading(true);
     try {
-      const res = await api.get("/users", { params: { role: "STUDENT" } });
-      const rawList = res.data?.data || res.data?.users || res.data || [];
+      let res: any;
+      try {
+        res = await api.get('/courses/instructor/my-students');
+      } catch (_) {
+        res = await api.get('/courses/instructor/students');
+      }
+      const rawList = res.data?.data || res.data || [];
       const items = Array.isArray(rawList) ? rawList : [];
 
-      const formatted = items.map((u: any, idx: number) => ({
-        id: u.id,
-        name: `${u.firstName || 'Student'} ${u.lastName || ''}`.trim(),
-        email: u.email,
-        idNumber: `STU-24-${100 + idx}`,
-        course: idx % 2 === 0 ? "Advanced React Architecture" : "System Design & Microservices",
-        grade: idx % 3 === 0 ? "A" : idx % 3 === 1 ? "B+" : "C",
-        attendance: 85 + (idx % 15),
-        risk: idx % 6 === 0 ? "High" : idx % 4 === 0 ? "Medium" : "Low",
-        avatar: (u.firstName?.[0] || 'S') + (u.lastName?.[0] || 'T'),
-        enrolledDate: "2026-01-15",
-        completedLessons: 12 + (idx % 8),
-      }));
+      const formatted = items.map((u: any, idx: number) => {
+        const sObj = u.student || u;
+        const cObj = u.course || u;
+        const sId = sObj.id || u.studentId || u.id;
+        const sName = sObj.fullName || u.studentName || u.name || `${u.firstName || 'Student'} ${u.lastName || ''}`.trim();
+        const sEmail = sObj.email || u.studentEmail || u.email;
+        const cTitle = typeof cObj === 'string' ? cObj : (cObj.title || u.courseTitle || "Enrolled Course");
+        const cId = typeof cObj === 'object' ? cObj.id : u.courseId;
+
+        return {
+          id: sId,
+          studentId: sId,
+          studentName: sName,
+          name: sName,
+          studentEmail: sEmail,
+          email: sEmail,
+          idNumber: sId ? `STU-${sId.substring(0, 8).toUpperCase()}` : `STU-26-${100 + idx}`,
+          courseId: cId,
+          courseTitle: cTitle,
+          course: cTitle,
+          grade: "A",
+          attendance: u.attendance !== undefined ? u.attendance : 0,
+          risk: "Low",
+          avatar: sObj.avatar || (typeof u.avatar === 'string' && u.avatar.startsWith('http') ? u.avatar : ((sName[0] || 'S') + (sEmail[0] || 'T')).toUpperCase()),
+          enrolledAt: u.enrolledAt ? u.enrolledAt : "Recently",
+          enrolledDate: u.enrolledAt ? u.enrolledAt : "Recently",
+          progress: u.progress || u.completionPercentage || 0,
+          completionPercentage: u.progress || u.completionPercentage || 0,
+          completedLessons: u.progress || u.completionPercentage || 0,
+          status: u.status || "ACTIVE",
+          lastActivity: u.lastActive || u.lastActivity || null,
+        };
+      });
 
       setStudents(formatted);
-
-      // Fetch attendance metrics
-      try {
-        const attRes = await api.get("/attendance/overview");
-        if (attRes.data) {
-          setOverviewStats({
-            totalStudents: attRes.data.totalStudents || formatted.length,
-            averageAttendancePct: attRes.data.averageAttendancePct || 92,
-            atRiskCount: formatted.filter(s => s.risk === "High").length
-          });
-        }
-      } catch {}
+      setOverviewStats({
+        totalStudents: formatted.length,
+        averageAttendancePct: formatted.length > 0 ? Math.round(formatted.reduce((acc: number, s: any) => acc + (s.attendance || 0), 0) / formatted.length) : 0,
+        atRiskCount: formatted.filter((s: any) => s.attendance < 50 || s.progress < 10).length,
+      });
     } catch {
-      // Fallback Database Seed View
-      const fallback = [
-        { id: "s1", name: "Sarah Jenkins", email: "sarah.j@lms.edu", idNumber: "STU-24-001", course: "Advanced React Architecture", grade: "A", attendance: 95, risk: "Low", avatar: "SJ", completedLessons: 18 },
-        { id: "s2", name: "Marcus Chen", email: "marcus.c@lms.edu", idNumber: "STU-24-045", course: "Advanced React Architecture", grade: "C+", attendance: 78, risk: "High", avatar: "MC", completedLessons: 9 },
-        { id: "s3", name: "Elena Rodriguez", email: "elena.r@lms.edu", idNumber: "STU-24-082", course: "System Design & Microservices", grade: "A-", attendance: 92, risk: "Low", avatar: "ER", completedLessons: 15 },
-        { id: "s4", name: "David Kim", email: "david.k@lms.edu", idNumber: "STU-24-112", course: "TypeScript Basics", grade: "B", attendance: 85, risk: "Medium", avatar: "DK", completedLessons: 12 },
-        { id: "s5", name: "Aisha Patel", email: "aisha.p@lms.edu", idNumber: "STU-24-033", course: "Advanced React Architecture", grade: "A+", attendance: 100, risk: "Low", avatar: "AP", completedLessons: 20 }
-      ];
-      setStudents(fallback);
-      setOverviewStats({ totalStudents: fallback.length, averageAttendancePct: 90, atRiskCount: 1 });
+      setStudents([]);
+      setOverviewStats({ totalStudents: 0, averageAttendancePct: 0, atRiskCount: 0 });
     } finally {
       setLoading(false);
     }
@@ -157,17 +194,32 @@ export default function InstructorStudentsPage() {
             className="flex-1 md:w-56 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-700 dark:text-gray-300 font-bold"
           >
             <option value="ALL">All Enrolled Courses</option>
-            <option value="React">Advanced React Architecture</option>
-            <option value="System Design">System Design & Microservices</option>
+            {Array.from(new Set(students.map((s) => s.course))).map((title: any) => (
+              <option key={title} value={title}>{title}</option>
+            ))}
           </select>
         </div>
       </div>
 
       {/* Student List Table */}
-      <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 overflow-hidden shadow-sm">
-        {loading ? (
-          <div className="p-8 text-center text-xs text-gray-400 font-bold">Loading synchronized student records...</div>
-        ) : (
+      {filteredStudents.length === 0 ? (
+        <div className="p-12 text-center bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-3xl space-y-4 shadow-sm">
+          <GraduationCap className="mx-auto text-blue-600" size={48} />
+          <h3 className="text-xl font-bold text-gray-900 dark:text-white">No Students Enrolled Yet</h3>
+          <p className="text-sm text-gray-500 max-w-md mx-auto leading-relaxed">
+            No students have enrolled in your courses yet. Once students purchase your published courses, they will automatically appear here.
+          </p>
+          <div className="flex justify-center gap-3 pt-2">
+            <a href="/instructor/course-management" className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-md cursor-pointer">
+              Publish More Courses
+            </a>
+            <a href="/student/marketplace" className="px-5 py-2.5 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 font-bold text-xs rounded-xl border border-gray-200 dark:border-gray-700 cursor-pointer">
+              View Marketplace
+            </a>
+          </div>
+        </div>
+      ) : (
+        <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl overflow-hidden shadow-sm">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
@@ -219,8 +271,8 @@ export default function InstructorStudentsPage() {
               </tbody>
             </table>
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* Student Profile Drawer / Modal */}
       {selectedStudent && (

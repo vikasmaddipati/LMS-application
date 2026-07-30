@@ -45,10 +45,55 @@ export class CourseController {
   @Get('my-enrollments')
   @ApiOperation({ summary: 'Get current user enrollments' })
   async getMyEnrollments(@Req() req: any) {
-    const tenantId = req.user.tenantId;
-    const studentId = req.user.sub;
+    const tenantId = req.user?.tenantId || 'default';
+    const studentId = req.user?.sub || req.user?.userId;
     const result = await this.courseService.getStudentEnrollments(tenantId, studentId);
     return { status: 'success', data: result };
+  }
+
+  @Get('my-courses')
+  @ApiOperation({ summary: 'Get current user enrolled courses' })
+  async getMyCourses(@Req() req: any) {
+    const tenantId = req.user?.tenantId || 'default';
+    const studentId = req.user?.sub || req.user?.userId;
+    const result = await this.courseService.getStudentEnrollments(tenantId, studentId);
+    return result;
+  }
+
+  @Get('instructor/students')
+  @Roles('INSTRUCTOR', 'TEACHER', 'ADMIN', 'SUPER_ADMIN')
+  @ApiOperation({ summary: 'Get students enrolled in instructor courses' })
+  async getInstructorStudents(@Req() req: any) {
+    const tenantId = req.user?.tenantId || 'default';
+    const instructorId = req.user?.sub || req.user?.userId;
+    return this.courseService.getInstructorStudents(tenantId, instructorId);
+  }
+
+  @Get('instructor/my-students')
+  @Roles('INSTRUCTOR', 'TEACHER', 'ADMIN', 'SUPER_ADMIN')
+  @ApiOperation({ summary: 'Get instructor enrolled students (My Students API)' })
+  async getMyStudents(@Req() req: any) {
+    const tenantId = req.user?.tenantId || 'default';
+    const instructorId = req.user?.sub || req.user?.userId;
+    return this.courseService.getInstructorStudents(tenantId, instructorId);
+  }
+
+  @Get('instructor/course/:courseId/students')
+  @Roles('INSTRUCTOR', 'TEACHER', 'ADMIN', 'SUPER_ADMIN')
+  @ApiOperation({ summary: 'Get students enrolled in a specific course' })
+  async getCourseStudents(@Req() req: any, @Param('courseId') courseId: string) {
+    const tenantId = req.user?.tenantId || 'default';
+    const instructorId = req.user?.sub || req.user?.userId;
+    return this.courseService.getCourseStudents(tenantId, instructorId, courseId);
+  }
+
+  @Get('instructor/student/:studentId')
+  @Roles('INSTRUCTOR', 'TEACHER', 'ADMIN', 'SUPER_ADMIN')
+  @ApiOperation({ summary: 'Get enrolled student profile with course progress details' })
+  async getStudentDetails(@Req() req: any, @Param('studentId') studentId: string) {
+    const tenantId = req.user?.tenantId || 'default';
+    const instructorId = req.user?.sub || req.user?.userId;
+    return this.courseService.getInstructorStudentDetails(tenantId, instructorId, studentId);
   }
 
   @Get(':id')
