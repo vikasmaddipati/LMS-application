@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { LiveClassBroadcastGateway } from '../live-class/live-class-broadcast.gateway';
 import { EventBusService } from '../common/events/event-bus.service';
-import { LiveClassStartedEvent, NotificationCreatedEvent } from '../common/events/domain-events';
+import { LiveClassCreatedEvent, LiveClassScheduledEvent, LiveClassStartedEvent, NotificationCreatedEvent } from '../common/events/domain-events';
 
 @Injectable()
 export class NotificationService {
@@ -16,10 +16,81 @@ export class NotificationService {
     this.eventBus.ofType(LiveClassStartedEvent).subscribe((event) => {
       this.handleLiveClassStartedEvent(event);
     });
+
+    this.eventBus.ofType(LiveClassCreatedEvent).subscribe((event) => {
+      this.handleLiveClassCreatedEvent(event);
+    });
+
+    this.eventBus.ofType(LiveClassScheduledEvent).subscribe((event) => {
+      this.logger.log(`[DomainEvent Subscribed] LiveClassScheduledEvent for session: ${event.liveClassId}`);
+    });
   }
 
   private get db(): any {
     return this.prisma;
+  }
+
+  private async handleLiveClassCreatedEvent(event: LiveClassCreatedEvent) {
+    this.logger.log(`[DomainEvent Subscribed] LiveClassCreatedEvent for session: ${event.liveClassId}`);
+
+    let enrolledStudentIds: string[] = [];
+    try {
+      const enrollments = await this.prisma.enrollment.findMany({
+        where: {
+          courseId: event.courseId,
+        },
+        select: { userId: true },
+      });
+      enrolledStudentIds = enrollments.map((e) => e.userId);
+    } catch (err: any) {
+      this.logger.warn(`Could not query enrollments: ${err.message}`);
+    }
+
+    if (enrolledStudentIds.length === 0) {
+      this.logger.log(`No active enrolled students found for course ${event.courseId}.`);
+      return;
+    }
+
+    const formattedTime = event.scheduledAt ? new Date(event.scheduledAt).toLocaleString() : 'Soon';
+    const notificationRecords = enrolledStudentIds.map((studentId) => ({
+      tenantId: event.organizationId || 'default',
+      userId: studentId,
+      title: `📅 NEW LIVE CLASS SCHEDULED: ${event.title}`,
+      message: `A new live class "${event.title}" has been scheduled for ${formattedTime}.`,
+      type: 'LIVE_CLASS_SCHEDULED',
+      courseId: event.courseId,
+      liveClassId: event.liveClassId,
+      isRead: false,
+    }));
+
+    try {
+      if (this.db.notification) {
+        await this.db.notification.createMany({
+          data: notificationRecords,
+        });
+        this.logger.log(`Saved ${notificationRecords.length} Notification records for new live class.`);
+      }
+    } catch (err: any) {
+      this.logger.warn(`Notification DB bulk insert warning: ${err.message}`);
+    }
+
+    for (const studentId of enrolledStudentIds) {
+      this.eventBus.publish(
+        new NotificationCreatedEvent(
+          `notif-${Date.now()}`,
+          event.organizationId,
+          studentId,
+          `📅 NEW LIVE CLASS SCHEDULED: ${event.title}`,
+          'LIVE_CLASS_SCHEDULED',
+        ),
+      );
+      this.sendPushNotification(
+        `fcm-token-${studentId}`,
+        `📅 NEW LIVE CLASS SCHEDULED: ${event.title}`,
+        `A new live class "${event.title}" has been scheduled. Tap to view schedule.`,
+        { liveClassId: event.liveClassId, courseId: event.courseId },
+      );
+    }
   }
 
   private async handleLiveClassStartedEvent(event: LiveClassStartedEvent) {

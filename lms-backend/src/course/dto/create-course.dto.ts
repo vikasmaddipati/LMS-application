@@ -5,7 +5,8 @@ export class CreateCourseDto {
   title: string;
 
   @IsString()
-  slug: string;
+  @IsOptional()
+  slug?: string;
 
   @IsString()
   @IsOptional()

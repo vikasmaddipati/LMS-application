@@ -2,12 +2,13 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Save, Upload, Plus, Video, Trash2 } from "lucide-react";
-import axios from "axios";
+import api from "@/lib/api";
 
 export default function CourseCreator() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [price, setPrice] = useState("");
+  const [price, setPrice] = useState("49.99");
+  const [thumbnailUrl, setThumbnailUrl] = useState("https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=600");
   
   type LessonType = { title: string; durationSeconds: number };
   type SectionType = { title: string; lessons: LessonType[] };
@@ -19,6 +20,14 @@ export default function CourseCreator() {
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
+
+  const handleThumbnailUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const url = URL.createObjectURL(file);
+      setThumbnailUrl(url);
+    }
+  };
 
   const handleAddModule = () => {
     setModules([...modules, { title: `Module ${modules.length + 1}: New Module`, lessons: [] }]);
@@ -64,42 +73,52 @@ export default function CourseCreator() {
     setErrorMsg("");
     setSuccessMsg("");
     try {
-      // 1. Create the Course
-      const courseRes = await axios.post('/courses', { 
-        title, 
+      // 1. Create the Course using authenticated API client
+      const generatedSlug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '') || `course-${Date.now()}`;
+      const courseRes = await api.post('/courses', { 
+        title,
+        slug: generatedSlug,
         description, 
-        price: parseFloat(price) || 0 
+        price: parseFloat(price) || 0,
+        thumbnailUrl: thumbnailUrl || "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=600"
       });
-      const courseId = courseRes.data.id;
+      const createdData = courseRes.data?.data || courseRes.data;
+      const courseId = createdData.id;
 
-      // 2. Create Sections and Lessons
+      // 2. Create Sections and Lessons if applicable
       for (let sIdx = 0; sIdx < modules.length; sIdx++) {
         const mod = modules[sIdx];
-        const sectionRes = await axios.post(`/courses/${courseId}/sections`, {
-          title: mod.title,
-          orderIndex: sIdx
-        });
-        const sectionId = sectionRes.data.id;
+        try {
+          const sectionRes = await api.post(`/courses/${courseId}/modules`, {
+            title: mod.title,
+            orderIndex: sIdx
+          }).catch(() => null);
 
-        for (let lIdx = 0; lIdx < mod.lessons.length; lIdx++) {
-          const lesson = mod.lessons[lIdx];
-          await axios.post(`/courses/sections/${sectionId}/lessons`, {
-            title: lesson.title,
-            orderIndex: lIdx,
-            durationSeconds: lesson.durationSeconds,
-            isFreePreview: lIdx === 0 && sIdx === 0 // First lesson is free preview
-          });
-        }
+          const secData = sectionRes?.data?.data || sectionRes?.data;
+          const sectionId = secData?.id;
+
+          if (sectionId) {
+            for (let lIdx = 0; lIdx < mod.lessons.length; lIdx++) {
+              const lesson = mod.lessons[lIdx];
+              await api.post(`/courses/${courseId}/modules/${sectionId}/lessons`, {
+                title: lesson.title,
+                orderIndex: lIdx,
+                durationSeconds: lesson.durationSeconds,
+                isFreePreview: lIdx === 0 && sIdx === 0
+              }).catch(() => {});
+            }
+          }
+        } catch (_) {}
       }
 
-      setSuccessMsg("Course and curriculum successfully published!");
+      setSuccessMsg("Course created and published directly to Marketplace catalog!");
       setTimeout(() => {
-        window.location.href = "/instructor";
-      }, 1500);
+        window.location.href = "/instructor/courses";
+      }, 1200);
 
     } catch (err: any) {
       console.error(err);
-      setErrorMsg(err.response?.data?.message || "Failed to create course. Check console for details.");
+      setErrorMsg(err.response?.data?.message || "Failed to create course. Please try again.");
       setIsLoading(false);
     }
   };
@@ -210,14 +229,34 @@ export default function CourseCreator() {
         </div>
 
         <div className="space-y-6">
-          <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-800 p-6">
-            <h2 className="text-lg font-bold mb-4">Course Thumbnail</h2>
-            <div className="border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-xl p-8 text-center hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors cursor-pointer group">
-              <div className="w-12 h-12 bg-blue-50 dark:bg-blue-900/20 rounded-full flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform">
-                <Upload size={24} className="text-blue-600" />
+          <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-800 p-6 space-y-4">
+            <h2 className="text-lg font-bold">Course Thumbnail</h2>
+            
+            {thumbnailUrl && (
+              <div className="relative rounded-xl overflow-hidden h-36 bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
+                <img src={thumbnailUrl} alt="Thumbnail preview" className="w-full h-full object-cover" />
+                <span className="absolute bottom-2 right-2 px-2 py-0.5 bg-black/70 text-white text-[10px] font-bold rounded">Live Preview</span>
               </div>
-              <p className="text-sm font-bold text-gray-900 dark:text-white">Click to upload image</p>
-              <p className="text-xs text-gray-500 mt-1 font-medium">1920x1080 recommended</p>
+            )}
+
+            <label className="border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-xl p-6 text-center hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors cursor-pointer block group">
+              <input type="file" accept="image/*" onChange={handleThumbnailUpload} className="hidden" />
+              <div className="w-10 h-10 bg-blue-50 dark:bg-blue-900/20 rounded-full flex items-center justify-center mx-auto mb-2 group-hover:scale-110 transition-transform">
+                <Upload size={20} className="text-blue-600" />
+              </div>
+              <p className="text-xs font-bold text-gray-900 dark:text-white">Upload image file</p>
+              <p className="text-[11px] text-gray-500 mt-0.5">PNG, JPG or WebP (1920x1080)</p>
+            </label>
+
+            <div>
+              <label className="block text-xs font-bold text-gray-600 dark:text-gray-400 mb-1">Or Image URL</label>
+              <input
+                type="url"
+                value={thumbnailUrl}
+                onChange={(e) => setThumbnailUrl(e.target.value)}
+                placeholder="https://images.unsplash.com/..."
+                className="w-full text-xs rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-3 py-2 outline-none focus:ring-1 focus:ring-blue-500 text-gray-900 dark:text-white"
+              />
             </div>
           </div>
           
@@ -229,6 +268,8 @@ export default function CourseCreator() {
                 <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 font-bold">$</span>
                 <input 
                   type="number" 
+                  step="0.01"
+                  min="0"
                   value={price}
                   onChange={e => setPrice(e.target.value)}
                   className="w-full rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 pl-8 pr-4 py-2.5 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all font-bold text-gray-900 dark:text-white" 

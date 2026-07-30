@@ -43,18 +43,24 @@ export default function EnterpriseLiveClassesAndWebinarsPage() {
     setLoading(true);
     try {
       const [sessRes, webRes] = await Promise.all([
-        api.get('/live-class/sessions'),
-        api.get('/live-class/webinars'),
+        api.get('/live-class/my'),
+        api.get('/live-class/webinars').catch(() => ({ data: [] })),
       ]);
-      setLiveSessions(sessRes.data || []);
+      const mappedSessions = (sessRes.data || []).map((s: any) => ({
+        id: s.id,
+        title: s.title,
+        instructor: s.teacher || 'Instructor',
+        course: s.course || 'Enrolled Course',
+        roomName: s.roomName || 'lms-room-1',
+        isLive: s.isLive || s.status === 'LIVE',
+        startTime: s.scheduledAt ? new Date(s.scheduledAt).toLocaleString() : 'Scheduled Soon',
+        status: s.status || 'SCHEDULED',
+      }));
+      setLiveSessions(mappedSessions);
       setWebinars(webRes.data || []);
     } catch {
-      setLiveSessions([
-        { id: "s1", title: "Advanced System Design & Microservices Live", instructor: "Dr. Sarah Chen", roomName: "lms-room-12", isLive: true, startTime: "10:30 AM Today" },
-      ]);
-      setWebinars([
-        { id: "w1", title: "Cracking JEE 2026: 90-Day Master Strategy Webinar", isSimulated: true, ctaTitle: "Get JEE Crash Course at FLAT 40% OFF", ctaDiscount: 40, scheduledTime: "Live Now" },
-      ]);
+      setLiveSessions([]);
+      setWebinars([]);
     } finally {
       setLoading(false);
     }
@@ -145,24 +151,39 @@ export default function EnterpriseLiveClassesAndWebinarsPage() {
 
       {/* MODE 1: LIVE CLASSES */}
       {activeMode === "LIVE_CLASSES" && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {liveSessions.map((session) => (
-            <div key={session.id} className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-6 shadow-sm space-y-4">
-              <div className="flex justify-between items-start">
-                <span className="px-2.5 py-1 bg-red-500 text-white text-[10px] font-black rounded-full uppercase">LIVE NOW</span>
-                <span className="text-xs text-gray-400 font-bold">{session.startTime}</span>
+        liveSessions.length === 0 ? (
+          <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-12 text-center space-y-3">
+            <Video className="mx-auto text-indigo-400" size={40} />
+            <p className="text-sm font-bold text-gray-700 dark:text-gray-300">No active or scheduled live classes for your enrolled courses</p>
+            <p className="text-xs text-gray-500">When your instructors schedule or start a live class, it will appear here in real-time.</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {liveSessions.map((session) => (
+              <div key={session.id} className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-6 shadow-sm space-y-4">
+                <div className="flex justify-between items-start">
+                  <span className={`px-2.5 py-1 text-white text-[10px] font-black rounded-full uppercase ${session.isLive ? "bg-red-500 animate-pulse" : "bg-indigo-600"}`}>
+                    {session.isLive ? "LIVE NOW" : (session.status || "SCHEDULED")}
+                  </span>
+                  <span className="text-xs text-gray-400 font-bold">{session.startTime}</span>
+                </div>
+                <h3 className="font-extrabold text-base text-gray-900 dark:text-white leading-snug">{session.title}</h3>
+                <div className="flex flex-col gap-1 text-xs text-gray-500">
+                  <p><span className="font-bold text-gray-700 dark:text-gray-300">Course:</span> {session.course}</p>
+                  <p><span className="font-bold text-gray-700 dark:text-gray-300">Instructor:</span> {session.instructor}</p>
+                </div>
+                <button
+                  onClick={() => handleJoinClassroom(session)}
+                  className={`w-full py-3 text-white font-bold text-xs rounded-xl shadow-md flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                    session.isLive ? "bg-red-600 hover:bg-red-700" : "bg-indigo-600 hover:bg-indigo-700"
+                  }`}
+                >
+                  <Video size={16} /> {session.isLive ? "Join Virtual Classroom Now" : "Enter Live Session"}
+                </button>
               </div>
-              <h3 className="font-extrabold text-base text-gray-900 dark:text-white leading-snug">{session.title}</h3>
-              <p className="text-xs text-gray-500">Instructor: {session.instructor}</p>
-              <button
-                onClick={() => handleJoinClassroom(session)}
-                className="w-full py-3 bg-red-600 hover:bg-red-700 text-white font-bold text-xs rounded-xl shadow-md flex items-center justify-center gap-2"
-              >
-                <Video size={16} /> Join Virtual Classroom Now
-              </button>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )
       )}
 
       {/* MODE 2: WEBINAR SYSTEM */}

@@ -8,7 +8,6 @@ export class StoreService {
   async getMarketplaceProducts(tenantId: string, query: { search?: string; category?: string; type?: string }) {
     const products = await this.prisma.marketplaceProduct.findMany({
       where: {
-        tenantId: tenantId || 'default',
         ...(query.category && query.category !== 'All' ? { category: { contains: query.category } } : {}),
         ...(query.type ? { productType: query.type } : {}),
         ...(query.search ? { title: { contains: query.search } } : {}),

@@ -72,7 +72,7 @@ export class LiveClassController {
   @Get('my')
   @ApiOperation({ summary: 'Get enrolled active LIVE NOW and upcoming scheduled classes for student' })
   async getMyLiveClasses(@Request() req: any) {
-    return this.liveClassService.getMyLiveClasses(req.user.tenantId, req.user.sub);
+    return this.liveClassService.getMyLiveClasses(req.user.tenantId, req.user.sub || req.user.userId, req.user.role);
   }
 
   @Get(':id')
@@ -100,6 +100,6 @@ export class LiveClassesPluralController {
   @Get('my')
   @ApiOperation({ summary: 'Get enrolled active LIVE NOW and upcoming scheduled classes for student' })
   async getMyLiveClasses(@Request() req: any) {
-    return this.liveClassService.getMyLiveClasses(req.user.tenantId, req.user.sub);
+    return this.liveClassService.getMyLiveClasses(req.user.tenantId, req.user.sub || req.user.userId, req.user.role);
   }
 }

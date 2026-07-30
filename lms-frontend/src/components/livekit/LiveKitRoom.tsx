@@ -129,11 +129,20 @@ export default function LiveKitRoom({ roomName, onClose }: LiveKitRoomProps) {
     <LiveKitContainer
       serverUrl={serverUrl}
       token={token}
-      connect={true}
+      connect={!!token}
       audio={false}
       video={false}
+      options={{
+        autoSubscribe: true,
+        publishDefaults: {
+          simulcast: false,
+        },
+      }}
+      onDisconnected={() => {
+        console.log("LiveKit session disconnected cleanly.");
+      }}
       onError={(err) => {
-        console.warn("LiveKit Room Event Notice:", err?.message || err);
+        console.warn("LiveKit Room Notice:", err?.message || err);
       }}
       className="fixed inset-0 z-50 bg-gray-950 text-white flex flex-col font-sans"
     >
@@ -275,13 +284,27 @@ function LiveClassRoomInner({
     setChatInput("");
   };
 
+  const handleLeaveClass = async () => {
+    try {
+      if (localParticipant) {
+        await localParticipant.setCameraEnabled(false).catch(() => {});
+        await localParticipant.setMicrophoneEnabled(false).catch(() => {});
+      }
+    } catch (_) {}
+    onClose();
+  };
+
   const handleFinishClass = async () => {
     try {
-      const res = await api.post("/live-class/end-room", { roomName });
-      setPostSummary(res.data?.summary || "LiveKit classroom session completed. Real-time media feeds closed.");
+      if (localParticipant) {
+        await localParticipant.setCameraEnabled(false).catch(() => {});
+        await localParticipant.setMicrophoneEnabled(false).catch(() => {});
+      }
+      const res = await api.post("/live-class/end-room", { roomName }).catch(() => null);
+      setPostSummary(res?.data?.summary || "LiveKit classroom session completed. Real-time media feeds closed.");
       setTimeout(() => {
         onClose();
-      }, 2500);
+      }, 1500);
     } catch {
       onClose();
     }
@@ -314,7 +337,7 @@ function LiveClassRoomInner({
           >
             <PhoneOff size={14} /> End Class
           </button>
-          <button onClick={onClose} className="p-2 hover:bg-gray-800 rounded-xl transition-colors cursor-pointer">
+          <button onClick={handleLeaveClass} className="p-2 hover:bg-gray-800 rounded-xl transition-colors cursor-pointer">
             <X size={20} />
           </button>
         </div>

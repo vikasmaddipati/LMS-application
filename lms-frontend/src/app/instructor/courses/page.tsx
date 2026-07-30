@@ -1,5 +1,6 @@
 "use client";
 import React, { useState } from "react";
+import Link from "next/link";
 import { 
   BookOpen, 
   Plus, 
@@ -17,48 +18,39 @@ import {
   List as ListIcon
 } from "lucide-react";
 
+import api from "@/lib/api";
+
 export default function InstructorCoursesPage() {
   const [view, setView] = useState<"grid" | "list">("grid");
-  const [activeTab, setActiveTab] = useState("all"); // all, published, drafts, archived
+  const [activeTab, setActiveTab] = useState("all");
+  const [courses, setCourses] = useState<any[]>([]);
 
-  const courses = [
-    {
-      id: 1,
-      title: "Advanced React & Next.js Architecture",
-      code: "CS401",
-      status: "Published",
-      enrollment: 142,
-      rating: 4.8,
-      progress: 65,
-      lastUpdated: "2 days ago",
-      image: "bg-blue-500",
-      color: "blue"
-    },
-    {
-      id: 2,
-      title: "Data Structures in TypeScript",
-      code: "CS302",
-      status: "Published",
-      enrollment: 89,
-      rating: 4.6,
-      progress: 30,
-      lastUpdated: "5 days ago",
-      image: "bg-purple-500",
-      color: "purple"
-    },
-    {
-      id: 3,
-      title: "Enterprise System Design",
-      code: "CS505",
-      status: "Draft",
-      enrollment: 0,
-      rating: 0,
-      progress: 0,
-      lastUpdated: "Just now",
-      image: "bg-gray-400",
-      color: "gray"
+  React.useEffect(() => {
+    fetchCourses();
+  }, []);
+
+  const fetchCourses = async () => {
+    try {
+      const res = await api.get('/courses/instructor-courses');
+      const items = res.data?.data || res.data || [];
+      const mapped = items.map((c: any) => ({
+        id: c.id,
+        title: c.title,
+        code: c.slug ? c.slug.toUpperCase().slice(0, 6) : "COURSE",
+        status: c.status === 'PUBLISHED' ? 'Published' : 'Draft',
+        enrollment: c._count?.enrollments || 0,
+        rating: 4.8,
+        progress: 100,
+        price: c.price || 49.99,
+        lastUpdated: c.updatedAt ? new Date(c.updatedAt).toLocaleDateString() : "Recently",
+        image: c.thumbnailUrl || "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=600",
+        color: "blue"
+      }));
+      setCourses(mapped);
+    } catch (_) {
+      setCourses([]);
     }
-  ];
+  };
 
   const filteredCourses = activeTab === "all" 
     ? courses 
@@ -76,9 +68,9 @@ export default function InstructorCoursesPage() {
           <p className="text-gray-500 mt-1">Create, organize, and manage your curriculum.</p>
         </div>
         <div className="flex gap-3">
-          <button className="px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-lg text-sm font-bold shadow-sm hover:from-blue-700 hover:to-indigo-700 transition-colors flex items-center gap-2">
+          <Link href="/instructor/courses/create" className="px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-lg text-sm font-bold shadow-sm hover:from-blue-700 hover:to-indigo-700 transition-colors flex items-center gap-2">
             <Plus size={18} /> Create New Course
-          </button>
+          </Link>
           <button className="px-4 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-blue-600 rounded-lg text-sm font-bold shadow-sm hover:bg-blue-50 dark:hover:bg-gray-800 transition-colors flex items-center gap-2">
             <BrainCircuit size={18} /> AI Generator
           </button>
@@ -145,7 +137,8 @@ export default function InstructorCoursesPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredCourses.map(course => (
             <div key={course.id} className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl shadow-sm overflow-hidden hover:shadow-md transition-shadow group">
-              <div className={`h-32 ${course.image} relative`}>
+              <div className="h-36 relative overflow-hidden bg-gray-100 dark:bg-gray-800">
+                <img src={course.image} alt={course.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
                 <div className="absolute top-4 right-4 flex gap-2">
                   <span className={`px-2 py-1 rounded text-xs font-bold shadow-sm ${
                     course.status === 'Published' ? 'bg-green-100 text-green-700' : 
@@ -167,15 +160,18 @@ export default function InstructorCoursesPage() {
                   {course.title}
                 </h3>
                 
-                <div className="flex items-center gap-4 text-sm text-gray-500 mb-6">
-                  <div className="flex items-center gap-1.5">
-                    <Users size={16} className="text-gray-400" />
-                    <span>{course.enrollment}</span>
+                <div className="flex items-center justify-between text-sm text-gray-500 mb-6">
+                  <div className="flex items-center gap-4">
+                    <div className="flex items-center gap-1.5">
+                      <Users size={16} className="text-gray-400" />
+                      <span>{course.enrollment}</span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <BarChart size={16} className="text-gray-400" />
+                      <span>{course.progress}% Avg</span>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-1.5">
-                    <BarChart size={16} className="text-gray-400" />
-                    <span>{course.progress}% Avg</span>
-                  </div>
+                  <span className="font-extrabold text-blue-600 dark:text-blue-400 text-base">${Number(course.price).toFixed(2)}</span>
                 </div>
 
                 <div className="flex gap-2 border-t border-gray-100 dark:border-gray-800 pt-4">

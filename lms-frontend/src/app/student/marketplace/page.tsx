@@ -53,62 +53,15 @@ export default function EdTechMarketplacePage() {
     try {
       const [prodRes, cartRes, wishRes] = await Promise.all([
         api.get('/marketplace', { params: { category: selectedCategory !== 'All' ? selectedCategory : undefined, search: searchQuery || undefined } }),
-        api.get('/marketplace/cart'),
-        api.get('/marketplace/wishlist'),
+        api.get('/marketplace/cart').catch(() => ({ data: null })),
+        api.get('/marketplace/wishlist').catch(() => ({ data: [] })),
       ]);
       setProducts(prodRes.data || []);
       setCart(cartRes.data);
       setWishlist(wishRes.data || []);
     } catch (err) {
       console.error("Failed to load marketplace data", err);
-      // Fallback state
-      setProducts([
-        {
-          id: "pc1",
-          title: "Complete Full-Stack Web Development BootCamp 2026",
-          productType: "COURSE",
-          category: "Computer Science",
-          price: 2499.0,
-          discountPrice: 1499.0,
-          rating: 4.9,
-          enrolledStudents: 14250,
-          instructorName: "Prof. Alex Rivera",
-          thumbnail: "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=600",
-          description: "Master React 19, Next.js App Router, NestJS, and MySQL with enterprise production standards.",
-          isFeatured: true,
-          isTrending: true,
-        },
-        {
-          id: "pc2",
-          title: "JEE Main 2026 Physics Crash Course & Test Series",
-          productType: "TEST_SERIES",
-          category: "Engineering Exam",
-          price: 1999.0,
-          discountPrice: 999.0,
-          rating: 4.8,
-          enrolledStudents: 8900,
-          instructorName: "Dr. Sarah Chen",
-          thumbnail: "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=600",
-          description: "90-day intensive crash course with 30 proctored mock exams and AI rank forecasting.",
-          isFeatured: true,
-          isTrending: true,
-        },
-        {
-          id: "pc3",
-          title: "Organic Chemistry 15-Minute Visual Revision Notes PDF",
-          productType: "NOTES",
-          category: "Medical Exam",
-          price: 499.0,
-          discountPrice: 199.0,
-          rating: 4.7,
-          enrolledStudents: 4100,
-          instructorName: "Dr. Rajesh Gupta",
-          thumbnail: "https://images.unsplash.com/photo-1532094349884-543bc11b234d?w=600",
-          description: "High-yield one-page reaction mechanism cheatsheets for fast last-minute revision.",
-          isFeatured: false,
-          isTrending: true,
-        },
-      ]);
+      setProducts([]);
     } finally {
       setLoading(false);
     }

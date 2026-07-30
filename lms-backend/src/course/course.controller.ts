@@ -33,7 +33,7 @@ export class CourseController {
 
 
   @Post()
-  @Roles('INSTRUCTOR', 'ADMIN', 'SUPER_ADMIN')
+  @Roles('INSTRUCTOR', 'TEACHER', 'ADMIN', 'SUPER_ADMIN')
   @ApiOperation({ summary: 'Create a new course' })
   async createCourse(@Req() req: any, @Body() dto: CreateCourseDto) {
     const tenantId = req.user.tenantId;
@@ -69,7 +69,7 @@ export class CourseController {
 
 
   @Put(':id')
-  @Roles('INSTRUCTOR', 'ADMIN', 'SUPER_ADMIN')
+  @Roles('INSTRUCTOR', 'TEACHER', 'ADMIN', 'SUPER_ADMIN')
   @ApiOperation({ summary: 'Update course' })
   async updateCourse(@Req() req: any, @Param('id') id: string, @Body() dto: UpdateCourseDto) {
     const tenantId = req.user.tenantId;
@@ -78,7 +78,7 @@ export class CourseController {
   }
 
   @Post(':id/publish')
-  @Roles('INSTRUCTOR', 'ADMIN', 'SUPER_ADMIN')
+  @Roles('INSTRUCTOR', 'TEACHER', 'ADMIN', 'SUPER_ADMIN')
   @ApiOperation({ summary: 'Publish course' })
   async publishCourse(@Req() req: any, @Param('id') id: string) {
     const tenantId = req.user.tenantId;
@@ -87,7 +87,7 @@ export class CourseController {
   }
 
   @Post(':id/unpublish')
-  @Roles('INSTRUCTOR', 'ADMIN', 'SUPER_ADMIN')
+  @Roles('INSTRUCTOR', 'TEACHER', 'ADMIN', 'SUPER_ADMIN')
   @ApiOperation({ summary: 'Unpublish course' })
   async unpublishCourse(@Req() req: any, @Param('id') id: string) {
     const tenantId = req.user.tenantId;
@@ -96,7 +96,7 @@ export class CourseController {
   }
 
   @Delete(':id')
-  @Roles('INSTRUCTOR', 'ADMIN', 'SUPER_ADMIN')
+  @Roles('INSTRUCTOR', 'TEACHER', 'ADMIN', 'SUPER_ADMIN')
   @ApiOperation({ summary: 'Soft delete course' })
   async deleteCourse(@Req() req: any, @Param('id') id: string) {
     const tenantId = req.user.tenantId;
@@ -107,7 +107,7 @@ export class CourseController {
   // --- Modules ---
 
   @Post(':id/modules')
-  @Roles('INSTRUCTOR', 'ADMIN', 'SUPER_ADMIN')
+  @Roles('INSTRUCTOR', 'TEACHER', 'ADMIN', 'SUPER_ADMIN')
   @ApiOperation({ summary: 'Add module to course' })
   async createModule(@Req() req: any, @Param('id') courseId: string, @Body() dto: CreateModuleDto) {
     const tenantId = req.user.tenantId;
@@ -116,7 +116,7 @@ export class CourseController {
   }
 
   @Put(':id/modules/:moduleId')
-  @Roles('INSTRUCTOR', 'ADMIN', 'SUPER_ADMIN')
+  @Roles('INSTRUCTOR', 'TEACHER', 'ADMIN', 'SUPER_ADMIN')
   @ApiOperation({ summary: 'Update module' })
   async updateModule(@Req() req: any, @Param('id') courseId: string, @Param('moduleId') moduleId: string, @Body() dto: UpdateModuleDto) {
     const tenantId = req.user.tenantId;
@@ -125,7 +125,7 @@ export class CourseController {
   }
 
   @Delete(':id/modules/:moduleId')
-  @Roles('INSTRUCTOR', 'ADMIN', 'SUPER_ADMIN')
+  @Roles('INSTRUCTOR', 'TEACHER', 'ADMIN', 'SUPER_ADMIN')
   @ApiOperation({ summary: 'Delete module' })
   async deleteModule(@Req() req: any, @Param('id') courseId: string, @Param('moduleId') moduleId: string) {
     const tenantId = req.user.tenantId;
@@ -134,7 +134,7 @@ export class CourseController {
   }
 
   @Put(':id/modules-reorder')
-  @Roles('INSTRUCTOR', 'ADMIN', 'SUPER_ADMIN')
+  @Roles('INSTRUCTOR', 'TEACHER', 'ADMIN', 'SUPER_ADMIN')
   @ApiOperation({ summary: 'Reorder modules' })
   async reorderModules(@Req() req: any, @Param('id') courseId: string, @Body() body: { orderedIds: string[] }) {
     const tenantId = req.user.tenantId;
@@ -145,7 +145,7 @@ export class CourseController {
   // --- Lessons ---
 
   @Post(':id/modules/:moduleId/lessons')
-  @Roles('INSTRUCTOR', 'ADMIN', 'SUPER_ADMIN')
+  @Roles('INSTRUCTOR', 'TEACHER', 'ADMIN', 'SUPER_ADMIN')
   @ApiOperation({ summary: 'Add lesson to module' })
   async createLesson(@Req() req: any, @Param('id') courseId: string, @Param('moduleId') moduleId: string, @Body() dto: CreateLessonDto) {
     const tenantId = req.user.tenantId;
@@ -154,7 +154,7 @@ export class CourseController {
   }
 
   @Put(':id/modules/:moduleId/lessons/:lessonId')
-  @Roles('INSTRUCTOR', 'ADMIN', 'SUPER_ADMIN')
+  @Roles('INSTRUCTOR', 'TEACHER', 'ADMIN', 'SUPER_ADMIN')
   @ApiOperation({ summary: 'Update lesson' })
   async updateLesson(@Req() req: any, @Param('id') courseId: string, @Param('moduleId') moduleId: string, @Param('lessonId') lessonId: string, @Body() dto: UpdateLessonDto) {
     const tenantId = req.user.tenantId;
@@ -163,7 +163,7 @@ export class CourseController {
   }
 
   @Delete(':id/modules/:moduleId/lessons/:lessonId')
-  @Roles('INSTRUCTOR', 'ADMIN', 'SUPER_ADMIN')
+  @Roles('INSTRUCTOR', 'TEACHER', 'ADMIN', 'SUPER_ADMIN')
   @ApiOperation({ summary: 'Delete lesson' })
   async deleteLesson(@Req() req: any, @Param('id') courseId: string, @Param('moduleId') moduleId: string, @Param('lessonId') lessonId: string) {
     const tenantId = req.user.tenantId;
@@ -172,7 +172,7 @@ export class CourseController {
   }
 
   @Put(':id/modules/:moduleId/lessons-reorder')
-  @Roles('INSTRUCTOR', 'ADMIN', 'SUPER_ADMIN')
+  @Roles('INSTRUCTOR', 'TEACHER', 'ADMIN', 'SUPER_ADMIN')
   @ApiOperation({ summary: 'Reorder lessons' })
   async reorderLessons(@Req() req: any, @Param('id') courseId: string, @Param('moduleId') moduleId: string, @Body() body: { orderedIds: string[] }) {
     const tenantId = req.user.tenantId;
@@ -192,7 +192,7 @@ export class CourseController {
   }
 
   @Get(':id/enrollments')
-  @Roles('INSTRUCTOR', 'ADMIN', 'SUPER_ADMIN')
+  @Roles('INSTRUCTOR', 'TEACHER', 'ADMIN', 'SUPER_ADMIN')
   @ApiOperation({ summary: 'Get course enrollments' })
   async getEnrollments(@Req() req: any, @Param('id') courseId: string) {
     const tenantId = req.user.tenantId;
@@ -221,7 +221,7 @@ export class CourseController {
   }
 
   @Post(':id/modules/:moduleId/duplicate')
-  @Roles('INSTRUCTOR', 'ADMIN', 'SUPER_ADMIN')
+  @Roles('INSTRUCTOR', 'TEACHER', 'ADMIN', 'SUPER_ADMIN')
   @ApiOperation({ summary: 'Duplicate module with all nested lessons' })
   async duplicateModule(@Req() req: any, @Param('id') courseId: string, @Param('moduleId') moduleId: string) {
     const tenantId = req.user.tenantId;
@@ -230,7 +230,7 @@ export class CourseController {
   }
 
   @Post(':id/modules/:moduleId/lessons/:lessonId/duplicate')
-  @Roles('INSTRUCTOR', 'ADMIN', 'SUPER_ADMIN')
+  @Roles('INSTRUCTOR', 'TEACHER', 'ADMIN', 'SUPER_ADMIN')
   @ApiOperation({ summary: 'Duplicate lesson' })
   async duplicateLesson(@Req() req: any, @Param('id') courseId: string, @Param('moduleId') moduleId: string, @Param('lessonId') lessonId: string) {
     const tenantId = req.user.tenantId;
@@ -239,7 +239,7 @@ export class CourseController {
   }
 
   @Post(':id/validate-publish')
-  @Roles('INSTRUCTOR', 'ADMIN', 'SUPER_ADMIN')
+  @Roles('INSTRUCTOR', 'TEACHER', 'ADMIN', 'SUPER_ADMIN')
   @ApiOperation({ summary: 'Validate course requirements and publish' })
   async validateAndPublishCourse(@Req() req: any, @Param('id') courseId: string) {
     const tenantId = req.user.tenantId;

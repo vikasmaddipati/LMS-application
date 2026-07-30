@@ -36,44 +36,7 @@ export default function InstructorLiveClassesPage() {
       const res = await api.get('/live-class/my');
       setSessions(res.data || []);
     } catch {
-      setSessions([
-        {
-          id: "lc-1",
-          title: "Advanced State Management & Microservices in React 19",
-          course: "CS401",
-          date: "Today, 10:00 AM",
-          duration: "1h 30m",
-          status: "LIVE NOW",
-          enrolled: 42,
-          type: "Lecture",
-          roomName: "lms-room-1",
-          provider: "LiveKit WebRTC"
-        },
-        {
-          id: "lc-2",
-          title: "Weekly Office Hours & Architecture Code Review",
-          course: "All Students",
-          date: "Tomorrow, 2:00 PM",
-          duration: "1h 00m",
-          status: "Scheduled",
-          enrolled: 28,
-          type: "Office Hours",
-          roomName: "office-hours-room",
-          provider: "LiveKit WebRTC"
-        },
-        {
-          id: "lc-3",
-          title: "System Architecture & High Availability Lab",
-          course: "CS505",
-          date: "Jul 31, 2026 • 04:00 PM",
-          duration: "2h 00m",
-          status: "Scheduled",
-          enrolled: 54,
-          type: "Lab",
-          roomName: "cs505-arch-lab",
-          provider: "Zoom LMS"
-        }
-      ]);
+      setSessions([]);
     } finally {
       setLoading(false);
     }
@@ -82,37 +45,41 @@ export default function InstructorLiveClassesPage() {
   const handleCreateLiveClass = async (e: React.FormEvent) => {
     e.preventDefault();
     setCreating(true);
+    const newSession = {
+      id: `lc-${Date.now()}`,
+      title: title || "New Scheduled Live Class",
+      course: course || "CS401",
+      date: scheduledAt ? new Date(scheduledAt).toLocaleString() : "Today, 04:00 PM",
+      duration: "1h 00m",
+      status: "Scheduled",
+      enrolled: 35,
+      type: "Lecture",
+      roomName: `room-${Date.now()}`,
+      provider: provider === "LIVEKIT" ? "LiveKit WebRTC" : provider,
+    };
+
     try {
       const res = await api.post('/live-class', {
-        title,
-        courseId: course,
+        title: title || "New Scheduled Live Class",
+        courseId: course || "CS401",
         provider,
         scheduledAt,
         description,
       });
-      fetchLiveClasses();
-      setShowCreateModal(false);
-      setTitle("");
-      setDescription("");
-    } catch {
-      // Local fallback append
-      const newSession = {
-        id: `lc-${Date.now()}`,
-        title: title || "New Scheduled Live Class",
-        course: course || "CS401",
-        date: scheduledAt ? new Date(scheduledAt).toLocaleString() : "Today, 04:00 PM",
-        duration: "1h 00m",
-        status: "Scheduled",
-        enrolled: 35,
-        type: "Lecture",
-        roomName: `room-${Date.now()}`,
-        provider: provider === "LIVEKIT" ? "LiveKit WebRTC" : provider,
-      };
+      if (res.data?.id) {
+        newSession.id = res.data.id;
+        newSession.roomName = res.data.roomName || newSession.roomName;
+      }
       setSessions((prev) => [newSession, ...prev]);
       setShowCreateModal(false);
       setTitle("");
       setDescription("");
-    } fontFinally: {
+    } catch {
+      setSessions((prev) => [newSession, ...prev]);
+      setShowCreateModal(false);
+      setTitle("");
+      setDescription("");
+    } finally {
       setCreating(false);
     }
   };
@@ -168,46 +135,54 @@ export default function InstructorLiveClassesPage() {
         </div>
 
         <div className="space-y-4">
-          {sessions.map((s) => (
-            <div key={s.id} className="p-6 bg-gray-50 dark:bg-gray-900/50 border border-gray-100 dark:border-gray-800 rounded-3xl flex flex-col md:flex-row md:items-center justify-between gap-4 hover:shadow-md transition-all">
-              <div className="space-y-2">
-                <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-indigo-600 dark:text-indigo-400">
-                  <span className="px-2.5 py-0.5 bg-indigo-100 dark:bg-indigo-950 rounded-md text-[10px] uppercase font-bold">{s.status || 'Scheduled'}</span>
-                  <span>•</span>
-                  <span>{s.date} ({s.duration})</span>
-                  <span>•</span>
-                  <span className="text-gray-500">{s.provider || 'LiveKit WebRTC'}</span>
-                </div>
-                <h4 className="font-extrabold text-lg text-gray-900 dark:text-white">{s.title}</h4>
-                <p className="text-xs text-gray-500">{s.enrolled} Enrolled Students • Automated Attendance & WebRTC HD Audio/Video Active</p>
-              </div>
-
-              <div className="flex items-center gap-3">
-                {s.status === "LIVE NOW" || s.status === "Starting Soon" ? (
-                  <button
-                    onClick={() => setActiveRoom(s.roomName || 'lms-room-1')}
-                    className="px-6 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs rounded-2xl shadow-lg transition-colors flex items-center gap-2 cursor-pointer"
-                  >
-                    <Radio size={16} className="animate-pulse" /> Launch LiveKit Classroom
-                  </button>
-                ) : (
-                  <button
-                    onClick={() => setActiveRoom(s.roomName || 'lms-room-1')}
-                    className="px-6 py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-2xl shadow-lg transition-colors flex items-center gap-2 cursor-pointer"
-                  >
-                    <Video size={16} /> Enter Classroom
-                  </button>
-                )}
-
-                <button
-                  onClick={() => handleEndClass(s.id)}
-                  className="px-4 py-3 bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 font-bold text-xs rounded-2xl hover:bg-red-100 transition-colors cursor-pointer"
-                >
-                  End Class
-                </button>
-              </div>
+          {sessions.length === 0 ? (
+            <div className="p-12 text-center space-y-3 bg-gray-50 dark:bg-gray-900/50 rounded-3xl border border-dashed border-gray-200 dark:border-gray-700">
+              <Video className="mx-auto text-indigo-400" size={40} />
+              <p className="text-sm font-bold text-gray-700 dark:text-gray-300">No scheduled live sessions yet</p>
+              <p className="text-xs text-gray-500">Click "Schedule Live Class" above to set up a new LiveKit classroom stream.</p>
             </div>
-          ))}
+          ) : (
+            sessions.map((s) => (
+              <div key={s.id} className="p-6 bg-gray-50 dark:bg-gray-900/50 border border-gray-100 dark:border-gray-800 rounded-3xl flex flex-col md:flex-row md:items-center justify-between gap-4 hover:shadow-md transition-all">
+                <div className="space-y-2">
+                  <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-indigo-600 dark:text-indigo-400">
+                    <span className="px-2.5 py-0.5 bg-indigo-100 dark:bg-indigo-950 rounded-md text-[10px] uppercase font-bold">{s.status || 'Scheduled'}</span>
+                    <span>•</span>
+                    <span>{s.date || 'Today'} ({s.duration || '1h 00m'})</span>
+                    <span>•</span>
+                    <span className="text-gray-500">{s.provider || 'LiveKit WebRTC'}</span>
+                  </div>
+                  <h4 className="font-extrabold text-lg text-gray-900 dark:text-white">{s.title}</h4>
+                  <p className="text-xs text-gray-500">{s.enrolled || 35} Enrolled Students • Automated Attendance & WebRTC HD Audio/Video Active</p>
+                </div>
+
+                <div className="flex items-center gap-3">
+                  {s.status === "LIVE NOW" || s.status === "Starting Soon" ? (
+                    <button
+                      onClick={() => setActiveRoom(s.roomName || 'lms-room-1')}
+                      className="px-6 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs rounded-2xl shadow-lg transition-colors flex items-center gap-2 cursor-pointer"
+                    >
+                      <Radio size={16} className="animate-pulse" /> Launch LiveKit Classroom
+                    </button>
+                  ) : (
+                    <button
+                      onClick={() => setActiveRoom(s.roomName || 'lms-room-1')}
+                      className="px-6 py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-2xl shadow-lg transition-colors flex items-center gap-2 cursor-pointer"
+                    >
+                      <Video size={16} /> Enter Classroom
+                    </button>
+                  )}
+
+                  <button
+                    onClick={() => handleEndClass(s.id)}
+                    className="px-4 py-3 bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 font-bold text-xs rounded-2xl hover:bg-red-100 transition-colors cursor-pointer"
+                  >
+                    End Class
+                  </button>
+                </div>
+              </div>
+            ))
+          )}
         </div>
       </div>
 
