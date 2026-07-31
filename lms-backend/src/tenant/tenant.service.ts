@@ -68,7 +68,7 @@ export class TenantService {
     ]);
 
     return {
-      data: tenants.map(t => ({
+      data: tenants.map((t: any) => ({
         ...t,
         userCount: t._count.users
       })),

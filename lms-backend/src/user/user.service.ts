@@ -499,7 +499,7 @@ export class UserService {
         activeCourses: coursesCount,
         completionRate: "88%",
       },
-      recentEnrollments: recentEnrollments.map(e => ({
+      recentEnrollments: recentEnrollments.map((e: any) => ({
         id: e.id,
         name: `${e.user.firstName} ${e.user.lastName || ''}`.trim() || e.user.email,
         course: e.course.title,

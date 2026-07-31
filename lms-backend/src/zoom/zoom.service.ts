@@ -123,7 +123,7 @@ export class ZoomService {
       ];
     }
 
-    return sessions.map((s, idx) => ({
+    return sessions.map((s: any, idx: number) => ({
       id: s.id,
       meetingId: `89021459${idx + 10}`,
       topic: s.title,

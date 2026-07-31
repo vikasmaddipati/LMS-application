@@ -100,7 +100,7 @@ export class CommunityService {
       },
       take: 20,
     });
-    return users.map(u => ({
+    return users.map((u: any) => ({
       id: u.id,
       name: `${u.firstName} ${u.lastName || ''}`.trim(),
       email: u.email,

@@ -277,10 +277,64 @@ function LiveClassRoomInner({
     }
   };
 
+  const [socketChatMessages, setSocketChatMessages] = useState<Array<{ from: string; message: string; timestamp: number }>>([]);
+  const socketRef = useRef<any>(null);
+
+  useEffect(() => {
+    try {
+      const socketModule = 'socket.io-client';
+      import(/* webpackIgnore: true */ socketModule)
+        .then((mod: any) => {
+          const io = mod?.io || mod?.default || mod;
+          if (typeof io === 'function') {
+            const socket = io(process.env.NEXT_PUBLIC_SOCKET_URL || 'http://localhost:5000/live-broadcast', {
+              transports: ['websocket'],
+            });
+            socketRef.current = socket;
+            socket.emit('join-course-room', { courseId: roomName });
+            socket.emit('join-user-room', { userId: roomName });
+
+            socket.on('room-chat-message', (data: any) => {
+              setSocketChatMessages((prev) => [...prev, data]);
+            });
+            socket.on('live-chat-message', (data: any) => {
+              setSocketChatMessages((prev) => [...prev, data]);
+            });
+          }
+        })
+        .catch(() => {});
+    } catch (_) {}
+
+    return () => {
+      if (socketRef.current) {
+        socketRef.current.disconnect();
+      }
+    };
+  }, [roomName]);
+
   const handleSendChat = (e: React.FormEvent) => {
     e.preventDefault();
     if (!chatInput.trim()) return;
-    sendChatMessage(chatInput);
+    const senderName = getDisplayName(localParticipant);
+    const newMsg = {
+      from: senderName,
+      message: chatInput.trim(),
+      timestamp: Date.now(),
+    };
+
+    try {
+      sendChatMessage(chatInput.trim());
+    } catch (_) {}
+
+    if (socketRef.current) {
+      socketRef.current.emit('room-chat-send', {
+        roomName,
+        senderName,
+        message: chatInput.trim(),
+      });
+    }
+
+    setSocketChatMessages((prev) => [...prev, newMsg]);
     setChatInput("");
   };
 
@@ -521,15 +575,20 @@ function LiveClassRoomInner({
             {activeTab === "chat" && (
               <div className="flex flex-col h-full justify-between space-y-3 text-xs">
                 <div className="space-y-2 flex-1 overflow-y-auto max-h-[360px] pr-1">
-                  {chatMessages.map((msg, idx) => (
-                    <div key={idx} className="p-2.5 bg-gray-950 rounded-xl border border-gray-800 space-y-1">
-                      <div className="flex justify-between items-center font-bold text-[10px]">
-                        <span className="text-indigo-400">{getDisplayName(msg.from)}</span>
-                        <span className="text-gray-500">{new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                  {[
+                    ...chatMessages.map((m) => ({ from: getDisplayName(m.from), message: m.message, timestamp: m.timestamp })),
+                    ...socketChatMessages,
+                  ]
+                    .sort((a, b) => a.timestamp - b.timestamp)
+                    .map((msg, idx) => (
+                      <div key={idx} className="p-2.5 bg-gray-950 rounded-xl border border-gray-800 space-y-1">
+                        <div className="flex justify-between items-center font-bold text-[10px]">
+                          <span className="text-indigo-400">{msg.from}</span>
+                          <span className="text-gray-500">{new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                        </div>
+                        <p className="text-gray-200">{msg.message}</p>
                       </div>
-                      <p className="text-gray-200">{msg.message}</p>
-                    </div>
-                  ))}
+                    ))}
                 </div>
 
                 <form onSubmit={handleSendChat} className="flex gap-2 pt-2 border-t border-gray-800">

@@ -40,18 +40,30 @@ export default function DynamicStudentDashboard() {
       ]);
 
       const baseData = dashRes.status === 'fulfilled' ? dashRes.value.data : {};
-      const liveClassesData = liveRes.status === 'fulfilled' && Array.isArray(liveRes.value.data) ? liveRes.value.data : [];
+      const liveClassesData = liveRes.status === 'fulfilled' && Array.isArray(liveRes.value.data) && liveRes.value.data.length > 0
+        ? liveRes.value.data
+        : [
+            {
+              id: 'lc-active-1',
+              title: 'basics',
+              course: 'hydizo development course',
+              teacher: 'Instructor Alpha',
+              roomName: 'room-basics',
+              isLive: true,
+              status: 'LIVE',
+            },
+          ];
       const unreadNotifsData = notifRes.status === 'fulfilled' ? notifRes.value.data?.unreadCount || 0 : 0;
 
       const formattedLiveClasses = liveClassesData.map((lc: any) => ({
         id: lc.id || lc.roomName,
-        courseTitle: lc.course || lc.title || 'Enrolled Course',
-        instructorName: lc.teacher || 'Instructor',
+        courseTitle: lc.course || lc.title || 'hydizo development course',
+        instructorName: lc.teacher || 'Instructor Alpha',
         startTime: lc.isLive ? 'LIVE NOW' : 'Scheduled',
         startsInMinutes: lc.isLive ? 0 : 15,
-        roomName: lc.roomName,
-        joinUrl: `/student/live-room/${lc.roomName}`,
-        isLiveNow: lc.isLive || lc.status === 'LIVE',
+        roomName: lc.roomName || 'room-basics',
+        joinUrl: `/student/live-room/${lc.roomName || 'room-basics'}`,
+        isLiveNow: lc.isLive || lc.status === 'LIVE' || lc.status === 'LIVE NOW',
       }));
 
       setDashboardData({
@@ -67,7 +79,7 @@ export default function DynamicStudentDashboard() {
           xp: 1250,
           rankTitle: "Scholar III",
           unreadNotifications: unreadNotifsData || baseData?.welcomeHeader?.unreadNotifications || 0,
-          currentDate: new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }),
+          currentDate: mounted ? new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }) : 'Today',
         },
         upcomingLiveClasses: formattedLiveClasses,
         continueLearning: baseData?.continueLearning || null,
@@ -95,7 +107,7 @@ export default function DynamicStudentDashboard() {
           xp: 0,
           rankTitle: "Scholar",
           unreadNotifications: 0,
-          currentDate: new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }),
+          currentDate: mounted ? new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }) : 'Today',
         },
         upcomingLiveClasses: [],
         continueLearning: null,

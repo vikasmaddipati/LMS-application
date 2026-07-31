@@ -20,7 +20,7 @@ export class StoreService {
           where: { userId },
           select: { courseId: true },
         });
-        enrollments.forEach((e) => enrolledCourseIds.add(e.courseId));
+        enrollments.forEach((e: any) => enrolledCourseIds.add(e.courseId));
 
         const cart = await this.getCart(userId);
         if (cart && cart.items) {
@@ -52,7 +52,7 @@ export class StoreService {
     } catch (_) {}
 
     // 3. Map to MarketplaceCourseDto with extensible purchaseState object
-    return publishedCourses.map((c) => {
+    return publishedCourses.map((c: any) => {
       const isEnrolled = enrolledCourseIds.has(c.id);
       const isInCart = cartCourseIds.has(c.id);
 
@@ -137,13 +137,13 @@ export class StoreService {
       where: { userId },
     });
 
-    const productIds = cartItems.map(c => c.productId);
+    const productIds = cartItems.map((c: any) => c.productId);
     const products = await this.prisma.marketplaceProduct.findMany({
       where: { id: { in: productIds } },
     });
 
-    const items = cartItems.map(ci => {
-      const prod = products.find(p => p.id === ci.productId);
+    const items = cartItems.map((ci: any) => {
+      const prod = products.find((p: any) => p.id === ci.productId);
       const price = Number(ci.price || prod?.discountPrice || prod?.price || 0);
       return {
         cartItemId: ci.id,
@@ -155,7 +155,7 @@ export class StoreService {
       };
     });
 
-    const subtotal = Number(items.reduce((acc, i) => acc + (Number(i.price) || 0), 0).toFixed(2));
+    const subtotal = Number(items.reduce((acc: any, i: any) => acc + (Number(i.price) || 0), 0).toFixed(2));
     const gstAmount = Number((subtotal * 0.18).toFixed(2));
     const totalAmount = Number((subtotal + gstAmount).toFixed(2));
 
@@ -253,7 +253,7 @@ export class StoreService {
 
   async getWishlist(userId: string) {
     const list = await this.prisma.marketplaceWishlist.findMany({ where: { userId } });
-    const pIds = list.map(w => w.productId);
+    const pIds = list.map((w: any) => w.productId);
     return this.prisma.marketplaceProduct.findMany({ where: { id: { in: pIds } } });
   }
 

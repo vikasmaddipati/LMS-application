@@ -1,6 +1,7 @@
 import React from "react";
 import Header from "@/components/layout/Header";
 import StudentSideNav from "@/components/layout/StudentSideNav";
+import LiveClassNotificationListener from "@/components/notifications/LiveClassNotificationListener";
 
 export default function StudentLayout({
   children,
@@ -16,7 +17,7 @@ export default function StudentLayout({
           {children}
         </main>
       </div>
-      {/* Re-use global footer or create a specific one, layout footer might be intrusive here but okay */}
+      <LiveClassNotificationListener />
     </div>
   );
 }

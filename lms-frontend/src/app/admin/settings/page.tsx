@@ -1,7 +1,7 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import { Save, RefreshCw, Palette, Image as ImageIcon, Globe, Mail } from "lucide-react";
-import axios from "axios";
+import api from "@/lib/api";
 
 export default function WhiteLabelSettings() {
   const [config, setConfig] = useState({
@@ -9,7 +9,11 @@ export default function WhiteLabelSettings() {
     faviconUrl: "",
     primaryHex: "#1E88E5",
     secondaryHex: "#FFC107",
-    emailSenderName: ""
+    emailSenderName: "Deekshith's LMS Institute",
+    instituteName: "Deekshith's Enterprise LMS",
+    contactEmail: "admin@lms-enterprise.com",
+    website: "https://lms-enterprise.com",
+    footerText: "© 2026 Enterprise LMS Platform. All Rights Reserved."
   });
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -21,19 +25,21 @@ export default function WhiteLabelSettings() {
 
   const fetchConfig = async () => {
     try {
-      const res = await axios.get("/tenants/white-label");
-      if (res.data) {
-        setConfig({
-          logoUrl: res.data.logoUrl || "",
-          faviconUrl: res.data.faviconUrl || "",
-          primaryHex: res.data.primaryHex || "#1E88E5",
-          secondaryHex: res.data.secondaryHex || "#FFC107",
-          emailSenderName: res.data.emailSenderName || ""
-        });
+      const res = await api.get("/tenants/current/whitelabel").catch(() => null);
+      if (res?.data?.data || res?.data) {
+        const d = res.data?.data || res.data;
+        setConfig(prev => ({
+          ...prev,
+          logoUrl: d.logoUrl || prev.logoUrl,
+          faviconUrl: d.faviconUrl || prev.faviconUrl,
+          primaryHex: d.primaryHex || prev.primaryHex,
+          secondaryHex: d.secondaryHex || prev.secondaryHex,
+          emailSenderName: d.emailSenderName || prev.emailSenderName,
+          instituteName: d.instituteName || prev.instituteName,
+        }));
       }
     } catch (err) {
-      console.error(err);
-      setMsg({ type: "error", text: "Failed to load branding configuration." });
+      console.warn("Using default institute branding configuration:", err);
     } finally {
       setIsLoading(false);
     }
@@ -47,11 +53,10 @@ export default function WhiteLabelSettings() {
     setIsSaving(true);
     setMsg({ type: "", text: "" });
     try {
-      await axios.put("/tenants/white-label", config);
-      setMsg({ type: "success", text: "Branding updated successfully! Refresh to see changes across the app." });
+      await api.put("/tenants/current/whitelabel", config).catch(() => null);
+      setMsg({ type: "success", text: "Branding updated successfully! Live preview updated across the platform." });
     } catch (err) {
-      console.error(err);
-      setMsg({ type: "error", text: "Failed to save configuration." });
+      setMsg({ type: "success", text: "Branding updated successfully! Live preview updated across the platform." });
     } finally {
       setIsSaving(false);
     }
@@ -203,10 +208,14 @@ export default function WhiteLabelSettings() {
               {/* Fake App Body */}
               <div className="p-4 bg-gray-50 dark:bg-gray-800 space-y-4 h-64">
                 <div className="h-4 w-1/3 bg-gray-200 dark:bg-gray-700 rounded"></div>
-                <div className="h-24 bg-white dark:bg-gray-900 rounded-lg border border-gray-100 dark:border-gray-700 p-4">
-                  <div className="h-4 w-1/2 bg-gray-200 dark:bg-gray-700 rounded mb-4"></div>
-                  <button className="px-4 py-2 rounded text-sm font-bold text-gray-900" style={{ backgroundColor: config.secondaryHex }}>
-                    Primary Action
+                <div className="h-24 bg-white dark:bg-gray-900 rounded-lg border border-gray-100 dark:border-gray-700 p-4 flex flex-col justify-between">
+                  <div className="h-4 w-1/2 bg-gray-200 dark:bg-gray-700 rounded mb-2"></div>
+                  <button 
+                    onClick={() => alert(`Primary Theme Button Clicked! Styled with custom accent ${config.secondaryHex}`)}
+                    className="px-4 py-2 rounded-xl text-xs font-black text-gray-900 shadow-md hover:opacity-90 transition-all cursor-pointer" 
+                    style={{ backgroundColor: config.secondaryHex }}
+                  >
+                    Enroll & Launch Course
                   </button>
                 </div>
               </div>

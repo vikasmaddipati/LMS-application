@@ -61,7 +61,7 @@ export class PaymentService {
       } as any);
     }
 
-    let subtotal = courses.reduce((acc, c) => acc + Number(c.price || 0), 0);
+    let subtotal = courses.reduce((acc: any, c: any) => acc + Number(c.price || 0), 0);
     if (subtotal <= 0) subtotal = 1999.00;
 
     let discountAmount = 0;
@@ -84,7 +84,7 @@ export class PaymentService {
         status: 'PENDING' as any,
         paymentDriver: 'RAZORPAY',
         items: {
-          create: courses.map(c => ({
+          create: courses.map((c: any) => ({
             courseId: c.id,
             price: Number(c.price || 0),
           })),
@@ -229,10 +229,10 @@ export class PaymentService {
       throw new NotFoundException('Order not found');
     }
 
-    const courseIds = order.items.map(i => i.courseId);
+    const courseIds = order.items.map((i: any) => i.courseId);
 
     // 4. ATOMIC PRISMA TRANSACTION
-    await this.prisma.$transaction(async (tx) => {
+    await this.prisma.$transaction(async (tx: any) => {
       // A. Update Order Status
       await tx.order.update({
         where: { id: order.id },

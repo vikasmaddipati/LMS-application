@@ -55,7 +55,7 @@ export class NotificationService {
         },
         select: { userId: true },
       });
-      enrolledStudentIds = enrollments.map((e) => e.userId);
+      enrolledStudentIds = enrollments.map((e: any) => e.userId);
     } catch (err: any) {
       this.logger.warn(`Could not query enrollments: ${err.message}`);
     }
@@ -118,7 +118,7 @@ export class NotificationService {
         },
         select: { userId: true },
       });
-      enrolledStudentIds = enrollments.map((e) => e.userId);
+      enrolledStudentIds = enrollments.map((e: any) => e.userId);
     } catch (err: any) {
       this.logger.warn(`Could not query enrollments: ${err.message}`);
     }

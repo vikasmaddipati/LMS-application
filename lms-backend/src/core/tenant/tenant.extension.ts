@@ -26,7 +26,7 @@ export const createTenantExtension = () =>
                 operation === 'deleteMany' ||
                 operation === 'count'
               ) {
-                args.where = { ...args.where, tenantId };
+                args.where = { ...(args.where as any), tenantId };
               }
               
               if (operation === 'create' || operation === 'createMany') {

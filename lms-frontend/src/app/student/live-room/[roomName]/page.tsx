@@ -7,7 +7,8 @@ import LiveKitRoom from "@/components/livekit/LiveKitRoom";
 export default function StudentLiveRoomPage() {
   const params = useParams();
   const router = useRouter();
-  const roomName = (params?.roomName as string) || "lms-room-1";
+  const rawRoom = (params?.roomName as string) || "room-basics";
+  const roomName = decodeURIComponent(rawRoom).replace(/^room\s+/i, "room-");
 
   return (
     <div className="min-h-screen bg-gray-950 text-white font-sans">

@@ -22,7 +22,7 @@ export class DashboardService {
     const enrollments = await this.prisma.enrollment.findMany({
       where: { userId },
       include: { course: true },
-    }).then(list => list.filter(e => e.course != null)).catch(() => []);
+    }).then((list: any[]) => list.filter((e: any) => e.course != null)).catch(() => []);
 
 
 
@@ -57,7 +57,7 @@ export class DashboardService {
     }).catch(() => 0);
 
     const totalLessonsInCourses = await this.prisma.lesson.count({
-      where: { section: { courseId: { in: enrollments.map(e => e.courseId) } } },
+      where: { section: { courseId: { in: enrollments.map((e: any) => e.courseId) } } },
     }).catch(() => 0);
 
 

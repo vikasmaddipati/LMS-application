@@ -23,12 +23,30 @@ export class SearchService {
       return { query: '', totalResults: 0, results: [] };
     }
 
+    const qLower = q.toLowerCase();
+    const results: SearchResultItem[] = [];
+
+    // 0. Static Admin Module & Navigation Shortcuts
+    const adminShortcuts: SearchResultItem[] = [
+      { id: 'nav-dash', type: 'ORGANIZATION', title: 'Dashboard', subtitle: 'Main Portal & Key Performance Metrics', url: '/admin', badge: 'Admin' },
+      { id: 'nav-teachers', type: 'USER', title: 'Teachers / Instructors Directory', subtitle: 'Manage Teaching Staff & Faculty', url: '/admin/users', badge: 'Faculty' },
+      { id: 'nav-students', type: 'USER', title: 'Student Management & Roster', subtitle: 'View Active Students & Progress', url: '/instructor/students', badge: 'Students' },
+      { id: 'nav-reports', type: 'TEST', title: 'Reports & Analytics Hub', subtitle: 'System Performance & Financial Audits', url: '/admin/reports', badge: 'Reports' },
+      { id: 'nav-settings', type: 'ORGANIZATION', title: 'Institute Settings & Branding', subtitle: 'Configure Organization Logo, Colors, & System Rules', url: '/admin/settings', badge: 'Settings' },
+      { id: 'nav-courses', type: 'COURSE', title: 'Course Catalog & Management', subtitle: 'Create, Publish, & Edit Courses', url: '/instructor/courses', badge: 'Courses' },
+    ];
+
+    adminShortcuts.forEach((item) => {
+      if (item.title.toLowerCase().includes(qLower) || item.subtitle.toLowerCase().includes(qLower) || item.badge.toLowerCase().includes(qLower)) {
+        results.push(item);
+      }
+    });
+
     try {
       const [courses, lessons, testSeries, users, tenants] = await Promise.all([
         // 1. Search Courses
         this.prisma.course.findMany({
           where: {
-            tenantId: tenantId || 'default',
             OR: [
               { title: { contains: q } },
               { description: { contains: q } },
@@ -45,11 +63,9 @@ export class SearchService {
           take: 5,
         }),
 
-
         // 3. Search Test Series
         this.prisma.testSeries.findMany({
           where: {
-            tenantId: tenantId || 'default',
             OR: [
               { title: { contains: q } },
               { description: { contains: q } },
@@ -61,7 +77,6 @@ export class SearchService {
         // 4. Search Users (Students, Instructors, Admins)
         this.prisma.user.findMany({
           where: {
-            tenantId: tenantId || 'default',
             OR: [
               { firstName: { contains: q } },
               { lastName: { contains: q } },
@@ -83,8 +98,6 @@ export class SearchService {
           take: 5,
         }),
       ]);
-
-      const results: SearchResultItem[] = [];
 
       // Map Courses
       courses.forEach((c: any) => {
@@ -159,7 +172,11 @@ export class SearchService {
       };
     } catch (err: any) {
       this.logger.error(`Global search error for "${q}": ${err.message}`);
-      return { query: q, totalResults: 0, results: [] };
+      return {
+        query: q,
+        totalResults: results.length,
+        results: results.slice(0, limit),
+      };
     }
   }
 }

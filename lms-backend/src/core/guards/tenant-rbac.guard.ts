@@ -6,7 +6,7 @@ import {
   ForbiddenException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { Role } from '@prisma/client';
+import { Role } from '../../auth/decorators/roles.decorator';
 import { PrismaService } from '../../prisma/prisma.service';
 
 export const ROLES_KEY = 'roles';
@@ -75,7 +75,7 @@ export class TenantRbacGuard implements CanActivate {
           include: { permission: true },
         });
 
-        const slugs = userPerms.map((p) => p.permission.slug);
+        const slugs = userPerms.map((p: any) => p.permission.slug);
         grantedSlugs = new Set(slugs);
         
         permissionCache.set(cacheKey, {

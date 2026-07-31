@@ -102,4 +102,19 @@ export class LiveClassBroadcastGateway implements OnGatewayConnection, OnGateway
     this.server.to(`course:${payload.courseId}`).emit('live-class-ended', payload);
     this.logger.log(`Broadcasted live-class-ended event for room ${payload.roomName}`);
   }
+
+  @SubscribeMessage('room-chat-send')
+  handleRoomChatSend(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() data: { roomName: string; senderName: string; message: string },
+  ) {
+    if (!this.server || !data || !data.message) return;
+    const chatPayload = {
+      from: data.senderName || 'Participant',
+      message: data.message,
+      timestamp: Date.now(),
+    };
+    this.server.emit('room-chat-message', chatPayload);
+    this.server.emit('live-chat-message', chatPayload);
+  }
 }

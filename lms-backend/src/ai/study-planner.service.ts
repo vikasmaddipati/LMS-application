@@ -60,7 +60,7 @@ export class StudyPlannerService {
       plan = await this.generatePlan(tenantId, userId, { planType: 'WEEKLY' }) as any;
     }
 
-    const todaySessions = plan?.sessions.filter(s => s.dayOfWeek === 'Monday') || [];
+    const todaySessions = plan?.sessions.filter((s: any) => s.dayOfWeek === 'Monday') || [];
     return {
       planId: plan?.id,
       targetExam: plan?.targetExam,
@@ -96,7 +96,7 @@ export class StudyPlannerService {
 
     // Update overall plan completion percentage
     const allSessions = await this.prisma.studySession.findMany({ where: { planId: session.planId } });
-    const completedCount = allSessions.filter(s => s.isCompleted).length;
+    const completedCount = allSessions.filter((s: any) => s.isCompleted).length;
     const rate = Math.round((completedCount / allSessions.length) * 100);
 
     await this.prisma.studyPlan.update({
@@ -116,7 +116,7 @@ export class StudyPlannerService {
     if (!plan) throw new NotFoundException('No active plan to reschedule.');
 
     // Shift uncompleted sessions
-    const uncompleted = plan.sessions.filter(s => !s.isCompleted);
+    const uncompleted = plan.sessions.filter((s: any) => !s.isCompleted);
     for (const s of uncompleted) {
       await this.prisma.studySession.update({
         where: { id: s.id },
