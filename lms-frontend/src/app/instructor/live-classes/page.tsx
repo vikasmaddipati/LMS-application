@@ -11,8 +11,8 @@ import LiveKitRoom from "@/components/livekit/LiveKitRoom";
 import AiInstructorPanel from "@/components/instructor/AiInstructorPanel";
 import { motion, AnimatePresence } from "framer-motion";
 
-export default function InstructorLiveClassesPage() {
-  const [activeRoom, setActiveRoom] = useState<string | null>(null);
+export default function InstructorLiveClassesPage({ defaultRoomName }: { defaultRoomName?: string }) {
+  const [activeRoom, setActiveRoom] = useState<string | null>(defaultRoomName || null);
   const [showAiPanel, setShowAiPanel] = useState(false);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [loading, setLoading] = useState(true);

@@ -141,8 +141,13 @@ export default function LiveKitRoom({ roomName, onClose }: LiveKitRoomProps) {
       onDisconnected={() => {
         console.log("LiveKit session disconnected cleanly.");
       }}
-      onError={(err) => {
-        console.warn("LiveKit Room Notice:", err?.message || err);
+      onError={(err: any) => {
+        const msg = err?.message || String(err || "");
+        if (msg.includes("DataChannel") || msg.includes("closed unexpectedly") || msg.includes("LOSSY") || msg.includes("RELIABLE")) {
+          // Normal WebRTC DataChannel teardown notice when unmounting or leaving session
+          return;
+        }
+        console.warn("LiveKit Room Notice:", msg);
       }}
       className="fixed inset-0 z-50 bg-gray-950 text-white flex flex-col font-sans"
     >

@@ -45,8 +45,10 @@ export class LiveClassService {
       displayName = isInstructor ? 'Instructor Host' : 'Student Participant';
     }
 
+    const uniqueIdentity = userId ? `${userId}-${Date.now().toString(36).slice(-4)}` : `user-${Date.now().toString(36)}`;
+
     const at = new AccessToken(apiKey, apiSecret, {
-      identity: userId || `user-${Date.now().toString(36)}`,
+      identity: uniqueIdentity,
       name: displayName,
       ttl: '4h',
     });
