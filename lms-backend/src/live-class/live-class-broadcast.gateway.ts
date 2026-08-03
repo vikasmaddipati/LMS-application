@@ -77,24 +77,65 @@ export class LiveClassBroadcastGateway implements OnGatewayConnection, OnGateway
   }) {
     if (!this.server) return;
 
-    // Broadcast to course channel
-    this.server.to(`course:${payload.courseId}`).emit('live-class-started', payload);
+    // Global broadcast to all connected clients
+    this.server.emit('live-class-started', payload);
 
-    // Broadcast to individual student sockets
-    for (const studentId of payload.enrolledStudentIds) {
-      this.server.to(`user:${studentId}`).emit('live-class-started', payload);
-      this.server.to(`user:${studentId}`).emit('notification-received', {
-        title: `🔴 LIVE NOW: ${payload.title}`,
-        message: `${payload.teacher} has started a live session. Join now.`,
-        type: 'LIVE_CLASS',
-        liveClassId: payload.liveClassId,
-        courseId: payload.courseId,
-        roomName: payload.roomName,
-        createdAt: new Date(),
-      });
+    // Broadcast to course channel
+    if (payload.courseId) {
+      this.server.to(`course:${payload.courseId}`).emit('live-class-started', payload);
     }
 
-    this.logger.log(`Broadcasted live-class-started event to ${payload.enrolledStudentIds.length} enrolled students.`);
+    // Broadcast to individual student sockets
+    if (payload.enrolledStudentIds && payload.enrolledStudentIds.length > 0) {
+      for (const studentId of payload.enrolledStudentIds) {
+        this.server.to(`user:${studentId}`).emit('live-class-started', payload);
+        this.server.to(`user:${studentId}`).emit('notification-received', {
+          title: `🔴 LIVE NOW: ${payload.title}`,
+          message: `${payload.teacher} has started a live session. Join now.`,
+          type: 'LIVE_CLASS',
+          liveClassId: payload.liveClassId,
+          courseId: payload.courseId,
+          roomName: payload.roomName,
+          createdAt: new Date(),
+        });
+      }
+    }
+
+    this.logger.log(`Broadcasted live-class-started event globally and to enrolled students.`);
+  }
+
+  broadcastLiveClassCreated(payload: {
+    liveClassId: string;
+    courseId: string;
+    title: string;
+    scheduledAt: Date;
+    enrolledStudentIds: string[];
+  }) {
+    if (!this.server) return;
+
+    // Global broadcast to all connected clients
+    this.server.emit('live-class-created', payload);
+
+    if (payload.courseId) {
+      this.server.to(`course:${payload.courseId}`).emit('live-class-created', payload);
+    }
+
+    if (payload.enrolledStudentIds && payload.enrolledStudentIds.length > 0) {
+      for (const studentId of payload.enrolledStudentIds) {
+        this.server.to(`user:${studentId}`).emit('live-class-created', payload);
+        this.server.to(`user:${studentId}`).emit('notification-received', {
+          title: `📅 NEW LIVE CLASS SCHEDULED: ${payload.title}`,
+          message: `A new live class "${payload.title}" has been scheduled.`,
+          type: 'LIVE_CLASS_SCHEDULED',
+          liveClassId: payload.liveClassId,
+          courseId: payload.courseId,
+          scheduledAt: payload.scheduledAt,
+          createdAt: new Date(),
+        });
+      }
+    }
+
+    this.logger.log(`Broadcasted live-class-created event globally and to enrolled students.`);
   }
 
   broadcastLiveClassEnded(payload: { liveClassId: string; roomName: string; courseId: string }) {

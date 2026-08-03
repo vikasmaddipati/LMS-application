@@ -30,6 +30,8 @@ export default function InstructorLiveClassesPage({ defaultRoomName }: { default
   const [selectedCourseId, setSelectedCourseId] = useState<string>("");
   const [showQuickStartModal, setShowQuickStartModal] = useState(false);
 
+  const [activeFilterTab, setActiveFilterTab] = useState<"ALL" | "LIVE NOW" | "SCHEDULED" | "COMPLETED">("ALL");
+
   useEffect(() => {
     fetchLiveClasses();
     fetchInstructorCourses();
@@ -41,8 +43,9 @@ export default function InstructorLiveClassesPage({ defaultRoomName }: { default
       const list = Array.isArray(res.data) ? res.data : (res.data?.data || []);
       if (list.length > 0) {
         setMyCourses(list);
-        setSelectedCourseId(list[0].id || list[0].courseId || "");
-        setCourse(list[0].id || list[0].courseId || "");
+        const firstId = list[0].id || list[0].courseId || "";
+        setSelectedCourseId(firstId);
+        setCourse(firstId);
       } else {
         // Fallback default courses
         const defaultList = [
@@ -70,7 +73,7 @@ export default function InstructorLiveClassesPage({ defaultRoomName }: { default
 
   const handleStartQuickClass = async (targetCourseId?: string) => {
     const courseIdToUse = targetCourseId || selectedCourseId || (myCourses[0]?.id || 'c1');
-    const selectedCourseObj = myCourses.find(c => c.id === courseIdToUse) || myCourses[0];
+    const selectedCourseObj = myCourses.find(c => (c.id || c.courseId) === courseIdToUse) || myCourses[0];
     const courseTitle = selectedCourseObj?.title || 'Selected Course';
 
     try {
@@ -78,11 +81,12 @@ export default function InstructorLiveClassesPage({ defaultRoomName }: { default
         courseId: courseIdToUse,
         title: `🔴 Instant Live Class: ${courseTitle}`,
       });
-      const room = res.data?.roomName || 'room-basics';
+      const room = res.data?.roomName || 'lms-room-1';
       setActiveRoom(room);
       setShowQuickStartModal(false);
+      fetchLiveClasses();
     } catch (_) {
-      setActiveRoom('room-basics');
+      setActiveRoom('lms-room-1');
       setShowQuickStartModal(false);
     }
   };
@@ -91,8 +95,15 @@ export default function InstructorLiveClassesPage({ defaultRoomName }: { default
     setLoading(true);
     try {
       const res = await api.get('/live-class/my');
-      const data = res.data || [];
-      if (data.length === 0) {
+      const raw = res.data;
+      let list: any[] = [];
+      if (Array.isArray(raw)) {
+        list = raw;
+      } else if (raw && typeof raw === 'object') {
+        list = raw.all || [...(raw.live || []), ...(raw.scheduled || []), ...(raw.completed || []), ...(raw.cancelled || [])];
+      }
+
+      if (list.length === 0) {
         setSessions([
           {
             id: 'lc-active-1',
@@ -101,15 +112,17 @@ export default function InstructorLiveClassesPage({ defaultRoomName }: { default
             date: 'Today, 12:49 PM',
             duration: '1h 00m',
             status: 'LIVE NOW',
+            isLive: true,
             enrolled: 35,
-            roomName: 'room-basics',
+            roomName: 'lms-room-1',
             provider: 'LiveKit WebRTC',
           },
         ]);
       } else {
-        setSessions(data.map((s: any) => ({
+        setSessions(list.map((s: any) => ({
           ...s,
-          roomName: s.roomName || 'room-basics',
+          status: s.isLive || s.status === 'LIVE' ? 'LIVE NOW' : (s.status || 'SCHEDULED'),
+          roomName: s.roomName || 'lms-room-1',
         })));
       }
     } catch {
@@ -121,8 +134,9 @@ export default function InstructorLiveClassesPage({ defaultRoomName }: { default
           date: 'Today, 12:49 PM',
           duration: '1h 00m',
           status: 'LIVE NOW',
+          isLive: true,
           enrolled: 35,
-          roomName: 'room-basics',
+          roomName: 'lms-room-1',
           provider: 'LiveKit WebRTC',
         },
       ]);
@@ -131,16 +145,24 @@ export default function InstructorLiveClassesPage({ defaultRoomName }: { default
     }
   };
 
+  const filteredSessions = sessions.filter((s) => {
+    if (activeFilterTab === "ALL") return true;
+    if (activeFilterTab === "LIVE NOW") return s.isLive || s.status === "LIVE NOW" || s.status === "LIVE";
+    if (activeFilterTab === "SCHEDULED") return s.status === "SCHEDULED" || (!s.isLive && s.status !== "COMPLETED" && s.status !== "ENDED");
+    if (activeFilterTab === "COMPLETED") return s.status === "COMPLETED" || s.status === "ENDED";
+    return true;
+  });
+
   const handleCreateLiveClass = async (e: React.FormEvent) => {
     e.preventDefault();
     setCreating(true);
     const newSession = {
       id: `lc-${Date.now()}`,
       title: title || "New Scheduled Live Class",
-      course: course || "CS401",
+      course: course || selectedCourseId || "CS401",
       date: scheduledAt ? new Date(scheduledAt).toLocaleString() : "Today, 04:00 PM",
       duration: "1h 00m",
-      status: "Scheduled",
+      status: "SCHEDULED",
       enrolled: 35,
       type: "Lecture",
       roomName: `room-${Date.now()}`,
@@ -150,7 +172,7 @@ export default function InstructorLiveClassesPage({ defaultRoomName }: { default
     try {
       const res = await api.post('/live-class', {
         title: title || "New Scheduled Live Class",
-        courseId: course || "CS401",
+        courseId: course || selectedCourseId || "CS401",
         provider,
         scheduledAt,
         description,
@@ -163,6 +185,7 @@ export default function InstructorLiveClassesPage({ defaultRoomName }: { default
       setShowCreateModal(false);
       setTitle("");
       setDescription("");
+      fetchLiveClasses();
     } catch {
       setSessions((prev) => [newSession, ...prev]);
       setShowCreateModal(false);
@@ -173,11 +196,24 @@ export default function InstructorLiveClassesPage({ defaultRoomName }: { default
     }
   };
 
+  const handleStartClass = async (s: any) => {
+    try {
+      const res = await api.post(`/live-class/${s.id}/start`);
+      const room = res.data?.roomName || s.roomName || 'lms-room-1';
+      setActiveRoom(room);
+      fetchLiveClasses();
+    } catch (err) {
+      console.error("Error starting live class:", err);
+      setActiveRoom(s.roomName || 'lms-room-1');
+    }
+  };
+
   const handleEndClass = async (id: string) => {
     try {
       await api.patch(`/live-class/${id}/end`);
     } catch (_) {}
-    setSessions((prev) => prev.map((s) => (s.id === id ? { ...s, status: "Ended" } : s)));
+    setSessions((prev) => prev.map((s) => (s.id === id ? { ...s, status: "Ended", isLive: false } : s)));
+    fetchLiveClasses();
   };
 
   return (
@@ -216,57 +252,87 @@ export default function InstructorLiveClassesPage({ defaultRoomName }: { default
         </div>
       </div>
 
-      {/* Main Sessions List */}
+      {/* Main Sessions List & Filter Tabs */}
       <div className="bg-white dark:bg-gray-800 rounded-3xl p-6 border border-gray-100 dark:border-gray-700 shadow-xl space-y-6">
-        <div className="flex justify-between items-center border-b border-gray-100 dark:border-gray-700 pb-4">
-          <h3 className="font-extrabold text-base text-gray-900 dark:text-white">Scheduled Live Sessions</h3>
-          <span className="text-xs text-indigo-600 dark:text-indigo-400 font-bold">{sessions.length} Live Sessions Configured</span>
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-gray-100 dark:border-gray-700 pb-4 gap-4">
+          <div>
+            <h3 className="font-extrabold text-base text-gray-900 dark:text-white">Live Classes Management</h3>
+            <p className="text-xs text-gray-500">Monitor live room statuses, participant counts, and export attendance logs</p>
+          </div>
+
+          <div className="flex gap-2 bg-gray-100 dark:bg-gray-900 p-1.5 rounded-2xl">
+            {(["ALL", "LIVE NOW", "SCHEDULED", "COMPLETED"] as const).map((tab) => (
+              <button
+                key={tab}
+                onClick={() => setActiveFilterTab(tab)}
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  activeFilterTab === tab ? "bg-white dark:bg-gray-800 text-indigo-600 dark:text-indigo-400 shadow-sm" : "text-gray-500 hover:text-gray-900 dark:hover:text-white"
+                }`}
+              >
+                {tab}
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className="space-y-4">
-          {sessions.length === 0 ? (
+          {filteredSessions.length === 0 ? (
             <div className="p-12 text-center space-y-3 bg-gray-50 dark:bg-gray-900/50 rounded-3xl border border-dashed border-gray-200 dark:border-gray-700">
               <Video className="mx-auto text-indigo-400" size={40} />
-              <p className="text-sm font-bold text-gray-700 dark:text-gray-300">No scheduled live sessions yet</p>
-              <p className="text-xs text-gray-500">Click "Schedule Live Class" above to set up a new LiveKit classroom stream.</p>
+              <p className="text-sm font-bold text-gray-700 dark:text-gray-300">No live classes found for selected filter</p>
+              <p className="text-xs text-gray-500">Click "Schedule Live Class" above to create a new session.</p>
             </div>
           ) : (
-            sessions.map((s) => (
+            filteredSessions.map((s) => (
               <div key={s.id} className="p-6 bg-gray-50 dark:bg-gray-900/50 border border-gray-100 dark:border-gray-800 rounded-3xl flex flex-col md:flex-row md:items-center justify-between gap-4 hover:shadow-md transition-all">
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-indigo-600 dark:text-indigo-400">
-                    <span className="px-2.5 py-0.5 bg-indigo-100 dark:bg-indigo-950 rounded-md text-[10px] uppercase font-bold">{s.status || 'Scheduled'}</span>
+                    <span className={`px-2.5 py-0.5 rounded-md text-[10px] uppercase font-black ${s.isLive || s.status === 'LIVE' || s.status === 'LIVE NOW' ? 'bg-red-500 text-white animate-pulse' : 'bg-indigo-100 dark:bg-indigo-950'}`}>
+                      {s.status || 'SCHEDULED'}
+                    </span>
                     <span>•</span>
-                    <span>{s.date || 'Today'} ({s.duration || '1h 00m'})</span>
+                    <span>{s.date || 'Scheduled'} ({s.duration || '1h 00m'})</span>
                     <span>•</span>
-                    <span className="text-gray-500">{s.provider || 'LiveKit WebRTC'}</span>
+                    <span className="text-gray-500">Subject: {s.subject || 'Core Subject'}</span>
                   </div>
                   <h4 className="font-extrabold text-lg text-gray-900 dark:text-white">{s.title}</h4>
-                  <p className="text-xs text-gray-500">{s.enrolled || 35} Enrolled Students • Automated Attendance & WebRTC HD Audio/Video Active</p>
+                  <div className="flex flex-wrap items-center gap-4 text-xs text-gray-500">
+                    <span>👥 {s.participantCount || s.enrolled || 35} Participants</span>
+                    <span>🎥 Recording: {s.recordingStatus || (s.recordingUrl ? 'RECORDED' : 'NONE')}</span>
+                  </div>
                 </div>
 
-                <div className="flex items-center gap-3">
-                  {s.status === "LIVE NOW" || s.status === "Starting Soon" ? (
+                <div className="flex flex-wrap items-center gap-3">
+                  {s.isLive || s.status === "LIVE NOW" || s.status === "LIVE" ? (
                     <button
-                      onClick={() => setActiveRoom(s.roomName || 'room-basics')}
-                      className="px-6 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs rounded-2xl shadow-lg transition-colors flex items-center gap-2 cursor-pointer"
+                      onClick={() => setActiveRoom(s.roomName || 'lms-room-1')}
+                      className="px-6 py-3 bg-red-600 hover:bg-red-700 text-white font-black text-xs rounded-2xl shadow-lg transition-colors flex items-center gap-2 cursor-pointer animate-pulse"
                     >
-                      <Radio size={16} className="animate-pulse" /> Launch LiveKit Classroom
+                      <Radio size={16} /> Re-enter Live Room
                     </button>
                   ) : (
                     <button
-                      onClick={() => setActiveRoom(s.roomName || 'room-basics')}
+                      onClick={() => handleStartClass(s)}
                       className="px-6 py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-2xl shadow-lg transition-colors flex items-center gap-2 cursor-pointer"
                     >
-                      <Video size={16} /> Enter Classroom
+                      <Video size={16} /> Start Class Now
                     </button>
                   )}
+
+                  <a
+                    href={`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/live-class/${s.id}/attendance/export`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="px-4 py-3 bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 font-bold text-xs rounded-2xl hover:bg-gray-300 transition-colors cursor-pointer"
+                  >
+                    Attendance CSV
+                  </a>
 
                   <button
                     onClick={() => handleEndClass(s.id)}
                     className="px-4 py-3 bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 font-bold text-xs rounded-2xl hover:bg-red-100 transition-colors cursor-pointer"
                   >
-                    End Class
+                    End Session
                   </button>
                 </div>
               </div>
@@ -433,7 +499,7 @@ export default function InstructorLiveClassesPage({ defaultRoomName }: { default
       </AnimatePresence>
 
       {/* LiveKit Virtual Classroom & AI Side Panel */}
-      {activeRoom && <LiveKitRoom roomName={activeRoom} onClose={() => setActiveRoom(null)} />}
+      {activeRoom && <LiveKitRoom roomName={activeRoom} onClose={() => setActiveRoom(null)} isHost={true} />}
       <AiInstructorPanel isOpen={showAiPanel} onClose={() => setShowAiPanel(false)} />
     </div>
   );

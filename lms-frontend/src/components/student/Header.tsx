@@ -6,16 +6,17 @@ import { FaBell, FaMoon, FaSun } from "react-icons/fa";
 import { useTheme } from "next-themes";
 import { useAuth } from "@/context/AuthContext";
 import GlobalSearchBar from "../layout/GlobalSearchBar";
-import UserAvatar from "../ui/UserAvatar";
+import UserProfileDropdown from "../ui/UserProfileDropdown";
 
 export default function Header() {
-  const { theme, setTheme } = useTheme();
+  const { theme, setTheme, resolvedTheme } = useTheme();
   const { user } = useAuth();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
   const toggleTheme = () => {
-    setTheme(theme === "dark" ? "light" : "dark");
+    const current = resolvedTheme || theme;
+    setTheme(current === "dark" ? "light" : "dark");
   };
 
   return (
@@ -24,13 +25,13 @@ export default function Header() {
       <GlobalSearchBar />
 
       <div className="flex items-center space-x-4">
-        <button className="relative" aria-label="Notifications">
+        <Link href="/student/notifications" className="relative p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors" aria-label="Notifications">
           <FaBell className="text-gray-600 dark:text-gray-300" />
           <span className="absolute -top-1 -right-1 flex h-2 w-2">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
             <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
           </span>
-        </button>
+        </Link>
 
         <button
           onClick={toggleTheme}
@@ -38,16 +39,12 @@ export default function Header() {
           aria-label="Toggle theme"
           title="Toggle Light / Dark Mode"
         >
-          {mounted && (theme === "dark" ? <FaSun className="text-yellow-400" /> : <FaMoon className="text-indigo-600" />)}
+          {mounted && ((resolvedTheme || theme) === "dark" ? <FaSun className="text-yellow-400" /> : <FaMoon className="text-indigo-600" />)}
         </button>
 
-        <Link href="/student/profile" className="flex items-center space-x-2">
-          <UserAvatar user={user} size="sm" />
-          <span className="hidden md:inline text-gray-800 dark:text-gray-200 font-bold text-xs">
-            {user ? `${user.firstName} ${user.lastName || ''}`.trim() : 'Student Portal'}
-          </span>
-        </Link>
+        <UserProfileDropdown size="sm" />
       </div>
     </header>
   );
 }
+

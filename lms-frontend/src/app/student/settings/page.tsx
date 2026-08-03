@@ -13,16 +13,27 @@ import ProfilePhotoUploader from "@/components/profile/ProfilePhotoUploader";
 export default function SettingsPage() {
   const { user, reload } = useAuth();
   const { theme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
   const [activeTab, setActiveTab] = useState("profile");
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   // Profile State
   const [firstName, setFirstName] = useState(user?.firstName || "");
   const [lastName, setLastName] = useState(user?.lastName || "");
+  const [email, setEmail] = useState(user?.email || "");
   const [avatarUrl, setAvatarUrl] = useState(user?.avatarUrl || "");
   const [bio, setBio] = useState("");
   const [mobile, setMobile] = useState("");
+  const [dob, setDob] = useState("");
+  const [gender, setGender] = useState("Unspecified");
+  const [address, setAddress] = useState("");
+  const [timezone, setTimezone] = useState("Asia/Kolkata (IST)");
+  const [language, setLanguage] = useState("English (US)");
   const [academicLevel, setAcademicLevel] = useState("Undergraduate");
   const [goals, setGoals] = useState("");
   const [interests, setInterests] = useState("");
@@ -46,6 +57,14 @@ export default function SettingsPage() {
   });
 
   useEffect(() => {
+    // Check URL query tab parameter
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const tabParam = params.get("tab");
+      if (tabParam && ["profile", "account", "notifications", "appearance", "billing"].includes(tabParam)) {
+        setActiveTab(tabParam);
+      }
+    }
     fetchProfile();
     fetchPreferences();
   }, [user]);
@@ -57,10 +76,16 @@ export default function SettingsPage() {
       if (data) {
         if (data.firstName) setFirstName(data.firstName);
         if (data.lastName) setLastName(data.lastName);
+        if (data.email) setEmail(data.email);
         if (data.avatarUrl) setAvatarUrl(data.avatarUrl);
         const p = data.studentProfile || {};
         if (p.mobile) setMobile(p.mobile);
         if (p.bio) setBio(p.bio);
+        if (p.dob) setDob(p.dob);
+        if (p.gender) setGender(p.gender);
+        if (p.address) setAddress(p.address);
+        if (p.timezone) setTimezone(p.timezone);
+        if (p.language) setLanguage(p.language);
         if (p.academicLevel) setAcademicLevel(p.academicLevel);
         if (p.goals) setGoals(Array.isArray(p.goals) ? p.goals.join(', ') : p.goals);
         if (p.interests) setInterests(Array.isArray(p.interests) ? p.interests.join(', ') : p.interests);
@@ -96,27 +121,45 @@ export default function SettingsPage() {
       const payload = {
         firstName,
         lastName,
+        email,
         bio,
         avatarUrl,
         mobile,
+        dob,
+        gender,
+        address,
+        timezone,
+        language,
         academicLevel,
-        goals: goals.split(',').map(s => s.trim()).filter(Boolean),
-        interests: interests.split(',').map(s => s.trim()).filter(Boolean),
-        skills: skills.split(',').map(s => s.trim()).filter(Boolean),
+        goals: typeof goals === 'string' ? goals.split(',').map(s => s.trim()).filter(Boolean) : goals,
+        interests: typeof interests === 'string' ? interests.split(',').map(s => s.trim()).filter(Boolean) : interests,
+        skills: typeof skills === 'string' ? skills.split(',').map(s => s.trim()).filter(Boolean) : skills,
         socialLinks: { linkedin, github },
       };
-      const res = await api.put('/profile', payload);
-      setMsg({ type: "success", text: "Profile details & avatar updated successfully!" });
+      let res;
+      try {
+        res = await api.put('/profile', payload);
+      } catch (firstErr: any) {
+        if (firstErr.response?.status === 404) {
+          res = await api.put('/users/me', payload);
+        } else {
+          throw firstErr;
+        }
+      }
+      setMsg({ type: "success", text: "Profile details & preferences updated successfully!" });
       if (res.data?.profile?.completionPct !== undefined) {
         setCompletionPct(res.data.profile.completionPct);
       }
       if (reload) await reload();
     } catch (err: any) {
-      setMsg({ type: "error", text: err.response?.data?.message || "Failed to update profile." });
+      const errorText = err.response?.data?.message || err.message || "Failed to update profile.";
+      setMsg({ type: "error", text: Array.isArray(errorText) ? errorText.join(', ') : errorText });
     } finally {
       setSaving(false);
     }
   };
+
+
 
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -254,6 +297,17 @@ export default function SettingsPage() {
                 </div>
 
                 <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-gray-700 dark:text-gray-300">Email Address</label>
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="student@example.com"
+                    className="w-full bg-gray-50 dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl px-4 py-2.5 text-xs text-gray-900 dark:text-white focus:outline-none focus:border-indigo-500"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
                   <label className="text-xs font-bold text-gray-700 dark:text-gray-300">Mobile Number</label>
                   <input
                     type="text"
@@ -262,6 +316,31 @@ export default function SettingsPage() {
                     placeholder="+91 9876543210"
                     className="w-full bg-gray-50 dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl px-4 py-2.5 text-xs text-gray-900 dark:text-white focus:outline-none focus:border-indigo-500"
                   />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-gray-700 dark:text-gray-300">Date of Birth</label>
+                  <input
+                    type="date"
+                    value={dob}
+                    onChange={(e) => setDob(e.target.value)}
+                    className="w-full bg-gray-50 dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl px-4 py-2.5 text-xs text-gray-900 dark:text-white focus:outline-none focus:border-indigo-500"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-gray-700 dark:text-gray-300">Gender</label>
+                  <select
+                    value={gender}
+                    onChange={(e) => setGender(e.target.value)}
+                    className="w-full bg-gray-50 dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl px-4 py-2.5 text-xs text-gray-900 dark:text-white focus:outline-none focus:border-indigo-500"
+                  >
+                    <option value="Unspecified">Prefer not to say</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Non-Binary">Non-Binary</option>
+                    <option value="Other">Other</option>
+                  </select>
                 </div>
 
                 <div className="space-y-1.5">
@@ -277,6 +356,48 @@ export default function SettingsPage() {
                     <option value="Professional">Professional</option>
                   </select>
                 </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-gray-700 dark:text-gray-300">Time Zone</label>
+                  <select
+                    value={timezone}
+                    onChange={(e) => setTimezone(e.target.value)}
+                    className="w-full bg-gray-50 dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl px-4 py-2.5 text-xs text-gray-900 dark:text-white focus:outline-none focus:border-indigo-500"
+                  >
+                    <option value="Asia/Kolkata (IST)">Asia/Kolkata (IST, UTC+05:30)</option>
+                    <option value="America/New_York (EST)">America/New_York (EST, UTC-05:00)</option>
+                    <option value="Europe/London (GMT)">Europe/London (GMT, UTC+00:00)</option>
+                    <option value="Asia/Tokyo (JST)">Asia/Tokyo (JST, UTC+09:00)</option>
+                    <option value="UTC">UTC (Coordinated Universal Time)</option>
+                  </select>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-gray-700 dark:text-gray-300">Language Preference</label>
+                  <select
+                    value={language}
+                    onChange={(e) => setLanguage(e.target.value)}
+                    className="w-full bg-gray-50 dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl px-4 py-2.5 text-xs text-gray-900 dark:text-white focus:outline-none focus:border-indigo-500"
+                  >
+                    <option value="English (US)">English (US)</option>
+                    <option value="Spanish">Spanish (Español)</option>
+                    <option value="French">French (Français)</option>
+                    <option value="German">German (Deutsch)</option>
+                    <option value="Hindi">Hindi (हिन्दी)</option>
+                  </select>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-gray-700 dark:text-gray-300">Residential Address</label>
+                  <input
+                    type="text"
+                    value={address}
+                    onChange={(e) => setAddress(e.target.value)}
+                    placeholder="City, State, Country"
+                    className="w-full bg-gray-50 dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl px-4 py-2.5 text-xs text-gray-900 dark:text-white focus:outline-none focus:border-indigo-500"
+                  />
+                </div>
+
 
                 <div className="md:col-span-2 space-y-1.5">
                   <label className="text-xs font-bold text-gray-700 dark:text-gray-300">Bio</label>
@@ -446,13 +567,13 @@ export default function SettingsPage() {
             <div className="space-y-6">
               <div>
                 <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-1">Appearance & Theme</h2>
-                <p className="text-xs text-gray-500">Customize visual mode and theme settings.</p>
+                <p className="text-xs text-gray-500">Customize visual mode and theme settings for the Student Portal.</p>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div 
                   onClick={() => setTheme('light')}
-                  className={`p-5 rounded-2xl border cursor-pointer transition-all ${theme === 'light' ? 'border-indigo-600 bg-indigo-50/20' : 'border-gray-200 dark:border-gray-800'}`}
+                  className={`p-5 rounded-2xl border cursor-pointer transition-all ${mounted && theme === 'light' ? 'border-indigo-600 bg-indigo-50/40 dark:bg-indigo-950/40 ring-2 ring-indigo-600' : 'border-gray-200 dark:border-gray-800 hover:border-indigo-300'}`}
                 >
                   <Sun size={28} className="text-amber-500 mb-3" />
                   <h4 className="font-bold text-xs text-gray-900 dark:text-white">Light Mode</h4>
@@ -461,7 +582,7 @@ export default function SettingsPage() {
 
                 <div 
                   onClick={() => setTheme('dark')}
-                  className={`p-5 rounded-2xl border cursor-pointer transition-all ${theme === 'dark' ? 'border-indigo-600 bg-indigo-950/20' : 'border-gray-200 dark:border-gray-800'}`}
+                  className={`p-5 rounded-2xl border cursor-pointer transition-all ${mounted && theme === 'dark' ? 'border-indigo-600 bg-indigo-50/40 dark:bg-indigo-950/40 ring-2 ring-indigo-600' : 'border-gray-200 dark:border-gray-800 hover:border-indigo-300'}`}
                 >
                   <Moon size={28} className="text-indigo-400 mb-3" />
                   <h4 className="font-bold text-xs text-gray-900 dark:text-white">Dark Mode</h4>
@@ -470,7 +591,7 @@ export default function SettingsPage() {
 
                 <div 
                   onClick={() => setTheme('system')}
-                  className={`p-5 rounded-2xl border cursor-pointer transition-all ${theme === 'system' ? 'border-indigo-600 bg-indigo-50/20' : 'border-gray-200 dark:border-gray-800'}`}
+                  className={`p-5 rounded-2xl border cursor-pointer transition-all ${mounted && theme === 'system' ? 'border-indigo-600 bg-indigo-50/40 dark:bg-indigo-950/40 ring-2 ring-indigo-600' : 'border-gray-200 dark:border-gray-800 hover:border-indigo-300'}`}
                 >
                   <Monitor size={28} className="text-gray-400 mb-3" />
                   <h4 className="font-bold text-xs text-gray-900 dark:text-white">System Default</h4>
@@ -479,6 +600,7 @@ export default function SettingsPage() {
               </div>
             </div>
           )}
+
 
           {/* 5. BILLING & SUBSCRIPTION */}
           {activeTab === 'billing' && (

@@ -30,13 +30,15 @@ const processQueue = (error: any, token: string | null = null) => {
 // Attach JWT token & tenant slug from localStorage
 api.interceptors.request.use((config) => {
   if (typeof window !== 'undefined') {
-    const token = localStorage.getItem('lms_access_token') || localStorage.getItem('lms_token');
+    const rawToken = localStorage.getItem('lms_access_token') || localStorage.getItem('lms_token');
+    const token = rawToken && rawToken !== 'null' && rawToken !== 'undefined' ? rawToken.trim() : null;
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
     const tenantSlug = localStorage.getItem('lms_tenant_slug') || 'global-university';
     config.headers['x-tenant-slug'] = tenantSlug;
   }
+
 
   // Remove default Content-Type header if body is FormData so browser sets multipart/form-data with boundary
   if (config.data instanceof FormData) {

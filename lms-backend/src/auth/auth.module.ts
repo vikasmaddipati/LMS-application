@@ -5,14 +5,17 @@ import { AuthService } from './auth.service';
 import { SmsService } from './sms.service';
 import { WhatsAppService } from './whatsapp.service';
 
+import { JWT_SECRET_KEY } from './constants';
+
 @Module({
   imports: [
     JwtModule.register({
       global: true,
-      secret: process.env.JWT_SECRET || 'super-secret',
+      secret: JWT_SECRET_KEY,
       signOptions: { expiresIn: '1d' },
     }),
   ],
+
   controllers: [AuthController],
   providers: [AuthService, SmsService, WhatsAppService],
   exports: [AuthService, SmsService, WhatsAppService],

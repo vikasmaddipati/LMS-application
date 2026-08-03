@@ -6,7 +6,7 @@ import { Moon, Sun } from "lucide-react";
 import { useThemeContext } from "@/context/ThemeContext";
 import { useAuth } from "@/context/AuthContext";
 import GlobalSearchBar from "./GlobalSearchBar";
-import UserAvatar from "@/components/ui/UserAvatar";
+import UserProfileDropdown from "@/components/ui/UserProfileDropdown";
 
 export default function Header() {
   const { theme, toggleTheme } = useThemeContext();
@@ -38,9 +38,10 @@ export default function Header() {
           ))}
         </button>
 
-        {/* Dynamic User Avatar */}
-        <UserAvatar user={mounted ? user : null} size="sm" />
+        {/* Dynamic User Profile Dropdown */}
+        <UserProfileDropdown size="sm" />
       </div>
     </header>
   );
 }
+

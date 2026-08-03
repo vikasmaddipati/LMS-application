@@ -3,6 +3,8 @@ import { Request, Response, NextFunction } from 'express';
 import { JwtService } from '@nestjs/jwt';
 import { tenantContext } from './tenant.context';
 import { PrismaService } from '../../prisma/prisma.service';
+import { JWT_SECRET_KEY } from '../../auth/constants';
+
 
 @Injectable()
 export class TenantMiddleware implements NestMiddleware {
@@ -22,8 +24,9 @@ export class TenantMiddleware implements NestMiddleware {
       const token = authHeader.split(' ')[1];
       try {
         const decoded = this.jwtService.verify(token, {
-          secret: process.env.JWT_SECRET || 'lms-super-secret-jwt-key-change-in-production-min-32-chars'
+          secret: JWT_SECRET_KEY,
         });
+
         if (decoded && decoded.tenantId) {
           tenantId = decoded.tenantId;
         }
