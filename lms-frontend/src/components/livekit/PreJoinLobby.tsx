@@ -92,37 +92,77 @@ export default function PreJoinLobby({
       setAudioDevices(mics);
       setVideoDevices(cams);
 
+      const targetMicId = micId || selectedMicId || (mics.length > 0 ? mics[0].deviceId : undefined);
+      const targetCamId = camId || selectedCamId || (cams.length > 0 ? cams[0].deviceId : undefined);
+
       if (mics.length > 0 && !selectedMicId) setSelectedMicId(mics[0].deviceId);
       if (cams.length > 0 && !selectedCamId) setSelectedCamId(cams[0].deviceId);
 
-      // Constraints
-      const constraints: MediaStreamConstraints = {
-        audio: micId ? { deviceId: { exact: micId } } : true,
-        video: camId ? { deviceId: { exact: camId } } : true,
-      };
+      const combinedStream = new MediaStream();
+      let audioSuccess = false;
+      let videoSuccess = false;
+      let lastErrMessage = "";
 
-      const stream = await navigator.mediaDevices.getUserMedia(constraints);
-      streamRef.current = stream;
-
-      // Attach stream to video preview element
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
+      // 1. Acquire Audio Stream separately
+      try {
+        const audioConstraints: MediaStreamConstraints = {
+          audio: targetMicId ? { deviceId: { ideal: targetMicId } } : true,
+        };
+        const audioStream = await navigator.mediaDevices.getUserMedia(audioConstraints);
+        audioStream.getAudioTracks().forEach((track) => combinedStream.addTrack(track));
+        audioSuccess = true;
+      } catch (audioErr: any) {
+        console.warn("[PreJoinLobby Audio Error]:", audioErr);
+        lastErrMessage = audioErr?.message || "Microphone error";
       }
 
-      // Setup Live Audio Meter
-      const audioTrack = stream.getAudioTracks()[0];
-      if (audioTrack) {
-        setupAudioMeter(stream);
+      // 2. Acquire Video Stream separately
+      try {
+        const videoConstraints: MediaStreamConstraints = {
+          video: targetCamId ? { deviceId: { ideal: targetCamId } } : true,
+        };
+        const videoStream = await navigator.mediaDevices.getUserMedia(videoConstraints);
+        videoStream.getVideoTracks().forEach((track) => combinedStream.addTrack(track));
+        videoSuccess = true;
+      } catch (videoErr: any) {
+        console.warn("[PreJoinLobby Video Error]:", videoErr);
+        if (!lastErrMessage) lastErrMessage = videoErr?.message || "Video source busy";
+      }
+
+      streamRef.current = combinedStream;
+
+      if (videoSuccess && videoRef.current) {
+        videoRef.current.srcObject = combinedStream;
+      }
+
+      if (audioSuccess) {
+        setupAudioMeter(combinedStream);
+      }
+
+      if (!audioSuccess && !videoSuccess) {
+        if (lastErrMessage.includes("NotAllowed") || lastErrMessage.includes("Permission")) {
+          setPermissionError("Camera and Microphone access denied. Please grant permissions in your browser.");
+        } else {
+          setPermissionError(`Media Device Error: ${lastErrMessage}. Check if another application (Zoom, Teams, Chrome) is using your camera.`);
+        }
+      } else if (!videoSuccess) {
+        console.warn("Camera could not be started (busy or unavailable). Operating in microphone-only mode.");
       }
     } catch (err: any) {
       console.error("[PreJoinLobby Media Error]:", err);
-      if (err.name === "NotAllowedError" || err.name === "PermissionDeniedError") {
-        setPermissionError("Camera & Microphone permissions were blocked. Click the lock icon in the browser address bar to allow access.");
-      } else {
-        setPermissionError(err.message || "Failed to access camera or microphone.");
-      }
+      setPermissionError(`Media Error: ${err?.message || "Could not start media devices."}`);
     }
   };
+
+  // Re-attach video stream to preview element whenever render finishes or stream updates
+  useEffect(() => {
+    if (videoRef.current && streamRef.current) {
+      if (videoRef.current.srcObject !== streamRef.current) {
+        videoRef.current.srcObject = streamRef.current;
+      }
+      videoRef.current.play().catch(() => {});
+    }
+  });
 
   const setupAudioMeter = (stream: MediaStream) => {
     try {
@@ -189,8 +229,60 @@ export default function PreJoinLobby({
     }
   };
 
-  const handleJoinClick = () => {
+  const verifyBrowserPermissions = async (): Promise<boolean> => {
+    console.log("[Browser Permissions Verification] 1. Checking navigator.permissions API...");
+    let camPermissionState = "unknown";
+    let micPermissionState = "unknown";
+
+    if (typeof navigator !== "undefined" && navigator.permissions) {
+      try {
+        const camQuery = await navigator.permissions.query({ name: "camera" as any });
+        camPermissionState = camQuery.state;
+        console.log(`[Browser Permissions Verification] 2. Camera Permission: ${camPermissionState}`);
+      } catch (e) {
+        console.log(`[Browser Permissions Verification] 2. Camera Permission Query: Not directly supported by browser (${e})`);
+      }
+
+      try {
+        const micQuery = await navigator.permissions.query({ name: "microphone" as any });
+        micPermissionState = micQuery.state;
+        console.log(`[Browser Permissions Verification] 3. Microphone Permission: ${micPermissionState}`);
+      } catch (e) {
+        console.log(`[Browser Permissions Verification] 3. Microphone Permission Query: Not directly supported by browser (${e})`);
+      }
+    }
+
+    if (camPermissionState === "denied" || micPermissionState === "denied") {
+      console.error("[Browser Permissions REJECT] Join rejected: Camera or Microphone permission explicitly denied by user/browser.");
+      setPermissionError("Camera or Microphone permission explicitly denied. Please allow access in browser settings to join.");
+      return false;
+    }
+
+    if (typeof navigator !== "undefined" && navigator.mediaDevices) {
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      console.log("[Browser Permissions Verification] 4. enumerateDevices():", devices.map(d => ({ kind: d.kind, label: d.label, deviceId: d.deviceId })));
+      
+      const selCam = devices.find(d => d.kind === "videoinput" && (d.deviceId === selectedCamId || !selectedCamId));
+      const selMic = devices.find(d => d.kind === "audioinput" && (d.deviceId === selectedMicId || !selectedMicId));
+
+      console.log(`[Browser Permissions Verification] 5. Selected Camera: ${selCam ? `${selCam.label || 'Default Camera'} (ID: ${selCam.deviceId})` : "None found"}`);
+      console.log(`[Browser Permissions Verification] 6. Selected Microphone: ${selMic ? `${selMic.label || 'Default Microphone'} (ID: ${selMic.deviceId})` : "None found"}`);
+    }
+
+    return true;
+  };
+
+  const handleJoinClick = async () => {
+    const isAllowed = await verifyBrowserPermissions();
+    if (!isAllowed) {
+      console.warn("[PreJoinLobby Join Rejected] Unable to proceed: Permission check failed.");
+      alert("Cannot join room: Camera or Microphone permission is denied.");
+      return;
+    }
+
     stopLobbyMedia();
+    // Allow browser 150ms to completely unbind and release OS hardware camera/microphone devices
+    await new Promise((res) => setTimeout(res, 150));
     onJoin({
       userName: userName.trim() || defaultUserName || "Participant",
       micEnabled,
@@ -256,21 +348,22 @@ export default function PreJoinLobby({
               </span>
             </div>
 
-            {/* Video Element */}
-            {camEnabled && !permissionError ? (
-              <video
-                ref={videoRef}
-                autoPlay
-                playsInline
-                muted
-                className="absolute inset-0 w-full h-full object-cover transform -scale-x-100"
-              />
-            ) : (
-              <div className="absolute inset-0 bg-gradient-to-b from-gray-900 to-gray-950 flex flex-col items-center justify-center space-y-3">
+            {/* Video Element (Keep continuously mounted so videoRef srcObject is never lost) */}
+            <video
+              ref={videoRef}
+              autoPlay
+              playsInline
+              muted
+              className={`absolute inset-0 w-full h-full object-cover transform -scale-x-100 ${
+                camEnabled && !permissionError ? "block z-0" : "hidden"
+              }`}
+            />
+            {(!camEnabled || permissionError) && (
+              <div className="absolute inset-0 z-0 bg-gradient-to-b from-gray-900 to-gray-950 flex flex-col items-center justify-center space-y-3">
                 <div className="w-20 h-20 rounded-full bg-gradient-to-tr from-indigo-600 to-purple-600 flex items-center justify-center font-black text-3xl text-white shadow-xl border-4 border-indigo-400/40">
                   {(userName[0] || "U").toUpperCase()}
                 </div>
-                <p className="text-xs text-gray-400 font-bold">Camera is turned off</p>
+                <p className="text-xs text-gray-400 font-bold">{permissionError ? "Camera unavailable" : "Camera is turned off"}</p>
               </div>
             )}
 

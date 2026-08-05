@@ -39,6 +39,7 @@ export class JwtAuthGuard implements CanActivate {
         userId: userId,
         tenantId: payload.tenantId || 'default',
         role: roleStr,
+        userRole: roleStr,
       };
     } catch (err: any) {
       if (err instanceof UnauthorizedException) throw err;

@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { X, MessageSquare, Send, Sparkles, Megaphone, ShieldCheck } from "lucide-react";
-import { Room } from "livekit-client";
+import { Room, RoomEvent } from "livekit-client";
 
 interface ChatMessage {
   id: string;
@@ -70,9 +70,9 @@ export default function LiveClassChatDrawer({
       } catch (_) {}
     };
 
-    room.on("dataReceived", handleDataReceived);
+    room.on(RoomEvent.DataReceived, handleDataReceived);
     return () => {
-      room.off("dataReceived", handleDataReceived);
+      room.off(RoomEvent.DataReceived, handleDataReceived);
     };
   }, [room]);
 

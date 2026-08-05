@@ -5,7 +5,7 @@ import {
   X, Pen, Eraser, Square, Circle as CircleIcon, Minus, Type,
   RotateCcw, Trash2, Download, ShieldAlert, Sparkles, Check
 } from "lucide-react";
-import { Room } from "livekit-client";
+import { Room, RoomEvent } from "livekit-client";
 
 interface CollaborativeWhiteboardModalProps {
   isOpen: boolean;
@@ -63,9 +63,9 @@ export default function CollaborativeWhiteboardModal({
       } catch (_) {}
     };
 
-    room.on("dataReceived", handleDataReceived);
+    room.on(RoomEvent.DataReceived, handleDataReceived);
     return () => {
-      room.off("dataReceived", handleDataReceived);
+      room.off(RoomEvent.DataReceived, handleDataReceived);
     };
   }, [isOpen, room]);
 

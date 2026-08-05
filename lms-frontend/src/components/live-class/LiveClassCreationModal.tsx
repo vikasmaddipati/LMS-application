@@ -8,9 +8,10 @@ interface LiveClassCreationModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSuccess: () => void;
+  initialDate?: Date;
 }
 
-export default function LiveClassCreationModal({ isOpen, onClose, onSuccess }: LiveClassCreationModalProps) {
+export default function LiveClassCreationModal({ isOpen, onClose, onSuccess, initialDate }: LiveClassCreationModalProps) {
   const [courses, setCourses] = useState<any[]>([]);
   const [loadingCourses, setLoadingCourses] = useState(false);
 
@@ -18,7 +19,7 @@ export default function LiveClassCreationModal({ isOpen, onClose, onSuccess }: L
     title: "",
     courseId: "",
     subjectId: "",
-    scheduledAt: "",
+    scheduledAt: initialDate ? initialDate.toISOString().slice(0, 16) : "",
     durationMinutes: 60,
     description: "",
   });

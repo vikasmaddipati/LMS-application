@@ -3,6 +3,7 @@ import {
   Post,
   Get,
   Patch,
+  Delete,
   Body,
   Param,
   Request,
@@ -12,6 +13,7 @@ import {
   Query,
   Res,
   ForbiddenException,
+  Logger,
 } from '@nestjs/common';
 import { LiveClassService } from './live-class.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -23,8 +25,9 @@ import type { Response } from 'express';
 @ApiTags('Live Classes & Virtual Classroom')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Controller('live-class')
+@Controller(['live-class', 'live-classes'])
 export class LiveClassController {
+  private readonly logger = new Logger(LiveClassController.name);
   constructor(private readonly liveClassService: LiveClassService) {}
 
   @Post('token')
@@ -87,10 +90,12 @@ export class LiveClassController {
     @Body('courseId') courseId?: string,
     @Body('title') title?: string,
   ) {
+    this.logger.log(`[Pipeline Step 1: Controller] Reached POST /live-class/start | User: ${req.user?.sub} | Role: ${req.user?.role}`);
     const role = String(req.user?.role || '').toUpperCase();
     if (role === 'STUDENT') {
       throw new ForbiddenException('Students are strictly forbidden from starting live classes.');
     }
+    this.logger.log(`[Pipeline Step 2: Guard] Auth & Role Guard Validated | User: ${req.user?.sub}`);
     return this.liveClassService.startLiveClassById(
       req.user?.tenantId || 'default',
       req.user?.sub || req.user?.userId,
@@ -112,10 +117,12 @@ export class LiveClassController {
     @Body('courseId') courseId?: string,
     @Body('title') title?: string,
   ) {
+    this.logger.log(`[Pipeline Step 1: Controller] Reached POST /live-class/${id}/start | User: ${req.user?.sub} | Role: ${req.user?.role}`);
     const role = String(req.user?.role || '').toUpperCase();
     if (role === 'STUDENT') {
       throw new ForbiddenException('Students are strictly forbidden from starting live classes.');
     }
+    this.logger.log(`[Pipeline Step 2: Guard] Auth & Role Guard Validated | User: ${req.user?.sub}`);
     return this.liveClassService.startLiveClassById(
       req.user?.tenantId || 'default',
       req.user?.sub || req.user?.userId,
@@ -132,14 +139,18 @@ export class LiveClassController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Instructor ends a Live Class (Publishes LiveClassEndedEvent)' })
   async endLiveClassById(@Request() req: any, @Param('id') id: string) {
+    const instructorId = req.user?.sub || req.user?.userId || 'unknown-instructor';
+    this.logger.log(`[Pipeline Step 1: Controller Reached] Method: endLiveClassById | Instructor ID: "${instructorId}" | Session ID: "${id}"`);
     const role = (req.user?.role || '').toUpperCase();
     if (role === 'STUDENT') {
       throw new ForbiddenException('Students are strictly forbidden from ending live classes.');
     }
+    this.logger.log(`[Pipeline Step 2: Guard Validated] User: "${instructorId}" passed Role & Auth Guard.`);
     return this.liveClassService.endLiveClassById(
       req.user?.tenantId || 'default',
-      req.user?.sub || req.user?.userId,
+      instructorId,
       id,
+      req.user?.role,
     );
   }
 
@@ -157,23 +168,193 @@ export class LiveClassController {
 
   @Get('my')
   @Get('student/dashboard')
-  @ApiOperation({ summary: 'Get categorized student live classes (Upcoming, Live Now, Completed, Missed)' })
-  async getMyLiveClasses(@Request() req: any) {
+  @ApiOperation({ summary: 'Get categorized student live classes (Today Only by default)' })
+  async getMyLiveClasses(
+    @Request() req: any,
+    @Query('todayOnly') todayOnly?: string,
+  ) {
+    const isTodayOnly = todayOnly === 'false' ? false : true;
     return this.liveClassService.getMyLiveClasses(
       req.user?.tenantId || 'default',
       req.user?.sub || req.user?.userId,
       req.user?.role,
+      isTodayOnly,
     );
   }
 
   @Get('instructor/dashboard')
   @UseGuards(RolesGuard)
   @Roles('INSTRUCTOR', 'TEACHER', 'ADMIN')
-  @ApiOperation({ summary: 'Get instructor live class management metrics & dashboard' })
-  async getInstructorDashboard(@Request() req: any) {
+  @ApiOperation({ summary: 'Get instructor live class management metrics & dashboard (Today Only by default)' })
+  async getInstructorDashboard(
+    @Request() req: any,
+    @Query('todayOnly') todayOnly?: string,
+  ) {
+    const isTodayOnly = todayOnly === 'false' ? false : true;
     return this.liveClassService.getInstructorDashboard(
       req.user?.tenantId || 'default',
       req.user?.sub || req.user?.userId,
+      isTodayOnly,
+    );
+  }
+
+  @Get('history')
+  @ApiOperation({ summary: 'Get paginated Live Class History with date, course, subject, and status filters' })
+  async getLiveClassHistory(
+    @Request() req: any,
+    @Query() query: any,
+  ) {
+    return this.liveClassService.getLiveClassHistory(
+      req.user?.tenantId || 'default',
+      req.user?.sub || req.user?.userId,
+      req.user?.role || 'STUDENT',
+      query,
+    );
+  }
+
+  @Get('analytics')
+  @ApiOperation({ summary: 'Get enterprise live class analytics and dynamic chart datasets' })
+  async getAnalytics(
+    @Request() req: any,
+    @Query('period') period?: string,
+    @Query('startDate') startDate?: string,
+    @Query('endDate') endDate?: string,
+  ) {
+    const role = (req.user?.role || req.user?.userRole || 'STUDENT').toUpperCase();
+    return this.liveClassService.getAnalytics(
+      req.user?.tenantId || 'default',
+      req.user?.sub || req.user?.userId,
+      role,
+      period,
+      startDate,
+      endDate,
+    );
+  }
+
+  @Get('reports')
+  @ApiOperation({ summary: 'Get historical live class reports' })
+  async getReports(
+    @Request() req: any,
+    @Query('type') type?: string,
+    @Query('period') period?: string,
+    @Query('startDate') startDate?: string,
+    @Query('endDate') endDate?: string,
+  ) {
+    const role = (req.user?.role || req.user?.userRole || 'STUDENT').toUpperCase();
+    return this.liveClassService.getHistoricalReports(
+      req.user?.tenantId || 'default',
+      req.user?.sub || req.user?.userId,
+      role,
+      type,
+      period,
+      startDate,
+      endDate,
+    );
+  }
+
+  @Get('reports/export')
+  @ApiOperation({ summary: 'Export historical live class reports as CSV' })
+  async exportReports(
+    @Request() req: any,
+    @Res() res: Response,
+    @Query('type') type?: string,
+    @Query('period') period?: string,
+  ) {
+    const role = (req.user?.role || req.user?.userRole || 'STUDENT').toUpperCase();
+    const csv = await this.liveClassService.exportReportsCsv(
+      req.user?.tenantId || 'default',
+      req.user?.sub || req.user?.userId,
+      role,
+      type,
+      period,
+    );
+    res.setHeader('Content-Type', 'text/csv');
+    res.setHeader('Content-Disposition', `attachment; filename="live-class-report-${type || 'analytics'}.csv"`);
+    return res.status(200).send(csv);
+  }
+
+  @Get('settings')
+  @ApiOperation({ summary: 'Get Live Classroom tenant settings & configurable termination policies' })
+  async getLiveClassSettings(@Request() req: any) {
+    return this.liveClassService.getLiveClassSettings(req.user?.tenantId || 'default');
+  }
+
+  @Patch('settings')
+  @Roles('ADMIN', 'SUPER_ADMIN')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Admin updates Live Classroom settings & automatic termination timeout' })
+  async updateLiveClassSettings(@Request() req: any, @Body() dto: any) {
+    return this.liveClassService.updateLiveClassSettings(req.user?.tenantId || 'default', dto);
+  }
+
+  @Post(':id/extend')
+  @Roles('INSTRUCTOR', 'TEACHER', 'ADMIN')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Instructor extends live class session duration' })
+  async extendSession(
+    @Request() req: any,
+    @Param('id') id: string,
+    @Body('extendMinutes') extendMinutes: number,
+  ) {
+    return this.liveClassService.extendSession(
+      req.user?.tenantId || 'default',
+      id,
+      extendMinutes || 15,
+    );
+  }
+
+  @Post(':id/terminate')
+  @Roles('INSTRUCTOR', 'TEACHER', 'ADMIN')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Manually/Automatically terminate live class session' })
+  async terminateSession(
+    @Request() req: any,
+    @Param('id') id: string,
+    @Body('reason') reason?: string,
+  ) {
+    return this.liveClassService.terminateSession(
+      req.user?.tenantId || 'default',
+      id,
+      reason || 'MANUAL',
+    );
+  }
+
+  @Patch(':id')
+  @Roles('INSTRUCTOR', 'TEACHER', 'ADMIN')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Instructor updates a scheduled Live Class' })
+  async updateLiveClass(
+    @Request() req: any,
+    @Param('id') id: string,
+    @Body() dto: any,
+  ) {
+    const role = (req.user?.role || req.user?.userRole || '').toUpperCase();
+    if (role === 'STUDENT') {
+      throw new ForbiddenException('Students are strictly forbidden from modifying live classes.');
+    }
+    return this.liveClassService.updateLiveClass(
+      req.user?.tenantId || 'default',
+      req.user?.sub || req.user?.userId,
+      id,
+      dto,
+      role,
+    );
+  }
+
+  @Delete(':id')
+  @Roles('INSTRUCTOR', 'TEACHER', 'ADMIN')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Instructor cancels or deletes a Live Class' })
+  async deleteLiveClass(@Request() req: any, @Param('id') id: string) {
+    const role = (req.user?.role || req.user?.userRole || '').toUpperCase();
+    if (role === 'STUDENT') {
+      throw new ForbiddenException('Students are strictly forbidden from deleting live classes.');
+    }
+    return this.liveClassService.deleteLiveClass(
+      req.user?.tenantId || 'default',
+      req.user?.sub || req.user?.userId,
+      id,
+      role,
     );
   }
 
@@ -181,11 +362,12 @@ export class LiveClassController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Student joins Live Class (Validates enrollment & generates unique JWT token)' })
   async joinLiveClass(@Request() req: any, @Param('id') id: string) {
+    const userRole = (req.user?.role || req.user?.userRole || 'STUDENT').toUpperCase();
     return this.liveClassService.joinLiveClass(
       req.user?.tenantId || 'default',
       req.user?.sub || req.user?.userId,
       id,
-      req.user?.role || 'STUDENT',
+      userRole,
     );
   }
 
@@ -220,6 +402,58 @@ export class LiveClassController {
   @ApiOperation({ summary: 'Host locks or unlocks the meeting room' })
   async lockRoom(@Param('id') id: string, @Body('isLocked') isLocked: boolean) {
     return this.liveClassService.lockRoom(id, !!isLocked);
+  }
+
+  @Post('check-conflict')
+  @ApiOperation({ summary: 'Check scheduling conflict for instructor or course' })
+  async checkConflict(
+    @Request() req: any,
+    @Body() dto: { instructorId?: string; courseId?: string; scheduledAt: string; durationMinutes?: number; excludeSessionId?: string },
+  ) {
+    return this.liveClassService.checkConflict(
+      req.user?.tenantId || 'default',
+      dto.instructorId || req.user?.sub || req.user?.userId,
+      dto.courseId || 'ALL',
+      dto.scheduledAt,
+      dto.durationMinutes || 60,
+      dto.excludeSessionId,
+    );
+  }
+
+  @Patch(':id/reschedule')
+  @Roles('INSTRUCTOR', 'TEACHER', 'ADMIN')
+  @ApiOperation({ summary: 'Instructor reschedules a live class' })
+  async rescheduleLiveClass(
+    @Request() req: any,
+    @Param('id') id: string,
+    @Body() dto: { newScheduledAt: string; newDurationMinutes?: number },
+  ) {
+    return this.liveClassService.rescheduleLiveClass(
+      req.user?.tenantId || 'default',
+      req.user?.sub || req.user?.userId,
+      id,
+      dto.newScheduledAt,
+      dto.newDurationMinutes,
+    );
+  }
+
+  @Get('export-ics-all')
+  @Get('export-ics')
+  @ApiOperation({ summary: 'Export live classes as iCal .ics file' })
+  async exportIcsAll(@Request() req: any, @Res() res: Response) {
+    const ics = await this.liveClassService.generateIcsExport(req.user?.tenantId || 'default', req.user?.sub || req.user?.userId);
+    res.setHeader('Content-Type', 'text/calendar');
+    res.setHeader('Content-Disposition', `attachment; filename="live-classes.ics"`);
+    return res.status(200).send(ics);
+  }
+
+  @Get(':id/export-ics')
+  @ApiOperation({ summary: 'Export single live class as iCal .ics file' })
+  async exportIcsSingle(@Request() req: any, @Param('id') id: string, @Res() res: Response) {
+    const ics = await this.liveClassService.generateIcsExport(req.user?.tenantId || 'default', req.user?.sub || req.user?.userId, id);
+    res.setHeader('Content-Type', 'text/calendar');
+    res.setHeader('Content-Disposition', `attachment; filename="live-class-${id}.ics"`);
+    return res.status(200).send(ics);
   }
 }
 
