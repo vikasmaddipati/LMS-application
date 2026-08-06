@@ -88,18 +88,6 @@ export class NotificationService {
       this.logger.warn(`Notification DB bulk insert warning: ${err.message}`);
     }
 
-    try {
-      this.broadcastGateway.broadcastLiveClassCreated({
-        liveClassId: event.liveClassId,
-        courseId: event.courseId,
-        title: event.title,
-        scheduledAt: event.scheduledAt,
-        enrolledStudentIds,
-      });
-    } catch (err: any) {
-      this.logger.warn(`Socket broadcast warning: ${err.message}`);
-    }
-
     for (const studentId of enrolledStudentIds) {
       this.eventBus.publish(
         new NotificationCreatedEvent(

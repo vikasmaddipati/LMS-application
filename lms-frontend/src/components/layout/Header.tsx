@@ -2,31 +2,23 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { Moon, Sun } from "lucide-react";
 import { useThemeContext } from "@/context/ThemeContext";
 import { useAuth } from "@/context/AuthContext";
 import GlobalSearchBar from "./GlobalSearchBar";
-import UserProfileDropdown from "@/components/ui/UserProfileDropdown";
+import UserAvatar from "@/components/ui/UserAvatar";
 
 export default function Header() {
   const { theme, toggleTheme } = useThemeContext();
   const [mounted, setMounted] = useState(false);
   const { user } = useAuth();
-  const pathname = usePathname();
-
+  
   useEffect(() => setMounted(true), []);
-
-  const displayRole = (user?.role || user?.userRole || "STUDENT").toUpperCase();
-  const isInstructor = pathname.startsWith("/instructor") || displayRole === "INSTRUCTOR" || displayRole === "TEACHER" || displayRole === "ADMIN";
-  const homeHref = isInstructor ? "/instructor" : "/student";
-  const defaultLabel = isInstructor ? "Instructor Hub" : "Student Portal";
-  const headerTitle = mounted && user ? `${user.firstName || (isInstructor ? 'Instructor' : 'Student')}'s ${defaultLabel}` : "Enterprise LMS";
 
   return (
     <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-800 px-4 shadow-sm sm:px-6 transition-colors duration-200">
-      <Link href={homeHref} className="text-xl font-bold text-indigo-600 dark:text-indigo-400">
-        {headerTitle}
+      <Link href="/" className="text-xl font-bold text-indigo-600 dark:text-indigo-400">
+        {mounted && user ? `${user.firstName || 'Instructor'}'s Workspace` : 'Enterprise LMS'}
       </Link>
 
       {/* Global Interactive Search & Theme Switcher */}
@@ -46,10 +38,9 @@ export default function Header() {
           ))}
         </button>
 
-        {/* Dynamic User Profile Dropdown */}
-        <UserProfileDropdown size="sm" />
+        {/* Dynamic User Avatar */}
+        <UserAvatar user={mounted ? user : null} size="sm" />
       </div>
     </header>
   );
 }
-

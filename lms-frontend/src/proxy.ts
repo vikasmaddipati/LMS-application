@@ -38,5 +38,3 @@ export function proxy(req: NextRequest) {
     },
   });
 }
-
-export default proxy;

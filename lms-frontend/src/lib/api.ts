@@ -1,5 +1,4 @@
 import axios from 'axios';
-import { getWorkspaceAuth, setWorkspaceAuth, clearWorkspaceAuth, getWorkspaceRole } from './auth-storage';
 
 // Target NestJS backend directly on port 5000
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
@@ -28,14 +27,14 @@ const processQueue = (error: any, token: string | null = null) => {
   failedQueue = [];
 };
 
-// Attach JWT token & tenant slug from workspace-isolated storage
+// Attach JWT token & tenant slug from localStorage
 api.interceptors.request.use((config) => {
   if (typeof window !== 'undefined') {
-    const { token, user } = getWorkspaceAuth(window.location.pathname);
+    const token = localStorage.getItem('lms_access_token') || localStorage.getItem('lms_token');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
-    const tenantSlug = localStorage.getItem('lms_tenant_slug') || user?.tenantId || 'global-university';
+    const tenantSlug = localStorage.getItem('lms_tenant_slug') || 'global-university';
     config.headers['x-tenant-slug'] = tenantSlug;
   }
 
@@ -97,7 +96,7 @@ api.interceptors.response.use(
       originalRequest._retry = true;
       isRefreshing = true;
 
-      const { refreshToken, user } = getWorkspaceAuth(typeof window !== 'undefined' ? window.location.pathname : undefined);
+      const refreshToken = localStorage.getItem('lms_refresh_token');
 
       if (!refreshToken) {
         isRefreshing = false;
@@ -111,10 +110,14 @@ api.interceptors.response.use(
 
         const authData = response.data?.data || response.data;
         const newAccessToken = authData?.accessToken;
-        const newRefreshToken = authData?.refreshToken || refreshToken;
+        const newRefreshToken = authData?.refreshToken;
 
         if (newAccessToken) {
-          setWorkspaceAuth(user || authData?.user || { role: getWorkspaceRole() }, newAccessToken, newRefreshToken);
+          localStorage.setItem('lms_access_token', newAccessToken);
+          if (newRefreshToken) {
+            localStorage.setItem('lms_refresh_token', newRefreshToken);
+          }
+          api.defaults.headers.common.Authorization = `Bearer ${newAccessToken}`;
           originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
           processQueue(null, newAccessToken);
           return api(originalRequest);
@@ -123,7 +126,8 @@ api.interceptors.response.use(
         }
       } catch (refreshErr) {
         processQueue(refreshErr, null);
-        clearWorkspaceAuth();
+        localStorage.removeItem('lms_access_token');
+        localStorage.removeItem('lms_refresh_token');
         return Promise.reject(refreshErr);
       } finally {
         isRefreshing = false;

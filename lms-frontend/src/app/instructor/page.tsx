@@ -164,7 +164,7 @@ export default function InstructorDashboard() {
       </div>
 
       {/* Modals & AI Side Panels */}
-      {activeRoom && <LiveKitRoom roomName={activeRoom} onClose={() => setActiveRoom(null)} isHost={true} />}
+      {activeRoom && <LiveKitRoom roomName={activeRoom} onClose={() => setActiveRoom(null)} />}
       <InstructorCommandPalette isOpen={showCmdPalette} onClose={() => setShowCmdPalette(false)} />
       <AiInstructorPanel isOpen={showAiPanel} onClose={() => setShowAiPanel(false)} />
     </div>

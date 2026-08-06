@@ -264,8 +264,8 @@ export default function InstructorStudentsPage() {
             <a href="/instructor/course-management" className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-md cursor-pointer">
               Publish More Courses
             </a>
-            <a href="/instructor/courses" className="px-5 py-2.5 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 font-bold text-xs rounded-xl border border-gray-200 dark:border-gray-700 cursor-pointer">
-              View My Courses
+            <a href="/student/marketplace" className="px-5 py-2.5 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 font-bold text-xs rounded-xl border border-gray-200 dark:border-gray-700 cursor-pointer">
+              View Marketplace
             </a>
           </div>
         </div>

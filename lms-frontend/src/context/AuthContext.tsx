@@ -2,7 +2,6 @@
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import api from '@/lib/api';
-import { getWorkspaceAuth, setWorkspaceAuth, clearWorkspaceAuth } from '@/lib/auth-storage';
 
 export type User = {
   id: string;
@@ -16,6 +15,7 @@ export type User = {
   avatar?: string | null;
   name?: string | null;
 };
+
 
 type AuthContextType = {
   user: User | null;
@@ -41,18 +41,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       const res = await api.get('/users/me');
       const userData = res.data?.data || res.data;
       if (userData) {
-        const rawRole = userData.role || userData.userRole || 'STUDENT';
-        const normalizedRole = String(rawRole).toUpperCase();
-        const normalizedUser = {
-          ...userData,
-          role: normalizedRole,
-          userRole: normalizedRole,
-        };
-        setUser(normalizedUser);
-        const { token: activeToken, refreshToken: activeRefresh } = getWorkspaceAuth(typeof window !== 'undefined' ? window.location.pathname : undefined);
-        if (activeToken) {
-          setWorkspaceAuth(normalizedUser, activeToken, activeRefresh || undefined);
-        }
+        setUser(userData);
+        localStorage.setItem('lms_user', JSON.stringify(userData));
       }
     } catch {
       // Ignore reload failures
@@ -60,18 +50,18 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   }, []);
 
   useEffect(() => {
-    // Check for workspace-isolated auth state on mount
-    const { token: savedToken, user: savedUser } = getWorkspaceAuth(typeof window !== 'undefined' ? window.location.pathname : undefined);
+    // Check for saved auth state on mount
+    const savedToken = localStorage.getItem('lms_access_token') || localStorage.getItem('lms_token');
+    const savedUser = localStorage.getItem('lms_user');
 
     if (savedToken && savedUser) {
       setToken(savedToken);
-      const rawRole = savedUser.role || savedUser.userRole || 'STUDENT';
-      const normalizedRole = String(rawRole).toUpperCase();
-      setUser({ ...savedUser, role: normalizedRole, userRole: normalizedRole });
+      try {
+        setUser(JSON.parse(savedUser));
+      } catch {
+        setUser(null);
+      }
       reload();
-    } else {
-      setUser(null);
-      setToken(null);
     }
     setIsLoading(false);
   }, [reload]);
@@ -81,25 +71,21 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const data = response.data?.data || response.data;
     const { accessToken, refreshToken } = data;
     
-    const rawRole = data.userRole || data.role || data.user?.userRole || data.user?.role || 'STUDENT';
-    const userRole = String(rawRole).toUpperCase();
-    const isInstructorRole = userRole === 'INSTRUCTOR' || userRole === 'TEACHER' || userRole === 'ADMIN';
-
+    const userRole = data.userRole || data.role || data.user?.userRole || data.user?.role || 'STUDENT';
     const emailStr = data.user?.email || data.email || credentials.email || 'user@lms.com';
-    const emailPrefix = emailStr.split('@')[0];
-    const defaultFirstName = data.firstName || data.user?.firstName || (emailPrefix ? (emailPrefix.charAt(0).toUpperCase() + emailPrefix.slice(1)) : (isInstructorRole ? 'Instructor' : 'Student'));
-    const defaultLastName = data.lastName || data.user?.lastName || '';
+    const defaultFirstName = emailStr.split('@')[0].split('.')[0] || 'Instructor';
+    const defaultLastName = emailStr.split('@')[0].split('.')[1] || '';
 
     const userData = data.user
-      ? { ...data.user, role: userRole, userRole: userRole, firstName: data.user.firstName || defaultFirstName }
+      ? { ...data.user, role: userRole, userRole: userRole }
       : { 
           id: data.userId || `user-${Date.now()}`,
           tenantId: data.tenantId || 'default',
           role: userRole,
           userRole: userRole,
           email: emailStr,
-          firstName: defaultFirstName,
-          lastName: defaultLastName,
+          firstName: data.firstName || defaultFirstName,
+          lastName: data.lastName || defaultLastName,
           avatarUrl: data.avatarUrl || data.avatar || null,
         };
 
@@ -108,7 +94,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     setUser(userData);
     
     if (authToken) {
-      setWorkspaceAuth(userData, authToken, refreshToken);
+      localStorage.setItem('lms_token', authToken);
+      localStorage.setItem('lms_access_token', authToken);
+    }
+    if (refreshToken) {
+      localStorage.setItem('lms_refresh_token', refreshToken);
+    }
+    if (userData) {
+      localStorage.setItem('lms_user', JSON.stringify(userData));
     }
     
     // Fetch full profile immediately
@@ -128,7 +121,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     setUser(newUserData);
     
     if (authToken) {
-      setWorkspaceAuth(newUserData, authToken, refreshToken);
+      localStorage.setItem('lms_token', authToken);
+      localStorage.setItem('lms_access_token', authToken);
+    }
+    if (refreshToken) {
+      localStorage.setItem('lms_refresh_token', refreshToken);
+    }
+    if (newUserData) {
+      localStorage.setItem('lms_user', JSON.stringify(newUserData));
     }
     return newUserData;
   };
@@ -137,18 +137,18 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     setUser((prevUser) => {
       if (!prevUser) return null;
       const updated = { ...prevUser, avatarUrl, avatar: avatarUrl };
-      const { token: activeToken, refreshToken: activeRefresh } = getWorkspaceAuth(typeof window !== 'undefined' ? window.location.pathname : undefined);
-      if (activeToken) {
-        setWorkspaceAuth(updated, activeToken, activeRefresh || undefined);
-      }
+      localStorage.setItem('lms_user', JSON.stringify(updated));
       return updated;
     });
   };
 
   const logout = () => {
-    clearWorkspaceAuth(typeof window !== 'undefined' ? window.location.pathname : undefined);
     setToken(null);
     setUser(null);
+    localStorage.removeItem('lms_token');
+    localStorage.removeItem('lms_access_token');
+    localStorage.removeItem('lms_refresh_token');
+    localStorage.removeItem('lms_user');
     window.location.href = '/login';
   };
 

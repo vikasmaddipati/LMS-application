@@ -54,13 +54,12 @@ export default function GlobalSearchBar() {
       } catch {
         // Fallback mock search for local demo
         const qLower = query.toLowerCase();
-        const isInstructor = typeof window !== 'undefined' && window.location.pathname.startsWith('/instructor');
         const fallback: SearchResultItem[] = ([
-          { id: "c1", type: "COURSE", title: "Advanced React 19 & Next.js Architecture", subtitle: "Web Development • Masterclass", url: isInstructor ? "/instructor/courses" : "/student/marketplace/c1", badge: "Course" },
-          { id: "l1", type: "LESSON", title: "React Server Actions & Hydration", subtitle: "Module 2: Server Components", url: isInstructor ? "/instructor/courses" : "/student/my-learning", badge: "Lesson" },
-          { id: "t1", type: "TEST", title: "Full-Stack System Design Mock Exam", subtitle: "Assessment Series 2026", url: isInstructor ? "/instructor/examinations" : "/student/quizzes", badge: "Test" },
-          { id: "u1", type: "USER", title: "Dr. Sarah Chen", subtitle: "INSTRUCTOR • sarah@lms.edu", url: isInstructor ? "/instructor/students" : "/student/settings", badge: "User" },
-          { id: "o1", type: "ORGANIZATION", title: "PhysicsWallah Enterprise Tenant", subtitle: "Slug: pw-learn • Global LMS", url: isInstructor ? "/instructor" : "/student", badge: "Workspace" },
+          { id: "c1", type: "COURSE", title: "Advanced React 19 & Next.js Architecture", subtitle: "Web Development • Masterclass", url: "/student/marketplace/c1", badge: "Course" },
+          { id: "l1", type: "LESSON", title: "React Server Actions & Hydration", subtitle: "Module 2: Server Components", url: "/student/courses/c1/play", badge: "Lesson" },
+          { id: "t1", type: "TEST", title: "Full-Stack System Design Mock Exam", subtitle: "Assessment Series 2026", url: "/student/quizzes", badge: "Test" },
+          { id: "u1", type: "USER", title: "Dr. Sarah Chen", subtitle: "INSTRUCTOR • sarah@lms.edu", url: "/instructor/students", badge: "Instructor" },
+          { id: "o1", type: "ORGANIZATION", title: "PhysicsWallah Enterprise Tenant", subtitle: "Slug: pw-learn • Global LMS", url: "/tenant-management", badge: "Organization" },
         ] as SearchResultItem[]).filter(item => item.title.toLowerCase().includes(qLower) || item.subtitle.toLowerCase().includes(qLower));
 
         setResults(fallback);
