@@ -107,6 +107,8 @@ model User {
   videoInteractionEvents VideoInteractionEvent[]
   aitutorSessions        AITutorSession[]
   studentProfile         StudentProfile?
+  liveClassRecordings    LiveClassRecording[]
+  liveClassRecordingProgress LiveClassRecordingProgress[]
 
   @@unique([tenantId, email])
   @@map("users")
@@ -277,6 +279,7 @@ model Course {
 
   flashcardDecks       FlashcardDeck[]
   certificateTemplates CertificateTemplate[]
+  liveClassRecordings  LiveClassRecording[]
 
   @@unique([tenantId, slug])
   @@index([tenantId, status])
@@ -786,6 +789,8 @@ model LiveSession {
   tenantId               String      @map("tenant_id") @db.VarChar(36)
   instructorId           String      @map("instructor_id") @db.VarChar(36)
   courseId               String?     @map("course_id") @db.VarChar(36)
+  moduleId               String?     @map("module_id") @db.VarChar(36)
+  dayId                  String?     @map("day_id") @db.VarChar(36)
   subjectId              String?     @map("subject_id") @db.VarChar(36)
   title                  String      @db.VarChar(255)
   description            String?     @db.Text
@@ -825,6 +830,49 @@ model SessionAttendance {
   user    User        @relation(fields: [userId], references: [id])
 
   @@map("session_attendance")
+}
+
+model LiveClassRecording {
+  id            String   @id @default(uuid()) @db.VarChar(36)
+  tenantId      String   @default("default") @map("tenant_id") @db.VarChar(36)
+  courseId      String   @map("course_id") @db.VarChar(36)
+  moduleId      String   @map("module_id") @db.VarChar(36)
+  dayId         String   @map("day_id") @db.VarChar(36)
+  liveClassId   String?  @map("live_class_id") @db.VarChar(36)
+  roomName      String?  @map("room_name") @db.VarChar(191)
+  title         String   @default("Live Class Recording") @db.VarChar(255)
+  recordingUrl  String   @map("recording_url") @db.VarChar(500)
+  thumbnailUrl  String?  @map("thumbnail_url") @db.VarChar(500)
+  duration      Int      @default(0)
+  size          String?  @default("120 MB") @db.VarChar(50)
+  status        String   @default("RECORDING_AVAILABLE") @db.VarChar(50)
+  allowDownload Boolean  @default(true) @map("allow_download")
+  createdBy     String   @map("created_by") @db.VarChar(36)
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  course   Course?                      @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  creator  User?                        @relation(fields: [createdBy], references: [id], onDelete: Cascade)
+  progress LiveClassRecordingProgress[]
+
+  @@index([courseId, moduleId, dayId])
+  @@index([tenantId])
+  @@map("live_class_recordings")
+}
+
+model LiveClassRecordingProgress {
+  id          String   @id @default(uuid()) @db.VarChar(36)
+  recordingId String   @map("recording_id") @db.VarChar(36)
+  userId      String   @map("user_id") @db.VarChar(36)
+  positionSec Float    @default(0.0) @map("position_sec")
+  isCompleted Boolean  @default(false) @map("is_completed")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  recording LiveClassRecording @relation(fields: [recordingId], references: [id], onDelete: Cascade)
+  user      User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([recordingId, userId])
+  @@map("live_class_recording_progress")
 }
 
 model Notification {

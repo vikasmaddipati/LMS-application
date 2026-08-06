@@ -6,11 +6,11 @@ import {
   Delete,
   Body,
   Param,
+  Query,
   Request,
   UseGuards,
   HttpCode,
   HttpStatus,
-  Query,
   Res,
   ForbiddenException,
   Logger,
@@ -454,6 +454,90 @@ export class LiveClassController {
     res.setHeader('Content-Type', 'text/calendar');
     res.setHeader('Content-Disposition', `attachment; filename="live-class-${id}.ics"`);
     return res.status(200).send(ics);
+  }
+
+  // -----------------------------------------------------------------------------
+  // RECORDED LIVE CLASSES ENDPOINTS
+  // -----------------------------------------------------------------------------
+
+  @Get('recordings/search')
+  @ApiOperation({ summary: 'Search recorded live classes by course, module, day, title, date' })
+  async searchRecordings(@Request() req: any, @Query('q') query: string) {
+    return this.liveClassService.searchRecordings(
+      req.user?.tenantId || 'default',
+      req.user?.sub || req.user?.userId,
+      query || '',
+    );
+  }
+
+  @Get('recordings')
+  @ApiOperation({ summary: 'Get recorded live classes filtered by courseId, moduleId, dayId, status' })
+  async getRecordings(
+    @Request() req: any,
+    @Query('courseId') courseId?: string,
+    @Query('moduleId') moduleId?: string,
+    @Query('dayId') dayId?: string,
+    @Query('status') status?: string,
+    @Query('search') search?: string,
+  ) {
+    return this.liveClassService.getRecordings(
+      req.user?.tenantId || 'default',
+      { courseId, moduleId, dayId, status, search },
+    );
+  }
+
+  @Get('recordings/:id')
+  @ApiOperation({ summary: 'Get recording details and student progress position' })
+  async getRecordingById(@Request() req: any, @Param('id') id: string) {
+    return this.liveClassService.getRecordingById(
+      req.user?.tenantId || 'default',
+      id,
+      req.user?.sub || req.user?.userId,
+    );
+  }
+
+  @Patch('recordings/:id/progress')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Save student recording watched position in seconds' })
+  async saveRecordingProgress(
+    @Request() req: any,
+    @Param('id') id: string,
+    @Body('positionSec') positionSec: number,
+  ) {
+    return this.liveClassService.saveRecordingProgress(
+      req.user?.sub || req.user?.userId,
+      id,
+      Number(positionSec) || 0,
+    );
+  }
+
+  @Patch('recordings/:id')
+  @Roles('INSTRUCTOR', 'TEACHER', 'ADMIN')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Instructor updates recording (rename, allowDownload, status)' })
+  async updateRecording(
+    @Request() req: any,
+    @Param('id') id: string,
+    @Body() dto: any,
+  ) {
+    return this.liveClassService.updateRecording(
+      req.user?.tenantId || 'default',
+      req.user?.sub || req.user?.userId,
+      id,
+      dto,
+    );
+  }
+
+  @Delete('recordings/:id')
+  @Roles('INSTRUCTOR', 'TEACHER', 'ADMIN')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Instructor deletes recording' })
+  async deleteRecording(@Request() req: any, @Param('id') id: string) {
+    return this.liveClassService.deleteRecording(
+      req.user?.tenantId || 'default',
+      req.user?.sub || req.user?.userId,
+      id,
+    );
   }
 }
 
