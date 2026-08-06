@@ -1,17 +1,24 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import { RefreshCw, AlertCircle } from "lucide-react";
+import { 
+  RefreshCw, AlertCircle, Video, Radio, PhoneOff, Mic, MicOff, VideoOff, 
+  MonitorUp, Users, MessageSquare, BrainCircuit, FileText, X, Send, CheckCircle2, Volume2, Hand, Sparkles 
+} from "lucide-react";
 import api from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import {
   LiveKitRoom as LiveKitContainer,
   RoomAudioRenderer,
+  VideoTrack,
   useLocalParticipant,
   useConnectionState,
+  useParticipants,
+  useTracks,
+  useChat,
 } from "@livekit/components-react";
 import "@livekit/components-styles";
-import { ConnectionState } from "livekit-client";
+import { ConnectionState, Track } from "livekit-client";
 
 import PreJoinLobby from "./PreJoinLobby";
 import ZoomMeetingLayout from "./ZoomMeetingLayout";
@@ -91,12 +98,18 @@ function TrackPublisher({ camEnabled, micEnabled, audioDeviceId, videoDeviceId }
 }
 
 interface LiveKitRoomProps {
-  roomName: string;
-  onClose: () => void;
+  roomName?: string;
+  onClose?: () => void;
   isHost?: boolean;
   token?: string;
   serverUrl?: string;
   userName?: string;
+  connect?: boolean;
+  audio?: boolean;
+  video?: boolean;
+  onError?: (err: any) => void;
+  className?: string;
+  children?: React.ReactNode;
 }
 
 const formatLiveKitUrl = (url?: string) => {
@@ -292,13 +305,13 @@ export default function LiveKitRoom({
   const handleUserLeave = () => {
     console.log("[LiveKit Trace] User requested clean room leave.");
     isExplicitLeavingRef.current = true;
-    onClose();
+    if (onClose) onClose();
   };
 
   if (!hasCompletedLobby) {
     return (
       <PreJoinLobby
-        roomName={roomName}
+        roomName={roomName || "default-room"}
         defaultUserName={formatUserName()}
         isHost={isHost}
         onJoin={(settings) => {
@@ -390,7 +403,7 @@ export default function LiveKitRoom({
       <RoomAudioRenderer />
       <ZoomMeetingLayout
         key="zoom-meeting-layout"
-        roomName={roomName}
+        roomName={roomName || "default-room"}
         isHost={isHost}
         userName={formatUserName()}
         onClose={handleUserLeave}

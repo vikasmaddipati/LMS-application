@@ -18,10 +18,12 @@ export default function Header() {
   useEffect(() => setMounted(true), []);
 
   const displayRole = (user?.role || user?.userRole || "STUDENT").toUpperCase();
-  const isInstructor = pathname.startsWith("/instructor") || displayRole === "INSTRUCTOR" || displayRole === "TEACHER" || displayRole === "ADMIN";
-  const homeHref = isInstructor ? "/instructor" : "/student";
-  const defaultLabel = isInstructor ? "Instructor Hub" : "Student Portal";
-  const headerTitle = mounted && user ? `${user.firstName || (isInstructor ? 'Instructor' : 'Student')}'s ${defaultLabel}` : "Enterprise LMS";
+  const isAdmin = pathname.startsWith("/admin") || pathname.startsWith("/super-admin") || displayRole === "ADMIN" || displayRole === "SUPER_ADMIN";
+  const isInstructor = !isAdmin && (pathname.startsWith("/instructor") || displayRole === "INSTRUCTOR" || displayRole === "TEACHER");
+
+  const homeHref = isAdmin ? "/admin" : isInstructor ? "/instructor" : "/student";
+  const defaultLabel = isAdmin ? "Admin Console" : isInstructor ? "Instructor Hub" : "Student Portal";
+  const headerTitle = mounted && user ? `${user.firstName || (isAdmin ? 'Admin' : isInstructor ? 'Instructor' : 'Student')}'s ${defaultLabel}` : "Enterprise LMS";
 
   return (
     <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-800 px-4 shadow-sm sm:px-6 transition-colors duration-200">

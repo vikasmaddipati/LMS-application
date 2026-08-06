@@ -1,6 +1,21 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
+import api from "@/lib/api";
+import { 
+  RoomAudioRenderer, 
+  VideoTrack,
+  useConnectionState, 
+  useLocalParticipant, 
+  useParticipants, 
+  useTracks, 
+  useChat 
+} from "@livekit/components-react";
+import { ConnectionState, Track } from "livekit-client";
+import { 
+  Video, Mic, MicOff, VideoOff, PhoneOff, Share2, Users, 
+  MessageSquare, FileText, Hand, X, Send, AlertCircle, ShieldCheck, MonitorUp 
+} from "lucide-react";
 import LiveKitRoom from "@/components/livekit/LiveKitRoom";
 
 interface LiveKitRoomContainerProps {

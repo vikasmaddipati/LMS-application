@@ -47,17 +47,18 @@ export default function UserProfileDropdown({ size = "sm" }: UserProfileDropdown
   };
 
   const displayRole = (user?.role || user?.userRole || "STUDENT").toUpperCase();
-  const isInstructor = pathname.startsWith("/instructor") || displayRole === "INSTRUCTOR" || displayRole === "TEACHER" || displayRole === "ADMIN";
+  const isAdmin = pathname.startsWith("/admin") || pathname.startsWith("/super-admin") || displayRole === "ADMIN" || displayRole === "SUPER_ADMIN";
+  const isInstructor = !isAdmin && (pathname.startsWith("/instructor") || displayRole === "INSTRUCTOR" || displayRole === "TEACHER");
 
-  const defaultName = isInstructor ? "Instructor User" : "Student User";
+  const defaultName = isAdmin ? "Admin User" : isInstructor ? "Instructor User" : "Student User";
   const displayName = user
     ? `${user.firstName || ""} ${user.lastName || ""}`.trim() || user.name || defaultName
     : "Guest User";
   
-  const displayEmail = user?.email || (isInstructor ? "instructor@lms.com" : "student@lms.com");
-  const profilePath = isInstructor ? "/instructor/profile" : "/student/profile";
-  const settingsPath = isInstructor ? "/instructor/settings" : "/student/settings";
-  const notificationsPath = isInstructor ? "/instructor/settings?tab=notifications" : "/student/notifications";
+  const displayEmail = user?.email || (isAdmin ? "admin@lms.com" : isInstructor ? "instructor@lms.com" : "student@lms.com");
+  const profilePath = isAdmin ? "/admin/profile" : isInstructor ? "/instructor/profile" : "/student/profile";
+  const settingsPath = isAdmin ? "/admin/settings" : isInstructor ? "/instructor/settings" : "/student/settings";
+  const notificationsPath = isAdmin ? "/admin/settings?tab=notifications" : isInstructor ? "/instructor/settings?tab=notifications" : "/student/notifications";
 
   return (
     <div className="relative inline-block text-left" ref={dropdownRef}>
