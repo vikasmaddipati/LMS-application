@@ -16,6 +16,8 @@ import { LoginDto, WhatsAppLoginDto } from './dto/login.dto';
 
 import { SmsService } from './sms.service';
 import { WhatsAppService } from './whatsapp.service';
+import { JWT_SECRET_KEY } from './constants';
+
 
 interface DeviceMetadata {
   userAgent?: string;
@@ -47,9 +49,14 @@ export class AuthService {
       this.logger.log(`Tenant Loaded: ${tenant.id} (${tenant.slug})`);
       return tenant.id;
     } catch (err: any) {
-      if (err instanceof BadRequestException) throw err;
-      this.logger.error(`Tenant resolution failed: ${err.message}`, err.stack);
-      throw new ServiceUnavailableException('Unable to connect to the database. Please try again later.');
+      if (err instanceof BadRequestException || err instanceof UnauthorizedException || err instanceof ForbiddenException) {
+        throw err;
+      }
+      this.logger.error(`Tenant resolution failed: ${err?.message || err}`, err?.stack);
+      if (err?.code === 'P1001' || err?.code === 'P1002' || err?.name === 'PrismaClientInitializationError' || err?.message?.includes("Can't reach database server")) {
+        throw new ServiceUnavailableException('Unable to connect to the database. Please try again later.');
+      }
+      throw new ServiceUnavailableException(err?.message || 'Database error during tenant resolution.');
     }
   }
 
@@ -113,8 +120,11 @@ export class AuthService {
         });
       }
     } catch (err: any) {
-      this.logger.error(`Database Error during user lookup: ${err.message}`, err.stack);
-      throw new ServiceUnavailableException('Unable to connect to the database. Please try again later.');
+      this.logger.error(`Database Error during user lookup: ${err?.message || err}`, err?.stack);
+      if (err?.code === 'P1001' || err?.code === 'P1002' || err?.name === 'PrismaClientInitializationError' || err?.message?.includes("Can't reach database server")) {
+        throw new ServiceUnavailableException('Unable to connect to the database. Please try again later.');
+      }
+      throw new ServiceUnavailableException(err?.message || 'Database error during user lookup.');
     }
 
     if (!user || user.isSuspended || user.deletedAt) {
@@ -292,9 +302,10 @@ export class AuthService {
     const payload = { sub: userId, tenantId, role };
 
     const accessToken = this.jwtService.sign(payload, {
-      secret: process.env.JWT_SECRET || 'super-secret-key',
-      expiresIn: (process.env.JWT_ACCESS_EXPIRES_IN || '15m') as any,
+      secret: JWT_SECRET_KEY,
+      expiresIn: (process.env.JWT_ACCESS_EXPIRES_IN || '1d') as any,
     });
+
 
     const rawRefreshToken = crypto.randomBytes(40).toString('hex');
     const refreshTokenHash = crypto.createHash('sha256').update(rawRefreshToken).digest('hex');

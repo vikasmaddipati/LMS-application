@@ -8,6 +8,7 @@ import { motion } from 'framer-motion';
 import { Lock, Mail, ArrowRight, ShieldCheck, AlertCircle, LogOut, Phone, MessageSquare, Key, Sparkles, CheckCircle2, Smartphone } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
+import { setWorkspaceAuth } from '@/lib/auth-storage';
 import api from '@/lib/api';
 import { auth, RecaptchaVerifier, signInWithPhoneNumber, ConfirmationResult } from '@/lib/firebase';
 
@@ -209,8 +210,9 @@ export default function LoginPage() {
           });
 
           const authData = res.data?.data || res.data;
-          if (authData?.accessToken) localStorage.setItem('lms_access_token', authData.accessToken);
-          if (authData?.refreshToken) localStorage.setItem('lms_refresh_token', authData.refreshToken);
+          if (authData?.accessToken) {
+            setWorkspaceAuth(authData.user || { role: authData?.userRole || authData?.role }, authData.accessToken, authData.refreshToken);
+          }
           await checkProfileAndRedirect(authData?.userRole || authData?.role);
           setLoading(false);
           return;
@@ -227,8 +229,9 @@ export default function LoginPage() {
       });
 
       const authData = res.data?.data || res.data;
-      if (authData?.accessToken) localStorage.setItem('lms_access_token', authData.accessToken);
-      if (authData?.refreshToken) localStorage.setItem('lms_refresh_token', authData.refreshToken);
+      if (authData?.accessToken) {
+        setWorkspaceAuth(authData.user || { role: authData?.userRole || authData?.role }, authData.accessToken, authData.refreshToken);
+      }
 
       await checkProfileAndRedirect(authData?.userRole || authData?.role);
     } catch (err: any) {
@@ -262,8 +265,9 @@ export default function LoginPage() {
       });
       
       const authData = res.data?.data || res.data;
-      if (authData?.accessToken) localStorage.setItem('lms_access_token', authData.accessToken);
-      if (authData?.refreshToken) localStorage.setItem('lms_refresh_token', authData.refreshToken);
+      if (authData?.accessToken) {
+        setWorkspaceAuth(authData.user || { role: authData?.userRole || authData?.role }, authData.accessToken, authData.refreshToken);
+      }
 
       await checkProfileAndRedirect(authData?.userRole || authData?.role);
     } catch (err: any) {

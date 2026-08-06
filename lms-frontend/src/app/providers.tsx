@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ThemeProvider as CustomThemeProvider } from "@/context/ThemeContext";
+import { ThemeProvider as NextThemesProvider } from "next-themes";
 import { AuthProvider } from "@/context/AuthContext";
 
 export default function Providers({ children }: { children: React.ReactNode }) {
@@ -17,11 +17,17 @@ export default function Providers({ children }: { children: React.ReactNode }) {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <CustomThemeProvider>
+      <NextThemesProvider
+        attribute={["class", "data-theme"]}
+        defaultTheme="system"
+        enableSystem
+        storageKey="lms_theme"
+      >
         <AuthProvider>
           {children}
         </AuthProvider>
-      </CustomThemeProvider>
+      </NextThemesProvider>
     </QueryClientProvider>
   );
 }
+

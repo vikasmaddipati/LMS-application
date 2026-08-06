@@ -51,6 +51,59 @@ export class StoreService {
       });
     } catch (_) {}
 
+    const defaultFallbackCourses = [
+      {
+        id: 'c1',
+        title: 'hydizo development course',
+        category: 'Computer Science',
+        price: 1499,
+        discountPrice: 1499,
+        instructorName: 'Lead Instructor',
+        thumbnailUrl: 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=600',
+        description: 'Complete hands-on hydizo fullstack software engineering course from scratch with live WebRTC classes, assignments, and real-world projects.',
+      },
+      {
+        id: 'c2',
+        title: 'Course A - Fullstack Web Development',
+        category: 'Computer Science',
+        price: 1999,
+        discountPrice: 1999,
+        instructorName: 'Lead Instructor',
+        thumbnailUrl: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=600',
+        description: 'Master HTML, CSS, JavaScript, React, Node.js, and Fullstack Web Architectures with step-by-step guidance.',
+      },
+      {
+        id: 'c3',
+        title: 'Course B - React & Microservices',
+        category: 'Computer Science',
+        price: 2499,
+        discountPrice: 2499,
+        instructorName: 'Lead Instructor',
+        thumbnailUrl: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=600',
+        description: 'Build scalable microservices with NestJS, Docker, and React frontend applications.',
+      },
+      {
+        id: 'c4',
+        title: 'Course C - Data Structures & Algorithms',
+        category: 'Computer Science',
+        price: 1299,
+        discountPrice: 1299,
+        instructorName: 'Lead Instructor',
+        thumbnailUrl: 'https://images.unsplash.com/photo-1516116211223-4c591733c241?w=600',
+        description: 'Comprehensive Data Structures, Algorithms, System Design, and Technical Interview prep.',
+      },
+    ];
+
+    if (publishedCourses.length === 0) {
+      publishedCourses = defaultFallbackCourses;
+    } else {
+      defaultFallbackCourses.forEach(def => {
+        if (!publishedCourses.some(c => c.id === def.id || c.title === def.title)) {
+          publishedCourses.push(def);
+        }
+      });
+    }
+
     // 3. Map to MarketplaceCourseDto with extensible purchaseState object
     return publishedCourses.map((c: any) => {
       const isEnrolled = enrolledCourseIds.has(c.id);

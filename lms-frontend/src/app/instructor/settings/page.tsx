@@ -7,7 +7,7 @@ import {
   Phone, MapPin, Building, GraduationCap, FileText, Link as LinkIcon, Save, Check,
   AlertTriangle, KeyRound, Download, Trash2, ShieldAlert, EyeOff
 } from "lucide-react";
-import { useAuth } from "@/context/AuthContext";
+import { useAuth, type User as UserType } from "@/context/AuthContext";
 import api from "@/lib/api";
 import UserAvatar from "@/components/ui/UserAvatar";
 
@@ -168,28 +168,32 @@ export default function InstructorSettingsPage() {
 
       await api.patch('/users/me', payload);
 
-      const updatedUser = {
-        ...user,
-        firstName,
-        lastName,
-        email,
-        avatarUrl: avatarUrlInput,
-      };
-      setUser(updatedUser);
-      localStorage.setItem('lms_user', JSON.stringify(updatedUser));
+      if (user) {
+        const updatedUser: UserType = {
+          ...user,
+          firstName,
+          lastName,
+          email,
+          avatarUrl: avatarUrlInput,
+        };
+        setUser(updatedUser);
+        localStorage.setItem('lms_user', JSON.stringify(updatedUser));
+      }
 
       setSavedSuccess(true);
       setTimeout(() => setSavedSuccess(false), 3000);
     } catch {
-      const updatedUser = {
-        ...user,
-        firstName,
-        lastName,
-        email,
-        avatarUrl: avatarUrlInput,
-      };
-      setUser(updatedUser);
-      localStorage.setItem('lms_user', JSON.stringify(updatedUser));
+      if (user) {
+        const updatedUser: UserType = {
+          ...user,
+          firstName,
+          lastName,
+          email,
+          avatarUrl: avatarUrlInput,
+        };
+        setUser(updatedUser);
+        localStorage.setItem('lms_user', JSON.stringify(updatedUser));
+      }
       setSavedSuccess(true);
       setTimeout(() => setSavedSuccess(false), 3000);
     } finally {
