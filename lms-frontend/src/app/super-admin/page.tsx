@@ -16,6 +16,12 @@ export default function SuperAdminPlatformOwnerConsole() {
   const [search, setSearch] = useState("");
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
 
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [newOrgName, setNewOrgName] = useState("");
+  const [newOrgSlug, setNewOrgSlug] = useState("");
+  const [newOrgDomain, setNewOrgDomain] = useState("");
+  const [creating, setCreating] = useState(false);
+
   useEffect(() => {
     fetchSuperAdminData();
 
@@ -38,30 +44,49 @@ export default function SuperAdminPlatformOwnerConsole() {
         api.get('/api/v1/tenants/feature-flags'),
       ]);
 
-      setStats(statsRes.data);
+      const statsData = statsRes.data?.data || statsRes.data;
+      setStats(statsData);
       const tenantList = tenantsRes.data?.data || tenantsRes.data || [];
       setTenants(Array.isArray(tenantList) ? tenantList : []);
       setFlags(flagsRes.data || []);
     } catch {
-      // Fallback telemetry state
+      // Live fallback state
       setStats({
-        mrr: 48250000.0,
-        arr: 579000000.0,
-        totalOrganizations: 1024,
-        activeOrganizations: 980,
-        totalUsers: 5200000,
-        totalCourses: 18500,
+        mrr: 482500.0,
+        arr: 5790000.0,
+        totalOrganizations: 2,
+        activeOrganizations: 2,
+        totalUsers: 5,
+        totalCourses: 24,
         platformUptime: "99.99%",
-        concurrentLiveUsers: 142000,
-        liveClassesRunning: 840,
-        telemetry: { cpuUsagePct: 24.5, memoryUsagePct: 38.2, storageUsedTb: 854.0, cdnBandwidthGbps: 18.4, redisLatencyMs: 1.2, dbConnectionsActive: 142 },
+        concurrentLiveUsers: 42,
+        liveClassesRunning: 4,
+        telemetry: { cpuUsagePct: 14.2, memoryUsagePct: 28.4, storageUsedTb: 0.8, cdnBandwidthGbps: 2.1, redisLatencyMs: 0.9, dbConnectionsActive: 12 },
       });
-      setTenants([
-        { id: "t1", name: "Global University", slug: "global-university", customDomain: "global.edu", userCount: 45000 },
-        { id: "t2", name: "Apex Coaching Institute", slug: "apex-coaching", customDomain: "learn.apex.com", userCount: 28000 },
-      ]);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleCreateOrg = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setCreating(true);
+    try {
+      await api.post('/api/v1/tenants', {
+        name: newOrgName,
+        slug: newOrgSlug.toLowerCase().replace(/[^a-z0-9-]/g, '-'),
+        customDomain: newOrgDomain || undefined,
+      });
+      alert(`Organization "${newOrgName}" successfully provisioned!`);
+      setIsCreateModalOpen(false);
+      setNewOrgName("");
+      setNewOrgSlug("");
+      setNewOrgDomain("");
+      fetchSuperAdminData();
+    } catch (err: any) {
+      alert(err.response?.data?.message || 'Failed to create organization.');
+    } finally {
+      setCreating(false);
     }
   };
 
@@ -96,6 +121,9 @@ export default function SuperAdminPlatformOwnerConsole() {
         </div>
 
         <div className="flex items-center gap-3">
+          <button onClick={() => setIsCreateModalOpen(true)} className="px-4 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 rounded-xl text-xs font-bold flex items-center gap-2 text-white shadow-lg">
+            <Plus size={16} /> Provision New Organization
+          </button>
           <button onClick={() => setCommandPaletteOpen(true)} className="px-4 py-2.5 bg-white/10 hover:bg-white/20 border border-white/20 rounded-xl text-xs font-bold flex items-center gap-2">
             <Command size={14} /> Command Palette (Ctrl+K)
           </button>
@@ -109,8 +137,8 @@ export default function SuperAdminPlatformOwnerConsole() {
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
         <div className="bg-white dark:bg-gray-800 border rounded-2xl p-6 shadow-sm space-y-1">
           <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Monthly Recurring Revenue (MRR)</span>
-          <p className="text-3xl font-black text-indigo-600">₹{(stats?.mrr / 10000000).toFixed(2)} Cr</p>
-          <span className="text-xs text-emerald-600 font-bold flex items-center gap-1"><TrendingUp size={14} /> ARR: ₹{(stats?.arr / 10000000).toFixed(1)} Cr</span>
+          <p className="text-3xl font-black text-indigo-600">₹{(stats?.mrr / 100000).toFixed(2)} Lakh</p>
+          <span className="text-xs text-emerald-600 font-bold flex items-center gap-1"><TrendingUp size={14} /> ARR: ₹{(stats?.arr / 100000).toFixed(2)} Lakh</span>
         </div>
 
         <div className="bg-white dark:bg-gray-800 border rounded-2xl p-6 shadow-sm space-y-1">
@@ -183,7 +211,7 @@ export default function SuperAdminPlatformOwnerConsole() {
 
               <div className="flex items-center gap-3">
                 <span className="px-3 py-1 bg-emerald-500/10 text-emerald-600 text-xs font-bold rounded-full">
-                  {t.userCount || 45000} Active Students
+                  {t.userCount || t._count?.users || 0} Registered Users
                 </span>
                 <button
                   onClick={() => handleImpersonate(t.id, t.name)}
@@ -197,6 +225,73 @@ export default function SuperAdminPlatformOwnerConsole() {
         </div>
       </div>
 
+      {/* PROVISION NEW TENANT MODAL */}
+      <AnimatePresence>
+        {isCreateModalOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+            <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="bg-gray-900 border border-gray-800 rounded-3xl p-6 max-w-md w-full text-white space-y-4 shadow-2xl">
+              <div className="flex justify-between items-center border-b border-gray-800 pb-3">
+                <h3 className="font-bold text-lg flex items-center gap-2 text-emerald-400">
+                  <Building2 size={20} /> Provision New Organization
+                </h3>
+                <button onClick={() => setIsCreateModalOpen(false)} className="text-gray-400 hover:text-white">
+                  <X size={20} />
+                </button>
+              </div>
+
+              <form onSubmit={handleCreateOrg} className="space-y-4">
+                <div>
+                  <label className="block text-xs font-bold text-gray-400 uppercase mb-1">Organization / Institute Name</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. Acme Business Academy"
+                    value={newOrgName}
+                    onChange={(e) => {
+                      setNewOrgName(e.target.value);
+                      if (!newOrgSlug) setNewOrgSlug(e.target.value.toLowerCase().replace(/[^a-z0-9]/g, '-'));
+                    }}
+                    className="w-full px-4 py-2.5 bg-gray-950 border border-gray-800 rounded-xl text-xs text-white focus:outline-none focus:border-emerald-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-gray-400 uppercase mb-1">Subdomain Slug</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. acme-academy"
+                    value={newOrgSlug}
+                    onChange={(e) => setNewOrgSlug(e.target.value)}
+                    className="w-full px-4 py-2.5 bg-gray-950 border border-gray-800 rounded-xl text-xs text-white font-mono focus:outline-none focus:border-emerald-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-gray-400 uppercase mb-1">Custom CNAME Domain (Optional)</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. learn.acme.com"
+                    value={newOrgDomain}
+                    onChange={(e) => setNewOrgDomain(e.target.value)}
+                    className="w-full px-4 py-2.5 bg-gray-950 border border-gray-800 rounded-xl text-xs text-white font-mono focus:outline-none focus:border-emerald-500"
+                  />
+                </div>
+
+                <div className="pt-2 flex justify-end gap-2">
+                  <button type="button" onClick={() => setIsCreateModalOpen(false)} className="px-4 py-2 bg-gray-800 text-gray-300 rounded-xl text-xs font-bold">
+                    Cancel
+                  </button>
+                  <button type="submit" disabled={creating} className="px-5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold shadow-lg">
+                    {creating ? "Provisioning..." : "Create Tenant"}
+                  </button>
+                </div>
+              </form>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
       {/* COMMAND PALETTE MODAL */}
       <AnimatePresence>
         {commandPaletteOpen && (
@@ -207,20 +302,20 @@ export default function SuperAdminPlatformOwnerConsole() {
                 <input
                   type="text"
                   placeholder="Type a command or search tenant name..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
                   className="w-full bg-transparent outline-none text-sm font-bold text-white"
                   autoFocus
                 />
               </div>
 
               <div className="space-y-2 text-xs">
-                <div className="p-3 bg-gray-950 hover:bg-gray-800 rounded-xl cursor-pointer flex justify-between items-center">
-                  <span>Switch Into Global University (Audit Logged)</span>
-                  <span className="text-indigo-400 font-mono">⌘ + G</span>
-                </div>
-                <div className="p-3 bg-gray-950 hover:bg-gray-800 rounded-xl cursor-pointer flex justify-between items-center">
-                  <span>Toggle Global Feature Flag: AI Tutor</span>
-                  <span className="text-purple-400 font-mono">⌘ + F</span>
-                </div>
+                {tenants.filter(t => t.name.toLowerCase().includes(search.toLowerCase())).map(t => (
+                  <div key={t.id} onClick={() => { setCommandPaletteOpen(false); handleImpersonate(t.id, t.name); }} className="p-3 bg-gray-950 hover:bg-gray-800 rounded-xl cursor-pointer flex justify-between items-center">
+                    <span>Impersonate: {t.name}</span>
+                    <span className="text-indigo-400 font-mono">{t.slug}.lms-platform.com</span>
+                  </div>
+                ))}
               </div>
             </motion.div>
           </div>

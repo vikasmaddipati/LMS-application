@@ -91,41 +91,13 @@ export default function InstructorLiveClassesPage({ defaultRoomName }: { default
     setLoading(true);
     try {
       const res = await api.get('/live-class/my');
-      const data = res.data || [];
-      if (data.length === 0) {
-        setSessions([
-          {
-            id: 'lc-active-1',
-            title: 'basics',
-            course: 'hydizo development course',
-            date: 'Today, 12:49 PM',
-            duration: '1h 00m',
-            status: 'LIVE NOW',
-            enrolled: 35,
-            roomName: 'room-basics',
-            provider: 'LiveKit WebRTC',
-          },
-        ]);
-      } else {
-        setSessions(data.map((s: any) => ({
-          ...s,
-          roomName: s.roomName || 'room-basics',
-        })));
-      }
+      const data = Array.isArray(res.data) ? res.data : [];
+      setSessions(data.map((s: any) => ({
+        ...s,
+        roomName: s.roomName || 'room-basics',
+      })));
     } catch {
-      setSessions([
-        {
-          id: 'lc-active-1',
-          title: 'basics',
-          course: 'hydizo development course',
-          date: 'Today, 12:49 PM',
-          duration: '1h 00m',
-          status: 'LIVE NOW',
-          enrolled: 35,
-          roomName: 'room-basics',
-          provider: 'LiveKit WebRTC',
-        },
-      ]);
+      setSessions([]);
     } finally {
       setLoading(false);
     }
@@ -177,7 +149,8 @@ export default function InstructorLiveClassesPage({ defaultRoomName }: { default
     try {
       await api.patch(`/live-class/${id}/end`);
     } catch (_) {}
-    setSessions((prev) => prev.map((s) => (s.id === id ? { ...s, status: "Ended" } : s)));
+    setSessions((prev) => prev.filter((s) => s.id !== id));
+    fetchLiveClasses();
   };
 
   return (

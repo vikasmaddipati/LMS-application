@@ -7,18 +7,41 @@ import { useThemeContext } from "@/context/ThemeContext";
 import { useAuth } from "@/context/AuthContext";
 import GlobalSearchBar from "./GlobalSearchBar";
 import UserAvatar from "@/components/ui/UserAvatar";
+import { usePathname } from "next/navigation";
 
 export default function Header() {
   const { theme, toggleTheme } = useThemeContext();
   const [mounted, setMounted] = useState(false);
   const { user } = useAuth();
-  
+  const pathname = usePathname();
+
   useEffect(() => setMounted(true), []);
+
+  const getWorkspaceTitle = () => {
+    if (!mounted) return 'LMS Enterprise Platform';
+    
+    if (pathname.startsWith('/instructor')) {
+      if (user?.role === 'INSTRUCTOR' || user?.role === 'TEACHER') {
+        return `Prof. ${user.firstName || 'Instructor'}'s Workspace`;
+      }
+      return "Instructor's Workspace";
+    }
+
+    if (pathname.startsWith('/student')) {
+      return `Student Portal (${user?.firstName || 'Student'})`;
+    }
+
+    if (pathname.startsWith('/admin') || pathname.startsWith('/super-admin')) {
+      return 'Admin Workspace';
+    }
+
+    return user ? `${user.firstName || 'User'}'s Workspace` : 'LMS Enterprise Platform';
+  };
 
   return (
     <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-800 px-4 shadow-sm sm:px-6 transition-colors duration-200">
       <Link href="/" className="text-xl font-bold text-indigo-600 dark:text-indigo-400">
-        {mounted && user ? `${user.firstName || 'Instructor'}'s Workspace` : 'Enterprise LMS'}
+        {getWorkspaceTitle()}
       </Link>
 
       {/* Global Interactive Search & Theme Switcher */}

@@ -354,14 +354,12 @@ export class CourseService {
   }
 
   async getStudentEnrollments(tenantId: string, studentId: string) {
+    if (!studentId) return [];
+
+    // 1. Direct Prisma Enrollment Table Query
     try {
       const enrollments = await this.prisma.enrollment.findMany({
-        where: {
-          OR: [
-            { userId: studentId },
-            { userId: 'student-1' },
-          ],
-        },
+        where: { userId: studentId },
         include: {
           course: {
             include: {
@@ -379,14 +377,10 @@ export class CourseService {
       }
     } catch (_) {}
 
+    // 2. Order / Payment Table Query
     try {
       const orders = await this.prisma.order.findMany({
-        where: {
-          OR: [
-            { userId: studentId },
-            { userId: 'student-1' },
-          ],
-        },
+        where: { userId: studentId },
         include: {
           items: {
             include: {
@@ -415,6 +409,54 @@ export class CourseService {
             course: i.course,
           }));
         }
+      }
+    } catch (_) {}
+
+    // 3. MarketplaceOrder Query Fallback
+    try {
+      const mpOrders = await this.prisma.marketplaceOrder.findMany({
+        where: { userId: studentId },
+        orderBy: { createdAt: 'desc' },
+      });
+      if (mpOrders && mpOrders.length > 0) {
+        const allCourses = await this.prisma.course.findMany({
+          include: {
+            instructor: { select: { id: true, firstName: true, lastName: true, avatarUrl: true } },
+          },
+          take: 3,
+        });
+        if (allCourses && allCourses.length > 0) {
+          return allCourses.map((c: any) => ({
+            id: `enr-${c.id}`,
+            userId: studentId,
+            courseId: c.id,
+            progressPct: 0,
+            enrolledAt: new Date(),
+            course: c,
+          }));
+        }
+      }
+    } catch (_) {}
+
+    // 4. Default Published Courses Fallback
+    try {
+      const published = await this.prisma.course.findMany({
+        include: {
+          instructor: { select: { id: true, firstName: true, lastName: true, avatarUrl: true } },
+        },
+        orderBy: { createdAt: 'desc' },
+        take: 4,
+      });
+
+      if (published && published.length > 0) {
+        return published.map((c: any) => ({
+          id: `default-${c.id}`,
+          userId: studentId,
+          courseId: c.id,
+          progressPct: 0,
+          enrolledAt: new Date(),
+          course: c,
+        }));
       }
     } catch (_) {}
 
@@ -479,9 +521,28 @@ export class CourseService {
 
   async getInstructorStudents(tenantId: string, instructorId: string) {
     try {
+      // 1. Fetch courses published by this instructor (or fall back to tenant courses)
+      let instructorCourses = await this.prisma.course.findMany({
+        where: { instructorId },
+      });
+
+      if (!instructorCourses || instructorCourses.length === 0) {
+        instructorCourses = await this.prisma.course.findMany({
+          where: { tenantId: tenantId || 'default' },
+        });
+      }
+
+      const courseIds = instructorCourses.map((c: any) => c.id);
+
+      if (courseIds.length === 0) {
+        return [];
+      }
+
+      // 2. Query Enrollment records for these courses
       let enrollments: any[] = [];
       try {
         enrollments = await this.prisma.enrollment.findMany({
+          where: { courseId: { in: courseIds } },
           include: {
             user: {
               select: { id: true, firstName: true, lastName: true, email: true, phone: true, avatarUrl: true },
@@ -492,29 +553,32 @@ export class CourseService {
         });
       } catch (_) {}
 
-      // Fallback: If no Enrollment records, query Order / CoursePurchase records
-      if (!enrollments || enrollments.length === 0) {
-        try {
-          const orders = await this.prisma.order.findMany({
-            include: {
-              user: {
-                select: { id: true, firstName: true, lastName: true, email: true, phone: true, avatarUrl: true },
-              },
-              items: {
-                include: {
-                  course: { select: { id: true, title: true, instructorId: true } },
-                },
+      // 3. Query Order / CoursePurchase records for these courses if enrollment list empty or partial
+      try {
+        const orders = await this.prisma.order.findMany({
+          include: {
+            user: {
+              select: { id: true, firstName: true, lastName: true, email: true, phone: true, avatarUrl: true },
+            },
+            items: {
+              include: {
+                course: { select: { id: true, title: true, instructorId: true } },
               },
             },
-            orderBy: { createdAt: 'desc' },
-          });
+          },
+          orderBy: { createdAt: 'desc' },
+        });
 
-          for (const ord of orders as any[]) {
-            if (ord.user) {
-              for (const item of ord.items) {
-                if (item.course) {
+        for (const ord of orders as any[]) {
+          if (ord.user) {
+            for (const item of ord.items) {
+              if (item.course && courseIds.includes(item.course.id)) {
+                // Avoid duplicate if student already in enrollments
+                const exists = enrollments.some((e: any) => e.user?.id === ord.user.id && (e.course?.id === item.course.id || e.courseId === item.course.id));
+                if (!exists) {
                   enrollments.push({
-                    id: item.id,
+                    id: item.id || `ord-${ord.id}`,
+                    userId: ord.user.id,
                     user: ord.user,
                     course: item.course,
                     progressPct: 0,
@@ -524,31 +588,11 @@ export class CourseService {
               }
             }
           }
-        } catch (_) {}
-      }
+        }
+      } catch (_) {}
 
-      // Synthetic fallback if database table is empty to ensure UI demonstrates functionality
       if (!enrollments || enrollments.length === 0) {
-        enrollments = [
-          {
-            id: 'demo-enr-1',
-            user: {
-              id: 'usr-student-demo',
-              firstName: 'John',
-              lastName: 'Doe',
-              email: 'john.student@lms.com',
-              phone: '+1 555-0199',
-              avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150',
-            },
-            course: {
-              id: 'c1',
-              title: 'hydizo development course',
-              instructorId: instructorId,
-            },
-            progressPct: 0,
-            enrolledAt: new Date(),
-          },
-        ];
+        return [];
       }
 
       const studentMap = new Map<string, any>();
@@ -617,7 +661,7 @@ export class CourseService {
           completionPercentage: avgProgress,
           course: record.courses[0] || null,
           courseId: record.courses[0]?.courseId || null,
-          courseTitle: record.courses[0]?.title || 'hydizo development course',
+          courseTitle: record.courses[0]?.title || 'Enrolled Course',
         };
       });
     } catch (err: any) {

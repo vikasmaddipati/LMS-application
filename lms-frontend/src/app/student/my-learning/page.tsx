@@ -33,16 +33,6 @@ export default function MyLearningPage() {
           } catch (_) {}
         }
 
-        // 3. Check local storage cache for instant offline/unauthenticated sync
-        if (!Array.isArray(enrolledData) || enrolledData.length === 0) {
-          try {
-            const cached = localStorage.getItem('enrolled_courses');
-            if (cached) {
-              enrolledData = JSON.parse(cached);
-            }
-          } catch (_) {}
-        }
-
         if (Array.isArray(enrolledData) && enrolledData.length > 0) {
           setMockEnrolled(enrolledData.map((e: any) => {
             const c = e.course || e;

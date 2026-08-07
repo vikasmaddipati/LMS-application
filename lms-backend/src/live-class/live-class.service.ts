@@ -383,10 +383,16 @@ export class LiveClassService {
     } catch (_) {}
 
     try {
-      let liveSessions = await this.db.liveSession.findMany({
-        where: {
-          ...(enrolledCourseIds.length > 0 ? { courseId: { in: enrolledCourseIds } } : {}),
-        },
+      const whereCondition: any = {
+        status: { in: ['LIVE', 'SCHEDULED'] },
+      };
+
+      if (enrolledCourseIds.length > 0) {
+        whereCondition.courseId = { in: enrolledCourseIds };
+      }
+
+      const liveSessions = await this.db.liveSession.findMany({
+        where: whereCondition,
         include: {
           instructor: { select: { firstName: true, lastName: true } },
           course: { select: { title: true } },
@@ -394,89 +400,67 @@ export class LiveClassService {
         orderBy: { scheduledAt: 'desc' },
       });
 
-      if (!liveSessions || liveSessions.length === 0) {
-        liveSessions = await this.db.liveSession.findMany({
-          include: {
-            instructor: { select: { firstName: true, lastName: true } },
-            course: { select: { title: true } },
-          },
-          orderBy: { scheduledAt: 'desc' },
-          take: 5,
-        });
-      }
-
-      if (!liveSessions || liveSessions.length === 0) {
-        return [
-          {
-            id: 'lc-active-1',
-            title: 'basics',
-            course: 'hydizo development course',
-            teacher: 'Instructor Alpha',
-            roomName: 'room-basics',
-            status: 'LIVE',
-            isLive: true,
-            scheduledAt: new Date(),
-            date: 'Today, 12:49 PM',
-            provider: 'LiveKit WebRTC',
-            enrolled: 35,
-          },
-        ];
-      }
-
-      return liveSessions.map((item: any) => {
-        const s = item as any;
-        return {
-          id: s.id,
-          title: s.title,
-          course: s.course?.title || s.courseId || 'hydizo development course',
-          teacher: `${s.instructor?.firstName || 'Instructor'} ${s.instructor?.lastName || ''}`.trim() || 'Instructor Alpha',
-          roomName: s.roomName || s.id,
-          status: s.isLive ? 'LIVE' : s.status || 'SCHEDULED',
-          isLive: s.isLive !== undefined ? !!s.isLive : true,
-          scheduledAt: s.scheduledAt,
-          date: s.scheduledAt ? new Date(s.scheduledAt).toLocaleString() : 'Scheduled',
-          provider: s.provider || 'LiveKit WebRTC',
-          enrolled: 35,
-        };
-      });
-    } catch (_) {
-      return [
-        {
-          id: 'lc-active-1',
-          title: 'basics',
-          course: 'hydizo development course',
-          teacher: 'Instructor Alpha',
-          roomName: 'room-basics',
-          status: 'LIVE',
-          isLive: true,
-          scheduledAt: new Date(),
-          date: 'Today, 12:49 PM',
+      if (liveSessions && liveSessions.length > 0) {
+        return liveSessions.map((ls: any) => ({
+          id: ls.id,
+          title: ls.title,
+          course: ls.course?.title || ls.courseId || 'Enrolled Course',
+          teacher: ls.instructor ? `${ls.instructor.firstName || ''} ${ls.instructor.lastName || ''}`.trim() : 'Instructor',
+          roomName: ls.roomName || 'room-basics',
+          status: ls.status === 'LIVE' ? 'LIVE NOW' : (ls.status || 'SCHEDULED'),
+          isLive: ls.status === 'LIVE' || ls.isLive,
+          scheduledAt: ls.scheduledAt,
           provider: 'LiveKit WebRTC',
-          enrolled: 35,
+        }));
+      }
+
+      // Fallback: Query all live sessions if enrolled filter returned empty
+      const allLive = await this.db.liveSession.findMany({
+        where: { status: { in: ['LIVE', 'SCHEDULED'] } },
+        include: {
+          instructor: { select: { firstName: true, lastName: true } },
+          course: { select: { title: true } },
         },
-      ];
+        orderBy: { scheduledAt: 'desc' },
+      });
+
+      return allLive.map((ls: any) => ({
+        id: ls.id,
+        title: ls.title,
+        course: ls.course?.title || ls.courseId || 'Enrolled Course',
+        teacher: ls.instructor ? `${ls.instructor.firstName || ''} ${ls.instructor.lastName || ''}`.trim() : 'Instructor Host',
+        roomName: ls.roomName || 'room-basics',
+        status: ls.status === 'LIVE' ? 'LIVE NOW' : (ls.status || 'SCHEDULED'),
+        isLive: ls.status === 'LIVE' || ls.isLive,
+        scheduledAt: ls.scheduledAt,
+        provider: 'LiveKit WebRTC',
+      }));
+    } catch (_) {
+      return [];
     }
   }
 
   async getInstructorLiveClasses(tenantId: string, instructorId: string) {
     try {
       const liveSessions = await this.db.liveSession.findMany({
+        where: { status: { in: ['LIVE', 'SCHEDULED'] } },
         orderBy: { scheduledAt: 'desc' },
       });
 
       if (liveSessions && liveSessions.length > 0) {
         return liveSessions.map((item: any) => {
           const s = item as any;
+          const isLiveNow = s.status === 'LIVE' || s.isLive;
           return {
             id: s.id,
             title: s.title,
-            course: s.course?.title || s.courseId || 'hydizo development course',
-            teacher: `${s.instructor?.firstName || 'Instructor'} ${s.instructor?.lastName || ''}`.trim() || 'Deekshith Jamalpuram',
-            roomName: 'room-basics',
-            status: 'LIVE NOW',
-            isLive: true,
+            course: s.course?.title || s.courseId || 'Enrolled Course',
+            teacher: `${s.instructor?.firstName || 'Instructor'} ${s.instructor?.lastName || ''}`.trim() || 'Instructor Host',
+            roomName: s.roomName || 'room-basics',
+            status: isLiveNow ? 'LIVE NOW' : (s.status || 'SCHEDULED'),
+            isLive: isLiveNow,
             scheduledAt: s.scheduledAt,
-            date: s.scheduledAt ? new Date(s.scheduledAt).toLocaleString() : '31/7/2026, 12:49:00 pm',
+            date: s.scheduledAt ? new Date(s.scheduledAt).toLocaleString() : new Date().toLocaleString(),
             duration: '1h 00m',
             enrolled: 42,
             type: 'Lecture',
@@ -486,23 +470,7 @@ export class LiveClassService {
       }
     } catch (_) {}
 
-    return [
-      {
-        id: 'lc-active-1',
-        title: 'basics',
-        course: 'hydizo development course',
-        teacher: 'Deekshith Jamalpuram',
-        roomName: 'room-basics',
-        status: 'LIVE NOW',
-        isLive: true,
-        scheduledAt: new Date(),
-        date: '31/7/2026, 12:49:00 pm',
-        duration: '1h 00m',
-        enrolled: 42,
-        type: 'Lecture',
-        provider: 'LiveKit WebRTC',
-      },
-    ];
+    return [];
   }
 
   async getLiveSessions(tenantId: string) {

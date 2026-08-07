@@ -1,12 +1,37 @@
+"use client";
+
 import React from "react";
 import { Server, Users, Settings, Activity, FileText, LogOut, ShieldCheck } from "lucide-react";
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useAuth } from "@/hooks/useAuth";
 
 export default function SuperAdminLayout({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const { logout } = useAuth();
+  const isLoginPage = pathname === "/super-admin/login";
+
+  const handleLogout = () => {
+    try {
+      logout();
+    } catch {
+      localStorage.removeItem("lms_access_token");
+      localStorage.removeItem("lms_token");
+      localStorage.removeItem("lms_refresh_token");
+      localStorage.removeItem("lms_user");
+    }
+    router.push("/super-admin/login");
+  };
+
+  if (isLoginPage) {
+    return <div className="min-h-screen bg-slate-950">{children}</div>;
+  }
+
   return (
     <div className="flex h-screen bg-gray-50 dark:bg-gray-900 font-sans">
       {/* Super Admin Sidebar */}
-      <div className="w-64 bg-indigo-950 text-white flex flex-col justify-between border-r border-indigo-900">
+      <div className="w-64 bg-indigo-950 text-white flex flex-col justify-between border-r border-indigo-900 shrink-0">
         <div>
           <div className="p-6 border-b border-indigo-900">
             <h1 className="text-xl font-extrabold flex items-center gap-2">
@@ -19,30 +44,53 @@ export default function SuperAdminLayout({ children }: { children: React.ReactNo
           </div>
           
           <nav className="p-4 space-y-2">
-            <Link href="/super-admin" className="flex items-center gap-3 px-4 py-3 bg-indigo-900/60 hover:bg-indigo-900 text-white rounded-xl transition-colors font-bold text-xs">
+            <Link
+              href="/super-admin"
+              className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-colors font-bold text-xs ${
+                pathname === "/super-admin" ? "bg-indigo-900/90 text-white shadow-sm" : "text-indigo-200 hover:bg-indigo-900/60 hover:text-white"
+              }`}
+            >
               <Users size={18} className="text-indigo-400" />
               Tenants (Institutes)
             </Link>
-            <Link href="/super-admin/billing" className="flex items-center gap-3 px-4 py-3 text-indigo-200 hover:bg-indigo-900/60 hover:text-white rounded-xl transition-colors font-bold text-xs">
+            <Link
+              href="/super-admin/billing"
+              className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-colors font-bold text-xs ${
+                pathname === "/super-admin/billing" ? "bg-indigo-900/90 text-white shadow-sm" : "text-indigo-200 hover:bg-indigo-900/60 hover:text-white"
+              }`}
+            >
               <FileText size={18} className="text-indigo-400" />
               Billing & ERP
             </Link>
-            <Link href="/super-admin/telemetry" className="flex items-center gap-3 px-4 py-3 text-indigo-200 hover:bg-indigo-900/60 hover:text-white rounded-xl transition-colors font-bold text-xs">
+            <Link
+              href="/super-admin/telemetry"
+              className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-colors font-bold text-xs ${
+                pathname === "/super-admin/telemetry" ? "bg-indigo-900/90 text-white shadow-sm" : "text-indigo-200 hover:bg-indigo-900/60 hover:text-white"
+              }`}
+            >
               <Activity size={18} className="text-indigo-400" />
               System Telemetry
             </Link>
-            <Link href="/super-admin/settings" className="flex items-center gap-3 px-4 py-3 text-indigo-200 hover:bg-indigo-900/60 hover:text-white rounded-xl transition-colors font-bold text-xs">
+            <Link
+              href="/super-admin/settings"
+              className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-colors font-bold text-xs ${
+                pathname === "/super-admin/settings" ? "bg-indigo-900/90 text-white shadow-sm" : "text-indigo-200 hover:bg-indigo-900/60 hover:text-white"
+              }`}
+            >
               <Settings size={18} className="text-indigo-400" />
               Global Integrations
             </Link>
           </nav>
         </div>
 
-        {/* Sidebar Footer with Logout Link */}
+        {/* Sidebar Footer with Logout Button */}
         <div className="p-4 border-t border-indigo-900 space-y-2">
-          <Link href="/super-admin/login" className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-red-950/40 hover:bg-red-900/60 text-red-300 rounded-xl text-xs font-bold transition-all border border-red-800/40">
+          <button
+            onClick={handleLogout}
+            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-red-950/40 hover:bg-red-900/60 text-red-300 rounded-xl text-xs font-bold transition-all border border-red-800/40 cursor-pointer"
+          >
             <LogOut size={16} /> Lock Console / Logout
-          </Link>
+          </button>
         </div>
       </div>
 

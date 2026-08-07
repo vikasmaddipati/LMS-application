@@ -137,6 +137,10 @@ export default function LiveKitRoom({ roomName, onClose }: LiveKitRoomProps) {
         publishDefaults: {
           simulcast: false,
         },
+        peerConnectionTimeout: 20000,
+        rtcConfig: {
+          iceCandidatePoolSize: 10,
+        },
       }}
       onDisconnected={() => {
         console.log("LiveKit session disconnected cleanly.");

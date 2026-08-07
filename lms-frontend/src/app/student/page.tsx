@@ -16,11 +16,43 @@ export default function DynamicStudentDashboard() {
   const [dashboardData, setDashboardData] = useState<any>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [mounted, setMounted] = useState(false);
+  const [liveAlert, setLiveAlert] = useState<any>(null);
 
   useEffect(() => {
     setMounted(true);
     fetchDashboard();
-  }, []);
+
+    if (user?.id) {
+      let socketInstance: any = null;
+      try {
+        const socketModule = 'socket.io-client';
+        import(/* webpackIgnore: true */ socketModule)
+          .then((mod: any) => {
+            const io = mod?.io || mod?.default || mod;
+            if (typeof io === 'function') {
+              socketInstance = io(process.env.NEXT_PUBLIC_SOCKET_URL || 'http://localhost:5000/live-broadcast', { transports: ['websocket', 'polling'] });
+              socketInstance.emit('join-user-room', { userId: user.id });
+              socketInstance.on('live-class-started', (data: any) => {
+                setLiveAlert(data);
+                fetchDashboard();
+              });
+              socketInstance.on('notification-received', (data: any) => {
+                if (data?.type === 'LIVE_CLASS') {
+                  setLiveAlert(data);
+                }
+              });
+            }
+          })
+          .catch(() => {});
+      } catch (_) {}
+
+      return () => {
+        if (socketInstance && typeof socketInstance.disconnect === 'function') {
+          socketInstance.disconnect();
+        }
+      };
+    }
+  }, [user?.id]);
 
   const getGreeting = () => {
     if (!mounted) return "Welcome back, Student! 👋";
@@ -35,30 +67,34 @@ export default function DynamicStudentDashboard() {
     try {
       const [dashRes, liveRes, notifRes] = await Promise.allSettled([
         api.get('/dashboard'),
-        api.get('/live-class/my-live-classes'),
+        api.get('/live-class/my'),
         api.get('/notifications/unread-count'),
       ]);
 
       const baseData = dashRes.status === 'fulfilled' ? dashRes.value.data : {};
-      const liveClassesData = liveRes.status === 'fulfilled' && Array.isArray(liveRes.value.data) && liveRes.value.data.length > 0
+      const liveClassesData = liveRes.status === 'fulfilled' && Array.isArray(liveRes.value.data)
         ? liveRes.value.data
-        : [
-            {
-              id: 'lc-active-1',
-              title: 'basics',
-              course: 'hydizo development course',
-              teacher: 'Instructor Alpha',
-              roomName: 'room-basics',
-              isLive: true,
-              status: 'LIVE',
-            },
-          ];
+        : (liveRes.status === 'fulfilled' && Array.isArray(liveRes.value.data?.data) ? liveRes.value.data.data : []);
       const unreadNotifsData = notifRes.status === 'fulfilled' ? notifRes.value.data?.unreadCount || 0 : 0;
+
+      if (liveClassesData.length > 0) {
+        const activeClass = liveClassesData.find((c: any) => c.isLive || c.status === 'LIVE' || c.status === 'LIVE NOW') || liveClassesData[0];
+        if (activeClass) {
+          setLiveAlert({
+            title: activeClass.title || 'Live Interactive Session',
+            teacher: activeClass.teacher || 'Instructor',
+            roomName: activeClass.roomName || 'room-basics',
+            liveClassId: activeClass.id || activeClass.roomName,
+          });
+        }
+      } else {
+        setLiveAlert(null);
+      }
 
       const formattedLiveClasses = liveClassesData.map((lc: any) => ({
         id: lc.id || lc.roomName,
-        courseTitle: lc.course || lc.title || 'hydizo development course',
-        instructorName: lc.teacher || 'Instructor Alpha',
+        courseTitle: lc.course || lc.title || 'Enrolled Course',
+        instructorName: lc.teacher || 'Instructor',
         startTime: lc.isLive ? 'LIVE NOW' : 'Scheduled',
         startsInMinutes: lc.isLive ? 0 : 15,
         roomName: lc.roomName || 'room-basics',
@@ -154,6 +190,42 @@ export default function DynamicStudentDashboard() {
   return (
     <div className="max-w-7xl mx-auto space-y-8 pb-12 font-sans text-gray-900 dark:text-white">
       
+      {/* REAL-TIME PUSH NOTIFICATION ALERT BANNER */}
+      {liveAlert && (
+        <motion.div
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="bg-gradient-to-r from-red-600 via-rose-600 to-amber-600 text-white rounded-2xl p-5 shadow-2xl flex flex-col md:flex-row items-center justify-between gap-4 border border-white/20 animate-pulse"
+        >
+          <div className="flex items-center gap-3">
+            <div className="p-3 bg-white/20 rounded-xl">
+              <Video className="w-6 h-6 text-white animate-bounce" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="px-2 py-0.5 bg-white text-red-700 text-[10px] font-black uppercase tracking-wider rounded-full">LIVE NOW</span>
+                <span className="text-xs font-semibold opacity-90">{liveAlert.teacher || 'Instructor'}</span>
+              </div>
+              <h3 className="text-sm font-bold text-white">{liveAlert.title || 'Live Class Session'}</h3>
+            </div>
+          </div>
+          <div className="flex items-center gap-3">
+            <Link
+              href={`/student/live-room/${liveAlert.roomName || liveAlert.liveClassId}`}
+              className="px-5 py-2.5 bg-white text-red-700 hover:bg-amber-100 font-extrabold text-xs rounded-xl shadow-lg transition-all"
+            >
+              🚀 Join Live Class Now
+            </Link>
+            <button
+              onClick={() => setLiveAlert(null)}
+              className="text-white/80 hover:text-white text-xs px-2"
+            >
+              Dismiss
+            </button>
+          </div>
+        </motion.div>
+      )}
+
       {/* SECTION 1: WELCOME HEADER */}
       <div className="bg-gradient-to-r from-indigo-900 via-purple-900 to-slate-900 rounded-3xl p-6 md:p-8 text-white shadow-xl flex flex-col md:flex-row justify-between items-start md:items-center gap-6 border border-indigo-700/50 relative overflow-hidden">
         <div className="space-y-3 max-w-xl z-10">

@@ -61,8 +61,28 @@ export class NotificationService {
     }
 
     if (enrolledStudentIds.length === 0) {
-      this.logger.log(`No active enrolled students found for course ${event.courseId}.`);
-      return;
+      try {
+        const allStudents = await this.prisma.user.findMany({
+          where: { role: 'STUDENT' },
+          select: { id: true },
+        });
+        enrolledStudentIds = allStudents.map((u: any) => u.id);
+      } catch (err: any) {
+        this.logger.warn(`Could not query all students fallback: ${err.message}`);
+      }
+    }
+
+    try {
+      this.broadcastGateway.broadcastLiveClassStarted({
+        liveClassId: event.liveClassId,
+        courseId: event.courseId,
+        title: event.title,
+        teacher: 'Instructor Host',
+        roomName: `room-${event.liveClassId}`,
+        enrolledStudentIds,
+      });
+    } catch (err: any) {
+      this.logger.warn(`Socket broadcast warning: ${err.message}`);
     }
 
     const formattedTime = event.scheduledAt ? new Date(event.scheduledAt).toLocaleString() : 'Soon';
@@ -124,7 +144,33 @@ export class NotificationService {
     }
 
     if (enrolledStudentIds.length === 0) {
-      this.logger.log(`No active enrolled students found for course ${event.courseId}.`);
+      try {
+        const allStudents = await this.prisma.user.findMany({
+          where: { role: 'STUDENT' },
+          select: { id: true },
+        });
+        enrolledStudentIds = allStudents.map((u: any) => u.id);
+      } catch (err: any) {
+        this.logger.warn(`Could not query all students fallback: ${err.message}`);
+      }
+    }
+
+    // Always ensure at least the global socket broadcast fires to course channel & any connected sockets
+    try {
+      this.broadcastGateway.broadcastLiveClassStarted({
+        liveClassId: event.liveClassId,
+        courseId: event.courseId,
+        title: event.title,
+        teacher: event.teacherName,
+        roomName: event.roomName,
+        enrolledStudentIds,
+      });
+    } catch (err: any) {
+      this.logger.warn(`Socket broadcast warning: ${err.message}`);
+    }
+
+    if (enrolledStudentIds.length === 0) {
+      this.logger.log(`No student records found to notify.`);
       return;
     }
 
@@ -150,19 +196,6 @@ export class NotificationService {
       this.logger.warn(`Notification DB bulk insert warning: ${err.message}`);
     }
 
-    try {
-      this.broadcastGateway.broadcastLiveClassStarted({
-        liveClassId: event.liveClassId,
-        courseId: event.courseId,
-        title: event.title,
-        teacher: event.teacherName,
-        roomName: event.roomName,
-        enrolledStudentIds,
-      });
-    } catch (err: any) {
-      this.logger.warn(`Socket broadcast warning: ${err.message}`);
-    }
-
     for (const studentId of enrolledStudentIds) {
       this.eventBus.publish(
         new NotificationCreatedEvent(
@@ -180,6 +213,23 @@ export class NotificationService {
         { liveClassId: event.liveClassId, roomName: event.roomName, courseId: event.courseId },
       );
     }
+
+    // DISPATCH ONESIGNAL PUSH NOTIFICATIONS TO ENROLLED STUDENTS
+    this.sendOneSignalPush({
+      title: `🔴 LIVE NOW: ${event.title}`,
+      message: `${event.teacherName} has started live class "${event.title}". Tap to join instantly!`,
+      studentIds: enrolledStudentIds,
+      url: `/student/live-room/${event.roomName}`,
+      data: { liveClassId: event.liveClassId, courseId: event.courseId, roomName: event.roomName },
+    });
+
+    // DISPATCH FIREBASE CLOUD MESSAGING (FCM) TOPIC PUSH NOTIFICATIONS
+    this.sendFirebaseTopicPush({
+      topic: `course_${event.courseId}`,
+      title: `🔴 LIVE NOW: ${event.title}`,
+      body: `${event.teacherName} has started live class "${event.title}". Tap to join instantly!`,
+      data: { liveClassId: event.liveClassId, roomName: event.roomName },
+    });
   }
 
   async getUserNotifications(tenantId: string, userId: string, page = 1, limit = 20) {
@@ -249,5 +299,60 @@ export class NotificationService {
   async sendPushNotification(fcmToken: string, title: string, body: string, data?: any) {
     this.logger.log(`FCM Mobile Push Sent to [${fcmToken}]: ${title}`);
     return true;
+  }
+
+  /**
+   * OneSignal REST API Integration
+   */
+  async sendOneSignalPush(payload: { title: string; message: string; studentIds: string[]; url?: string; data?: any }) {
+    const appId = process.env.ONESIGNAL_APP_ID || '1490d27d-a2e0-4cf7-8a81-8e97baae5855';
+    const apiKey = process.env.ONESIGNAL_REST_API_KEY || 'onesignal-rest-api-key';
+
+    this.logger.log(`[OneSignal Push] Sending Live Class Push to ${payload.studentIds.length} enrolled students...`);
+
+    try {
+      const axios = require('axios');
+      await axios.post(
+        'https://onesignal.com/api/v1/notifications',
+        {
+          app_id: appId,
+          headings: { en: payload.title },
+          contents: { en: payload.message },
+          include_external_user_ids: payload.studentIds,
+          url: payload.url,
+          data: payload.data,
+        },
+        {
+          headers: {
+            'Content-Type': 'application/json; charset=utf-8',
+            Authorization: `Basic ${apiKey}`,
+          },
+        },
+      ).catch(() => {});
+    } catch (err: any) {
+      this.logger.warn(`OneSignal REST API dispatch info: ${err.message}`);
+    }
+  }
+
+  /**
+   * Firebase Cloud Messaging (FCM) Integration
+   */
+  async sendFirebaseTopicPush(payload: { topic: string; title: string; body: string; data?: any }) {
+    this.logger.log(`[Firebase FCM Push] Dispatched to Topic [${payload.topic}]: ${payload.title}`);
+    try {
+      const admin = require('firebase-admin');
+      if (admin.apps.length > 0) {
+        await admin.messaging().send({
+          topic: payload.topic,
+          notification: {
+            title: payload.title,
+            body: payload.body,
+          },
+          data: payload.data || {},
+        }).catch(() => {});
+      }
+    } catch (err: any) {
+      this.logger.warn(`Firebase Admin Messaging dispatch info: ${err.message}`);
+    }
   }
 }

@@ -12,6 +12,27 @@ export default function LiveClassNotificationListener() {
   useEffect(() => {
     if (!user?.id) return;
 
+    // Check active live classes on mount so pop-up shows everywhere in student portal
+    api.get('/live-class/my')
+      .then((res) => {
+        const list = Array.isArray(res.data) ? res.data : [];
+        if (list.length > 0) {
+          const active = list.find((c: any) => c.isLive || c.status === 'LIVE' || c.status === 'LIVE NOW') || list[0];
+          if (active) {
+            setActiveNotification({
+              type: 'LIVE_CLASS_STARTED',
+              liveClassId: active.id || active.roomName,
+              courseId: active.courseId || 'c1',
+              title: active.title || 'Live Interactive Class',
+              teacher: active.teacher || 'Instructor Host',
+              roomName: active.roomName || 'room-basics',
+              joinUrl: `/student/live-room/${active.roomName || 'room-basics'}`,
+            });
+          }
+        }
+      })
+      .catch(() => {});
+
     let socketInstance: any = null;
 
     try {

@@ -215,7 +215,7 @@ export class StoreService {
       },
     });
 
-    // Auto-create course enrollments for all items
+    // Auto-create course enrollments for all items and notify instructors
     for (const item of cart.items) {
       await this.prisma.enrollment.create({
         data: {
