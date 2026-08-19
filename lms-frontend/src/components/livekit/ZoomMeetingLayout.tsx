@@ -167,24 +167,11 @@ export default function ZoomMeetingLayout({
     return () => clearInterval(interval);
   }, [room, participants, localParticipant]);
 
-  // Step 12 Compliance: Auto-publish & verify local tracks after joining
+  // Step 12 Compliance: Verify local tracks after joining (publishing handled by LiveKitContainer)
   useEffect(() => {
     if (!room?.localParticipant || connState !== ConnectionState.Connected) return;
 
     const lp = room.localParticipant;
-
-    const autoPublish = async () => {
-      try {
-        if (!lp.isCameraEnabled) {
-          await lp.setCameraEnabled(true).catch(() => {});
-        }
-        if (!lp.isMicrophoneEnabled) {
-          await lp.setMicrophoneEnabled(true).catch(() => {});
-        }
-      } catch (_) {}
-    };
-
-    autoPublish();
 
     const checkLocalTracks = () => {
       const videoPubs = Array.from(lp.videoTrackPublications.values());
@@ -548,13 +535,12 @@ export default function ZoomMeetingLayout({
 
           {/* Participant Camera Video Canvas Grid */}
           <div className={`flex-1 grid gap-4 ${screenShareTrack ? "grid-cols-2 sm:grid-cols-3 max-h-[220px]" : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 min-h-[300px]"}`}>
-            {cameraTracks.map((trackRef: any) => {
-              const p = trackRef.participant;
+            {displayParticipants.map((p: any) => {
               if (!p || !p.identity) return null;
 
               const isLocal = p.isLocal || p.identity === localParticipant?.identity;
-              const isParticipantCameraOn = Boolean(p.isCameraEnabled);
-              const isParticipantMicOn = Boolean(p.isMicrophoneEnabled);
+              const isParticipantCameraOn = isLocal ? isCameraEnabled : Boolean(p.isCameraEnabled);
+              const isParticipantMicOn = isLocal ? isMicrophoneEnabled : Boolean(p.isMicrophoneEnabled);
 
               // Determine role & display labels (Step 12 Specification)
               const participantIdentity: string = p.identity || "";
@@ -564,7 +550,7 @@ export default function ZoomMeetingLayout({
                 ? "bg-amber-950/90 border border-amber-500/50 text-amber-300"
                 : "bg-indigo-950/90 border border-indigo-500/40 text-indigo-300";
 
-              // Explicit Label Resolution: "Teacher One", "Student One", "Student Two", etc.
+              // Explicit Label Resolution
               let displayName = p.name;
               if (!displayName || displayName === "Participant" || displayName === "Guest" || displayName === "Unknown") {
                 if (isParticipantHost) {
@@ -576,9 +562,11 @@ export default function ZoomMeetingLayout({
                 }
               }
               const avatarInitial = (displayName?.[0] || (isParticipantHost ? "T" : "S")).toUpperCase();
-
               const participantSid: string = p.sid || "local";
               const tileKey = `${participantIdentity}_${participantSid}`;
+
+              // Find the corresponding camera track ref for this participant
+              const trackRef = cameraTracks.find((t: any) => t.participant?.identity === participantIdentity);
 
               return (
                 <div
@@ -604,7 +592,7 @@ export default function ZoomMeetingLayout({
                   </div>
 
                   {/* Video Track or Initial Avatar using official LiveKit trackRef */}
-                  {isParticipantCameraOn ? (
+                  {isParticipantCameraOn && trackRef ? (
                     <div className="absolute inset-0 z-0 bg-black flex items-center justify-center">
                       <VideoTrack trackRef={trackRef as any} className="w-full h-full object-cover" />
                     </div>
@@ -648,7 +636,8 @@ export default function ZoomMeetingLayout({
                   </div>
                 </div>
               );
-            })}
+            }
+          )}
           </div>
         </div>
 

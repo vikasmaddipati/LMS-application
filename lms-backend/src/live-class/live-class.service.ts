@@ -72,7 +72,7 @@ export class LiveClassService implements OnModuleInit, OnModuleDestroy {
     try {
       liveSessions = await this.db.liveSession.findMany({
         where: { OR: [{ status: 'LIVE' }, { isLive: true }] },
-        include: { attendances: true },
+        include: { attendance: true },
       });
     } catch (_) {}
 
@@ -108,7 +108,7 @@ export class LiveClassService implements OnModuleInit, OnModuleDestroy {
 
       // Check if room has been idle without participants for timeout duration (Scenario 2)
       if (isAutoTerminationEnabled) {
-        const participantCount = session.attendances?.length || session.participantCount || 0;
+        const participantCount = session.attendance?.length || session.participantCount || 0;
         const noParticipantTimeoutDeadline = new Date(startTime.getTime() + timeoutMins * 60 * 1000);
 
         if (participantCount === 0 && now >= noParticipantTimeoutDeadline) {
@@ -741,6 +741,17 @@ export class LiveClassService implements OnModuleInit, OnModuleDestroy {
       } catch (_) {}
     }
 
+    // Fix: If it's an instant class or no enrolled students found, broadcast to all students globally
+    if (enrolledStudentIds.length === 0) {
+      try {
+        const allStudents = await this.prisma.user.findMany({
+          where: { role: 'STUDENT' },
+          select: { id: true },
+        });
+        enrolledStudentIds = allStudents.map((u: any) => u.id).filter(Boolean);
+      } catch (_) {}
+    }
+
     if (this.broadcastGateway) {
       try {
         this.broadcastGateway.broadcastLiveClassStarted({
@@ -1071,8 +1082,10 @@ export class LiveClassService implements OnModuleInit, OnModuleDestroy {
         OR: [
           { courseId: { in: enrolledCourseIds } },
           { courseId: 'ALL' },
+          { isLive: true },
+          { status: 'LIVE' },
         ],
-      } : { courseId: 'ALL' };
+      } : {};
 
       const dateFilter = todayOnly ? {
         OR: [
@@ -1082,7 +1095,7 @@ export class LiveClassService implements OnModuleInit, OnModuleDestroy {
         ],
       } : {};
 
-      const whereClause = todayOnly ? { AND: [courseFilter, dateFilter] } : courseFilter;
+      const whereClause = (todayOnly && enrolledCourseIds.length > 0) ? { AND: [courseFilter, dateFilter] } : (enrolledCourseIds.length > 0 ? courseFilter : (todayOnly ? dateFilter : {}));
 
       const liveSessions = await this.db.liveSession.findMany({
         where: whereClause,
@@ -1124,7 +1137,8 @@ export class LiveClassService implements OnModuleInit, OnModuleDestroy {
       memoryItems.forEach((memObj: any) => {
         const memTime = memObj.scheduledAt ? new Date(memObj.scheduledAt) : now;
         const isMemToday = memObj.isLive || memObj.status === 'LIVE' || (memTime >= todayStart && memTime <= todayEnd);
-        const matchesEnrollment = enrolledCourseIds.length === 0 || enrolledCourseIds.includes(memObj.courseId) || memObj.courseId === 'ALL';
+        // Fix: Always allow LIVE sessions (instant classes) to bypass enrollment filters
+        const matchesEnrollment = enrolledCourseIds.length === 0 || enrolledCourseIds.includes(memObj.courseId) || memObj.courseId === 'ALL' || memObj.isLive || memObj.status === 'LIVE';
         if (matchesEnrollment && (!todayOnly || isMemToday) && !formatted.some((f: any) => f.id === memObj.id || f.roomName === memObj.roomName)) {
           formatted.unshift(memObj);
         }
@@ -1133,7 +1147,8 @@ export class LiveClassService implements OnModuleInit, OnModuleDestroy {
       const allLiveNow = formatted.filter((item: any) => item.isLive || item.status === 'LIVE');
       const uniqueLiveNow: any[] = [];
       allLiveNow.forEach((session: any) => {
-        if (!uniqueLiveNow.some((u: any) => (u.instructor && u.instructor === session.instructor) || (u.courseId && u.courseId === session.courseId))) {
+        // Fix: Deduplicate by ID/roomName instead of potentially dropping valid simultaneous classes or random courses
+        if (!uniqueLiveNow.some((u: any) => u.id === session.id || u.roomName === session.roomName)) {
           uniqueLiveNow.push(session);
         }
       });
@@ -1457,7 +1472,7 @@ export class LiveClassService implements OnModuleInit, OnModuleDestroy {
         where: isInstructor && userId ? { instructorId: userId } : {},
         include: {
           course: { select: { title: true } },
-          attendances: true,
+          attendance: true,
         },
         orderBy: { scheduledAt: 'asc' },
       });
@@ -1508,9 +1523,9 @@ export class LiveClassService implements OnModuleInit, OnModuleDestroy {
     let totalAttendancesCount = 0;
     const studentSet = new Set<string>();
     filteredSessions.forEach((s) => {
-      if (Array.isArray(s.attendances)) {
-        totalAttendancesCount += s.attendances.length;
-        s.attendances.forEach((att: any) => studentSet.add(att.userId));
+      if (Array.isArray(s.attendance)) {
+        totalAttendancesCount += s.attendance.length;
+        s.attendance.forEach((att: any) => studentSet.add(att.userId));
       } else {
         totalAttendancesCount += (s.participantCount || s.enrolled || 15);
       }
@@ -1652,7 +1667,7 @@ export class LiveClassService implements OnModuleInit, OnModuleDestroy {
     let sessions: any[] = [];
     try {
       sessions = await this.db.liveSession.findMany({
-        include: { course: { select: { title: true } }, attendances: { include: { user: true } } },
+        include: { course: { select: { title: true } }, attendance: { include: { user: true } } },
         orderBy: { scheduledAt: 'desc' },
       });
     } catch (_) {}
@@ -1663,7 +1678,7 @@ export class LiveClassService implements OnModuleInit, OnModuleDestroy {
       course: s.course?.title || s.courseId || 'General Course',
       date: new Date(s.scheduledAt || s.createdAt || new Date()).toLocaleDateString(),
       status: s.status || 'COMPLETED',
-      participants: s.attendances?.length || s.enrolled || 28,
+      participants: s.attendance?.length || s.enrolled || 28,
       duration: `${s.durationMinutes || 60} Mins`,
       recording: s.recordingUrl ? 'Available' : 'N/A',
       attendancePct: '94%',

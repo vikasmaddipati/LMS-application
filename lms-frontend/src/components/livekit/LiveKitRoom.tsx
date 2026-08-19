@@ -374,6 +374,8 @@ export default function LiveKitRoom({
       options={{
         adaptiveStream: true,
         dynacast: true,
+        videoCaptureDefaults: lobbySettings.videoDeviceId ? { deviceId: lobbySettings.videoDeviceId } : undefined,
+        audioCaptureDefaults: lobbySettings.audioDeviceId ? { deviceId: lobbySettings.audioDeviceId } : undefined,
       }}
       onDisconnected={(reason) => {
         console.log(`[LiveKit Container Trace] onDisconnected emitted: ${reason}. explicit=${isExplicitLeavingRef.current}`);

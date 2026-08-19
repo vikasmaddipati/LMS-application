@@ -74,6 +74,12 @@ export default function StudentLiveClassesPage() {
     fetchStudentClasses();
     fetchAnalytics(selectedPeriod);
 
+    // Poll every 15 seconds to ensure live classes appear quickly for students
+    // (Socket.IO real-time events may not be available if socket.io-client is not installed)
+    const pollInterval = setInterval(() => {
+      fetchStudentClasses();
+    }, 15000);
+
     // Midnight Auto-Reset Timer setup
     const now = new Date();
     const night = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 2);
@@ -84,7 +90,7 @@ export default function StudentLiveClassesPage() {
       fetchStudentClasses();
     }, msToMidnight);
 
-    // Socket.IO real-time event listener
+    // Socket.IO real-time event listener (optional, works if socket.io-client is installed)
     try {
       const socketModule = "socket.io-client";
       import(/* webpackIgnore: true */ socketModule)
@@ -102,20 +108,40 @@ export default function StudentLiveClassesPage() {
               fetchStudentClasses();
               fetchAnalytics(selectedPeriod);
             });
-            socket.on("live-class-ended", () => {
+            socket.on("live-class-ended", (payload: any) => {
               fetchStudentClasses();
               fetchAnalytics(selectedPeriod);
+              if (payload?.roomName) {
+                setActiveRoom((prev) => (prev === payload.roomName ? null : prev));
+              } else {
+                setActiveRoom(null);
+              }
             });
-            socket.on("live-class-terminated", () => {
+            socket.on("class-ended-by-host", (payload: any) => {
+              if (payload?.roomName) {
+                setActiveRoom((prev) => (prev === payload.roomName ? null : prev));
+              } else {
+                setActiveRoom(null);
+              }
+            });
+            socket.on("live-class-terminated", (payload: any) => {
               fetchStudentClasses();
               fetchAnalytics(selectedPeriod);
+              if (payload?.roomName) {
+                setActiveRoom((prev) => (prev === payload.roomName ? null : prev));
+              } else {
+                setActiveRoom(null);
+              }
             });
           }
         })
         .catch(() => {});
     } catch (_) {}
 
-    return () => clearTimeout(midnightTimer);
+    return () => {
+      clearInterval(pollInterval);
+      clearTimeout(midnightTimer);
+    };
   }, [fetchStudentClasses, fetchAnalytics, selectedPeriod]);
 
   const handlePeriodChange = (period: DatePeriod, sDate?: string, eDate?: string) => {

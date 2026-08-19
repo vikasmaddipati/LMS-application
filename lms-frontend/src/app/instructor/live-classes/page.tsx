@@ -189,17 +189,34 @@ export default function InstructorLiveClassesPage({ defaultRoomName }: { default
             const socket = io(process.env.NEXT_PUBLIC_SOCKET_URL || "http://localhost:5000/live-broadcast", {
               transports: ["websocket"],
             });
-            socket.on("live-class-ended", () => {
+            socket.on("live-class-ended", (payload: any) => {
               fetchLiveClasses();
               fetchAnalytics(selectedPeriod);
+              if (payload?.roomName) {
+                setActiveRoom((prev) => (prev === payload.roomName ? null : prev));
+              } else {
+                setActiveRoom(null);
+              }
+            });
+            socket.on("class-ended-by-host", (payload: any) => {
+              if (payload?.roomName) {
+                setActiveRoom((prev) => (prev === payload.roomName ? null : prev));
+              } else {
+                setActiveRoom(null);
+              }
             });
             socket.on("live-class-started", () => {
               fetchLiveClasses();
               fetchAnalytics(selectedPeriod);
             });
-            socket.on("live-class-terminated", () => {
+            socket.on("live-class-terminated", (payload: any) => {
               fetchLiveClasses();
               fetchAnalytics(selectedPeriod);
+              if (payload?.roomName) {
+                setActiveRoom((prev) => (prev === payload.roomName ? null : prev));
+              } else {
+                setActiveRoom(null);
+              }
             });
           }
         })
