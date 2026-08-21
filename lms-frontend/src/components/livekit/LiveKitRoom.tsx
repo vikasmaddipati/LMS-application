@@ -403,6 +403,12 @@ export default function LiveKitRoom({
       className="fixed inset-0 z-50 bg-gray-950 text-white flex flex-col font-sans"
     >
       <RoomAudioRenderer />
+      <TrackPublisher
+        camEnabled={lobbySettings.camEnabled}
+        micEnabled={lobbySettings.micEnabled}
+        audioDeviceId={lobbySettings.audioDeviceId}
+        videoDeviceId={lobbySettings.videoDeviceId}
+      />
       <ZoomMeetingLayout
         key="zoom-meeting-layout"
         roomName={roomName || "default-room"}

@@ -167,13 +167,20 @@ export default function ZoomMeetingLayout({
     return () => clearInterval(interval);
   }, [room, participants, localParticipant]);
 
-  // Step 12 Compliance: Verify local tracks after joining (publishing handled by LiveKitContainer)
+  // Post-Connection Media Recovery: If expected tracks are not published after connection,
+  // actively attempt to re-enable them. This fixes the issue where initial auto-publishing
+  // silently fails because the camera/mic was still held by PreJoinLobby or another tab.
   useEffect(() => {
     if (!room?.localParticipant || connState !== ConnectionState.Connected) return;
 
     const lp = room.localParticipant;
+    let cancelled = false;
 
-    const checkLocalTracks = () => {
+    const checkAndRecoverTracks = async () => {
+      // Wait 2s for initial track publishing to complete
+      await new Promise((res) => setTimeout(res, 2000));
+      if (cancelled) return;
+
       const videoPubs = Array.from(lp.videoTrackPublications.values());
       const audioPubs = Array.from(lp.audioTrackPublications.values());
 
@@ -181,37 +188,57 @@ export default function ZoomMeetingLayout({
       const micCount = audioPubs.filter((p: any) => p.source === Track.Source.Microphone || p.kind === "audio").length;
 
       if (cameraCount >= 1 && micCount >= 1) {
-        console.log(`[Step 12 Verification SUCCESS] ✅ Local tracks verified: Camera = ${cameraCount}, Microphone = ${micCount}.`);
-        return true;
+        console.log(`[Media Recovery] ✅ All local tracks verified: Camera = ${cameraCount}, Microphone = ${micCount}. No recovery needed.`);
+        return;
       }
-      return false;
+
+      console.warn(`[Media Recovery] ⚠️ Missing tracks detected: Camera = ${cameraCount}, Microphone = ${micCount}. Attempting recovery...`);
+
+      // Attempt to re-enable missing microphone
+      if (micCount === 0) {
+        for (let attempt = 1; attempt <= 3; attempt++) {
+          if (cancelled) return;
+          try {
+            console.log(`[Media Recovery] Mic recovery attempt ${attempt}/3...`);
+            await lp.setMicrophoneEnabled(true);
+            console.log(`[Media Recovery] ✅ Microphone recovered on attempt ${attempt}`);
+            break;
+          } catch (err: any) {
+            console.warn(`[Media Recovery] Mic attempt ${attempt} failed: ${err?.message || err}`);
+            if (attempt < 3) await new Promise((res) => setTimeout(res, 800));
+          }
+        }
+      }
+
+      // Small delay between mic and camera recovery to avoid SDP negotiation conflicts
+      if (cameraCount === 0) {
+        await new Promise((res) => setTimeout(res, 500));
+        for (let attempt = 1; attempt <= 3; attempt++) {
+          if (cancelled) return;
+          try {
+            console.log(`[Media Recovery] Camera recovery attempt ${attempt}/3...`);
+            await lp.setCameraEnabled(true);
+            console.log(`[Media Recovery] ✅ Camera recovered on attempt ${attempt}`);
+            break;
+          } catch (err: any) {
+            console.warn(`[Media Recovery] Camera attempt ${attempt} failed: ${err?.message || err}`);
+            if (attempt < 3) await new Promise((res) => setTimeout(res, 800));
+          }
+        }
+      }
+
+      // Final verification
+      await new Promise((res) => setTimeout(res, 1000));
+      if (cancelled) return;
+      const finalVideo = Array.from(lp.videoTrackPublications.values()).filter((p: any) => p.source === Track.Source.Camera || p.kind === "video").length;
+      const finalAudio = Array.from(lp.audioTrackPublications.values()).filter((p: any) => p.source === Track.Source.Microphone || p.kind === "audio").length;
+      console.log(`[Media Recovery] Final track status: Camera = ${finalVideo}, Microphone = ${finalAudio}`);
     };
 
-    if (checkLocalTracks()) return;
-
-    const interval = setInterval(() => {
-      if (checkLocalTracks()) {
-        clearInterval(interval);
-      }
-    }, 500);
-
-    const timeout = setTimeout(() => {
-      clearInterval(interval);
-      const videoPubs = Array.from(lp.videoTrackPublications.values());
-      const audioPubs = Array.from(lp.audioTrackPublications.values());
-      const cameraCount = videoPubs.filter((p: any) => p.source === Track.Source.Camera || p.kind === "video").length;
-      const micCount = audioPubs.filter((p: any) => p.source === Track.Source.Microphone || p.kind === "audio").length;
-
-      if (cameraCount >= 1 && micCount >= 1) {
-        console.log(`[Step 12 Verification SUCCESS] ✅ Local tracks verified: Camera = ${cameraCount}, Microphone = ${micCount}.`);
-      } else {
-        console.warn(`[Step 12 Verification NOTICE] Local track status: Camera = ${cameraCount}, Microphone = ${micCount} (Tracks muted or awaiting device permissions).`);
-      }
-    }, 3500);
+    checkAndRecoverTracks();
 
     return () => {
-      clearInterval(interval);
-      clearTimeout(timeout);
+      cancelled = true;
     };
   }, [room, localParticipant, connState]);
 

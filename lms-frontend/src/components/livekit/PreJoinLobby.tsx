@@ -280,9 +280,29 @@ export default function PreJoinLobby({
       return;
     }
 
-    stopLobbyMedia();
-    // Allow browser 150ms to completely unbind and release OS hardware camera/microphone devices
-    await new Promise((res) => setTimeout(res, 150));
+    // Thoroughly release all media device hardware locks before LiveKit SDK acquires them
+    if (streamRef.current) {
+      const tracks = streamRef.current.getTracks();
+      for (const track of tracks) {
+        track.stop();
+        streamRef.current.removeTrack(track);
+      }
+      streamRef.current = null;
+    }
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
+    }
+    if (animFrameRef.current) {
+      cancelAnimationFrame(animFrameRef.current);
+      animFrameRef.current = null;
+    }
+    if (audioContextRef.current) {
+      audioContextRef.current.close().catch(() => {});
+      audioContextRef.current = null;
+    }
+    // Allow browser 500ms to completely unbind and release OS hardware camera/microphone devices
+    // (150ms was insufficient on localhost when two tabs share the same physical device)
+    await new Promise((res) => setTimeout(res, 500));
     onJoin({
       userName: userName.trim() || defaultUserName || "Participant",
       micEnabled,
