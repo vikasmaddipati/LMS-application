@@ -1,10 +1,9 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import {
-  Video, Mic, MicOff, VideoOff, MonitorUp, MessageSquare, Hand,
-  X, Sparkles, Send, CheckCircle2, ShieldCheck, Users, Radio,
-  RefreshCw, FileText, PhoneOff, AlertCircle, Volume2
+import { 
+  RefreshCw, AlertCircle, Video, Radio, PhoneOff, Mic, MicOff, VideoOff, 
+  MonitorUp, Users, MessageSquare, BrainCircuit, FileText, X, Send, CheckCircle2, Volume2, Hand, Sparkles 
 } from "lucide-react";
 import api from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
@@ -12,18 +11,105 @@ import {
   LiveKitRoom as LiveKitContainer,
   RoomAudioRenderer,
   VideoTrack,
-  useTracks,
-  useParticipants,
   useLocalParticipant,
-  useChat,
   useConnectionState,
+  useParticipants,
+  useTracks,
+  useChat,
 } from "@livekit/components-react";
 import "@livekit/components-styles";
-import { Track, ConnectionState } from "livekit-client";
+import { ConnectionState, Track } from "livekit-client";
+
+import PreJoinLobby from "./PreJoinLobby";
+import ZoomMeetingLayout from "./ZoomMeetingLayout";
+
+// ─── TrackPublisher ────────────────────────────────────────────────────────────
+// Renders as null inside LiveKitContainer. Uses the official React hooks to
+// detect when the room is Connected, then publishes camera and mic tracks once.
+// ──────────────────────────────────────────────────────────────────────────────
+interface TrackPublisherProps {
+  camEnabled: boolean;
+  micEnabled: boolean;
+  audioDeviceId?: string;
+  videoDeviceId?: string;
+}
+
+function TrackPublisher({ camEnabled, micEnabled, audioDeviceId, videoDeviceId }: TrackPublisherProps) {
+  const { localParticipant } = useLocalParticipant();
+  const connectionState = useConnectionState();
+  const publishedRef = useRef(false);
+
+  useEffect(() => {
+    if (connectionState !== ConnectionState.Connected || !localParticipant) return;
+    if (publishedRef.current) return;
+    publishedRef.current = true;
+
+    const publishMediaSequentially = async () => {
+      console.log(`[TrackPublisher] Single-flight media publishing: mic=${micEnabled}, cam=${camEnabled}`);
+      const camOpts = videoDeviceId ? { deviceId: videoDeviceId } : undefined;
+      const micOpts = audioDeviceId ? { deviceId: audioDeviceId } : undefined;
+
+      // 1. Microphone first
+      if (micEnabled) {
+        try {
+          await localParticipant.setMicrophoneEnabled(true, micOpts);
+          console.log('[TrackPublisher] ✅ Microphone enabled successfully');
+        } catch (err: any) {
+          console.warn('[TrackPublisher] Initial mic enable failed, retrying in 500ms:', err?.message || err);
+          await new Promise((res) => setTimeout(res, 500));
+          try {
+            await localParticipant.setMicrophoneEnabled(true, micOpts);
+            console.log('[TrackPublisher] ✅ Microphone enabled on retry');
+          } catch (retryErr: any) {
+            console.warn('[TrackPublisher] Mic enable retry failed:', retryErr?.message || retryErr);
+          }
+        }
+      }
+
+      // 2. Camera second (wait 250ms to allow WebRTC SDP offer/answer negotiation to settle)
+      if (camEnabled) {
+        try {
+          await new Promise((res) => setTimeout(res, 250));
+          await localParticipant.setCameraEnabled(true, camOpts);
+          console.log('[TrackPublisher] ✅ Camera enabled successfully');
+        } catch (err: any) {
+          console.warn('[TrackPublisher] Initial camera enable failed, retrying in 500ms:', err?.message || err);
+          await new Promise((res) => setTimeout(res, 500));
+          try {
+            await localParticipant.setCameraEnabled(true, camOpts);
+            console.log('[TrackPublisher] ✅ Camera enabled on retry');
+          } catch (retryErr: any) {
+            console.warn('[TrackPublisher] Camera enable retry failed:', retryErr?.message || retryErr);
+          }
+        }
+      }
+    };
+
+    publishMediaSequentially();
+  }, [connectionState, localParticipant, camEnabled, micEnabled, audioDeviceId, videoDeviceId]);
+
+  useEffect(() => {
+    if (connectionState === ConnectionState.Disconnected) {
+      publishedRef.current = false;
+    }
+  }, [connectionState]);
+
+  return null;
+}
 
 interface LiveKitRoomProps {
-  roomName: string;
-  onClose: () => void;
+  roomName?: string;
+  onClose?: () => void;
+  isHost?: boolean;
+  token?: string;
+  serverUrl?: string;
+  userName?: string;
+  connect?: boolean;
+  audio?: boolean;
+  video?: boolean;
+  onError?: (err: any) => void;
+  className?: string;
+  children?: React.ReactNode;
 }
 
 const formatLiveKitUrl = (url?: string) => {
@@ -31,95 +117,245 @@ const formatLiveKitUrl = (url?: string) => {
   return base.trim().replace(/\/+$/, "").replace(/\/rtc\/?$/, "");
 };
 
-export default function LiveKitRoom({ roomName, onClose }: LiveKitRoomProps) {
+export default function LiveKitRoom({
+  roomName,
+  onClose,
+  isHost: isHostProp,
+  token: tokenProp,
+  serverUrl: serverUrlProp,
+  userName: userNameProp,
+}: LiveKitRoomProps) {
   const { user } = useAuth();
-  const [token, setToken] = useState<string>("");
+  const [token, setToken] = useState<string>(tokenProp || "");
   const [serverUrl, setServerUrl] = useState<string>(
-    formatLiveKitUrl(process.env.NEXT_PUBLIC_LIVEKIT_URL)
+    formatLiveKitUrl(serverUrlProp || process.env.NEXT_PUBLIC_LIVEKIT_URL)
   );
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState<boolean>(!tokenProp);
   const [connectionError, setConnectionError] = useState<string | null>(null);
 
+  const userRoleUpper = (user?.role || user?.userRole || "").toUpperCase();
+  const isInstructorUser =
+    isHostProp === true ||
+    userRoleUpper === "INSTRUCTOR" ||
+    userRoleUpper === "TEACHER" ||
+    userRoleUpper === "ADMIN";
+
+  const [isHost, setIsHost] = useState<boolean>(isInstructorUser);
+
+  // Single-flight token fetch guards
+  const fetchingTokenRef = useRef(false);
+  const hasFetchedTokenRef = useRef(false);
+  const isExplicitLeavingRef = useRef(false);
+
   useEffect(() => {
-    fetchLiveKitToken();
-  }, [roomName]);
+    if (isHostProp !== undefined) {
+      setIsHost(isHostProp);
+    } else if (user?.role || user?.userRole) {
+      const roleUpper = (user?.role || user?.userRole || "").toUpperCase();
+      setIsHost(roleUpper === "INSTRUCTOR" || roleUpper === "TEACHER" || roleUpper === "ADMIN");
+    }
+  }, [isHostProp, user?.role, user?.userRole]);
+
+  // Pre-join lobby state
+  const [hasCompletedLobby, setHasCompletedLobby] = useState(false);
+  const [lobbySettings, setLobbySettings] = useState<{
+    userName: string;
+    micEnabled: boolean;
+    camEnabled: boolean;
+    audioDeviceId?: string;
+    videoDeviceId?: string;
+  }>({
+    userName: "",
+    micEnabled: true,
+    camEnabled: true,
+  });
 
   const formatUserName = () => {
-    if (typeof window !== "undefined" && window.location.pathname.includes("/instructor")) {
-      return "Instructor Host";
-    }
-    if (!user) return "Participant";
-    if (user.firstName) return `${user.firstName} ${user.lastName || ""}`.trim();
+    if (userNameProp) return userNameProp;
+    if (lobbySettings.userName) return lobbySettings.userName;
+    if (!user) return isInstructorUser ? "Instructor" : "Student";
+    const fullName = [user.firstName, user.lastName].filter(Boolean).join(" ").trim();
+    if (fullName) return fullName;
     if (user.name) return user.name.trim();
-    return "Participant";
+    if (user.email) return user.email.split("@")[0];
+    return isInstructorUser ? "Instructor" : "Student";
   };
 
   const fetchLiveKitToken = async () => {
+    if (fetchingTokenRef.current) return;
+    if (hasFetchedTokenRef.current && token) return;
+    fetchingTokenRef.current = true;
     setLoading(true);
     setConnectionError(null);
+    const displayName = formatUserName();
+
     try {
       let res: any;
-      try {
-        res = await api.post("/live-class/token", {
-          roomName,
-          userName: formatUserName(),
-        });
-      } catch (e: any) {
+
+      if (isInstructorUser) {
+        try {
+          res = await api.post("/live-class/token", {
+            roomName,
+            userName: displayName,
+          });
+        } catch (e: any) {
+          res = await api.post(`/live-class/${roomName}/join`);
+        }
+      } else {
         try {
           res = await api.post(`/live-class/${roomName}/join`);
-        } catch (_) {
-          throw e;
+        } catch (e: any) {
+          try {
+            res = await api.post("/live-class/token", {
+              roomName,
+              userName: displayName,
+            });
+          } catch (_) {
+            throw e;
+          }
         }
       }
 
       const tokenVal = res?.data?.accessToken || res?.data?.token;
       if (tokenVal) {
         setToken(tokenVal);
+        hasFetchedTokenRef.current = true;
         if (res.data.serverUrl) setServerUrl(formatLiveKitUrl(res.data.serverUrl));
+        const backendIsHost = isInstructorUser || res?.data?.isHost === true;
+        setIsHost(backendIsHost);
+        console.log(`[LiveKit Token] Obtained token for "${displayName}", isHost=${backendIsHost}, room=${roomName}`);
       } else {
         setConnectionError("Failed to obtain valid LiveKit token from server.");
       }
     } catch (err: any) {
-      console.error("Error generating LiveKit room token:", err);
-      setToken("");
-      setConnectionError("Backend Error: Failed to generate a valid WebRTC token. Ensure NestJS is running and LiveKit API Keys are correct.");
+      console.error("[LiveKit Token Auth Error]:", err);
+      const isEnded =
+        err?.response?.status === 410 ||
+        err?.response?.status === 403 ||
+        err?.response?.data?.message?.includes("ended");
+      setConnectionError(
+        isEnded
+          ? "This live class has already ended and cannot be re-entered."
+          : err?.response?.data?.message || "Could not authenticate LiveKit session."
+      );
     } finally {
+      fetchingTokenRef.current = false;
       setLoading(false);
     }
   };
 
-  if (loading) {
+  useEffect(() => {
+    if (tokenProp) {
+      setToken(tokenProp);
+      setLoading(false);
+      hasFetchedTokenRef.current = true;
+    }
+    if (serverUrlProp) {
+      setServerUrl(formatLiveKitUrl(serverUrlProp));
+    }
+    if (!tokenProp && !hasFetchedTokenRef.current && !token) {
+      fetchLiveKitToken();
+    }
+  }, [roomName, tokenProp, serverUrlProp, token]);
+
+  // Single Socket.IO listener for live class termination signals
+  useEffect(() => {
+    let activeSocket: any = null;
+    let isSubscribed = true;
+
+    try {
+      const socketModule = "socket.io-client";
+      import(/* webpackIgnore: true */ socketModule)
+        .then((mod: any) => {
+          if (!isSubscribed) return;
+          const io = mod?.io || mod?.default || mod;
+          if (typeof io === "function") {
+            activeSocket = io(
+              process.env.NEXT_PUBLIC_SOCKET_URL || "http://localhost:5000/live-broadcast",
+              { transports: ["websocket"] }
+            );
+
+            const forceEndHandler = (data: any) => {
+              if (!data || data.roomName === roomName || data.liveClassId === roomName) {
+                console.log(`[LiveKitRoom] Received force end signal for room ${roomName}. Teardown...`);
+                if (!isInstructorUser) {
+                  alert("Class Completed\n\nThe instructor has ended this live class.\nThis session has now ended for everyone.");
+                }
+                handleUserLeave();
+              }
+            };
+
+            activeSocket.on("live-class-ended", forceEndHandler);
+            activeSocket.on("live-class-force-end", forceEndHandler);
+            activeSocket.on("class-ended-by-host", forceEndHandler);
+            activeSocket.on("live-class-terminated", forceEndHandler);
+          }
+        })
+        .catch(() => {});
+    } catch (_) {}
+
+    return () => {
+      isSubscribed = false;
+      if (activeSocket) {
+        activeSocket.disconnect();
+      }
+    };
+  }, [roomName, isInstructorUser]);
+
+  const handleUserLeave = () => {
+    console.log("[LiveKit Trace] User requested clean room leave.");
+    isExplicitLeavingRef.current = true;
+    if (onClose) onClose();
+  };
+
+  if (!hasCompletedLobby) {
+    return (
+      <PreJoinLobby
+        roomName={roomName || "default-room"}
+        defaultUserName={formatUserName()}
+        isHost={isHost}
+        onJoin={(settings) => {
+          console.log(`[LiveKit Trace] PreJoinLobby completed for room: ${roomName}. Transitioning to classroom...`);
+          setLobbySettings(settings);
+          setHasCompletedLobby(true);
+        }}
+        onCancel={handleUserLeave}
+      />
+    );
+  }
+
+  if (loading && !token) {
     return (
       <div className="fixed inset-0 z-50 bg-gray-950 text-white flex flex-col items-center justify-center space-y-4 font-sans">
-        <RefreshCw className="animate-spin text-indigo-400" size={40} />
-        <h3 className="font-extrabold text-sm tracking-wide">Authenticating LiveKit Virtual Classroom...</h3>
-        <p className="text-xs text-gray-400">Requesting signed WebRTC JWT for room: {roomName}</p>
+        <RefreshCw className="animate-spin text-emerald-400" size={44} />
+        <h3 className="font-extrabold text-base tracking-wide text-gray-100">Authenticating LiveKit Classroom...</h3>
+        <p className="text-xs text-gray-400 font-mono">Room: <span className="text-emerald-400">{roomName}</span></p>
       </div>
     );
   }
 
-  if (connectionError) {
+  if (connectionError && !token) {
     return (
       <div className="fixed inset-0 z-50 bg-gray-950 text-white flex flex-col items-center justify-center p-6 font-sans">
         <div className="max-w-md w-full bg-gray-900 border border-red-500/40 rounded-3xl p-6 text-center space-y-4 shadow-2xl">
-          <AlertCircle size={48} className="text-red-400 mx-auto" />
-          <h3 className="font-extrabold text-base text-red-200">LiveKit Connection Notice</h3>
-          <p className="text-xs text-gray-300">{connectionError}</p>
+          <AlertCircle size={48} className="text-red-400 mx-auto animate-pulse" />
+          <h3 className="font-extrabold text-lg text-red-200">LiveKit Connection Error</h3>
+          <p className="text-xs text-gray-300 leading-relaxed">{connectionError}</p>
           <div className="flex gap-3 justify-center pt-2">
             <button
               onClick={() => {
-                setToken(`eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ2aWRlbyI6eyJyb29tSm9pbiI6dHJ1ZSwicm9vbSI6IiR7cm9vbU5hbWV9In0sImlhdCI6MTY3MDAwMDAwMCwibmFtZSI6IlN0dWRlbnQgTGVhcm5lciJ9.signature`);
-                setConnectionError(null);
+                hasFetchedTokenRef.current = false;
+                fetchLiveKitToken();
               }}
-              className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-xl transition-colors cursor-pointer"
+              className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl transition-all cursor-pointer shadow-lg flex items-center gap-1.5"
             >
-              Join Classroom (Demo Mode)
+              <RefreshCw size={14} /> Reconnect
             </button>
             <button
-              onClick={onClose}
-              className="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 font-bold text-xs rounded-xl transition-colors cursor-pointer"
+              onClick={handleUserLeave}
+              className="px-5 py-2.5 bg-gray-800 hover:bg-gray-700 text-gray-300 font-bold text-xs rounded-xl transition-all cursor-pointer"
             >
-              Close Classroom
+              Leave
             </button>
           </div>
         </div>
@@ -127,37 +363,59 @@ export default function LiveKitRoom({ roomName, onClose }: LiveKitRoomProps) {
     );
   }
 
-  const isDemoMode = typeof token === 'string' && (token === `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ2aWRlbyI6eyJyb29tSm9pbiI6dHJ1ZSwicm9vbSI6IiR7cm9vbU5hbWV9In0sImlhdCI6MTY3MDAwMDAwMCwibmFtZSI6IlN0dWRlbnQgTGVhcm5lciJ9.signature` || token.includes('eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9'));
-
   return (
     <LiveKitContainer
+      key="livekit-room-container"
       serverUrl={serverUrl}
       token={token}
-      connect={!!token}
-      audio={true}
-      video={true}
+      connect={Boolean(token)}
+      audio={lobbySettings.micEnabled}
+      video={lobbySettings.camEnabled}
       options={{
-        autoSubscribe: true,
-        publishDefaults: {
-          simulcast: false,
+        adaptiveStream: true,
+        dynacast: true,
+        videoCaptureDefaults: lobbySettings.videoDeviceId ? { deviceId: lobbySettings.videoDeviceId } : undefined,
+        audioCaptureDefaults: lobbySettings.audioDeviceId ? { deviceId: lobbySettings.audioDeviceId } : undefined,
+      }}
+      onDisconnected={(reason) => {
+        console.log(`[LiveKit Container Trace] onDisconnected emitted: ${reason}. explicit=${isExplicitLeavingRef.current}`);
+        if (isExplicitLeavingRef.current) {
+          handleUserLeave();
+        } else {
+          hasFetchedTokenRef.current = false;
+          setToken("");
+          setConnectionError("Session disconnected. Click reconnect to re-enter.");
         }
       }}
       onError={(err: any) => {
         const msg = err?.message || String(err || "");
-        if (msg.includes("DataChannel") || msg.includes("closed unexpectedly") || msg.includes("LOSSY") || msg.includes("RELIABLE")) {
+        if (
+          msg.includes("DataChannel") ||
+          msg.includes("closed unexpectedly") ||
+          msg.includes("LOSSY") ||
+          msg.includes("RELIABLE") ||
+          msg.toLowerCase().includes("negotiation")
+        ) {
           return;
         }
         console.warn("LiveKit Room Notice:", msg);
-        setConnectionError(`Connection Error: ${msg}`);
-      }}
-      onDisconnected={() => {
-        console.log("LiveKit session disconnected cleanly.");
-        setConnectionError("Session Disconnected. The LiveKit Cloud server may have rejected the token or the connection timed out.");
       }}
       className="fixed inset-0 z-50 bg-gray-950 text-white flex flex-col font-sans"
     >
       <RoomAudioRenderer />
-      <LiveClassRoomInner roomName={roomName} onClose={onClose} serverUrl={serverUrl} />
+      <TrackPublisher
+        camEnabled={lobbySettings.camEnabled}
+        micEnabled={lobbySettings.micEnabled}
+        audioDeviceId={lobbySettings.audioDeviceId}
+        videoDeviceId={lobbySettings.videoDeviceId}
+      />
+      <ZoomMeetingLayout
+        key="zoom-meeting-layout"
+        roomName={roomName || "default-room"}
+        isHost={isHost}
+        userName={formatUserName()}
+        onClose={handleUserLeave}
+      />
     </LiveKitContainer>
   );
 }
@@ -188,8 +446,8 @@ function LiveClassRoomInner({
   const [postSummary, setPostSummary] = useState<string | null>(null);
 
   // Local persistent UI state overrides to prevent automatic WebRTC negotiation toggle drops
-  const [micState, setMicState] = useState(true);
-  const [camState, setCamState] = useState(true);
+  const [micState, setMicState] = useState(false);
+  const [camState, setCamState] = useState(false);
   const [screenState, setScreenState] = useState(false);
 
   const localVideoRef = useRef<HTMLVideoElement | null>(null);
@@ -202,37 +460,18 @@ function LiveClassRoomInner({
 
   // Direct Live WebCam Feed Binding for Local Participant
   useEffect(() => {
-    let activeStream: MediaStream | null = null;
+    const track = cameraTrack?.track;
+    const element = localVideoRef.current;
 
-    if (isCamActive) {
-      if (cameraTrack?.track?.mediaStream) {
-        if (localVideoRef.current) {
-          localVideoRef.current.srcObject = cameraTrack.track.mediaStream;
-          localVideoRef.current.play().catch(() => {});
-        }
-      } else if (typeof navigator !== "undefined" && navigator.mediaDevices?.getUserMedia) {
-        navigator.mediaDevices
-          .getUserMedia({ video: true })
-          .then((stream) => {
-            activeStream = stream;
-            if (localVideoRef.current) {
-              localVideoRef.current.srcObject = stream;
-              localVideoRef.current.play().catch(() => {});
-            }
-          })
-          .catch((err) => {
-            console.warn("Local camera preview notice:", err);
-          });
-      }
-    } else {
-      if (localVideoRef.current) {
-        localVideoRef.current.srcObject = null;
-      }
+    if (isCamActive && track && element) {
+      track.attach(element);
+    } else if (element) {
+      element.srcObject = null;
     }
 
     return () => {
-      if (activeStream) {
-        activeStream.getTracks().forEach((t) => t.stop());
+      if (track && element) {
+        track.detach(element);
       }
     };
   }, [isCamActive, cameraTrack]);
@@ -243,11 +482,7 @@ function LiveClassRoomInner({
     if (name && name !== "undefined" && !name.includes("undefined")) {
       return name;
     }
-    const isLocal = p.identity === localParticipant.identity;
-    if (isLocal && typeof window !== "undefined" && window.location.pathname.includes("/instructor")) {
-      return "Instructor Host";
-    }
-    if (isLocal && user?.firstName) {
+    if (user?.firstName) {
       return `${user.firstName} ${user.lastName || ""}`.trim();
     }
     return p.identity ? `Participant ${p.identity.substring(0, 6)}` : "Participant";
@@ -428,8 +663,11 @@ function LiveClassRoomInner({
           <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 min-h-[300px]">
             {displayParticipants.map((p: any) => {
               const isLocal = p?.isLocal || p?.identity === localParticipant?.identity;
-              const matchingTrack = tracks.find((t) => t.participant?.identity === p?.identity && t.source === Track.Source.Camera);
-              const isCameraActiveForUser = isLocal ? isCamActive : Boolean(matchingTrack);
+              const matchingTrack = tracks.find(
+                (t) => t.participant?.identity && t.participant.identity === p?.identity && t.source === Track.Source.Camera && t.publication?.track
+              );
+              const isValidRemoteTrack = Boolean(matchingTrack && matchingTrack.participant && matchingTrack.publication?.track);
+              const isCameraActiveForUser = isLocal ? isCamActive : isValidRemoteTrack;
 
               return (
                 <div
@@ -464,7 +702,7 @@ function LiveClassRoomInner({
                         </div>
                       )}
                     </div>
-                  ) : matchingTrack && isCameraActiveForUser ? (
+                  ) : isValidRemoteTrack && matchingTrack ? (
                     <div className="absolute inset-0 z-0 bg-black flex items-center justify-center">
                       <VideoTrack trackRef={matchingTrack} className="w-full h-full object-cover" />
                     </div>

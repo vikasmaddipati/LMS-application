@@ -2,12 +2,12 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Moon, Sun } from "lucide-react";
 import { useThemeContext } from "@/context/ThemeContext";
 import { useAuth } from "@/context/AuthContext";
 import GlobalSearchBar from "./GlobalSearchBar";
-import UserAvatar from "@/components/ui/UserAvatar";
-import { usePathname } from "next/navigation";
+import UserProfileDropdown from "@/components/ui/UserProfileDropdown";
 
 export default function Header() {
   const { theme, toggleTheme } = useThemeContext();
@@ -17,31 +17,18 @@ export default function Header() {
 
   useEffect(() => setMounted(true), []);
 
-  const getWorkspaceTitle = () => {
-    if (!mounted) return 'LMS Enterprise Platform';
-    
-    if (pathname.startsWith('/instructor')) {
-      if (user?.role === 'INSTRUCTOR' || user?.role === 'TEACHER') {
-        return `Prof. ${user.firstName || 'Instructor'}'s Workspace`;
-      }
-      return "Instructor's Workspace";
-    }
+  const displayRole = (user?.role || user?.userRole || "STUDENT").toUpperCase();
+  const isAdmin = pathname.startsWith("/admin") || pathname.startsWith("/super-admin") || displayRole === "ADMIN" || displayRole === "SUPER_ADMIN";
+  const isInstructor = !isAdmin && (pathname.startsWith("/instructor") || displayRole === "INSTRUCTOR" || displayRole === "TEACHER");
 
-    if (pathname.startsWith('/student')) {
-      return `Student Portal (${user?.firstName || 'Student'})`;
-    }
-
-    if (pathname.startsWith('/admin') || pathname.startsWith('/super-admin')) {
-      return 'Admin Workspace';
-    }
-
-    return user ? `${user.firstName || 'User'}'s Workspace` : 'LMS Enterprise Platform';
-  };
+  const homeHref = isAdmin ? "/admin" : isInstructor ? "/instructor" : "/student";
+  const defaultLabel = isAdmin ? "Admin Console" : isInstructor ? "Instructor Hub" : "Student Portal";
+  const headerTitle = mounted && user ? `${user.firstName || (isAdmin ? 'Admin' : isInstructor ? 'Instructor' : 'Student')}'s ${defaultLabel}` : "Enterprise LMS";
 
   return (
     <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-800 px-4 shadow-sm sm:px-6 transition-colors duration-200">
-      <Link href="/" className="text-xl font-bold text-indigo-600 dark:text-indigo-400">
-        {getWorkspaceTitle()}
+      <Link href={homeHref} className="text-xl font-bold text-indigo-600 dark:text-indigo-400">
+        {headerTitle}
       </Link>
 
       {/* Global Interactive Search & Theme Switcher */}
@@ -61,9 +48,10 @@ export default function Header() {
           ))}
         </button>
 
-        {/* Dynamic User Avatar */}
-        <UserAvatar user={mounted ? user : null} size="sm" />
+        {/* Dynamic User Profile Dropdown */}
+        <UserProfileDropdown size="sm" />
       </div>
     </header>
   );
 }
+

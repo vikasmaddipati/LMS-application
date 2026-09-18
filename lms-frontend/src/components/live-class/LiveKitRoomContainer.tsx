@@ -1,23 +1,22 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import {
-  Video, Mic, MicOff, VideoOff, MonitorUp, MessageSquare, Hand,
-  X, ShieldCheck, Users, Radio, PhoneOff, AlertCircle, Sparkles, Send, FileText
-} from "lucide-react";
 import api from "@/lib/api";
-import {
-  LiveKitRoom as LiveKitContainer,
-  RoomAudioRenderer,
+import { 
+  RoomAudioRenderer, 
   VideoTrack,
-  useTracks,
-  useParticipants,
-  useLocalParticipant,
-  useChat,
-  useConnectionState,
+  useConnectionState, 
+  useLocalParticipant, 
+  useParticipants, 
+  useTracks, 
+  useChat 
 } from "@livekit/components-react";
-import "@livekit/components-styles";
-import { Track, ConnectionState } from "livekit-client";
+import { ConnectionState, Track } from "livekit-client";
+import { 
+  Video, Mic, MicOff, VideoOff, PhoneOff, Share2, Users, 
+  MessageSquare, FileText, Hand, X, Send, AlertCircle, ShieldCheck, MonitorUp 
+} from "lucide-react";
+import LiveKitRoom from "@/components/livekit/LiveKitRoom";
 
 interface LiveKitRoomContainerProps {
   token: string;
@@ -29,67 +28,46 @@ interface LiveKitRoomContainerProps {
   onLeave: () => void;
 }
 
-const formatLiveKitUrl = (url?: string) => {
-  const base = url || process.env.NEXT_PUBLIC_LIVEKIT_URL || "wss://webrtc.hacksinfo.org:15001";
-  return base.replace(/\/+$/, "").replace(/\/rtc$/, "");
-};
-
 export default function LiveKitRoomContainer({
   token,
   serverUrl,
   roomName,
   identity,
-  userName = "Participant",
+  userName,
   isHost = false,
   onLeave,
 }: LiveKitRoomContainerProps) {
-  const livekitServer = formatLiveKitUrl(serverUrl);
-
-  if (!token) {
-    return (
-      <div className="fixed inset-0 z-50 bg-gray-950 text-white flex flex-col items-center justify-center p-6 font-sans">
-        <div className="max-w-md w-full bg-gray-900 border border-red-500/40 rounded-3xl p-6 text-center space-y-4 shadow-2xl">
-          <AlertCircle size={48} className="text-red-400 mx-auto" />
-          <h3 className="font-extrabold text-base text-red-200">LiveKit Connection Error</h3>
-          <p className="text-xs text-gray-300">Invalid or missing token for room: {roomName}</p>
-          <button
-            onClick={onLeave}
-            className="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 font-bold text-xs rounded-xl transition-colors cursor-pointer"
-          >
-            Leave Classroom
-          </button>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <LiveKitContainer
-      serverUrl={livekitServer}
+    <LiveKitRoom
       token={token}
-      connect={!!token}
-      audio={true}
-      video={true}
-      options={{
-        autoSubscribe: true,
-        publishDefaults: {
-          simulcast: false,
-        }
-      }}
+      serverUrl={serverUrl}
+      connect={true}
+      audio={false}
+      video={false}
       onError={(err) => {
-        console.warn("LiveKit Room Event Notice:", err?.message || err);
+        const msg = err?.message || String(err || "");
+        if (
+          msg.includes("DataChannel") ||
+          msg.includes("closed unexpectedly") ||
+          msg.includes("LOSSY") ||
+          msg.includes("RELIABLE") ||
+          msg.toLowerCase().includes("negotiation")
+        ) {
+          return;
+        }
+        console.warn("LiveKit Room Event Notice:", msg);
       }}
       className="fixed inset-0 z-50 bg-gray-950 text-white flex flex-col font-sans"
     >
       <RoomAudioRenderer />
       <LiveKitRoomContainerInner
         roomName={roomName}
-        serverUrl={livekitServer}
-        userName={userName}
+        serverUrl={serverUrl}
+        userName={userName || "Participant"}
         isHost={isHost}
         onLeave={onLeave}
       />
-    </LiveKitContainer>
+    </LiveKitRoom>
   );
 }
 
@@ -121,39 +99,23 @@ function LiveKitRoomContainerInner({
 
   const isConnected = connectionState === ConnectionState.Connected;
 
-  // Auto-publish local tracks AFTER room is connected
   useEffect(() => {
-    console.log("LiveKit Connection State:", connectionState, "| Room Name:", roomName);
-
     if (isConnected && !hasPublishedInitialTracks) {
       setHasPublishedInitialTracks(true);
       const publishMedia = async () => {
         try {
-          console.log("Room connected! Requesting media permissions & enabling camera & mic...");
-          if (typeof navigator !== "undefined" && navigator.mediaDevices?.getUserMedia) {
-            try {
-              await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-            } catch (pErr) {
-              console.warn("Device permission prompt notice:", pErr);
-            }
-          }
           await localParticipant.setCameraEnabled(true);
-          console.log("Camera Published");
           await localParticipant.setMicrophoneEnabled(true);
-          console.log("Microphone Published");
         } catch (err: any) {
           console.warn("Initial track publication notice:", err?.message || err);
         }
       };
       publishMedia();
     }
-  }, [connectionState, isConnected, hasPublishedInitialTracks, localParticipant, roomName]);
+  }, [connectionState, isConnected, hasPublishedInitialTracks, localParticipant]);
 
   const handleToggleMic = async () => {
-    if (!isConnected) {
-      console.warn("LiveKit engine is still connecting to room...");
-      return;
-    }
+    if (!isConnected) return;
     try {
       await localParticipant.setMicrophoneEnabled(!isMicrophoneEnabled);
     } catch (err: any) {
@@ -162,10 +124,7 @@ function LiveKitRoomContainerInner({
   };
 
   const handleToggleCam = async () => {
-    if (!isConnected) {
-      console.warn("LiveKit engine is still connecting to room...");
-      return;
-    }
+    if (!isConnected) return;
     try {
       await localParticipant.setCameraEnabled(!isCameraEnabled);
     } catch (err: any) {
@@ -174,10 +133,7 @@ function LiveKitRoomContainerInner({
   };
 
   const handleToggleScreenShare = async () => {
-    if (!isConnected) {
-      console.warn("LiveKit engine is still connecting to room...");
-      return;
-    }
+    if (!isConnected) return;
     try {
       await localParticipant.setScreenShareEnabled(!isScreenShareEnabled);
     } catch (err: any) {
@@ -214,7 +170,6 @@ function LiveKitRoomContainerInner({
 
   return (
     <div className="flex-1 flex flex-col font-sans overflow-hidden">
-      {/* Top Bar */}
       <div className="h-16 bg-gray-900/90 border-b border-gray-800 px-6 flex justify-between items-center z-10">
         <div className="flex items-center gap-3">
           <span className="w-3 h-3 rounded-full bg-emerald-500 animate-ping" />
@@ -241,53 +196,43 @@ function LiveKitRoomContainerInner({
         </div>
       </div>
 
-      {/* Main Video View & Sidebar */}
       <div className="flex-1 flex overflow-hidden">
-        {/* Real Tracks Video Canvas */}
         <div className="flex-1 bg-black p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 relative overflow-y-auto">
-          {tracks.length > 0 ? (
-            tracks.map((trackRef) => (
-              <div
-                key={trackRef.publication?.trackSid || trackRef.participant.identity}
-                className="bg-gray-900 border border-gray-800 rounded-3xl overflow-hidden relative shadow-2xl flex flex-col justify-between p-3 min-h-[220px]"
-              >
-                <div className="flex justify-between items-center z-10">
-                  <span className="px-3 py-1 bg-black/70 backdrop-blur-md rounded-full text-[11px] font-bold text-white">
-                    {trackRef.participant.name || trackRef.participant.identity}
-                    {trackRef.participant.isLocal ? " (You)" : ""}
-                  </span>
-                  <span className="text-[10px] bg-emerald-600/80 px-2 py-0.5 rounded text-white font-bold">
-                    {trackRef.source === Track.Source.ScreenShare ? "Screen Share" : "Live Video"}
-                  </span>
-                </div>
+          {(() => {
+            const validTracks = tracks.filter((t) => Boolean(t.participant && t.participant.identity && t.publication?.track));
+            if (validTracks.length > 0) {
+              return validTracks.map((trackRef) => (
+                <div
+                  key={trackRef.publication?.trackSid || trackRef.participant?.identity || Math.random().toString()}
+                  className="bg-gray-900 border border-gray-800 rounded-3xl overflow-hidden relative shadow-2xl flex flex-col justify-between p-3 min-h-[220px]"
+                >
+                  <div className="flex justify-between items-center z-10">
+                    <span className="px-3 py-1 bg-black/70 backdrop-blur-md rounded-full text-[11px] font-bold text-white">
+                      {trackRef.participant?.name || trackRef.participant?.identity}
+                      {trackRef.participant?.isLocal ? " (You)" : ""}
+                    </span>
+                  </div>
 
-                <div className="absolute inset-0 z-0 bg-black flex items-center justify-center">
-                  <VideoTrack trackRef={trackRef} className="w-full h-full object-cover" />
+                  <div className="absolute inset-0 z-0 bg-black flex items-center justify-center">
+                    <VideoTrack trackRef={trackRef} className="w-full h-full object-cover" />
+                  </div>
                 </div>
+              ));
+            }
 
-                <div className="relative z-10 flex justify-between items-center text-xs">
-                  <span className="text-[10px] bg-emerald-950/80 border border-emerald-500/40 text-emerald-300 font-bold px-2 py-0.5 rounded">
-                    LiveKit Real Media Stream
-                  </span>
+            return (
+              <div className="col-span-full aspect-video bg-gray-900 rounded-3xl border border-gray-800 p-8 flex flex-col items-center justify-center space-y-4">
+                <div className="w-24 h-24 rounded-full bg-gradient-to-tr from-emerald-600 to-indigo-600 flex items-center justify-center font-extrabold text-3xl shadow-xl border-4 border-emerald-400/40">
+                  {userName?.[0] || "P"}
+                </div>
+                <div className="text-center space-y-1">
+                  <h3 className="font-extrabold text-sm text-gray-200">{userName} (You)</h3>
                 </div>
               </div>
-            ))
-          ) : (
-            <div className="col-span-full aspect-video bg-gray-900 rounded-3xl border border-gray-800 p-8 flex flex-col items-center justify-center space-y-4">
-              <div className="w-24 h-24 rounded-full bg-gradient-to-tr from-emerald-600 to-indigo-600 flex items-center justify-center font-extrabold text-3xl shadow-xl border-4 border-emerald-400/40">
-                {userName?.[0] || "P"}
-              </div>
-              <div className="text-center space-y-1">
-                <h3 className="font-extrabold text-sm text-gray-200">{userName} (You)</h3>
-                <p className="text-xs text-gray-400">
-                  {isCameraEnabled ? "WebCam Active • Publishing Stream" : "Turn on camera or microphone below to publish media streams to classroom."}
-                </p>
-              </div>
-            </div>
-          )}
+            );
+          })()}
         </div>
 
-        {/* Sidebar Panel */}
         {activeTab && (
           <div className="w-80 border-l border-gray-800 bg-gray-900 flex flex-col">
             <div className="p-4 border-b border-gray-800 flex justify-between items-center">
@@ -299,7 +244,6 @@ function LiveKitRoomContainerInner({
               </button>
             </div>
 
-            {/* Chat Tab */}
             {activeTab === "chat" && (
               <div className="flex-1 flex flex-col justify-between p-4 space-y-3 overflow-hidden text-xs">
                 <div className="flex-1 space-y-3 overflow-y-auto">
@@ -307,7 +251,6 @@ function LiveKitRoomContainerInner({
                     <div key={idx} className="p-3 bg-gray-800/80 rounded-xl border border-gray-700/50 space-y-1">
                       <div className="flex justify-between text-[10px] text-gray-400">
                         <span className="font-bold text-emerald-400">{msg.from?.name || msg.from?.identity || "Participant"}</span>
-                        <span>{new Date(msg.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
                       </div>
                       <p className="text-gray-200">{msg.message}</p>
                     </div>
@@ -317,10 +260,10 @@ function LiveKitRoomContainerInner({
                 <form onSubmit={handleSendChat} className="pt-2 border-t border-gray-800 flex gap-2">
                   <input
                     type="text"
-                    placeholder="Send message to live class..."
+                    placeholder="Send message..."
                     value={chatInput}
                     onChange={(e) => setChatInput(e.target.value)}
-                    className="flex-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded-xl text-xs text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    className="flex-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded-xl text-xs text-white"
                   />
                   <button type="submit" className="px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-xs cursor-pointer">
                     Send
@@ -329,18 +272,11 @@ function LiveKitRoomContainerInner({
               </div>
             )}
 
-            {/* Roster Tab */}
             {activeTab === "participants" && (
               <div className="flex-1 p-4 space-y-3 overflow-y-auto text-xs">
                 {participants.map((p) => (
                   <div key={p.identity} className="p-3 bg-gray-800/60 rounded-xl flex justify-between items-center">
-                    <div>
-                      <p className="font-bold text-gray-200 flex items-center gap-1.5">
-                        {p.name || p.identity}
-                        {p.isLocal ? " (You)" : ""}
-                        {p.isSpeaking && <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />}
-                      </p>
-                    </div>
+                    <p className="font-bold text-gray-200">{p.name || p.identity}</p>
                     <div className="flex items-center gap-2">
                       {p.isMicrophoneEnabled ? <Mic size={14} className="text-emerald-400" /> : <MicOff size={14} className="text-red-400" />}
                       {p.isCameraEnabled ? <Video size={14} className="text-emerald-400" /> : <VideoOff size={14} className="text-red-400" />}
@@ -350,22 +286,20 @@ function LiveKitRoomContainerInner({
               </div>
             )}
 
-            {/* Notes Tab */}
             {activeTab === "notes" && (
               <div className="flex-1 p-4 space-y-3 overflow-y-auto text-xs">
                 <form onSubmit={handleAddNote} className="flex gap-2">
                   <input
                     type="text"
-                    placeholder="Timestamped note..."
+                    placeholder="Add a note..."
                     value={noteInput}
                     onChange={(e) => setNoteInput(e.target.value)}
-                    className="flex-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded-xl text-xs text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    className="flex-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded-xl text-xs text-white"
                   />
                   <button type="submit" className="px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-xs cursor-pointer">
                     Add
                   </button>
                 </form>
-
                 {lessonNotes.map((n, i) => (
                   <div key={i} className="p-3 bg-gray-800/60 rounded-xl flex justify-between items-start">
                     <p className="text-gray-200">{n.content}</p>
@@ -378,75 +312,23 @@ function LiveKitRoomContainerInner({
         )}
       </div>
 
-      {/* Toolbar Controls */}
       <div className="h-20 bg-gray-900 border-t border-gray-800 px-6 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <button
-            onClick={handleToggleMic}
-            className={`p-3.5 rounded-2xl transition-all cursor-pointer ${
-              isMicrophoneEnabled ? "bg-emerald-600 text-white" : "bg-red-600 text-white"
-            }`}
-            title={isMicrophoneEnabled ? "Mute Microphone" : "Unmute Microphone"}
-          >
+          <button onClick={handleToggleMic} className={`p-3.5 rounded-2xl ${isMicrophoneEnabled ? "bg-emerald-600" : "bg-red-600"}`}>
             {isMicrophoneEnabled ? <Mic size={20} /> : <MicOff size={20} />}
           </button>
-
-          <button
-            onClick={handleToggleCam}
-            className={`p-3.5 rounded-2xl transition-all cursor-pointer ${
-              isCameraEnabled ? "bg-emerald-600 text-white" : "bg-red-600 text-white"
-            }`}
-            title={isCameraEnabled ? "Turn Off Camera" : "Turn On Camera"}
-          >
+          <button onClick={handleToggleCam} className={`p-3.5 rounded-2xl ${isCameraEnabled ? "bg-emerald-600" : "bg-red-600"}`}>
             {isCameraEnabled ? <Video size={20} /> : <VideoOff size={20} />}
           </button>
-
-          <button
-            onClick={handleToggleScreenShare}
-            className={`p-3.5 rounded-2xl transition-all cursor-pointer ${
-              isScreenShareEnabled ? "bg-indigo-600 text-white" : "bg-gray-800 hover:bg-gray-700 text-gray-200"
-            }`}
-            title="Share Screen"
-          >
+          <button onClick={handleToggleScreenShare} className="p-3.5 rounded-2xl bg-gray-800">
             <MonitorUp size={20} />
-          </button>
-
-          <button
-            onClick={() => setHandRaised(!handRaised)}
-            className={`p-3.5 rounded-2xl transition-all cursor-pointer ${
-              handRaised ? "bg-amber-500 text-white animate-bounce" : "bg-gray-800 hover:bg-gray-700 text-gray-200"
-            }`}
-            title="Raise Hand"
-          >
-            <Hand size={20} />
           </button>
         </div>
 
         <div className="flex items-center gap-3">
-          <button
-            onClick={() => setActiveTab(activeTab === "participants" ? null : "participants")}
-            className={`px-4 py-2.5 font-bold text-xs rounded-xl flex items-center gap-2 cursor-pointer transition-all ${
-              activeTab === "participants" ? "bg-emerald-600 text-white" : "bg-gray-800 hover:bg-gray-700 text-gray-200"
-            }`}
-          >
-            <Users size={16} /> Roster ({participants.length})
-          </button>
-          <button
-            onClick={() => setActiveTab(activeTab === "chat" ? null : "chat")}
-            className={`px-4 py-2.5 font-bold text-xs rounded-xl flex items-center gap-2 cursor-pointer transition-all ${
-              activeTab === "chat" ? "bg-emerald-600 text-white" : "bg-gray-800 hover:bg-gray-700 text-gray-200"
-            }`}
-          >
-            <MessageSquare size={16} /> Chat
-          </button>
-          <button
-            onClick={() => setActiveTab(activeTab === "notes" ? null : "notes")}
-            className={`px-4 py-2.5 font-bold text-xs rounded-xl flex items-center gap-2 cursor-pointer transition-all ${
-              activeTab === "notes" ? "bg-emerald-600 text-white" : "bg-gray-800 hover:bg-gray-700 text-gray-200"
-            }`}
-          >
-            <FileText size={16} /> Notes
-          </button>
+          <button onClick={() => setActiveTab("participants")} className="px-4 py-2.5 bg-gray-800 rounded-xl text-xs">Roster</button>
+          <button onClick={() => setActiveTab("chat")} className="px-4 py-2.5 bg-gray-800 rounded-xl text-xs">Chat</button>
+          <button onClick={() => setActiveTab("notes")} className="px-4 py-2.5 bg-gray-800 rounded-xl text-xs">Notes</button>
         </div>
       </div>
     </div>

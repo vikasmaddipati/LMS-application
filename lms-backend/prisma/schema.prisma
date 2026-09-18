@@ -107,6 +107,8 @@ model User {
   videoInteractionEvents VideoInteractionEvent[]
   aitutorSessions        AITutorSession[]
   studentProfile         StudentProfile?
+  liveClassRecordings    LiveClassRecording[]
+  liveClassRecordingProgress LiveClassRecordingProgress[]
 
   @@unique([tenantId, email])
   @@map("users")
@@ -190,7 +192,7 @@ model UserSession {
   id                String   @id @default(uuid()) @db.VarChar(36)
   userId            String   @map("user_id") @db.VarChar(36)
   tenantId          String?  @map("tenant_id") @db.VarChar(36)
-  refreshTokenHash  String   @map("refresh_token_hash")
+  refreshTokenHash  String   @map("refresh_token_hash") @db.VarChar(191)
   deviceFingerprint String   @map("device_fingerprint")
   deviceOs          String   @map("device_os")
   ipAddress         String   @map("ip_address")
@@ -208,7 +210,7 @@ model UserSession {
 
 model Permission {
   id          String           @id @default(uuid()) @db.VarChar(36)
-  slug        String           @unique
+  slug        String           @unique @db.VarChar(191)
   description String?
   module      String
   users       UserPermission[]
@@ -277,6 +279,7 @@ model Course {
 
   flashcardDecks       FlashcardDeck[]
   certificateTemplates CertificateTemplate[]
+  liveClassRecordings  LiveClassRecording[]
 
   @@unique([tenantId, slug])
   @@index([tenantId, status])
@@ -782,21 +785,30 @@ enum SessionType {
 }
 
 model LiveSession {
-  id              String      @id @default(uuid()) @db.VarChar(36)
-  tenantId        String      @map("tenant_id") @db.VarChar(36)
-  instructorId    String      @map("instructor_id") @db.VarChar(36)
-  courseId        String?     @map("course_id") @db.VarChar(36)
-  title           String      @db.VarChar(255)
-  description     String?     @db.Text
-  sessionType     SessionType @default(LIVE_CLASS) @map("session_type")
-  roomName        String      @unique @map("room_name") @db.VarChar(191)
-  status          String      @default("SCHEDULED") @db.VarChar(50)
-  isLive          Boolean     @default(false) @map("is_live")
-  scheduledAt     DateTime    @map("scheduled_at")
-  startedAt       DateTime?   @map("started_at")
-  endedAt         DateTime?   @map("ended_at")
-  recordingUrl    String?     @map("recording_url") @db.VarChar(255)
-  simulatedScript Json?       @map("simulated_script")
+  id                     String      @id @default(uuid()) @db.VarChar(36)
+  tenantId               String      @map("tenant_id") @db.VarChar(36)
+  instructorId           String      @map("instructor_id") @db.VarChar(36)
+  courseId               String?     @map("course_id") @db.VarChar(36)
+  moduleId               String?     @map("module_id") @db.VarChar(36)
+  dayId                  String?     @map("day_id") @db.VarChar(36)
+  subjectId              String?     @map("subject_id") @db.VarChar(36)
+  title                  String      @db.VarChar(255)
+  description            String?     @db.Text
+  sessionType            SessionType @default(LIVE_CLASS) @map("session_type")
+  roomName               String      @unique @map("room_name") @db.VarChar(191)
+  status                 String      @default("SCHEDULED") @db.VarChar(50)
+  isLive                 Boolean     @default(false) @map("is_live")
+  durationMinutes        Int         @default(60) @map("duration_minutes")
+  scheduledAt            DateTime    @map("scheduled_at")
+  startedAt              DateTime?   @map("started_at")
+  endedAt                DateTime?   @map("ended_at")
+  terminatedAt           DateTime?   @map("terminated_at")
+  terminationReason      String?     @map("termination_reason") @db.VarChar(100)
+  terminationTimeout     Int?        @default(60) @map("termination_timeout")
+  extendedUntil          DateTime?   @map("extended_until")
+  recordingUrl           String?     @map("recording_url") @db.VarChar(255)
+  allowStudentWhiteboard Boolean     @default(false) @map("allow_student_whiteboard")
+  simulatedScript        Json?       @map("simulated_script")
 
   tenant     Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   instructor User                @relation(fields: [instructorId], references: [id])
@@ -818,6 +830,49 @@ model SessionAttendance {
   user    User        @relation(fields: [userId], references: [id])
 
   @@map("session_attendance")
+}
+
+model LiveClassRecording {
+  id            String   @id @default(uuid()) @db.VarChar(36)
+  tenantId      String   @default("default") @map("tenant_id") @db.VarChar(36)
+  courseId      String   @map("course_id") @db.VarChar(36)
+  moduleId      String   @map("module_id") @db.VarChar(36)
+  dayId         String   @map("day_id") @db.VarChar(36)
+  liveClassId   String?  @map("live_class_id") @db.VarChar(36)
+  roomName      String?  @map("room_name") @db.VarChar(191)
+  title         String   @default("Live Class Recording") @db.VarChar(255)
+  recordingUrl  String   @map("recording_url") @db.VarChar(500)
+  thumbnailUrl  String?  @map("thumbnail_url") @db.VarChar(500)
+  duration      Int      @default(0)
+  size          String?  @default("120 MB") @db.VarChar(50)
+  status        String   @default("RECORDING_AVAILABLE") @db.VarChar(50)
+  allowDownload Boolean  @default(true) @map("allow_download")
+  createdBy     String   @map("created_by") @db.VarChar(36)
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  course   Course?                      @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  creator  User?                        @relation(fields: [createdBy], references: [id], onDelete: Cascade)
+  progress LiveClassRecordingProgress[]
+
+  @@index([courseId, moduleId, dayId])
+  @@index([tenantId])
+  @@map("live_class_recordings")
+}
+
+model LiveClassRecordingProgress {
+  id          String   @id @default(uuid()) @db.VarChar(36)
+  recordingId String   @map("recording_id") @db.VarChar(36)
+  userId      String   @map("user_id") @db.VarChar(36)
+  positionSec Float    @default(0.0) @map("position_sec")
+  isCompleted Boolean  @default(false) @map("is_completed")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  recording LiveClassRecording @relation(fields: [recordingId], references: [id], onDelete: Cascade)
+  user      User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([recordingId, userId])
+  @@map("live_class_recording_progress")
 }
 
 model Notification {
@@ -1187,7 +1242,7 @@ model VideoInteractionEvent {
 model StudentGamification {
   id               String   @id @default(uuid()) @db.VarChar(36)
   tenantId         String   @db.VarChar(36)
-  studentId        String   @unique
+  studentId        String   @unique @db.VarChar(36)
   currentStreak    Int      @default(0)
   longestStreak    Int      @default(0)
   rewardPoints     Int      @default(0)
@@ -1309,7 +1364,7 @@ model StudentBatch {
 model ParentProfile {
   id          String  @id @default(uuid()) @db.VarChar(36)
   tenantId    String  @db.VarChar(36)
-  batchId     String  @unique
+  batchId     String  @unique @db.VarChar(36)
   parentName  String
   phoneNumber String  @unique @db.VarChar(191)
   email       String?
@@ -1996,7 +2051,7 @@ model MarketingCampaign {
   id          String   @id @default(uuid()) @db.VarChar(36)
   tenantId    String   @map("tenant_id") @db.VarChar(36)
   name        String
-  triggerType String // e.g., "ABANDONED_CART", "MANUAL_BROADCAST"
+  triggerType String @db.VarChar(191) // e.g., "ABANDONED_CART", "MANUAL_BROADCAST"
   isActive    Boolean  @default(true) @map("is_active")
   templateId  String?  @map("template_id") // Reference to Meta WhatsApp Template
   createdAt   DateTime @default(now()) @map("created_at")
@@ -2163,7 +2218,7 @@ model PlatformAuditLog {
 
 model PasswordResetToken {
   id        String   @id @default(uuid()) @db.VarChar(36)
-  token     String   @db.VarChar(255)
+  token     String   @db.VarChar(191)
   expiresAt DateTime @map("expires_at")
   createdAt DateTime @default(now()) @map("created_at")
 

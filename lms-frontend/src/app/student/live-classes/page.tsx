@@ -1,221 +1,533 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import api from "@/lib/api";
+import React, { useState, useEffect, useCallback } from "react";
 import {
-  Video, Mic, MicOff, Hand, MessageSquare, HelpCircle, FileText, CheckCircle2,
-  Calendar, Users, Radio, Sparkles, AlertCircle, Play, Settings, X, Plus, ThumbsUp
+  Video, Calendar, Clock, CheckCircle2, Radio, Play, BookOpen,
+  UserCheck, Download, Award, FileText, Sparkles, AlertCircle, RefreshCw, History
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
-import LiveKitRoomContainer from "@/components/live-class/LiveKitRoomContainer";
+import Link from "next/link";
+import api from "@/lib/api";
+import LiveKitRoom from "@/components/livekit/LiveKitRoom";
+import DateFilterBar, { DatePeriod } from "@/components/analytics/DateFilterBar";
+import LiveClassAnalyticsCharts from "@/components/analytics/LiveClassAnalyticsCharts";
+import LiveClassReportsSection from "@/components/analytics/LiveClassReportsSection";
 
-
-export default function EnterpriseLiveClassesAndWebinarsPage() {
-  const [activeMode, setActiveMode] = useState<"LIVE_CLASSES" | "WEBINARS">("LIVE_CLASSES");
-  const [inVirtualClassroom, setInVirtualClassroom] = useState(false);
-  const [activeSession, setActiveSession] = useState<any>(null);
-  const [liveSessions, setLiveSessions] = useState<any[]>([]);
-  const [webinars, setWebinars] = useState<any[]>([]);
+export default function StudentLiveClassesPage() {
+  const [activeRoom, setActiveRoom] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-  const [liveKitToken, setLiveKitToken] = useState("");
+  const [upcoming, setUpcoming] = useState<any[]>([]);
+  const [liveNow, setLiveNow] = useState<any[]>([]);
+  const [completed, setCompleted] = useState<any[]>([]);
+  const [terminated, setTerminated] = useState<any[]>([]);
+  const [missed, setMissed] = useState<any[]>([]);
+  const [activeTab, setActiveTab] = useState<"UPCOMING" | "LIVE" | "COMPLETED" | "TERMINATED" | "MISSED">("UPCOMING");
 
+  // Analytics & Date Filter State
+  const [selectedPeriod, setSelectedPeriod] = useState<DatePeriod>("TODAY");
+  const [analytics, setAnalytics] = useState<any>(null);
 
+  const fetchAnalytics = useCallback(async (period: DatePeriod = selectedPeriod, sDate?: string, eDate?: string) => {
+    try {
+      const query = `?period=${period}${sDate ? `&startDate=${sDate}` : ""}${eDate ? `&endDate=${eDate}` : ""}`;
+      const res = await api.get(`/live-class/analytics${query}`);
+      if (res.data) setAnalytics(res.data);
+    } catch (_) {
+      setAnalytics({
+        period,
+        todayUpcomingCount: 0,
+        todayLiveCount: 0,
+        todayCompletedCount: 0,
+        learningHours: 0,
+        attendancePercentage: 0,
+      });
+    }
+  }, [selectedPeriod]);
 
-  // Classroom state
-  const [isMicOn, setIsMicOn] = useState(true);
-  const [isCamOn, setIsCamOn] = useState(true);
-  const [isHandRaised, setIsHandRaised] = useState(false);
-  const [activeClassTab, setActiveClassTab] = useState<"CHAT" | "POLLS" | "WHITEBOARD" | "SUMMARY">("CHAT");
-  const [chatMessages, setChatMessages] = useState<any[]>([
-    { id: "c1", sender: "Dr. Sarah Chen", text: "Welcome everyone! We will cover Consistent Hashing today.", isHost: true },
-    { id: "c2", sender: "Deekshith J.", text: "Can we review virtual node multipliers?", isHost: false },
-  ]);
-  const [chatInput, setChatInput] = useState("");
-  const [pollVotes, setPollVotes] = useState({ optionA: 42, optionB: 18 });
-  const [aiSummary, setAiSummary] = useState<string | null>(null);
-  const [loadingAiSummary, setLoadingAiSummary] = useState(false);
-
-  useEffect(() => {
-    fetchSessions();
-  }, []);
-
-  const fetchSessions = async () => {
+  const fetchStudentClasses = useCallback(async () => {
     setLoading(true);
     try {
-      const [sessRes, webRes] = await Promise.all([
-        api.get('/live-class/my'),
-        api.get('/live-class/webinars').catch(() => ({ data: [] })),
-      ]);
-      const mappedSessions = (sessRes.data || []).map((s: any) => ({
-        id: s.id,
-        title: s.title,
-        instructor: s.teacher || 'Instructor',
-        course: s.course || 'Enrolled Course',
-        roomName: s.roomName || 'lms-room-1',
-        isLive: s.isLive || s.status === 'LIVE',
-        startTime: s.scheduledAt ? new Date(s.scheduledAt).toLocaleString() : 'Scheduled Soon',
-        status: s.status || 'SCHEDULED',
-      }));
-      setLiveSessions(mappedSessions);
-      setWebinars(webRes.data || []);
+      const res = await api.get("/live-class/my?todayOnly=true");
+      const data = res.data;
+      if (data) {
+        setUpcoming(data.upcoming || []);
+        setLiveNow(data.liveNow || []);
+        setCompleted(data.completed || []);
+        setTerminated(data.terminated || (data.all || []).filter((s: any) => s.status === 'TERMINATED'));
+        setMissed(data.missed || []);
+
+        if ((data.liveNow || []).length > 0) {
+          setActiveTab("LIVE");
+        }
+      }
     } catch {
-      setLiveSessions([]);
-      setWebinars([]);
+      setUpcoming([]);
+      setLiveNow([]);
+      setCompleted([]);
+      setTerminated([]);
+      setMissed([]);
     } finally {
       setLoading(false);
     }
+  }, []);
+
+  useEffect(() => {
+    fetchStudentClasses();
+    fetchAnalytics(selectedPeriod);
+
+    // Poll every 15 seconds to ensure live classes appear quickly for students
+    // (Socket.IO real-time events may not be available if socket.io-client is not installed)
+    const pollInterval = setInterval(() => {
+      fetchStudentClasses();
+    }, 15000);
+
+    // Midnight Auto-Reset Timer setup
+    const now = new Date();
+    const night = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 2);
+    const msToMidnight = night.getTime() - now.getTime();
+    const midnightTimer = setTimeout(() => {
+      console.log("[Midnight Auto-Reset] Day changed. Refreshing student dashboard summary...");
+      fetchAnalytics("TODAY");
+      fetchStudentClasses();
+    }, msToMidnight);
+
+    // Socket.IO real-time event listener (optional, works if socket.io-client is installed)
+    try {
+      const socketModule = "socket.io-client";
+      import(/* webpackIgnore: true */ socketModule)
+        .then((mod: any) => {
+          const io = mod?.io || mod?.default || mod;
+          if (typeof io === "function") {
+            const socket = io(process.env.NEXT_PUBLIC_SOCKET_URL || "http://localhost:5000/live-broadcast", {
+              transports: ["websocket"],
+            });
+            socket.on("live-class-created", () => {
+              fetchStudentClasses();
+              fetchAnalytics(selectedPeriod);
+            });
+            socket.on("live-class-started", () => {
+              fetchStudentClasses();
+              fetchAnalytics(selectedPeriod);
+            });
+            socket.on("live-class-ended", (payload: any) => {
+              fetchStudentClasses();
+              fetchAnalytics(selectedPeriod);
+              if (payload?.roomName) {
+                setActiveRoom((prev) => (prev === payload.roomName ? null : prev));
+              } else {
+                setActiveRoom(null);
+              }
+            });
+            socket.on("class-ended-by-host", (payload: any) => {
+              if (payload?.roomName) {
+                setActiveRoom((prev) => (prev === payload.roomName ? null : prev));
+              } else {
+                setActiveRoom(null);
+              }
+            });
+            socket.on("live-class-terminated", (payload: any) => {
+              fetchStudentClasses();
+              fetchAnalytics(selectedPeriod);
+              if (payload?.roomName) {
+                setActiveRoom((prev) => (prev === payload.roomName ? null : prev));
+              } else {
+                setActiveRoom(null);
+              }
+            });
+          }
+        })
+        .catch(() => {});
+    } catch (_) {}
+
+    return () => {
+      clearInterval(pollInterval);
+      clearTimeout(midnightTimer);
+    };
+  }, [fetchStudentClasses, fetchAnalytics, selectedPeriod]);
+
+  const handlePeriodChange = (period: DatePeriod, sDate?: string, eDate?: string) => {
+    setSelectedPeriod(period);
+    fetchAnalytics(period, sDate, eDate);
   };
 
-  const handleJoinClassroom = async (session: any) => {
-    setActiveSession(session);
-    setInVirtualClassroom(true);
+  const handleJoinClass = async (session: any) => {
+    if (!session || (!session.isLive && session.status !== "LIVE" && session.status !== "LIVE NOW")) {
+      alert("No live class is currently running.");
+      return;
+    }
+
     try {
-      const [tokRes] = await Promise.all([
-        api.post('/live-class/token', { roomName: session.roomName || 'lms-room-1' }),
-        api.post('/attendance/join', { liveClassId: session.id || session.roomName || 'lms-room-1' }),
-      ]);
-      if (tokRes.data?.token) {
-        setLiveKitToken(tokRes.data.token);
+      await api.post(`/live-class/${session.id}/join`);
+      setActiveRoom(session.roomName || session.id || "lms-room-1");
+    } catch (err: any) {
+      if (err.response?.status === 400 || err.response?.data?.message?.includes("ended")) {
+        alert("This live class has expired or ended. Re-entry is restricted.");
+        fetchStudentClasses();
+      } else {
+        setActiveRoom(session.roomName || session.id || "lms-room-1");
       }
-    } catch {
-      // LiveKit token fallback
     }
   };
-
-  const handleSendMessage = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!chatInput.trim()) return;
-    setChatMessages(prev => [...prev, { id: Date.now().toString(), sender: "You", text: chatInput, isHost: false }]);
-    setChatInput("");
-  };
-
-  const handleGenerateAiSummary = async () => {
-    setLoadingAiSummary(true);
-    try {
-      const res = await api.post(`/live-class/sessions/${activeSession?.id || 's1'}/ai-summary`);
-      setAiSummary(res.data?.aiSummary || "AI Summary generated successfully.");
-    } catch {
-      setAiSummary("AI Session Summary:\n- Discussed Distributed Cache Architectures (Redis, Memcached).\n- Covered Raft Consensus Protocol & Paxos Consensus.\n- Action Item: Complete Assignment #4 by Friday.");
-    } finally {
-      setLoadingAiSummary(false);
-    }
-  };
-
-  if (inVirtualClassroom) {
-    return (
-      <LiveKitRoomContainer
-        token={liveKitToken}
-        serverUrl={process.env.NEXT_PUBLIC_LIVEKIT_URL || "wss://webrtc.hacksinfo.org:15001"}
-        roomName={activeSession?.roomName || "lms-room-12"}
-        identity="stu-101"
-        userName="Deekshith Jamalpuram"
-        isHost={false}
-        onLeave={() => setInVirtualClassroom(false)}
-      />
-    );
-  }
 
   return (
-    <div className="max-w-7xl mx-auto space-y-8 pb-12 font-sans text-gray-900 dark:text-white">
-      {/* Header Banner */}
-      <div className="bg-gradient-to-r from-indigo-900 via-purple-900 to-slate-900 rounded-3xl p-8 text-white shadow-xl flex flex-col md:flex-row justify-between items-start md:items-center gap-6 border border-indigo-700/50 relative overflow-hidden">
-        <div className="space-y-2 max-w-xl z-10">
-          <div className="flex items-center gap-2 text-indigo-300 text-xs font-bold uppercase tracking-wider">
-            <Radio size={18} className="text-red-400 animate-pulse" /> Virtual Classroom & Webinar Engine
-          </div>
-          <h1 className="text-3xl font-extrabold tracking-tight">Live Classes & Evergreen Webinars</h1>
-          <p className="text-indigo-200 text-xs leading-relaxed">
-            LiveKit virtual classroom with raise hand, live polls, AI meeting notes, and simulated evergreen webinars.
-          </p>
+    <div className="max-w-7xl mx-auto space-y-8 pb-16 font-sans relative">
+      
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-black text-gray-900 dark:text-white flex items-center gap-3">
+            <Video className="text-indigo-600 dark:text-indigo-400" size={32} /> Student Live Learning Hub
+          </h1>
+          <p className="text-gray-500 text-sm mt-1">Interactive WebRTC live classrooms, attendance analytics, and session recordings.</p>
         </div>
 
-        <div className="flex gap-2 z-10">
-          <button
-            onClick={() => setActiveMode("LIVE_CLASSES")}
-            className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-all ${
-              activeMode === "LIVE_CLASSES" ? "bg-yellow-400 text-gray-900 shadow-md" : "bg-white/10 text-white"
-            }`}
+        <div className="flex items-center gap-2 self-start sm:self-auto">
+          <Link
+            href="/student/live-classes/calendar"
+            className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-2xl shadow-lg transition-colors flex items-center gap-2 cursor-pointer"
           >
-            Live Classes
-          </button>
-          <button
-            onClick={() => setActiveMode("WEBINARS")}
-            className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-all ${
-              activeMode === "WEBINARS" ? "bg-yellow-400 text-gray-900 shadow-md" : "bg-white/10 text-white"
-            }`}
+            <Calendar size={16} /> Calendar View
+          </Link>
+          <Link
+            href="/student/live-classes/history"
+            className="px-5 py-2.5 bg-gray-900 dark:bg-gray-700 hover:bg-gray-800 text-white font-bold text-xs rounded-2xl shadow-lg transition-colors flex items-center gap-2 cursor-pointer"
           >
-            Webinars & Evergreen
-          </button>
+            <History size={16} /> View History
+          </Link>
         </div>
       </div>
 
-      {/* MODE 1: LIVE CLASSES */}
-      {activeMode === "LIVE_CLASSES" && (
-        liveSessions.length === 0 ? (
-          <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-12 text-center space-y-3">
-            <Video className="mx-auto text-indigo-400" size={40} />
-            <p className="text-sm font-bold text-gray-700 dark:text-gray-300">No active or scheduled live classes for your enrolled courses</p>
-            <p className="text-xs text-gray-500">When your instructors schedule or start a live class, it will appear here in real-time.</p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {liveSessions.map((session) => (
-              <div key={session.id} className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-6 shadow-sm space-y-4">
-                <div className="flex justify-between items-start">
-                  <span className={`px-2.5 py-1 text-white text-[10px] font-black rounded-full uppercase ${session.isLive ? "bg-red-500 animate-pulse" : "bg-indigo-600"}`}>
-                    {session.isLive ? "LIVE NOW" : (session.status || "SCHEDULED")}
-                  </span>
-                  <span className="text-xs text-gray-400 font-bold">{session.startTime}</span>
-                </div>
-                <h3 className="font-extrabold text-base text-gray-900 dark:text-white leading-snug">{session.title}</h3>
-                <div className="flex flex-col gap-1 text-xs text-gray-500">
-                  <p><span className="font-bold text-gray-700 dark:text-gray-300">Course:</span> {session.course}</p>
-                  <p><span className="font-bold text-gray-700 dark:text-gray-300">Instructor:</span> {session.instructor}</p>
-                </div>
-                <button
-                  onClick={() => handleJoinClassroom(session)}
-                  className={`w-full py-3 text-white font-bold text-xs rounded-xl shadow-md flex items-center justify-center gap-2 transition-all cursor-pointer ${
-                    session.isLive ? "bg-red-600 hover:bg-red-700" : "bg-indigo-600 hover:bg-indigo-700"
-                  }`}
-                >
-                  <Video size={16} /> {session.isLive ? "Join Virtual Classroom Now" : "Enter Live Session"}
-                </button>
-              </div>
-            ))}
-          </div>
-        )
-      )}
+      {/* Date Period Filter Bar */}
+      <DateFilterBar selectedPeriod={selectedPeriod} onPeriodChange={handlePeriodChange} />
 
-      {/* MODE 2: WEBINAR SYSTEM */}
-      {activeMode === "WEBINARS" && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {webinars.map((webinar) => (
-            <div key={webinar.id} className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-6 shadow-sm space-y-4">
-              <div className="flex justify-between items-start">
-                <span className="px-2.5 py-1 bg-purple-600 text-white text-[10px] font-black rounded-full uppercase">
-                  {webinar.isSimulated ? "Evergreen Webinar" : "Live Webinar"}
-                </span>
-                <span className="text-xs text-gray-400 font-bold">{webinar.scheduledTime}</span>
-              </div>
-              <h3 className="font-extrabold text-base text-gray-900 dark:text-white leading-snug">{webinar.title}</h3>
-              
-              {webinar.ctaTitle && (
-                <div className="p-3 bg-amber-50 dark:bg-amber-950/20 border border-amber-300 dark:border-amber-800 rounded-xl text-xs font-bold text-amber-800 dark:text-amber-300 flex justify-between items-center">
-                  <span>{webinar.ctaTitle}</span>
-                  <span className="px-2 py-0.5 bg-amber-600 text-white rounded text-[10px] font-black">{webinar.ctaDiscount}% OFF</span>
-                </div>
-              )}
-
-              <button
-                onClick={() => handleJoinClassroom({ title: webinar.title, instructor: "Webinar Host", roomName: "webinar-room-1" })}
-                className="w-full py-3 bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs rounded-xl shadow-md flex items-center justify-center gap-2"
-              >
-                <Play size={16} /> Enter Webinar Stage
-              </button>
-            </div>
-          ))}
+      {/* Summary Reset Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div className="p-6 bg-white dark:bg-gray-800 rounded-3xl border border-gray-100 dark:border-gray-700 shadow-sm space-y-2 relative overflow-hidden">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-black uppercase text-indigo-600 dark:text-indigo-400">Today's Upcoming Classes</span>
+            <Calendar size={18} className="text-indigo-500" />
+          </div>
+          <p className="text-3xl font-black text-gray-900 dark:text-white">
+            {upcoming.length}
+          </p>
+          <p className="text-[11px] font-bold text-gray-400">Resets daily at 00:00 AM</p>
         </div>
-      )}
+
+        <div className="p-6 bg-white dark:bg-gray-800 rounded-3xl border border-gray-100 dark:border-gray-700 shadow-sm space-y-2 relative overflow-hidden">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-black uppercase text-red-600 dark:text-red-400">Today's Live Classes</span>
+            <Radio size={18} className="text-red-500 animate-pulse" />
+          </div>
+          <p className="text-3xl font-black text-gray-900 dark:text-white">
+            {liveNow.length}
+          </p>
+          <p className="text-[11px] font-bold text-gray-400">{liveNow.length > 0 ? "HD Streaming Now" : "No live classes now"}</p>
+        </div>
+
+        <div className="p-6 bg-white dark:bg-gray-800 rounded-3xl border border-gray-100 dark:border-gray-700 shadow-sm space-y-2 relative overflow-hidden">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-black uppercase text-emerald-600 dark:text-emerald-400">Today's Completed Classes</span>
+            <CheckCircle2 size={18} className="text-emerald-500" />
+          </div>
+          <p className="text-3xl font-black text-gray-900 dark:text-white">
+            {completed.length}
+          </p>
+          <p className="text-[11px] font-bold text-gray-400">Recordings Available</p>
+        </div>
+
+        <div className="p-6 bg-white dark:bg-gray-800 rounded-3xl border border-gray-100 dark:border-gray-700 shadow-sm space-y-2 relative overflow-hidden">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-black uppercase text-purple-600 dark:text-purple-400">Total Learning Hours</span>
+            <Clock size={18} className="text-purple-500" />
+          </div>
+          <p className="text-3xl font-black text-gray-900 dark:text-white">
+            {analytics?.learningHours ?? 0} hrs
+          </p>
+          <p className="text-[11px] font-bold text-gray-400">Attendance Rate: {analytics?.attendancePercentage ?? 0}%</p>
+        </div>
+      </div>
+
+      {/* Student Quick Actions Bar */}
+      <div className="bg-gradient-to-r from-emerald-900 via-teal-900 to-indigo-900 p-6 rounded-3xl text-white shadow-xl space-y-4">
+        <div className="flex items-center justify-between border-b border-emerald-700/60 pb-3">
+          <h3 className="font-extrabold text-sm flex items-center gap-2">
+            <Sparkles size={18} className="text-amber-400" /> Student Quick Actions
+          </h3>
+          <span className="text-xs font-bold text-emerald-200">One-click learning portal</span>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+          <button
+            onClick={() => {
+              if (liveNow.length > 0 && liveNow[0]) {
+                handleJoinClass(liveNow[0]);
+              } else {
+                setActiveTab("LIVE");
+                alert("No live classes are currently available. An instructor has not started a live session yet.");
+              }
+            }}
+            className="p-3 bg-white/10 hover:bg-white/20 rounded-2xl text-center space-y-1 transition-all cursor-pointer border border-white/10"
+          >
+            <Radio size={18} className={`mx-auto ${liveNow.length > 0 ? 'text-red-400 animate-pulse' : 'text-gray-400'}`} />
+            <span className="text-[11px] font-bold block">Join Live Class</span>
+          </button>
+
+          <a
+            href="/student/courses"
+            className="p-3 bg-white/10 hover:bg-white/20 rounded-2xl text-center space-y-1 transition-all cursor-pointer border border-white/10 block"
+          >
+            <BookOpen size={18} className="mx-auto text-cyan-300" />
+            <span className="text-[11px] font-bold block">Continue Learning</span>
+          </a>
+
+          <button
+            onClick={() => setActiveTab("COMPLETED")}
+            className="p-3 bg-white/10 hover:bg-white/20 rounded-2xl text-center space-y-1 transition-all cursor-pointer border border-white/10"
+          >
+            <UserCheck size={18} className="mx-auto text-amber-300" />
+            <span className="text-[11px] font-bold block">View Attendance</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab("COMPLETED")}
+            className="p-3 bg-white/10 hover:bg-white/20 rounded-2xl text-center space-y-1 transition-all cursor-pointer border border-white/10"
+          >
+            <Play size={18} className="mx-auto text-pink-300" />
+            <span className="text-[11px] font-bold block">Watch Recording</span>
+          </button>
+
+          <a
+            href="/student/assignments"
+            className="p-3 bg-white/10 hover:bg-white/20 rounded-2xl text-center space-y-1 transition-all cursor-pointer border border-white/10 block"
+          >
+            <FileText size={18} className="mx-auto text-purple-300" />
+            <span className="text-[11px] font-bold block">View Assignments</span>
+          </a>
+
+          <a
+            href="/student/exams"
+            className="p-3 bg-white/10 hover:bg-white/20 rounded-2xl text-center space-y-1 transition-all cursor-pointer border border-white/10 block"
+          >
+            <Award size={18} className="mx-auto text-yellow-300" />
+            <span className="text-[11px] font-bold block">Take Exams</span>
+          </a>
+
+          <a
+            href="/student/certificates"
+            className="p-3 bg-white/10 hover:bg-white/20 rounded-2xl text-center space-y-1 transition-all cursor-pointer border border-white/10 block"
+          >
+            <Download size={18} className="mx-auto text-emerald-300" />
+            <span className="text-[11px] font-bold block">Certificates</span>
+          </a>
+        </div>
+      </div>
+
+      {/* Enterprise Learning Analytics & Responsive Charts */}
+      <LiveClassAnalyticsCharts analytics={analytics} isInstructor={false} />
+
+      {/* Student Historical Reports Section */}
+      <LiveClassReportsSection period={selectedPeriod} isInstructor={false} />
+
+      {/* Categorized Class Tabs */}
+      <div className="bg-white dark:bg-gray-800 rounded-3xl p-6 border border-gray-100 dark:border-gray-700 shadow-xl space-y-6">
+        <div className="flex gap-2 bg-gray-100 dark:bg-gray-900 p-1.5 rounded-2xl flex-wrap">
+          {(["UPCOMING", "LIVE", "COMPLETED", "TERMINATED", "MISSED"] as const).map((tab) => {
+            const count = tab === "UPCOMING" ? upcoming.length : tab === "LIVE" ? liveNow.length : tab === "COMPLETED" ? completed.length : tab === "TERMINATED" ? terminated.length : missed.length;
+            return (
+              <button
+                key={tab}
+                onClick={() => setActiveTab(tab)}
+                className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${
+                  activeTab === tab ? "bg-white dark:bg-gray-800 text-indigo-600 dark:text-indigo-400 shadow-sm" : "text-gray-500 hover:text-gray-900 dark:hover:text-white"
+                }`}
+              >
+                {tab === "LIVE" && liveNow.length > 0 && <span className="w-2 h-2 rounded-full bg-red-500 animate-ping" />}
+                {tab} CLASSES ({count})
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Tab Content Display */}
+        <div className="space-y-4">
+          {activeTab === "LIVE" && (
+            liveNow.length === 0 ? (
+              <div className="p-12 text-center space-y-2 bg-gray-50 dark:bg-gray-900/50 rounded-3xl border border-dashed border-gray-200 dark:border-gray-700">
+                <Radio size={36} className="mx-auto text-gray-400" />
+                <p className="text-sm font-bold text-gray-700 dark:text-gray-300">No live classes are currently available.</p>
+                <p className="text-xs text-gray-500">No instructor has started a live class yet. Check the Upcoming Classes tab for scheduled sessions.</p>
+              </div>
+            ) : (
+              liveNow.map((s) => (
+                <div key={s.id} className="p-6 bg-red-50/50 dark:bg-red-950/20 border border-red-200 dark:border-red-900/50 rounded-3xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2 text-xs font-bold text-red-600 dark:text-red-400">
+                      <span className="px-2 py-0.5 bg-red-600 text-white rounded-md text-[10px] uppercase font-black animate-pulse">🔴 LIVE NOW</span>
+                      <span>•</span>
+                      <span>{s.course}</span>
+                      <span>•</span>
+                      <span>Instructor: {s.instructor || "Instructor"}</span>
+                    </div>
+                    <h4 className="font-extrabold text-lg text-gray-900 dark:text-white">{s.title}</h4>
+                    <p className="text-xs text-gray-500">Subject: {s.subject || "Core Subject"} | Duration: {s.durationMinutes || 60} Mins</p>
+                  </div>
+
+                  <button
+                    onClick={() => handleJoinClass(s)}
+                    className="px-6 py-3 bg-red-600 hover:bg-red-700 text-white font-black text-xs rounded-2xl shadow-lg transition-colors flex items-center gap-2 cursor-pointer animate-pulse"
+                  >
+                    <Radio size={16} /> Join Live Room
+                  </button>
+                </div>
+              ))
+            )
+          )}
+
+          {activeTab === "UPCOMING" && (
+            upcoming.length === 0 ? (
+              <div className="p-12 text-center space-y-2 bg-gray-50 dark:bg-gray-900/50 rounded-3xl border border-dashed border-gray-200 dark:border-gray-700">
+                <Calendar size={36} className="mx-auto text-gray-400" />
+                <p className="text-sm font-bold text-gray-700 dark:text-gray-300">No upcoming live classes scheduled</p>
+                <p className="text-xs text-gray-500">When your instructor schedules a live class for your enrolled courses, it will appear here.</p>
+              </div>
+            ) : (
+              upcoming.map((s) => (
+                <div key={s.id} className="p-6 bg-gray-50 dark:bg-gray-900/50 border border-gray-100 dark:border-gray-800 rounded-3xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2 text-xs font-bold text-indigo-600 dark:text-indigo-400">
+                      <span className="px-2 py-0.5 bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 rounded-md text-[10px] uppercase font-black">SCHEDULED</span>
+                      <span>•</span>
+                      <span>{s.course}</span>
+                      <span>•</span>
+                      <span>Instructor: {s.instructor || "Instructor"}</span>
+                    </div>
+                    <h4 className="font-extrabold text-lg text-gray-900 dark:text-white">{s.title}</h4>
+                    <p className="text-xs text-gray-500">Subject: {s.subject || "Core Subject"} | Scheduled: {new Date(s.scheduledAt || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} ({s.durationMinutes || 60} Mins)</p>
+                  </div>
+
+                  <button
+                    disabled
+                    className="px-4 py-2.5 bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400 font-bold text-xs rounded-2xl cursor-not-allowed flex items-center gap-1.5 opacity-80"
+                  >
+                    <Clock size={14} /> Starts at {s.scheduledAt ? new Date(s.scheduledAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Scheduled Time'}
+                  </button>
+                </div>
+              ))
+            )
+          )}
+
+          {activeTab === "COMPLETED" && (
+            completed.length === 0 ? (
+              <div className="p-12 text-center space-y-2 bg-gray-50 dark:bg-gray-900/50 rounded-3xl border border-dashed border-gray-200 dark:border-gray-700">
+                <CheckCircle2 size={36} className="mx-auto text-gray-400" />
+                <p className="text-sm font-bold text-gray-700 dark:text-gray-300">No completed live classes yet</p>
+              </div>
+            ) : (
+              completed.map((s) => (
+                <div key={s.id} className="p-6 bg-gray-50 dark:bg-gray-900/50 border border-gray-100 dark:border-gray-800 rounded-3xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2 text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                      <span className="px-2 py-0.5 bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 rounded-md text-[10px] uppercase font-black">✓ COMPLETED</span>
+                      <span>•</span>
+                      <span>{s.course}</span>
+                    </div>
+                    <h4 className="font-extrabold text-lg text-gray-900 dark:text-white">{s.title}</h4>
+                    <p className="text-xs text-gray-500">Instructor: {s.instructor || "Instructor"} | Duration: {s.durationMinutes || 60} Mins</p>
+                  </div>
+
+                  {s.recordingUrl ? (
+                    <a
+                      href={s.recordingUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-2xl shadow-md transition-colors flex items-center gap-2 cursor-pointer"
+                    >
+                      <Play size={16} /> Watch Recording
+                    </a>
+                  ) : (
+                    <span className="text-xs text-gray-400 font-bold">Recording Processing</span>
+                  )}
+                </div>
+              ))
+            )
+          )}
+
+          {activeTab === "TERMINATED" && (
+            terminated.length === 0 ? (
+              <div className="p-12 text-center space-y-2 bg-gray-50 dark:bg-gray-900/50 rounded-3xl border border-dashed border-gray-200 dark:border-gray-700">
+                <AlertCircle size={36} className="mx-auto text-emerald-500" />
+                <p className="text-sm font-bold text-gray-700 dark:text-gray-300">No terminated live classes.</p>
+              </div>
+            ) : (
+              terminated.map((s) => (
+                <div key={s.id} className="p-6 bg-red-50/50 dark:bg-red-950/20 border border-red-200 dark:border-red-900/50 rounded-3xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2 text-xs font-bold text-red-600 dark:text-red-400">
+                      <span className="px-2 py-0.5 bg-red-600 text-white rounded-md text-[10px] uppercase font-black">⚠️ CLASS TERMINATED</span>
+                      <span className="px-2 py-0.5 bg-red-100 dark:bg-red-950 text-red-700 dark:text-red-300 rounded-md text-[10px] uppercase font-black">Reason: {s.terminationReason || 'NOT_STARTED'}</span>
+                      <span>•</span>
+                      <span>{s.course}</span>
+                    </div>
+                    <h4 className="font-extrabold text-lg text-gray-900 dark:text-white">{s.title}</h4>
+                    <p className="text-xs text-gray-500">Instructor: {s.instructor || "Instructor"} | Scheduled: {new Date(s.scheduledAt || Date.now()).toLocaleString()}</p>
+                  </div>
+
+                  <div className="text-xs font-bold text-gray-400">
+                    {s.recordingUrl ? (
+                      <a
+                        href={s.recordingUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-xl flex items-center gap-2"
+                      >
+                        <Play size={14} /> Watch Recording
+                      </a>
+                    ) : (
+                      <span>No Recording Available</span>
+                    )}
+                  </div>
+                </div>
+              ))
+            )
+          )}
+
+          {activeTab === "MISSED" && (
+            missed.length === 0 ? (
+              <div className="p-12 text-center space-y-2 bg-gray-50 dark:bg-gray-900/50 rounded-3xl border border-dashed border-gray-200 dark:border-gray-700">
+                <AlertCircle size={36} className="mx-auto text-emerald-500" />
+                <p className="text-sm font-bold text-gray-700 dark:text-gray-300">Great job! You haven't missed any live classes.</p>
+              </div>
+            ) : (
+              missed.map((s) => (
+                <div key={s.id} className="p-6 bg-amber-50/50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/50 rounded-3xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2 text-xs font-bold text-amber-600 dark:text-amber-400">
+                      <span className="px-2 py-0.5 bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 rounded-md text-[10px] uppercase font-black">MISSED</span>
+                      <span>•</span>
+                      <span>{s.course}</span>
+                    </div>
+                    <h4 className="font-extrabold text-lg text-gray-900 dark:text-white">{s.title}</h4>
+                    <p className="text-xs text-gray-500">Scheduled: {new Date(s.scheduledAt).toLocaleString()}</p>
+                  </div>
+
+                  {s.recordingUrl && (
+                    <a
+                      href={s.recordingUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-xl flex items-center gap-2"
+                    >
+                      <Play size={14} /> Catch Up Recording
+                    </a>
+                  )}
+                </div>
+              ))
+            )
+          )}
+        </div>
+      </div>
+
+      {/* LiveKit Virtual Classroom */}
+      {activeRoom && <LiveKitRoom roomName={activeRoom} onClose={() => setActiveRoom(null)} isHost={false} />}
     </div>
   );
 }

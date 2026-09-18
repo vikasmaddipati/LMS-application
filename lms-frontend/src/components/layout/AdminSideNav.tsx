@@ -12,7 +12,8 @@ import {
   Settings,
   LogOut,
   ChevronRight,
-  ChevronLeft
+  ChevronLeft,
+  User
 } from "lucide-react";
 
 const navItems = [
@@ -22,6 +23,7 @@ const navItems = [
   { href: "/admin/courses", icon: BookOpen, label: "Courses" },
   { href: "/admin/reports", icon: PieChart, label: "Reports" },
   { href: "/admin/settings", icon: Settings, label: "Institute Settings" },
+  { href: "/admin/profile", icon: User, label: "My Profile" },
 ];
 
 export default function AdminSideNav() {

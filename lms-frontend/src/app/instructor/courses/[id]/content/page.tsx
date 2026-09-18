@@ -9,6 +9,7 @@ import {
   Upload, Layers, Lock, Play, X, ArrowUpRight, Clock, Award, Terminal
 } from "lucide-react";
 import api from "@/lib/api";
+import RecordedClassPlayerModal from "@/components/student/RecordedClassPlayerModal";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -69,9 +70,54 @@ export default function CourseContentManager({ params }: PageProps) {
   // Drag & Drop state
   const [draggedModuleIdx, setDraggedModuleIdx] = useState<number | null>(null);
 
+  // Recorded Live Classes State
+  const [recordings, setRecordings] = useState<any[]>([]);
+  const [editingRecording, setEditingRecording] = useState<any | null>(null);
+  const [renameTitle, setRenameTitle] = useState("");
+  const [selectedRecordingForWatch, setSelectedRecordingForWatch] = useState<any | null>(null);
+  const [isPlayerOpen, setIsPlayerOpen] = useState(false);
+
   useEffect(() => {
     fetchCourseFull();
+    fetchRecordings();
   }, [courseId]);
+
+  const fetchRecordings = async () => {
+    try {
+      const res = await api.get(`/live-class/recordings?courseId=${courseId}`);
+      setRecordings(Array.isArray(res.data) ? res.data : []);
+    } catch (_) {
+      setRecordings([]);
+    }
+  };
+
+  const handleRenameRecording = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingRecording || !renameTitle.trim()) return;
+    try {
+      await api.patch(`/live-class/recordings/${editingRecording.id}`, { title: renameTitle.trim() });
+      setRecordings((prev) =>
+        prev.map((r) => (r.id === editingRecording.id ? { ...r, title: renameTitle.trim() } : r))
+      );
+      triggerAutoSave();
+    } catch (err) {
+      console.error("Failed to rename recording", err);
+    } finally {
+      setEditingRecording(null);
+      setRenameTitle("");
+    }
+  };
+
+  const handleDeleteRecording = async (recId: string) => {
+    if (!confirm("Are you sure you want to delete this live class recording? Students will no longer see it.")) return;
+    try {
+      await api.delete(`/live-class/recordings/${recId}`);
+      setRecordings((prev) => prev.filter((r) => r.id !== recId));
+      triggerAutoSave();
+    } catch (err) {
+      console.error("Failed to delete recording", err);
+    }
+  };
 
   const fetchCourseFull = async () => {
     setIsLoading(true);
@@ -513,6 +559,106 @@ export default function CourseContentManager({ params }: PageProps) {
                       </div>
                     ))}
 
+                    {/* Recorded Live Classes Section */}
+                    <div className="p-4 pl-12 bg-indigo-50/30 dark:bg-indigo-950/20 border-t border-indigo-100 dark:border-indigo-900/40 space-y-3">
+                      <div className="flex items-center justify-between">
+                        <h5 className="text-xs font-extrabold text-indigo-700 dark:text-indigo-300 flex items-center gap-1.5 uppercase tracking-wider">
+                          <Video size={14} /> Recorded Live Classes
+                        </h5>
+                        <span className="text-[10px] text-gray-500 font-semibold">
+                          Automatically generated after live class ends
+                        </span>
+                      </div>
+
+                      {recordings.filter((r) => r.moduleId === module.id || r.courseId === courseId).length === 0 ? (
+                        <div className="text-[11px] text-gray-400 italic py-1">
+                          No live class recordings created for this module yet.
+                        </div>
+                      ) : (
+                        <div className="space-y-2">
+                          {recordings
+                            .filter((r) => r.moduleId === module.id || r.courseId === courseId)
+                            .map((rec) => {
+                              const isProc = rec.status === "PROCESSING";
+                              return (
+                                <div
+                                  key={rec.id}
+                                  className="p-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl flex items-center justify-between text-xs"
+                                >
+                                  <div>
+                                    <div className="flex items-center gap-2">
+                                      <span className="font-bold text-gray-900 dark:text-white">{rec.title}</span>
+                                      <span
+                                        className={`px-2 py-0.5 rounded-full text-[9px] font-bold ${
+                                          isProc
+                                            ? "bg-amber-500/10 text-amber-500"
+                                            : "bg-emerald-500/10 text-emerald-500"
+                                        }`}
+                                      >
+                                        {isProc ? "Processing" : "Recording Available"}
+                                      </span>
+                                    </div>
+                                    <div className="flex items-center gap-3 text-[10px] text-gray-400 mt-1">
+                                      <span>Date: {new Date(rec.createdAt).toLocaleDateString()}</span>
+                                      <span>•</span>
+                                      <span>Duration: {Math.round((rec.duration || 0) / 60)} mins</span>
+                                      <span>•</span>
+                                      <span>Size: {rec.size || "120 MB"}</span>
+                                    </div>
+                                  </div>
+
+                                  {/* Instructor Action Buttons */}
+                                  <div className="flex items-center gap-1.5">
+                                    <button
+                                      onClick={() => {
+                                        setSelectedRecordingForWatch(rec);
+                                        setIsPlayerOpen(true);
+                                      }}
+                                      className="px-2.5 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-[10px] font-bold cursor-pointer flex items-center gap-1"
+                                      title="Watch Recording"
+                                    >
+                                      ▶ Watch
+                                    </button>
+
+                                    {rec.allowDownload !== false && (
+                                      <a
+                                        href={rec.recordingUrl}
+                                        download
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="px-2.5 py-1 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 rounded-lg text-[10px] font-bold cursor-pointer flex items-center gap-1"
+                                        title="Download Recording"
+                                      >
+                                        ⬇ Download
+                                      </a>
+                                    )}
+
+                                    <button
+                                      onClick={() => {
+                                        setEditingRecording(rec);
+                                        setRenameTitle(rec.title);
+                                      }}
+                                      className="p-1 text-gray-400 hover:text-indigo-600 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg cursor-pointer"
+                                      title="Rename Recording"
+                                    >
+                                      <Edit3 size={14} />
+                                    </button>
+
+                                    <button
+                                      onClick={() => handleDeleteRecording(rec.id)}
+                                      className="p-1 text-gray-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-lg cursor-pointer"
+                                      title="Delete Recording"
+                                    >
+                                      <Trash2 size={14} />
+                                    </button>
+                                  </div>
+                                </div>
+                              );
+                            })}
+                        </div>
+                      )}
+                    </div>
+
                     <div className="p-3 pl-12 bg-gray-50/30 dark:bg-gray-800/20">
                       <button
                         onClick={() => {
@@ -886,6 +1032,56 @@ export default function CourseContentManager({ params }: PageProps) {
           </div>
         </div>
       )}
+
+      {/* --- MODAL 8: Rename Live Class Recording --- */}
+      {editingRecording && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-4">
+          <form onSubmit={handleRenameRecording} className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+            <div className="flex justify-between items-center border-b border-gray-100 dark:border-gray-800 pb-3">
+              <h3 className="font-extrabold text-sm text-gray-900 dark:text-white flex items-center gap-2">
+                <Edit3 size={16} className="text-indigo-600" /> Rename Live Class Recording
+              </h3>
+              <button type="button" onClick={() => setEditingRecording(null)}>
+                <X size={18} className="text-gray-400" />
+              </button>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">Recording Title *</label>
+              <input
+                type="text"
+                required
+                value={renameTitle}
+                onChange={(e) => setRenameTitle(e.target.value)}
+                className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-500 outline-none"
+              />
+            </div>
+
+            <div className="flex gap-2 justify-end pt-2">
+              <button
+                type="button"
+                onClick={() => setEditingRecording(null)}
+                className="px-4 py-2 text-xs font-bold text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-xl"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-4 py-2 text-xs font-extrabold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow"
+              >
+                Save Title
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* --- Recorded Class Player Modal --- */}
+      <RecordedClassPlayerModal
+        isOpen={isPlayerOpen}
+        onClose={() => setIsPlayerOpen(false)}
+        recording={selectedRecordingForWatch}
+      />
     </div>
   );
 }
