@@ -8,9 +8,9 @@ import {
 import Link from "next/link";
 import api from "@/lib/api";
 import LiveKitRoom from "@/components/livekit/LiveKitRoom";
-import DateFilterBar, { DatePeriod } from "@/components/analytics/DateFilterBar";
-import LiveClassAnalyticsCharts from "@/components/analytics/LiveClassAnalyticsCharts";
-import LiveClassReportsSection from "@/components/analytics/LiveClassReportsSection";
+type DatePeriod = any;
+
+
 
 export default function StudentLiveClassesPage() {
   const [activeRoom, setActiveRoom] = useState<string | null>(null);
@@ -197,7 +197,7 @@ export default function StudentLiveClassesPage() {
       </div>
 
       {/* Date Period Filter Bar */}
-      <DateFilterBar selectedPeriod={selectedPeriod} onPeriodChange={handlePeriodChange} />
+      
 
       {/* Summary Reset Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -322,10 +322,10 @@ export default function StudentLiveClassesPage() {
       </div>
 
       {/* Enterprise Learning Analytics & Responsive Charts */}
-      <LiveClassAnalyticsCharts analytics={analytics} isInstructor={false} />
+      
 
       {/* Student Historical Reports Section */}
-      <LiveClassReportsSection period={selectedPeriod} isInstructor={false} />
+      
 
       {/* Categorized Class Tabs */}
       <div className="bg-white dark:bg-gray-800 rounded-3xl p-6 border border-gray-100 dark:border-gray-700 shadow-xl space-y-6">

@@ -11,9 +11,9 @@ import Link from "next/link";
 import api from "@/lib/api";
 import LiveKitRoom from "@/components/livekit/LiveKitRoom";
 import AiInstructorPanel from "@/components/instructor/AiInstructorPanel";
-import DateFilterBar, { DatePeriod } from "@/components/analytics/DateFilterBar";
-import LiveClassAnalyticsCharts from "@/components/analytics/LiveClassAnalyticsCharts";
-import LiveClassReportsSection from "@/components/analytics/LiveClassReportsSection";
+type DatePeriod = any;
+
+
 import { motion, AnimatePresence } from "framer-motion";
 
 export default function InstructorLiveClassesPage({ defaultRoomName }: { defaultRoomName?: string }) {
@@ -437,7 +437,7 @@ export default function InstructorLiveClassesPage({ defaultRoomName }: { default
       </div>
 
       {/* Date Period Filter Bar */}
-      <DateFilterBar selectedPeriod={selectedPeriod} onPeriodChange={handlePeriodChange} />
+      
 
       {/* Daily Reset Summary Cards - Renamed as required */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -563,10 +563,10 @@ export default function InstructorLiveClassesPage({ defaultRoomName }: { default
       </div>
 
       {/* Enterprise Analytics Charts Section */}
-      <LiveClassAnalyticsCharts analytics={analytics} isInstructor={true} />
+      
 
       {/* Historical Reports Section */}
-      <LiveClassReportsSection period={selectedPeriod} isInstructor={true} />
+      
 
       {/* Main Sessions List & Filter Tabs */}
       <div className="bg-white dark:bg-gray-800 rounded-3xl p-6 border border-gray-100 dark:border-gray-700 shadow-xl space-y-6">
