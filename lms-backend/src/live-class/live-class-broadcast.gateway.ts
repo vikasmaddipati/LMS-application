@@ -99,7 +99,7 @@ export class LiveClassBroadcastGateway implements OnGatewayConnection, OnGateway
 
   broadcastLiveClassEnded(payload: { liveClassId: string; roomName: string; courseId: string }) {
     if (!this.server) return;
-    this.server.to(`course:${payload.courseId}`).emit('live-class-ended', payload);
+    this.server.emit('live-class-ended', payload);
     this.logger.log(`Broadcasted live-class-ended event for room ${payload.roomName}`);
   }
 

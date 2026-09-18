@@ -71,7 +71,6 @@ export default function LiveKitRoomContainer({
       audio={true}
       video={true}
       options={{
-        autoSubscribe: true,
         publishDefaults: {
           simulcast: false,
         }

@@ -48,6 +48,18 @@ export default function EnterpriseLiveClassesAndWebinarsPage() {
           console.log('Live class started event received! Refreshing list...');
           fetchSessions();
         });
+        socketInstance.on('live-class-ended', (data: any) => {
+          console.log('Live class ended event received!', data);
+          setActiveSession((prev: any) => {
+            if (prev && (prev.roomName === data?.roomName || prev.id === data?.liveClassId)) {
+               setInVirtualClassroom(false);
+               setLiveKitToken("");
+               return null;
+            }
+            return prev;
+          });
+          fetchSessions();
+        });
       }).catch(() => {});
     } catch (_) {}
     
