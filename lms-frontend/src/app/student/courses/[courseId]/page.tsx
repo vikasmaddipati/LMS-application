@@ -91,7 +91,7 @@ export default function CoursePlayer({ params }: { params: Promise<{ courseId: s
 
   if (isLoading) {
     return (
-      <div className="flex flex-col h-[calc(100vh-6rem)] -m-4 md:-m-8 bg-black items-center justify-center text-white">
+      <div className="flex flex-col h-[calc(100vh-4rem)] -m-4 md:-m-8 bg-black items-center justify-center text-white">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-500 mb-4"></div>
         <p className="font-bold text-gray-400">Loading course player...</p>
       </div>
@@ -100,7 +100,7 @@ export default function CoursePlayer({ params }: { params: Promise<{ courseId: s
 
   if (error || !course) {
     return (
-      <div className="flex flex-col h-[calc(100vh-6rem)] -m-4 md:-m-8 bg-black items-center justify-center text-white">
+      <div className="flex flex-col h-[calc(100vh-4rem)] -m-4 md:-m-8 bg-black items-center justify-center text-white">
         <p className="font-bold text-red-500 mb-4">{error}</p>
         <Link href="/student" className="px-6 py-2 bg-indigo-600 rounded-lg font-bold">Return to Dashboard</Link>
       </div>
@@ -108,7 +108,7 @@ export default function CoursePlayer({ params }: { params: Promise<{ courseId: s
   }
 
   return (
-    <div className="flex flex-col h-[calc(100vh-6rem)] -m-4 md:-m-8 bg-black">
+    <div className="flex flex-col h-[calc(100vh-4rem)] -m-4 md:-m-8 bg-black">
       {/* Top Navigation Bar */}
       <div className="flex items-center justify-between p-4 bg-gray-900 text-white border-b border-gray-800 shrink-0">
         <div className="flex items-center gap-4">
