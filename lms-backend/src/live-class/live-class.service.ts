@@ -392,10 +392,9 @@ export class LiveClassService {
           status: { in: ['LIVE', 'SCHEDULED'] },
         };
   
-        // DEMO OVERRIDE: Show all classes even if not enrolled in course
-        // if (enrolledCourseIds.length > 0) {
-        //   whereCondition.courseId = { in: enrolledCourseIds };
-        // }
+        if (enrolledCourseIds.length > 0) {
+          whereCondition.courseId = { in: enrolledCourseIds };
+        }
   
         const liveSessions = await this.db.liveSession.findMany({
         where: whereCondition,
