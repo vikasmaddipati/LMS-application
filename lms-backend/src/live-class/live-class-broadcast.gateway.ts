@@ -97,10 +97,28 @@ export class LiveClassBroadcastGateway implements OnGatewayConnection, OnGateway
     this.logger.log(`Broadcasted live-class-started event to ${payload.enrolledStudentIds.length} enrolled students.`);
   }
 
-  broadcastLiveClassEnded(payload: { liveClassId: string; roomName: string; courseId: string }) {
+  broadcastLiveClassEnded(payload: { liveClassId: string; roomName: string; courseId: string; instructorId?: string; enrolledStudentIds?: string[] }) {
     if (!this.server) return;
     this.server.to(`course:${payload.courseId}`).emit('live-class-ended', payload);
     this.logger.log(`Broadcasted live-class-ended event for room ${payload.roomName}`);
+  }
+
+  broadcastLiveClassTerminated(payload: { liveClassId: string; roomName: string; courseId: string; reason?: string; instructorId?: string; terminatedAt?: Date | string }) {
+    if (!this.server) return;
+    this.server.to(`course:${payload.courseId}`).emit('live-class-terminated', payload);
+    this.logger.log(`Broadcasted live-class-terminated event for room ${payload.roomName}`);
+  }
+
+  broadcastLiveClassCreated(payload: { liveClassId: string; roomName?: string; courseId: string; title?: string; scheduledAt?: Date | string; enrolledStudentIds?: string[] }) {
+    if (!this.server) return;
+    this.server.to(`course:${payload.courseId}`).emit('live-class-created', payload);
+    this.logger.log(`Broadcasted live-class-created event for room ${payload.roomName}`);
+  }
+
+  broadcastLiveClassRescheduled(payload: { sessionId: string; roomName?: string; courseId: string; title?: string; instructorId?: string; newScheduledAt?: string; newDurationMinutes?: number }) {
+    if (!this.server) return;
+    this.server.to(`course:${payload.courseId}`).emit('live-class-rescheduled', payload);
+    this.logger.log(`Broadcasted live-class-rescheduled event for session ${payload.sessionId}`);
   }
 
   @SubscribeMessage('room-chat-send')

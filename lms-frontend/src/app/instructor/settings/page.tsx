@@ -175,7 +175,7 @@ export default function InstructorSettingsPage() {
         email,
         avatarUrl: avatarUrlInput,
       };
-      setUser(updatedUser);
+      setUser(updatedUser as any);
       localStorage.setItem('lms_user', JSON.stringify(updatedUser));
 
       setSavedSuccess(true);
@@ -188,7 +188,7 @@ export default function InstructorSettingsPage() {
         email,
         avatarUrl: avatarUrlInput,
       };
-      setUser(updatedUser);
+      setUser(updatedUser as any);
       localStorage.setItem('lms_user', JSON.stringify(updatedUser));
       setSavedSuccess(true);
       setTimeout(() => setSavedSuccess(false), 3000);

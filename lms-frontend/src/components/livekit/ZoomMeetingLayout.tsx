@@ -855,7 +855,7 @@ export default function ZoomMeetingLayout({
         room={room}
         isHost={isHost}
         allowStudentWhiteboard={allowStudentWhiteboard}
-        onToggleAllowStudentWhiteboard={(allow) => setAllowStudentWhiteboard(allow)}
+        onToggleAllowStudentWhiteboard={(allow: boolean) => setAllowStudentWhiteboard(allow)}
       />
     </div>
   );
