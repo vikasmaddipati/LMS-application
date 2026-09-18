@@ -40,7 +40,8 @@ export default function EnterpriseLiveClassesAndWebinarsPage() {
     
     let socketInstance: any = null;
     try {
-      import('socket.io-client').then((mod) => {
+      const socketModule = 'socket.io-client';
+      import(/* webpackIgnore: true */ socketModule).then((mod) => {
         const io = mod.default || mod.io || mod;
         socketInstance = io(process.env.NEXT_PUBLIC_SOCKET_URL || 'http://localhost:5000/live-broadcast', { transports: ['websocket'] });
         socketInstance.on('live-class-started', () => {
