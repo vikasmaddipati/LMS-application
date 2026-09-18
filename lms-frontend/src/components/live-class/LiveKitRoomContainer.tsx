@@ -67,16 +67,14 @@ export default function LiveKitRoomContainer({
     <LiveKitContainer
       serverUrl={livekitServer}
       token={token}
-      connect={true}
+      connect={!!token}
+      audio={true}
+      video={true}
       options={{
         autoSubscribe: true,
         publishDefaults: {
           simulcast: false,
-        },
-        peerConnectionTimeout: 20000,
-        rtcConfig: {
-          iceCandidatePoolSize: 10,
-        },
+        }
       }}
       onError={(err) => {
         console.warn("LiveKit Room Event Notice:", err?.message || err);

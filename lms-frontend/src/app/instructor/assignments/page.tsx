@@ -4,7 +4,7 @@ import {
   FileText, CheckCircle, Clock, Search, Filter, 
   ChevronRight, Mic, Play, MessageSquare, Award, AlertTriangle 
 } from "lucide-react";
-import axios from "axios";
+import api from "@/lib/api";
 import Link from "next/link";
 
 export default function AssignmentGradingPortal() {
@@ -22,7 +22,7 @@ export default function AssignmentGradingPortal() {
 
   const fetchAssignments = async () => {
     try {
-      const res = await axios.get("/assignments/instructor");
+      const res = await api.get("/assignments/instructor");
       setAssignments(res.data.data || []);
     } catch (err) {
       console.error(err);
@@ -36,7 +36,7 @@ export default function AssignmentGradingPortal() {
     setIsSubmitting(true);
     setMessage(null);
     try {
-      await axios.put(`/assignments/submissions/${selectedSubmission.id}/grade`, {
+      await api.put(`/assignments/submissions/${selectedSubmission.id}/grade`, {
         gradedScore: parseFloat(gradeInput),
         teacherNote: feedbackInput
       });

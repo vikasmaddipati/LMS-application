@@ -1,7 +1,7 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import { CreditCard, Receipt, Clock, CheckCircle, AlertTriangle, Download } from "lucide-react";
-import axios from "axios";
+import api from "@/lib/api";
 
 export default function BillingPage() {
   const [orders, setOrders] = useState<any[]>([]);
@@ -13,7 +13,7 @@ export default function BillingPage() {
 
   const fetchOrders = async () => {
     try {
-      const res = await axios.get("/payment/orders");
+      const res = await api.get("/payment/orders");
       setOrders(res.data.data || []);
     } catch (err) {
       console.error(err);

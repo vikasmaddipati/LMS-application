@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import axios from "axios";
+import api from "@/lib/api";
 import OrgCard from "./OrgCard";
 
 export default function MetricsCards() {
@@ -15,7 +15,7 @@ export default function MetricsCards() {
   useEffect(() => {
     const fetchMetrics = async () => {
       try {
-        const response = await axios.get('/tenants/metrics');
+        const response = await api.get('/tenants/metrics');
         setMetrics(response.data.data);
       } catch (err) {
         console.error("Failed to fetch metrics", err);

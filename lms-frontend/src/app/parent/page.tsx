@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import axios from "axios";
+import api from "@/lib/api";
 import { TrendingUp, Clock, AlertTriangle, CheckCircle2, ChevronRight, BrainCircuit, Calendar, FileText, Bell } from "lucide-react";
 
 export default function ParentDashboard() {
@@ -10,7 +10,7 @@ export default function ParentDashboard() {
   useEffect(() => {
     const fetchInsights = async () => {
       try {
-        const res = await axios.get('/users/parent/insights');
+        const res = await api.get('/users/parent/insights');
         setData(res.data);
       } catch (err) {
         console.error("Failed to load parent insights", err);

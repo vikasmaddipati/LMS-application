@@ -28,6 +28,9 @@ export class LiveClassService {
     const apiKey = process.env.LIVEKIT_API_KEY || 'API8KjZFqdXZAny';
     const apiSecret = process.env.LIVEKIT_API_SECRET || 'ix0TsjkeB3nFun5yGjF48ByMDnY300xx7ieTH7Qskqq';
     const rawServerUrl = process.env.LIVEKIT_URL || 'wss://webrtc.hacksinfo.org:15001';
+    
+    console.log(`[LiveKit Token Gen] Using API Key: ${apiKey.substring(0, 5)}... Server URL: ${rawServerUrl}`);
+
     const serverUrl = rawServerUrl.replace(/\/+$/, '').replace(/\/rtc$/, '');
 
     let displayName = userName;
@@ -296,6 +299,8 @@ export class LiveClassService {
     const apiKey = process.env.LIVEKIT_API_KEY || 'API8KjZFqdXZAny';
     const apiSecret = process.env.LIVEKIT_API_SECRET || 'ix0TsjkeB3nFun5yGjF48ByMDnY300xx7ieTH7Qskqq';
 
+    console.log(`[LiveKit Join] Using API Key: ${apiKey.substring(0, 5)}...`);
+
     let participantName = 'Participant';
     try {
       const dbUser = await this.prisma.user.findUnique({ where: { id: studentId } });
@@ -303,7 +308,7 @@ export class LiveClassService {
     } catch (_) {}
 
     const at = new AccessToken(apiKey, apiSecret, {
-      identity: studentId || `user-${Date.now().toString(36)}`,
+      identity: studentId ? `${studentId}-${Date.now().toString(36).slice(-4)}` : `user-${Date.now().toString(36)}`,
       name: participantName,
       ttl: '4h',
     });

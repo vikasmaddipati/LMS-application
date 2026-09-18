@@ -288,12 +288,16 @@ export default function InstructorStudentsPage() {
                   <tr key={s.id} className="hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
                     <td className="p-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-full bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300 flex items-center justify-center font-bold text-xs">
-                          {s.avatar}
-                        </div>
-                        <div>
-                          <p className="font-bold text-gray-900 dark:text-white">{s.name}</p>
-                          <p className="text-[10px] text-gray-400 font-mono">{s.email}</p>
+                        {typeof s.avatar === 'string' && s.avatar.startsWith('http') ? (
+                          <img src={s.avatar} alt={s.name} className="w-9 h-9 rounded-full object-cover" />
+                        ) : (
+                          <div className="w-9 h-9 rounded-full bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300 flex items-center justify-center font-bold text-xs">
+                            {s.avatar}
+                          </div>
+                        )}
+                        <div className="min-w-0">
+                          <p className="font-bold text-gray-900 dark:text-white truncate">{s.name}</p>
+                          <p className="text-[10px] text-gray-400 font-mono truncate">{s.email}</p>
                         </div>
                       </div>
                     </td>

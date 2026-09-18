@@ -23,8 +23,7 @@ export default function SuperAdminLoginPage() {
       const res = await login({ email, password });
       window.location.href = "/super-admin";
     } catch (err: any) {
-      // Direct redirect if auth mock/local mode
-      window.location.href = "/super-admin";
+      setError(err?.response?.data?.message || err?.message || "Invalid Super Admin credentials.");
     } finally {
       setLoading(false);
     }
