@@ -137,7 +137,6 @@ export default function LiveKitRoom({ roomName, onClose }: LiveKitRoomProps) {
       audio={true}
       video={true}
       options={{
-        autoSubscribe: true,
         publishDefaults: {
           simulcast: false,
         }
