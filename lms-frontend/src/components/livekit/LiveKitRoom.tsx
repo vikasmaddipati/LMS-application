@@ -136,11 +136,6 @@ export default function LiveKitRoom({ roomName, onClose }: LiveKitRoomProps) {
       connect={!!token}
       audio={true}
       video={true}
-      options={{
-        publishDefaults: {
-          simulcast: false,
-        }
-      }}
       onError={(err: any) => {
         const msg = err?.message || String(err || "");
         if (msg.includes("DataChannel") || msg.includes("closed unexpectedly") || msg.includes("LOSSY") || msg.includes("RELIABLE")) {

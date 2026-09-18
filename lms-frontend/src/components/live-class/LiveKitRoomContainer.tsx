@@ -70,11 +70,6 @@ export default function LiveKitRoomContainer({
       connect={!!token}
       audio={true}
       video={true}
-      options={{
-        publishDefaults: {
-          simulcast: false,
-        }
-      }}
       onError={(err) => {
         console.warn("LiveKit Room Event Notice:", err?.message || err);
       }}
