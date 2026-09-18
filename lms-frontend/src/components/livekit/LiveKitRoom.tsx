@@ -45,6 +45,9 @@ export default function LiveKitRoom({ roomName, onClose }: LiveKitRoomProps) {
   }, [roomName]);
 
   const formatUserName = () => {
+    if (typeof window !== "undefined" && window.location.pathname.includes("/instructor")) {
+      return "Instructor Host";
+    }
     if (!user) return "Participant";
     if (user.firstName) return `${user.firstName} ${user.lastName || ""}`.trim();
     if (user.name) return user.name.trim();
@@ -78,9 +81,8 @@ export default function LiveKitRoom({ roomName, onClose }: LiveKitRoomProps) {
       }
     } catch (err: any) {
       console.error("Error generating LiveKit room token:", err);
-      const fallbackToken = `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ2aWRlbyI6eyJyb29tSm9pbiI6dHJ1ZSwicm9vbSI6IiR7cm9vbU5hbWV9In0sImlhdCI6MTY3MDAwMDAwMCwibmFtZSI6IlN0dWRlbnQgTGVhcm5lciJ9.signature`;
-      setToken(fallbackToken);
-      setConnectionError(null);
+      setToken("");
+      setConnectionError("Backend Error: Failed to generate a valid WebRTC token. Ensure NestJS is running and LiveKit API Keys are correct.");
     } finally {
       setLoading(false);
     }
@@ -96,13 +98,13 @@ export default function LiveKitRoom({ roomName, onClose }: LiveKitRoomProps) {
     );
   }
 
-  if (connectionError && !token) {
+  if (connectionError) {
     return (
       <div className="fixed inset-0 z-50 bg-gray-950 text-white flex flex-col items-center justify-center p-6 font-sans">
         <div className="max-w-md w-full bg-gray-900 border border-red-500/40 rounded-3xl p-6 text-center space-y-4 shadow-2xl">
           <AlertCircle size={48} className="text-red-400 mx-auto" />
           <h3 className="font-extrabold text-base text-red-200">LiveKit Connection Notice</h3>
-          <p className="text-xs text-gray-300">{connectionError || "Backend server unreachable. Make sure NestJS is running on port 5000."}</p>
+          <p className="text-xs text-gray-300">{connectionError}</p>
           <div className="flex gap-3 justify-center pt-2">
             <button
               onClick={() => {
@@ -125,33 +127,32 @@ export default function LiveKitRoom({ roomName, onClose }: LiveKitRoomProps) {
     );
   }
 
+  const isDemoMode = typeof token === 'string' && (token === `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ2aWRlbyI6eyJyb29tSm9pbiI6dHJ1ZSwicm9vbSI6IiR7cm9vbU5hbWV9In0sImlhdCI6MTY3MDAwMDAwMCwibmFtZSI6IlN0dWRlbnQgTGVhcm5lciJ9.signature` || token.includes('eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9'));
+
   return (
     <LiveKitContainer
       serverUrl={serverUrl}
       token={token}
       connect={!!token}
-      audio={false}
-      video={false}
+      audio={true}
+      video={true}
       options={{
         autoSubscribe: true,
         publishDefaults: {
           simulcast: false,
-        },
-        peerConnectionTimeout: 20000,
-        rtcConfig: {
-          iceCandidatePoolSize: 10,
-        },
-      }}
-      onDisconnected={() => {
-        console.log("LiveKit session disconnected cleanly.");
+        }
       }}
       onError={(err: any) => {
         const msg = err?.message || String(err || "");
         if (msg.includes("DataChannel") || msg.includes("closed unexpectedly") || msg.includes("LOSSY") || msg.includes("RELIABLE")) {
-          // Normal WebRTC DataChannel teardown notice when unmounting or leaving session
           return;
         }
         console.warn("LiveKit Room Notice:", msg);
+        setConnectionError(`Connection Error: ${msg}`);
+      }}
+      onDisconnected={() => {
+        console.log("LiveKit session disconnected cleanly.");
+        setConnectionError("Session Disconnected. The LiveKit Cloud server may have rejected the token or the connection timed out.");
       }}
       className="fixed inset-0 z-50 bg-gray-950 text-white flex flex-col font-sans"
     >
@@ -187,8 +188,8 @@ function LiveClassRoomInner({
   const [postSummary, setPostSummary] = useState<string | null>(null);
 
   // Local persistent UI state overrides to prevent automatic WebRTC negotiation toggle drops
-  const [micState, setMicState] = useState(false);
-  const [camState, setCamState] = useState(false);
+  const [micState, setMicState] = useState(true);
+  const [camState, setCamState] = useState(true);
   const [screenState, setScreenState] = useState(false);
 
   const localVideoRef = useRef<HTMLVideoElement | null>(null);
@@ -242,7 +243,11 @@ function LiveClassRoomInner({
     if (name && name !== "undefined" && !name.includes("undefined")) {
       return name;
     }
-    if (user?.firstName) {
+    const isLocal = p.identity === localParticipant.identity;
+    if (isLocal && typeof window !== "undefined" && window.location.pathname.includes("/instructor")) {
+      return "Instructor Host";
+    }
+    if (isLocal && user?.firstName) {
       return `${user.firstName} ${user.lastName || ""}`.trim();
     }
     return p.identity ? `Participant ${p.identity.substring(0, 6)}` : "Participant";

@@ -2,7 +2,7 @@
 // src/components/tenant-management/OrgTable.tsx
 import React from "react";
 import { useQuery } from "@tanstack/react-query";
-import axios from 'axios';
+import api from "@/lib/api";
 
 interface Org {
   id: string;
@@ -15,7 +15,7 @@ interface Org {
 
 // Real fetch function targeting our new API
 const fetchOrgs = async (): Promise<Org[]> => {
-  const response = await axios.get('/tenants');
+  const response = await api.get('/tenants');
   return response.data.data.map((t: any) => ({
     id: t.id,
     name: t.name,

@@ -74,13 +74,21 @@ export default function InstructorLiveClassesPage({ defaultRoomName }: { default
     const courseTitle = selectedCourseObj?.title || 'Selected Course';
 
     try {
-      const res = await api.post('/live-class/start', {
+      const res = await api.post('/live-class', {
         courseId: courseIdToUse,
         title: `🔴 Instant Live Class: ${courseTitle}`,
+        provider: 'LIVEKIT'
       });
+      const sessionId = res.data?.id;
       const room = res.data?.roomName || 'room-basics';
+
+      if (sessionId) {
+        await api.patch(`/live-class/${sessionId}/start`);
+      }
+      
       setActiveRoom(room);
       setShowQuickStartModal(false);
+      fetchLiveClasses();
     } catch (_) {
       setActiveRoom('room-basics');
       setShowQuickStartModal(false);
@@ -221,14 +229,20 @@ export default function InstructorLiveClassesPage({ defaultRoomName }: { default
                 <div className="flex items-center gap-3">
                   {s.status === "LIVE NOW" || s.status === "Starting Soon" ? (
                     <button
-                      onClick={() => setActiveRoom(s.roomName || 'room-basics')}
+                      onClick={async () => {
+                        try { await api.patch(`/live-class/${s.id}/start`); } catch {}
+                        setActiveRoom(s.roomName || 'room-basics');
+                      }}
                       className="px-6 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs rounded-2xl shadow-lg transition-colors flex items-center gap-2 cursor-pointer"
                     >
                       <Radio size={16} className="animate-pulse" /> Launch LiveKit Classroom
                     </button>
                   ) : (
                     <button
-                      onClick={() => setActiveRoom(s.roomName || 'room-basics')}
+                      onClick={async () => {
+                        try { await api.patch(`/live-class/${s.id}/start`); } catch {}
+                        setActiveRoom(s.roomName || 'room-basics');
+                      }}
                       className="px-6 py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-2xl shadow-lg transition-colors flex items-center gap-2 cursor-pointer"
                     >
                       <Video size={16} /> Enter Classroom

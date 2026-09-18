@@ -100,6 +100,11 @@ api.interceptors.response.use(
 
       if (!refreshToken) {
         isRefreshing = false;
+        if (typeof window !== 'undefined') {
+          localStorage.removeItem('lms_access_token');
+          localStorage.removeItem('lms_user');
+          window.location.href = '/login';
+        }
         return Promise.reject(err);
       }
 
@@ -128,6 +133,10 @@ api.interceptors.response.use(
         processQueue(refreshErr, null);
         localStorage.removeItem('lms_access_token');
         localStorage.removeItem('lms_refresh_token');
+        localStorage.removeItem('lms_user');
+        if (typeof window !== 'undefined') {
+          window.location.href = '/login';
+        }
         return Promise.reject(refreshErr);
       } finally {
         isRefreshing = false;

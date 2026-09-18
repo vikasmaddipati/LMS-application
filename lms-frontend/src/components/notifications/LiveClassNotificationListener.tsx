@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { Video, Calendar, Bell, X, ArrowRight, Play } from "lucide-react";
 import Link from "next/link";
+import api from "@/lib/api";
 
 export default function LiveClassNotificationListener() {
   const { user } = useAuth();
@@ -15,7 +16,7 @@ export default function LiveClassNotificationListener() {
     // Check active live classes on mount so pop-up shows everywhere in student portal
     api.get('/live-class/my')
       .then((res) => {
-        const list = Array.isArray(res.data) ? res.data : [];
+        const list = Array.isArray(res.data) ? res.data : (res.data?.data || []);
         if (list.length > 0) {
           const active = list.find((c: any) => c.isLive || c.status === 'LIVE' || c.status === 'LIVE NOW') || list[0];
           if (active) {

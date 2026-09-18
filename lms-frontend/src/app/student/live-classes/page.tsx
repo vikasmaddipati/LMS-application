@@ -37,6 +37,22 @@ export default function EnterpriseLiveClassesAndWebinarsPage() {
 
   useEffect(() => {
     fetchSessions();
+    
+    let socketInstance: any = null;
+    try {
+      import('socket.io-client').then((mod) => {
+        const io = mod.default || mod.io || mod;
+        socketInstance = io(process.env.NEXT_PUBLIC_SOCKET_URL || 'http://localhost:5000/live-broadcast', { transports: ['websocket'] });
+        socketInstance.on('live-class-started', () => {
+          console.log('Live class started event received! Refreshing list...');
+          fetchSessions();
+        });
+      }).catch(() => {});
+    } catch (_) {}
+    
+    return () => {
+      if (socketInstance) socketInstance.disconnect();
+    };
   }, []);
 
   const fetchSessions = async () => {

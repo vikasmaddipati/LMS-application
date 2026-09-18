@@ -2,7 +2,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, CheckCircle2 } from "lucide-react";
-import axios from "axios";
+import api from "@/lib/api";
 
 export default function CreateOrgWizard() {
   const [step, setStep] = useState(1);
@@ -15,7 +15,7 @@ export default function CreateOrgWizard() {
     setIsLoading(true);
     setErrorMsg("");
     try {
-      await axios.post('/tenants', { name, customDomain });
+      await api.post('/tenants', { name, customDomain });
       window.location.href = "/tenant-management";
     } catch (err: any) {
       setErrorMsg(err.response?.data?.message || 'Failed to create organization');
