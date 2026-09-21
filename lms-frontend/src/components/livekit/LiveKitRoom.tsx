@@ -110,6 +110,7 @@ interface LiveKitRoomProps {
   onError?: (err: any) => void;
   className?: string;
   children?: React.ReactNode;
+  inline?: boolean;
 }
 
 const formatLiveKitUrl = (url?: string) => {
@@ -124,6 +125,7 @@ export default function LiveKitRoom({
   token: tokenProp,
   serverUrl: serverUrlProp,
   userName: userNameProp,
+  inline = false,
 }: LiveKitRoomProps) {
   const { user } = useAuth();
   const [token, setToken] = useState<string>(tokenProp || "");
@@ -320,13 +322,14 @@ export default function LiveKitRoom({
           setHasCompletedLobby(true);
         }}
         onCancel={handleUserLeave}
+        inline={inline}
       />
     );
   }
 
   if (loading && !token) {
     return (
-      <div className="fixed inset-0 z-50 bg-gray-950 text-white flex flex-col items-center justify-center space-y-4 font-sans">
+      <div className={`${inline ? 'w-full h-full relative min-h-[400px] rounded-2xl' : 'fixed inset-0 z-50'} bg-gray-950 text-white flex flex-col items-center justify-center space-y-4 font-sans`}>
         <RefreshCw className="animate-spin text-emerald-400" size={44} />
         <h3 className="font-extrabold text-base tracking-wide text-gray-100">Authenticating LiveKit Classroom...</h3>
         <p className="text-xs text-gray-400 font-mono">Room: <span className="text-emerald-400">{roomName}</span></p>
@@ -336,7 +339,7 @@ export default function LiveKitRoom({
 
   if (connectionError && !token) {
     return (
-      <div className="fixed inset-0 z-50 bg-gray-950 text-white flex flex-col items-center justify-center p-6 font-sans">
+      <div className={`${inline ? 'w-full h-full relative min-h-[400px] rounded-2xl' : 'fixed inset-0 z-50'} bg-gray-950 text-white flex flex-col items-center justify-center p-6 font-sans`}>
         <div className="max-w-md w-full bg-gray-900 border border-red-500/40 rounded-3xl p-6 text-center space-y-4 shadow-2xl">
           <AlertCircle size={48} className="text-red-400 mx-auto animate-pulse" />
           <h3 className="font-extrabold text-lg text-red-200">LiveKit Connection Error</h3>
@@ -400,7 +403,7 @@ export default function LiveKitRoom({
         }
         console.warn("LiveKit Room Notice:", msg);
       }}
-      className="fixed inset-0 z-50 bg-gray-950 text-white flex flex-col font-sans"
+      className={`${inline ? 'w-full h-full relative rounded-2xl overflow-hidden min-h-[500px]' : 'fixed inset-0 z-50'} bg-gray-950 text-white flex flex-col font-sans`}
     >
       <RoomAudioRenderer />
       <TrackPublisher

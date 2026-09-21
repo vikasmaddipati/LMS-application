@@ -9,6 +9,7 @@ import {
 
 } from "lucide-react";
 import { motion } from "framer-motion";
+import LiveKitRoom from "@/components/livekit/LiveKitRoom";
 
 export default function EnterpriseCourseLearningPlayerPage({ params }: { params: { courseId: string } }) {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -17,11 +18,14 @@ export default function EnterpriseCourseLearningPlayerPage({ params }: { params:
   const [duration, setDuration] = useState(0);
   const [playbackSpeed, setPlaybackSpeed] = useState(1);
   const [activeTab, setActiveTab] = useState<"OVERVIEW" | "NOTES" | "QA" | "PDF" | "RESOURCES">("OVERVIEW");
+  const [activeLiveRoom, setActiveLiveRoom] = useState<string | null>(null);
   const [currentLesson, setCurrentLesson] = useState<any>({
     id: "l1",
     title: "1. Load Balancing & Consistent Hashing",
     duration: "18:20",
     videoUrl: "https://www.w3schools.com/html/mov_bbb.mp4",
+    hasLiveClass: true,
+    liveRoomName: "room-fs-101",
   });
 
   const [notes, setNotes] = useState<any[]>([]);
@@ -131,8 +135,13 @@ export default function EnterpriseCourseLearningPlayerPage({ params }: { params:
       {/* LEFT MAIN AREA: PLAYER & INTERACTIVE TABS */}
       <div className="flex-1 flex flex-col overflow-y-auto">
         
-        {/* CUSTOM VIDEO PLAYER WITH DYNAMIC WATERMARK */}
-        <div className="relative w-full aspect-video bg-black flex items-center justify-center border-b border-gray-800 group">
+        {/* CUSTOM VIDEO PLAYER WITH DYNAMIC WATERMARK OR LIVE CLASS */}
+        {activeLiveRoom ? (
+          <div className="relative w-full aspect-video bg-black flex items-center justify-center border-b border-gray-800">
+            <LiveKitRoom roomName={activeLiveRoom} isHost={false} inline={true} onClose={() => setActiveLiveRoom(null)} />
+          </div>
+        ) : (
+          <div className="relative w-full aspect-video bg-black flex items-center justify-center border-b border-gray-800 group">
           <video
             ref={videoRef}
             src={currentLesson.videoUrl}
@@ -184,18 +193,37 @@ export default function EnterpriseCourseLearningPlayerPage({ params }: { params:
               </div>
             </div>
           </div>
-        </div>
+          </div>
+        )}
 
         {/* INTERACTIVE TABS HEADER */}
         <div className="p-6 flex-1 flex flex-col space-y-4">
           <div className="flex justify-between items-start border-b border-gray-800 pb-4">
             <div>
               <span className="text-[10px] font-bold uppercase text-indigo-400 tracking-wider">System Design MasterClass</span>
-              <h1 className="text-xl font-black mt-1">{currentLesson.title}</h1>
+              <h1 className="text-xl font-black mt-1 flex items-center gap-3">
+                {currentLesson.title}
+                {currentLesson.hasLiveClass && !activeLiveRoom && (
+                  <span className="px-2 py-0.5 bg-red-600 animate-pulse text-white text-xs font-bold rounded-md flex items-center gap-1">
+                    <span className="w-2 h-2 rounded-full bg-white animate-ping" />
+                    LIVE NOW
+                  </span>
+                )}
+              </h1>
             </div>
-            <span className="px-3 py-1 bg-emerald-500/10 text-emerald-400 text-xs font-bold rounded-full border border-emerald-500/20">
-              HD DRM Encrypted
-            </span>
+            <div className="flex items-center gap-3">
+              {currentLesson.hasLiveClass && !activeLiveRoom && (
+                <button
+                  onClick={() => setActiveLiveRoom(currentLesson.liveRoomName || "room-default")}
+                  className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-xl shadow-lg transition-colors flex items-center gap-2 cursor-pointer"
+                >
+                  <Play size={14} /> Join Live Class
+                </button>
+              )}
+              <span className="px-3 py-1 bg-emerald-500/10 text-emerald-400 text-xs font-bold rounded-full border border-emerald-500/20">
+                HD DRM Encrypted
+              </span>
+            </div>
           </div>
 
           <div className="flex gap-4 border-b border-gray-800 pb-2 text-xs font-bold">

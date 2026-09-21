@@ -18,6 +18,7 @@ interface PreJoinLobbyProps {
     videoDeviceId?: string;
   }) => void;
   onCancel: () => void;
+  inline?: boolean;
 }
 
 export default function PreJoinLobby({
@@ -26,6 +27,7 @@ export default function PreJoinLobby({
   isHost,
   onJoin,
   onCancel,
+  inline = false,
 }: PreJoinLobbyProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [userName, setUserName] = useState(defaultUserName || "Participant");
@@ -313,7 +315,7 @@ export default function PreJoinLobby({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-gray-950 text-white flex flex-col font-sans overflow-y-auto p-4 sm:p-8 justify-center items-center">
+    <div className={`${inline ? 'w-full h-full relative min-h-[500px]' : 'fixed inset-0 z-50'} bg-gray-950 text-white flex flex-col font-sans overflow-y-auto p-4 sm:p-8 justify-center items-center`}>
       <div className="max-w-4xl w-full bg-gray-900 border border-gray-800 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
         {/* Header */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-4 border-b border-gray-800">

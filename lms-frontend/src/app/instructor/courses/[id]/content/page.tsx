@@ -8,6 +8,7 @@ import {
   Copy, Sparkles, AlertCircle, HelpCircle, ShieldCheck, CheckCircle2,
   Upload, Layers, Lock, Play, X, ArrowUpRight, Clock, Award, Terminal
 } from "lucide-react";
+import LiveKitRoom from "@/components/livekit/LiveKitRoom";
 import api from "@/lib/api";
 import RecordedClassPlayerModal from "@/components/student/RecordedClassPlayerModal";
 
@@ -38,6 +39,7 @@ export default function CourseContentManager({ params }: PageProps) {
   // Active items for editing
   const [activeModule, setActiveModule] = useState<any | null>(null);
   const [activeLesson, setActiveLesson] = useState<any | null>(null);
+  const [activeLiveRoom, setActiveLiveRoom] = useState<string | null>(null);
 
   // Form states
   const [metadataForm, setMetadataForm] = useState({
@@ -447,6 +449,26 @@ export default function CourseContentManager({ params }: PageProps) {
         </div>
       </div>
 
+      {/* Active Live Class Embed */}
+      {activeLiveRoom && (
+        <div className="bg-white dark:bg-gray-900 border border-red-500/30 shadow-2xl rounded-3xl overflow-hidden mb-8">
+          <div className="bg-red-500/10 px-6 py-3 border-b border-red-500/20 flex justify-between items-center">
+            <h3 className="font-extrabold text-red-600 dark:text-red-400 flex items-center gap-2 text-sm">
+              <span className="w-2 h-2 rounded-full bg-red-500 animate-ping" /> LIVE CLASS ACTIVE
+            </h3>
+            <button
+              onClick={() => setActiveLiveRoom(null)}
+              className="text-xs font-bold text-gray-500 hover:text-red-500 transition-colors"
+            >
+              Close / End Session
+            </button>
+          </div>
+          <div className="w-full h-[600px] bg-black">
+            <LiveKitRoom roomName={activeLiveRoom} isHost={true} inline={true} onClose={() => setActiveLiveRoom(null)} />
+          </div>
+        </div>
+      )}
+
       {/* Main Grid: Left Curriculum Builder + Right AI & Settings Sidebar */}
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
         
@@ -548,6 +570,15 @@ export default function CourseContentManager({ params }: PageProps) {
                         </div>
 
                         <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                          {lesson.type === 'video' && (
+                            <button
+                              onClick={() => setActiveLiveRoom(`room-${lesson.id}`)}
+                              className="px-3 py-1 bg-red-600 hover:bg-red-700 text-white rounded-lg text-[10px] font-bold shadow-md flex items-center gap-1 transition-colors mr-2 cursor-pointer"
+                              title="Start Live Class for this lesson"
+                            >
+                              <Video size={12} /> Go Live
+                            </button>
+                          )}
                           <button
                             onClick={() => handleDeleteLesson(module.id, lesson.id)}
                             className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg cursor-pointer"
