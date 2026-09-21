@@ -126,7 +126,7 @@ export default function EnterpriseCourseLearningPlayerPage({ params }: { params:
   ];
 
   return (
-    <div className="flex flex-col lg:flex-row h-[calc(100vh-4rem)] bg-gray-950 font-sans text-white overflow-hidden">
+    <div className="flex flex-col lg:flex-row h-[calc(100vh-4rem)] -m-4 md:-m-8 bg-gray-950 font-sans text-white overflow-hidden">
       
       {/* LEFT MAIN AREA: PLAYER & INTERACTIVE TABS */}
       <div className="flex-1 flex flex-col overflow-y-auto">
