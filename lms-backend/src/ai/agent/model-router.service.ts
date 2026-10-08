@@ -11,21 +11,53 @@ export enum ModelTier {
 export class ModelRouterService {
   private readonly logger = new Logger(ModelRouterService.name);
 
-  selectModel(taskType: string, inputLength: number = 0): { tier: ModelTier; modelName: string; estimatedCostPer1k: number } {
+  selectModel(
+    taskType: string,
+    inputLength: number = 0,
+  ): { tier: ModelTier; modelName: string; estimatedCostPer1k: number } {
     const task = taskType.toLowerCase();
 
-    if (task.includes('vision') || task.includes('diagram') || task.includes('image')) {
-      return { tier: ModelTier.VISION, modelName: 'gpt-4o-vision', estimatedCostPer1k: 0.005 };
+    if (
+      task.includes('vision') ||
+      task.includes('diagram') ||
+      task.includes('image')
+    ) {
+      return {
+        tier: ModelTier.VISION,
+        modelName: 'gpt-4o-vision',
+        estimatedCostPer1k: 0.005,
+      };
     }
 
-    if (inputLength > 100000 || task.includes('pdf') || task.includes('rag_document')) {
-      return { tier: ModelTier.LONG_CONTEXT, modelName: 'claude-3-5-sonnet', estimatedCostPer1k: 0.003 };
+    if (
+      inputLength > 100000 ||
+      task.includes('pdf') ||
+      task.includes('rag_document')
+    ) {
+      return {
+        tier: ModelTier.LONG_CONTEXT,
+        modelName: 'claude-3-5-sonnet',
+        estimatedCostPer1k: 0.003,
+      };
     }
 
-    if (task.includes('plan') || task.includes('reason') || task.includes('rubric') || task.includes('multi_step')) {
-      return { tier: ModelTier.REASONING, modelName: 'gpt-4o', estimatedCostPer1k: 0.0025 };
+    if (
+      task.includes('plan') ||
+      task.includes('reason') ||
+      task.includes('rubric') ||
+      task.includes('multi_step')
+    ) {
+      return {
+        tier: ModelTier.REASONING,
+        modelName: 'gpt-4o',
+        estimatedCostPer1k: 0.0025,
+      };
     }
 
-    return { tier: ModelTier.FAST, modelName: 'gpt-4o-mini', estimatedCostPer1k: 0.00015 };
+    return {
+      tier: ModelTier.FAST,
+      modelName: 'gpt-4o-mini',
+      estimatedCostPer1k: 0.00015,
+    };
   }
 }

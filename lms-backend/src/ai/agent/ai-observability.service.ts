@@ -25,14 +25,19 @@ export class AiObservabilityService {
   logRequest(record: AiLogRecord) {
     this.logs.push(record);
     this.logger.log(
-      `[AI METRICS] ReqID: ${record.requestId} | Model: ${record.model} | Tokens: ${record.tokensUsed} | Latency: ${record.latencyMs}ms | Tools: ${record.toolsExecuted.join(', ')}`
+      `[AI METRICS] ReqID: ${record.requestId} | Model: ${record.model} | Tokens: ${record.tokensUsed} | Latency: ${record.latencyMs}ms | Tools: ${record.toolsExecuted.join(', ')}`,
     );
   }
 
   async getAnalytics(tenantId: string) {
     const totalRequests = this.logs.length;
     const totalTokens = this.logs.reduce((acc, l) => acc + l.tokensUsed, 0);
-    const avgLatency = totalRequests > 0 ? Math.round(this.logs.reduce((acc, l) => acc + l.latencyMs, 0) / totalRequests) : 120;
+    const avgLatency =
+      totalRequests > 0
+        ? Math.round(
+            this.logs.reduce((acc, l) => acc + l.latencyMs, 0) / totalRequests,
+          )
+        : 120;
     const estimatedCostUsd = Number((totalTokens * 0.000002).toFixed(4));
 
     return {

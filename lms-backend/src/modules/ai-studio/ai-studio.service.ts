@@ -17,7 +17,10 @@ export class AIStudioService {
     return JSON.parse(response.choices[0].message.content || '{}');
   }
 
-  async generateQuizFromContent(textContext: string, questionCount: number = 5) {
+  async generateQuizFromContent(
+    textContext: string,
+    questionCount: number = 5,
+  ) {
     const prompt = `Generate ${questionCount} multiple-choice questions with 4 options, the correct answer index, and a detailed explanation based on the following text: \n\n${textContext}`;
 
     const response = await this.openai.chat.completions.create({

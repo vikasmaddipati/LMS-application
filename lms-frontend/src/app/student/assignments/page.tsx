@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import api from "@/lib/api";
+import BackButton from "@/components/ui/BackButton";
 import {
   FileText, AlertCircle, CheckCircle2, Clock, UploadCloud, X, Sparkles,
   ShieldCheck, AlertTriangle, FileCode, Check, Award, ChevronRight, Search, Filter, BookOpen, Layers
@@ -140,6 +141,7 @@ export default function StudentAssignmentsPage() {
 
   return (
     <div className="max-w-7xl mx-auto space-y-8 pb-16 font-sans">
+      <BackButton href="/student" />
       
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">

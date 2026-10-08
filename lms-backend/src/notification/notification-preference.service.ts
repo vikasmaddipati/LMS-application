@@ -31,16 +31,18 @@ export class NotificationPreferenceService {
         });
       }
 
-      return pref || {
-        userId,
-        liveClass: true,
-        assignment: true,
-        test: true,
-        community: true,
-        marketing: false,
-        email: true,
-        push: true,
-      };
+      return (
+        pref || {
+          userId,
+          liveClass: true,
+          assignment: true,
+          test: true,
+          community: true,
+          marketing: false,
+          email: true,
+          push: true,
+        }
+      );
     } catch (_) {
       return {
         userId,

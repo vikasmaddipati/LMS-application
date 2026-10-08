@@ -6,16 +6,17 @@ import { useAuth } from "@/context/AuthContext";
 
 export default function GlobalLiveRedirectPage() {
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, isLoading } = useAuth();
 
   useEffect(() => {
+    if (isLoading) return;
     const role = (user?.role || user?.userRole || "").toUpperCase();
     if (role.includes("INSTRUCTOR") || role.includes("TEACHER")) {
       router.replace("/instructor/live");
     } else {
       router.replace("/student/live-classes");
     }
-  }, [user, router]);
+  }, [user, isLoading, router]);
 
   return (
     <div className="min-h-screen bg-gray-950 text-white flex items-center justify-center font-sans">

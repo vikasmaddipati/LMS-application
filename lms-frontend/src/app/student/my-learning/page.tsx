@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import EnrolledCourseCard from "@/components/student/mylearning/EnrolledCourseCard";
+import BackButton from "@/components/ui/BackButton";
 import { BookOpen, Map, Bookmark, Award, FileText } from "lucide-react";
 import api from "@/lib/api";
 
@@ -28,13 +29,25 @@ export default function MyLearningPage() {
             const ordRes = await api.get('/payment/orders');
             const orders = ordRes.data?.data || ordRes.data || [];
             if (Array.isArray(orders) && orders.length > 0) {
-              enrolledData = orders.flatMap((o: any) => o.items || []).map((i: any) => i.course || i);
+              const paidOrders = orders.filter((o: any) => o.status === 'PAID' || o.status === 'CAPTURED');
+              enrolledData = paidOrders.flatMap((o: any) => o.items || []).map((i: any) => i.course || i);
             }
           } catch (_) {}
         }
 
         if (Array.isArray(enrolledData) && enrolledData.length > 0) {
-          setMockEnrolled(enrolledData.map((e: any) => {
+          const seen = new Set<string>();
+          const uniqueList: any[] = [];
+          for (const e of enrolledData) {
+            const c = e.course || e;
+            const targetId = c.id || e.courseId || e.id || c.courseId;
+            if (targetId && !seen.has(targetId)) {
+              seen.add(targetId);
+              uniqueList.push(e);
+            }
+          }
+
+          setMockEnrolled(uniqueList.map((e: any) => {
             const c = e.course || e;
             const targetId = c.id || e.courseId || e.id || c.courseId || 'c1';
             const instObj = c.instructor;
@@ -64,7 +77,9 @@ export default function MyLearningPage() {
   }, []);
 
   return (
-    <div className="max-w-7xl mx-auto space-y-8">
+    <div className="max-w-7xl mx-auto space-y-6">
+      <BackButton label="Back to Dashboard" fallbackUrl="/student" />
+
       {/* Header */}
       <div>
         <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">My Learning</h1>

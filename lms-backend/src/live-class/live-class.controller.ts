@@ -22,13 +22,18 @@ import { Roles } from '../auth/decorators/roles.decorator';
 import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import type { Response } from 'express';
 
+import { WebinarSimulationService } from './webinar-simulation.service';
+
 @ApiTags('Live Classes & Virtual Classroom')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Controller(['live-class', 'live-classes'])
 export class LiveClassController {
   private readonly logger = new Logger(LiveClassController.name);
-  constructor(private readonly liveClassService: LiveClassService) {}
+  constructor(
+    private readonly liveClassService: LiveClassService,
+    private readonly simulationService: WebinarSimulationService,
+  ) {}
 
   @Post('token')
   @Roles('INSTRUCTOR', 'TEACHER', 'ADMIN')
@@ -51,7 +56,22 @@ export class LiveClassController {
     );
   }
 
-  @Post('create')
+  @Get('token')
+  @ApiOperation({ summary: 'Get LiveKit Virtual Classroom token via GET query' })
+  async getTokenByQuery(
+    @Request() req: any,
+    @Query('room') roomName?: string,
+    @Query('userName') userName?: string,
+  ) {
+    return this.liveClassService.generateRoomToken(
+      roomName || 'lms-room-1',
+      req.user.sub || req.user.userId,
+      req.user.role || 'INSTRUCTOR',
+      userName,
+    );
+  }
+
+  @Post(['', 'create'])
   @Roles('INSTRUCTOR', 'TEACHER', 'ADMIN')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Instructor creates and schedules a new Live Class' })
@@ -109,7 +129,6 @@ export class LiveClassController {
   @Post(':id/start')
   @Patch(':id/start')
   @Roles('INSTRUCTOR', 'TEACHER', 'ADMIN')
-  @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Instructor starts a scheduled Live Class by ID' })
   async startLiveClassById(
     @Request() req: any,
@@ -180,6 +199,12 @@ export class LiveClassController {
       req.user?.role,
       isTodayOnly,
     );
+  }
+
+  @Get('webinars')
+  @ApiOperation({ summary: 'List scheduled and simulated webinars' })
+  async getWebinars(@Request() req: any) {
+    return this.liveClassService.getWebinars(req.user?.tenantId || 'default');
   }
 
   @Get('instructor/dashboard')
@@ -363,8 +388,9 @@ export class LiveClassController {
   @ApiOperation({ summary: 'Student joins Live Class (Validates enrollment & generates unique JWT token)' })
   async joinLiveClass(@Request() req: any, @Param('id') id: string) {
     const userRole = (req.user?.role || req.user?.userRole || 'STUDENT').toUpperCase();
+    const tenantId = req.headers?.['x-tenant-slug'] || req.headers?.['x-tenant-id'] || req.user?.tenantId || 'default';
     return this.liveClassService.joinLiveClass(
-      req.user?.tenantId || 'default',
+      tenantId,
       req.user?.sub || req.user?.userId,
       id,
       userRole,
@@ -538,6 +564,20 @@ export class LiveClassController {
       req.user?.sub || req.user?.userId,
       id,
     );
+  }
+
+  @Post('simulate/:id/start')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Start a simulated webinar session with automated chat messages' })
+  async startSimulation(@Param('id') id: string) {
+    return this.simulationService.startSimulation(id);
+  }
+
+  @Post('simulate/:id/end')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'End an active simulated webinar session' })
+  async endSimulation(@Param('id') id: string) {
+    return this.simulationService.endSimulation(id);
   }
 }
 

@@ -7,10 +7,7 @@ describe('MediaService', () => {
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
-      providers: [
-        MediaService,
-        { provide: PrismaService, useValue: {} },
-      ],
+      providers: [MediaService, { provide: PrismaService, useValue: {} }],
     }).compile();
 
     service = module.get<MediaService>(MediaService);

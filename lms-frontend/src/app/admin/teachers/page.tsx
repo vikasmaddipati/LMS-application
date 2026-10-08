@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import api from "@/lib/api";
 import { Search, Filter, MoreVertical, Plus, CheckCircle2, ShieldAlert, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import BackButton from "@/components/ui/BackButton";
 
 export default function ManageTeachers() {
   const [teachers, setTeachers] = useState<any[]>([]);
@@ -75,9 +76,12 @@ export default function ManageTeachers() {
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Manage Teachers</h1>
-          <p className="text-gray-500 mt-1">Directory of all instructors in your institution.</p>
+        <div className="flex items-center gap-3">
+          <BackButton fallbackUrl="/admin" />
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Manage Teachers</h1>
+            <p className="text-gray-500 mt-1">Directory of all instructors in your institution.</p>
+          </div>
         </div>
         <button 
           onClick={() => setShowModal(true)}

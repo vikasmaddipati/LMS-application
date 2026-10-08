@@ -44,7 +44,7 @@ export default function RegisterPage() {
 
       if (role === 'SUPER_ADMIN') router.push('/super-admin');
       else if (role === 'ADMIN') router.push('/admin');
-      else if (role === 'INSTRUCTOR') router.push('/instructor');
+      else if (role === 'INSTRUCTOR' || role === 'TEACHER') router.push('/instructor');
       else if (role === 'PARENT') router.push('/parent');
       else router.push('/student');
     } catch (err: any) {

@@ -21,7 +21,7 @@ export default function Header() {
             <>
               <li>
                 <Link 
-                  href={user.role === 'SUPERADMIN' ? '/tenant-management' : user.role === 'ADMIN' ? '/admin' : user.role === 'INSTRUCTOR' ? '/instructor' : '/student'} 
+                  href={user.role === 'SUPERADMIN' ? '/tenant-management' : user.role === 'ADMIN' ? '/admin' : (user.role === 'INSTRUCTOR' || user.role === 'TEACHER') ? '/instructor' : '/student'} 
                   className="font-semibold hover:text-primary-600 ml-4"
                 >
                   Dashboard

@@ -21,7 +21,8 @@ import {
   FileText,
   BrainCircuit,
   GraduationCap,
-  FolderOpen
+  FolderOpen,
+  UserCheck
 } from "lucide-react";
 
 const navItems = [
@@ -32,7 +33,9 @@ const navItems = [
   { href: "/instructor/attendance", icon: CheckSquare, label: "Attendance" },
   { href: "/instructor/examinations", icon: FileText, label: "Examinations" },
   { href: "/instructor/gradebook", icon: GraduationCap, label: "Gradebook" },
+  { href: "/instructor/coaching", icon: UserCheck, label: "1-on-1 Coaching" },
   { href: "/instructor/live", icon: Video, label: "Live Classes" },
+  { href: "/instructor/webinars", icon: Video, label: "Webinars" },
   { href: "/instructor/calendar", icon: Calendar, label: "Calendar" },
   { href: "/instructor/messages", icon: MessageSquare, label: "Messages" },
   { href: "/instructor/reports", icon: BarChart, label: "Reports" },

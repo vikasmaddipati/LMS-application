@@ -6,6 +6,7 @@ import {
   Plus, Download, Trash2, Edit3, Eye, Sparkles, Check, X, BookOpen, Layers
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import BackButton from "@/components/BackButton";
 
 export interface ResourceItem {
   id: string;
@@ -157,7 +158,7 @@ export default function InstructorResourcesPage() {
 
   return (
     <div className="max-w-7xl mx-auto space-y-8 pb-16 font-sans">
-      
+      <BackButton href="/instructor" />
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>

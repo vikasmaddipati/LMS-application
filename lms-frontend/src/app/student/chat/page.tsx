@@ -1,140 +1,412 @@
 "use client";
-import React, { useState } from "react";
-import { Search, MoreVertical, Paperclip, Send, Image as ImageIcon, Smile, Phone, Video, MessageSquare } from "lucide-react";
 
-export default function ChatPage() {
-  const [activeChat, setActiveChat] = useState<number | null>(1);
+import React, { useState, useEffect, useRef } from "react";
+import {
+  Search,
+  Paperclip,
+  Send,
+  MoreVertical,
+  Phone,
+  Video,
+  FileText,
+  X,
+  Users,
+  MessageSquare,
+} from "lucide-react";
+import api from "@/lib/api";
+import { useAuth } from "@/context/AuthContext";
+import BackButton from "@/components/ui/BackButton";
 
-  const contacts = [
-    { id: 1, name: "Dr. Sarah Chen", role: "Instructor", lastMessage: "Yes, the deadline is extended.", time: "10:42 AM", unread: 0, online: true },
-    { id: 2, name: "React Study Group", role: "Group • 12 Members", lastMessage: "Alex: I finally fixed the hydration error!", time: "Yesterday", unread: 3, online: false },
-    { id: 3, name: "James Wilson", role: "TA", lastMessage: "Here is the link you requested.", time: "Tuesday", unread: 0, online: true },
-  ];
+export default function StudentChatPage() {
+  const { user } = useAuth();
+  const [conversations, setConversations] = useState<any[]>([]);
+  const [activeConvId, setActiveConvId] = useState<string | null>(null);
+  const [messages, setMessages] = useState<any[]>([]);
+  const [loadingConvs, setLoadingConvs] = useState(true);
+  const [loadingMessages, setLoadingMessages] = useState(false);
+  const [search, setSearch] = useState("");
+  const [inputText, setInputText] = useState("");
+  const [sending, setSending] = useState(false);
+  const [attachment, setAttachment] = useState<{ url: string; name: string } | null>(null);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    fetchConversations();
+  }, []);
+
+  const fetchConversations = async () => {
+    setLoadingConvs(true);
+    try {
+      const res = await api.get("/messages/conversations");
+      const list = res.data?.data || res.data || [];
+      if (Array.isArray(list) && list.length > 0) {
+        setConversations(list);
+        if (!activeConvId) {
+          setActiveConvId(list[0].id || list[0].roomId || "conv-class-cs401");
+        }
+      } else {
+        setConversations([]);
+      }
+    } catch (err) {
+      console.error("Failed to load conversations", err);
+    } finally {
+      setLoadingConvs(false);
+    }
+  };
+
+  useEffect(() => {
+    if (activeConvId) {
+      fetchMessages(activeConvId);
+    }
+  }, [activeConvId]);
+
+  const fetchMessages = async (convId: string) => {
+    setLoadingMessages(true);
+    try {
+      const res = await api.get(`/messages/${convId}`);
+      const list = res.data?.data || res.data || [];
+      setMessages(Array.isArray(list) ? list : []);
+    } catch (err) {
+      console.error("Failed to load messages", err);
+      setMessages([]);
+    } finally {
+      setLoadingMessages(false);
+    }
+  };
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages]);
+
+  const handleSendMessage = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!inputText.trim() && !attachment) return;
+    if (!activeConvId) return;
+
+    setSending(true);
+    const textToSend = inputText.trim();
+    const currentAttachment = attachment;
+
+    try {
+      const res = await api.post("/messages/send", {
+        conversationId: activeConvId,
+        content: textToSend,
+        attachmentUrl: currentAttachment?.url || null,
+        attachmentName: currentAttachment?.name || null,
+      });
+
+      const newMsg = res.data?.data || res.data || {
+        id: `msg-${Date.now()}`,
+        content: textToSend,
+        senderId: user?.id,
+        senderName: user?.firstName || "You",
+        createdAt: new Date().toISOString(),
+        attachmentUrl: currentAttachment?.url,
+        attachmentName: currentAttachment?.name,
+      };
+
+      setMessages((prev) => [...prev, newMsg]);
+      setInputText("");
+      setAttachment(null);
+
+      // Update last message in conversation list
+      setConversations((prev) =>
+        prev.map((c) =>
+          c.id === activeConvId
+            ? { ...c, lastMessage: textToSend, lastMessageTime: "Just now" }
+            : c
+        )
+      );
+    } catch (err) {
+      console.error("Failed to send message", err);
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const handleSimulateAttachment = () => {
+    const fileName = prompt("Enter attachment file name (e.g. Project_Draft.pdf):");
+    if (fileName) {
+      setAttachment({
+        name: fileName,
+        url: "https://w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
+      });
+    }
+  };
+
+  const activeConversation = conversations.find(
+    (c) => c.id === activeConvId || c.roomId === activeConvId
+  );
+
+  const filteredConversations = conversations.filter((c) => {
+    const q = search.toLowerCase();
+    const nameMatch = (c.name || c.room?.name || "").toLowerCase().includes(q);
+    const msgMatch = (c.lastMessage || "").toLowerCase().includes(q);
+    return nameMatch || msgMatch;
+  });
 
   return (
-    <div className="h-[calc(100vh-8rem)] min-h-[600px] flex bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm overflow-hidden mb-12">
-      {/* Sidebar */}
-      <div className="w-80 flex-shrink-0 border-r border-gray-200 dark:border-gray-700 flex flex-col bg-gray-50 dark:bg-gray-900/50">
-        <div className="p-4 border-b border-gray-200 dark:border-gray-700">
-          <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4">Messages</h2>
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
-            <input 
-              type="text" 
-              placeholder="Search conversations..." 
-              className="w-full pl-9 pr-4 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-sm focus:outline-none focus:border-primary-500"
-            />
+    <div className="max-w-6xl mx-auto space-y-4 pb-12 font-sans">
+      <BackButton label="Back to Dashboard" fallbackUrl="/student" />
+
+      <div className="h-[calc(100vh-10rem)] min-h-[580px] flex bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-3xl shadow-sm overflow-hidden text-gray-900 dark:text-white">
+        {/* Left Sidebar: Conversations */}
+        <div className="w-80 flex-shrink-0 border-r border-gray-200 dark:border-gray-700 flex flex-col bg-gray-50 dark:bg-gray-900/50">
+          <div className="p-4 border-b border-gray-200 dark:border-gray-700 space-y-3">
+            <div className="flex justify-between items-center">
+              <h2 className="text-lg font-extrabold flex items-center gap-2">
+                <MessageSquare size={18} className="text-indigo-600" /> Messages
+              </h2>
+            </div>
+            <div className="relative">
+              <Search
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+                size={14}
+              />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search conversations..."
+                className="w-full pl-9 pr-4 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              />
+            </div>
           </div>
-        </div>
-        
-        <div className="flex-1 overflow-y-auto">
-          {contacts.map(contact => (
-            <div 
-              key={contact.id}
-              onClick={() => setActiveChat(contact.id)}
-              className={`p-4 border-b border-gray-100 dark:border-gray-800 cursor-pointer transition-colors hover:bg-gray-100 dark:hover:bg-gray-800 ${activeChat === contact.id ? 'bg-primary-50 dark:bg-primary-900/20' : ''}`}
-            >
-              <div className="flex justify-between items-start mb-1">
-                <div className="flex items-center gap-3">
-                  <div className="relative">
-                    <div className="w-10 h-10 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center font-bold text-gray-600 dark:text-gray-300">
-                      {contact.name.charAt(0)}
+
+          <div className="flex-1 overflow-y-auto divide-y divide-gray-100 dark:divide-gray-800">
+            {loadingConvs ? (
+              <div className="p-8 text-center text-xs text-gray-400">
+                Loading conversations...
+              </div>
+            ) : filteredConversations.length === 0 ? (
+              <div className="p-8 text-center text-xs text-gray-400">
+                No conversations found.
+              </div>
+            ) : (
+              filteredConversations.map((contact) => {
+                const convId = contact.id || contact.roomId;
+                const isSelected = activeConvId === convId;
+                const contactName =
+                  contact.name || contact.room?.name || "Study Channel";
+                const isGroup =
+                  contact.type === "ENTIRE_CLASS" || contact.type === "GROUP";
+
+                return (
+                  <div
+                    key={convId}
+                    onClick={() => {
+                      setActiveConvId(convId);
+                      if (contact.unreadCount) {
+                        contact.unreadCount = 0;
+                      }
+                    }}
+                    className={`p-4 cursor-pointer transition-colors hover:bg-gray-100 dark:hover:bg-gray-800 ${
+                      isSelected
+                        ? "bg-indigo-50/70 dark:bg-indigo-950/30 border-l-4 border-indigo-600"
+                        : ""
+                    }`}
+                  >
+                    <div className="flex justify-between items-start mb-1">
+                      <div className="flex items-center gap-3">
+                        <div className="relative shrink-0">
+                          {contact.avatar && (contact.avatar.startsWith("http") || contact.avatar.startsWith("/")) ? (
+                            <img
+                              src={contact.avatar}
+                              alt={contactName}
+                              className="w-10 h-10 rounded-2xl object-cover"
+                              onError={(e) => {
+                                e.currentTarget.style.display = "none";
+                              }}
+                            />
+                          ) : (
+                            <div className="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 flex items-center justify-center font-bold text-xs">
+                              {isGroup ? <Users size={16} /> : contactName.charAt(0)}
+                            </div>
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <h3
+                            className={`text-xs font-bold truncate max-w-[140px] ${
+                              isSelected
+                                ? "text-indigo-600 dark:text-indigo-400"
+                                : ""
+                            }`}
+                          >
+                            {contactName}
+                          </h3>
+                          <p className="text-[10px] text-gray-400 truncate">
+                            {contact.type || "Direct Message"}
+                          </p>
+                        </div>
+                      </div>
+                      <span className="text-[10px] font-semibold text-gray-400 whitespace-nowrap">
+                        {contact.lastMessageTime || ""}
+                      </span>
                     </div>
-                    {contact.online && <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-white dark:border-gray-900 rounded-full"></div>}
+                    <div className="flex justify-between items-center mt-1 pl-12">
+                      <p className="text-[11px] text-gray-500 truncate max-w-[170px]">
+                        {contact.lastMessage || "No messages yet"}
+                      </p>
+                      {contact.unreadCount > 0 && (
+                        <span className="px-1.5 py-0.5 bg-indigo-600 text-white rounded-full text-[9px] font-black shrink-0">
+                          {contact.unreadCount}
+                        </span>
+                      )}
+                    </div>
                   </div>
-                  <div>
-                    <h3 className={`text-sm font-bold truncate w-32 ${activeChat === contact.id ? 'text-primary-700 dark:text-primary-400' : 'text-gray-900 dark:text-white'}`}>{contact.name}</h3>
-                    <p className="text-xs text-gray-500">{contact.role}</p>
-                  </div>
+                );
+              })
+            )}
+          </div>
+        </div>
+
+        {/* Right Area: Messages */}
+        {activeConvId ? (
+          <div className="flex-1 flex flex-col bg-white dark:bg-gray-900 relative">
+            {/* Header */}
+            <div className="h-16 border-b border-gray-200 dark:border-gray-700 px-6 flex items-center justify-between shrink-0">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-2xl bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-xs">
+                  {activeConversation?.name?.charAt(0) || "C"}
                 </div>
-                <span className="text-xs font-medium text-gray-400 whitespace-nowrap">{contact.time}</span>
+                <div>
+                  <h3 className="font-extrabold text-sm leading-snug">
+                    {activeConversation?.name || "Active Conversation"}
+                  </h3>
+                  <p className="text-[10px] text-emerald-500 font-bold">
+                    Connected to LMS Messaging Network
+                  </p>
+                </div>
               </div>
-              <div className="flex justify-between items-center mt-2 pl-13">
-                <p className={`text-xs truncate w-48 ${contact.unread > 0 ? 'font-bold text-gray-900 dark:text-white' : 'text-gray-500'}`}>
-                  {contact.lastMessage}
-                </p>
-                {contact.unread > 0 && (
-                  <span className="w-5 h-5 bg-primary-600 text-white rounded-full flex items-center justify-center text-[10px] font-bold">
-                    {contact.unread}
-                  </span>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Main Chat Area */}
-      {activeChat ? (
-        <div className="flex-1 flex flex-col bg-white dark:bg-gray-900 relative">
-          {/* Chat Header */}
-          <div className="h-16 border-b border-gray-200 dark:border-gray-700 px-6 flex items-center justify-between bg-white dark:bg-gray-900 shrink-0">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center font-bold text-gray-600 dark:text-gray-300">
-                S
-              </div>
-              <div>
-                <h3 className="font-bold text-gray-900 dark:text-white">Dr. Sarah Chen</h3>
-                <p className="text-xs text-green-600 font-medium">Online</p>
+              <div className="flex items-center gap-2 text-gray-400">
+                <span className="text-[10px] bg-gray-100 dark:bg-gray-800 px-2.5 py-1 rounded-full font-bold">
+                  {activeConversation?.type || "Channel"}
+                </span>
               </div>
             </div>
-            <div className="flex items-center gap-4 text-gray-400">
-              <button className="hover:text-gray-600 dark:hover:text-gray-200"><Phone size={20} /></button>
-              <button className="hover:text-gray-600 dark:hover:text-gray-200"><Video size={20} /></button>
-              <button className="hover:text-gray-600 dark:hover:text-gray-200"><MoreVertical size={20} /></button>
-            </div>
-          </div>
 
-          {/* Chat History */}
-          <div className="flex-1 p-6 overflow-y-auto space-y-6 flex flex-col-reverse">
-            <div className="flex flex-col gap-1 items-end">
-               <div className="bg-primary-600 text-white px-4 py-2.5 rounded-2xl rounded-tr-sm max-w-md text-sm shadow-sm">
-                 <p>Thank you! Also, is the final project deadline strictly next Friday?</p>
-               </div>
-               <span className="text-xs text-gray-400">10:41 AM</span>
-            </div>
-            
-            <div className="flex flex-col gap-1 items-start">
-               <div className="flex items-end gap-2">
-                 <div className="w-6 h-6 rounded-full bg-gray-200 dark:bg-gray-700 flex-shrink-0"></div>
-                 <div className="bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white px-4 py-2.5 rounded-2xl rounded-tl-sm max-w-md text-sm shadow-sm">
-                   <p>Yes, the deadline is extended to Sunday at midnight to give everyone more time.</p>
-                 </div>
-               </div>
-               <span className="text-xs text-gray-400 ml-8">10:42 AM</span>
+            {/* Message Stream */}
+            <div className="flex-1 p-6 overflow-y-auto space-y-4">
+              {loadingMessages ? (
+                <div className="py-12 text-center text-xs text-gray-400">
+                  Loading message history...
+                </div>
+              ) : messages.length === 0 ? (
+                <div className="py-16 text-center text-gray-400 text-xs">
+                  No messages in this conversation yet. Send the first message below!
+                </div>
+              ) : (
+                messages.map((m: any, idx: number) => {
+                  const isMine =
+                    m.senderId === user?.id ||
+                    m.senderName === "You" ||
+                    m.senderName === user?.firstName;
+
+                  return (
+                    <div
+                      key={m.id || idx}
+                      className={`flex flex-col ${isMine ? "items-end" : "items-start"}`}
+                    >
+                      <div className="flex items-baseline gap-2 mb-1">
+                        <span className="text-[10px] font-bold text-gray-400">
+                          {isMine ? "You" : m.senderName || m.sender?.firstName || "Participant"}
+                        </span>
+                        <span className="text-[9px] text-gray-400">
+                          {m.createdAt
+                            ? new Date(m.createdAt).toLocaleTimeString([], {
+                                hour: "2-digit",
+                                minute: "2-digit",
+                              })
+                            : ""}
+                        </span>
+                      </div>
+
+                      <div
+                        className={`max-w-md p-3.5 rounded-2xl text-xs leading-relaxed shadow-sm ${
+                          isMine
+                            ? "bg-indigo-600 text-white rounded-tr-sm"
+                            : "bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-tl-sm border border-gray-200 dark:border-gray-700"
+                        }`}
+                      >
+                        <p>{m.content}</p>
+
+                        {m.attachmentUrl && (
+                          <a
+                            href={m.attachmentUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className={`mt-2 flex items-center gap-2 p-2 rounded-xl text-[11px] font-bold ${
+                              isMine
+                                ? "bg-white/20 text-white hover:bg-white/30"
+                                : "bg-gray-200 dark:bg-gray-700 text-indigo-600 dark:text-indigo-400"
+                            }`}
+                          >
+                            <FileText size={14} />
+                            <span className="truncate">{m.attachmentName || "Attachment"}</span>
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+              <div ref={messagesEndRef} />
             </div>
 
-            <div className="flex flex-col gap-1 items-end">
-               <div className="bg-primary-600 text-white px-4 py-2.5 rounded-2xl rounded-tr-sm max-w-md text-sm shadow-sm">
-                 <p>Hi Dr. Chen, I had a question about the Strategy Pattern lecture.</p>
-               </div>
-               <span className="text-xs text-gray-400">10:35 AM</span>
-            </div>
-          </div>
+            {/* Attachment preview if selected */}
+            {attachment && (
+              <div className="px-6 py-2 bg-indigo-50 dark:bg-indigo-950/40 border-t border-indigo-200 dark:border-indigo-800 flex items-center justify-between text-xs">
+                <div className="flex items-center gap-2 text-indigo-700 dark:text-indigo-300 font-bold">
+                  <FileText size={14} />
+                  <span>{attachment.name}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setAttachment(null)}
+                  className="text-gray-400 hover:text-red-500"
+                >
+                  <X size={14} />
+                </button>
+              </div>
+            )}
 
-          {/* Chat Input */}
-          <div className="p-4 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700 shrink-0">
-            <div className="flex items-end gap-3 bg-gray-50 dark:bg-gray-800 rounded-xl p-2 border border-gray-200 dark:border-gray-700">
-              <button className="p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors"><Paperclip size={20} /></button>
-              <button className="p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors hidden sm:block"><ImageIcon size={20} /></button>
-              <textarea 
-                rows={1}
-                placeholder="Type your message..."
-                className="flex-1 bg-transparent resize-none py-2 px-2 text-sm focus:outline-none text-gray-900 dark:text-white max-h-32"
-              ></textarea>
-              <button className="p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors hidden sm:block"><Smile size={20} /></button>
-              <button className="p-2.5 bg-primary-600 hover:bg-primary-700 rounded-lg text-white transition-colors shadow-sm">
-                <Send size={18} />
+            {/* Message Composer */}
+            <form
+              onSubmit={handleSendMessage}
+              className="p-4 border-t border-gray-200 dark:border-gray-700 flex items-center gap-3 bg-white dark:bg-gray-900"
+            >
+              <button
+                type="button"
+                onClick={handleSimulateAttachment}
+                title="Attach file"
+                className="p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-500 transition-colors"
+              >
+                <Paperclip size={18} />
               </button>
-            </div>
+
+              <input
+                type="text"
+                value={inputText}
+                onChange={(e) => setInputText(e.target.value)}
+                placeholder="Type your message..."
+                className="flex-1 py-2 px-4 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              />
+
+              <button
+                type="submit"
+                disabled={sending || (!inputText.trim() && !attachment)}
+                className="p-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white disabled:opacity-40 transition-all shadow-md"
+              >
+                <Send size={16} />
+              </button>
+            </form>
           </div>
-        </div>
-      ) : (
-        <div className="flex-1 flex flex-col items-center justify-center text-gray-400">
-          <MessageSquare size={48} className="mb-4 opacity-20" />
-          <p>Select a conversation to start messaging</p>
-        </div>
-      )}
+        ) : (
+          <div className="flex-1 flex items-center justify-center text-gray-400 text-xs">
+            Select a conversation on the left to start messaging.
+          </div>
+        )}
+      </div>
     </div>
   );
 }

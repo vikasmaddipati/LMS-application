@@ -15,17 +15,24 @@ export class CommunityEnrollmentListener implements OnModuleInit {
   onModuleInit() {
     this.eventBus.ofType(StudentEnrolledEvent).subscribe((event) => {
       this.handleStudentEnrolled(event).catch((err) =>
-        this.logger.error(`Error handling StudentEnrolledEvent: ${err.message}`, err.stack),
+        this.logger.error(
+          `Error handling StudentEnrolledEvent: ${err.message}`,
+          err.stack,
+        ),
       );
     });
   }
 
   private async handleStudentEnrolled(event: StudentEnrolledEvent) {
-    this.logger.log(`Student ${event.studentId} enrolled in course ${event.courseId}. Connecting to community...`);
+    this.logger.log(
+      `Student ${event.studentId} enrolled in course ${event.courseId}. Connecting to community...`,
+    );
 
     // We will look for an existing STUDY_GROUP type CommunityRoom for this course/instructor.
     if (!event.instructorId) {
-      this.logger.warn(`No instructor ID provided in enrollment event for course ${event.courseId}. Skipping community connection.`);
+      this.logger.warn(
+        `No instructor ID provided in enrollment event for course ${event.courseId}. Skipping community connection.`,
+      );
       return;
     }
 
@@ -36,19 +43,21 @@ export class CommunityEnrollmentListener implements OnModuleInit {
         tenantId: event.organizationId || 'default',
         createdById: event.instructorId,
         type: 'STUDY_GROUP',
-        name: roomName
-      }
+        name: roomName,
+      },
     });
 
     if (!room) {
-      this.logger.log(`Creating new CommunityRoom for course ${event.courseId}`);
+      this.logger.log(
+        `Creating new CommunityRoom for course ${event.courseId}`,
+      );
       room = await this.prisma.communityRoom.create({
         data: {
           tenantId: event.organizationId || 'default',
           name: roomName,
           type: 'STUDY_GROUP',
           createdById: event.instructorId,
-        }
+        },
       });
 
       // Add instructor as the HOST
@@ -56,8 +65,8 @@ export class CommunityEnrollmentListener implements OnModuleInit {
         data: {
           roomId: room.id,
           userId: event.instructorId,
-          role: 'HOST'
-        }
+          role: 'HOST',
+        },
       });
     }
 
@@ -66,9 +75,9 @@ export class CommunityEnrollmentListener implements OnModuleInit {
       where: {
         roomId_userId: {
           roomId: room.id,
-          userId: event.studentId
-        }
-      }
+          userId: event.studentId,
+        },
+      },
     });
 
     if (!existingMember) {
@@ -76,12 +85,16 @@ export class CommunityEnrollmentListener implements OnModuleInit {
         data: {
           roomId: room.id,
           userId: event.studentId,
-          role: 'MEMBER'
-        }
+          role: 'MEMBER',
+        },
       });
-      this.logger.log(`Added student ${event.studentId} to CommunityRoom ${room.id}`);
+      this.logger.log(
+        `Added student ${event.studentId} to CommunityRoom ${room.id}`,
+      );
     } else {
-      this.logger.log(`Student ${event.studentId} is already in CommunityRoom ${room.id}`);
+      this.logger.log(
+        `Student ${event.studentId} is already in CommunityRoom ${room.id}`,
+      );
     }
   }
 }

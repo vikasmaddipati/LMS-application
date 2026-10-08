@@ -11,6 +11,7 @@ import {
   Lock
 } from "lucide-react";
 import api from "@/lib/api";
+import BackButton from "@/components/BackButton";
 
 export default function AdminZoomSettingsPage() {
   const [testing, setTesting] = useState(false);
@@ -50,7 +51,7 @@ export default function AdminZoomSettingsPage() {
 
   return (
     <div className="max-w-4xl mx-auto space-y-8 pb-12">
-      
+      <BackButton fallbackUrl="/admin/settings" />
       {/* Header */}
       <div>
         <h1 className="text-3xl font-bold text-gray-900 dark:text-white flex items-center gap-3">

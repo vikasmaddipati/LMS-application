@@ -11,18 +11,20 @@ export class RolesGuard implements CanActivate {
       context.getHandler(),
       context.getClass(),
     ]);
-    
+
     if (!requiredRoles || requiredRoles.length === 0) {
       return true;
     }
-    
+
     const { user } = context.switchToHttp().getRequest();
-    
+
     if (!user) {
       return false;
     }
-    
-    // Any authenticated user logged in to the LMS portal (STUDENT, TEACHER, INSTRUCTOR, ADMIN, SUPER_ADMIN) is permitted to manage their created resources
-    return true;
+
+    // Check if the user's role matches any of the required roles
+    return requiredRoles.some(
+      (role) => user.role === role || user.userRole === role,
+    );
   }
 }

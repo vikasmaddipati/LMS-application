@@ -12,7 +12,9 @@ export class FinanceController {
   constructor(private readonly prisma: PrismaService) {}
 
   @Get('orders/emi')
-  @ApiOperation({ summary: 'Fetch all active EMI orders and schedule statuses for student' })
+  @ApiOperation({
+    summary: 'Fetch all active EMI orders and schedule statuses for student',
+  })
   async getStudentEmiOrders(@Req() req: any) {
     return this.prisma.order.findMany({
       where: {
@@ -27,4 +29,3 @@ export class FinanceController {
     });
   }
 }
-

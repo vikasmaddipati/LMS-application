@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import api from "@/lib/api";
 import ZoomMeetingRoom from "@/components/zoom/ZoomMeetingRoom";
+import BackButton from "@/components/BackButton";
 
 export default function InstructorZoomPage() {
   const [meetings, setMeetings] = useState<any[]>([]);
@@ -137,7 +138,7 @@ export default function InstructorZoomPage() {
 
   return (
     <div className="max-w-7xl mx-auto space-y-8 pb-12">
-      
+      <BackButton href="/instructor" />
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>

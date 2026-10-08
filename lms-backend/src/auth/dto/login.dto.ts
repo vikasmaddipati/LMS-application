@@ -22,7 +22,6 @@ export class LoginDto {
   forceLogoutOthers?: boolean;
 }
 
-
 export class WhatsAppLoginDto {
   @ApiProperty({ example: '+1234567890' })
   @IsString()

@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import api from "@/lib/api";
+import BackButton from "@/components/BackButton";
 
 export default function AdminProfileSettingsPage() {
   const { user } = useAuth();
@@ -103,7 +104,7 @@ export default function AdminProfileSettingsPage() {
 
   return (
     <div className="max-w-5xl mx-auto space-y-8 pb-16 font-sans">
-      
+      <BackButton fallbackUrl="/admin" />
       {/* Header */}
       <div>
         <h1 className="text-3xl font-black text-gray-900 dark:text-white flex items-center gap-3">

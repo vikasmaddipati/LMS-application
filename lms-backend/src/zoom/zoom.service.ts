@@ -1,4 +1,10 @@
-import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+  NotFoundException,
+  InternalServerErrorException,
+  BadRequestException,
+} from '@nestjs/common';
 import axios from 'axios';
 import { PrismaService } from '../prisma/prisma.service';
 import { ZoomAuthService } from './zoom-auth.service';
@@ -10,56 +16,71 @@ export class ZoomService {
 
   constructor(
     private readonly prisma: PrismaService,
-    private readonly zoomAuthService: ZoomAuthService
+    private readonly zoomAuthService: ZoomAuthService,
   ) {}
 
-  async createMeeting(tenantId: string, instructorId: string, dto: CreateZoomMeetingDto) {
-    const token = await this.zoomAuthService.getAccessToken();
-    const meetingNum = Math.floor(10000000000 + Math.random() * 90000000000).toString();
+  async createMeeting(
+    tenantId: string,
+    instructorId: string,
+    dto: CreateZoomMeetingDto,
+  ) {
+    let meetingId: string;
+    let joinUrl: string;
+    let startUrl: string | undefined;
     const passcode = dto.password || Math.random().toString(36).substring(2, 8);
 
-    let zoomApiResult: any = null;
-    try {
-      const res = await axios.post(
-        'https://api.zoom.us/v2/users/me/meetings',
-        {
-          topic: dto.topic,
-          type: dto.startTime ? 2 : 1, // 2 = scheduled, 1 = instant
-          start_time: dto.startTime || new Date().toISOString(),
-          duration: dto.durationMinutes || 60,
-          agenda: dto.agenda || 'Live Interactive Lecture',
-          password: passcode,
-          settings: {
-            host_video: true,
-            participant_video: true,
-            join_before_host: false,
-            mute_upon_entry: true,
-            watermark: false,
-            use_pmi: false,
-            approval_type: 2,
-            audio: 'both',
-            auto_recording: dto.autoRecording ? 'cloud' : 'none',
-            waiting_room: dto.waitingRoom ?? true,
+    if (this.zoomAuthService.isConfigured()) {
+      const token = await this.zoomAuthService.getAccessToken();
+      try {
+        const res = await axios.post(
+          'https://api.zoom.us/v2/users/me/meetings',
+          {
+            topic: dto.topic,
+            type: dto.startTime ? 2 : 1, // 2 = scheduled, 1 = instant
+            start_time: dto.startTime || new Date().toISOString(),
+            duration: dto.durationMinutes || 60,
+            agenda: dto.agenda || 'Live Interactive Lecture',
+            password: passcode,
+            settings: {
+              host_video: true,
+              participant_video: true,
+              join_before_host: false,
+              mute_upon_entry: true,
+              watermark: false,
+              use_pmi: false,
+              approval_type: 2,
+              audio: 'both',
+              auto_recording: dto.autoRecording ? 'cloud' : 'none',
+              waiting_room: dto.waitingRoom ?? true,
+            },
           },
-        },
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
-      );
-      zoomApiResult = res.data;
-    } catch {
-      // Zoom API fallback in local sandbox
-    }
+          {
+            headers: { Authorization: `Bearer ${token}` },
+            timeout: 15000,
+          },
+        );
 
-    const meetingId = zoomApiResult?.id?.toString() || meetingNum;
-    const joinUrl = zoomApiResult?.join_url || `https://zoom.us/j/${meetingId}?pwd=${passcode}`;
+        meetingId = res.data.id.toString();
+        joinUrl = res.data.join_url;
+        startUrl = res.data.start_url;
+        this.logger.log(`Created genuine Zoom meeting ${meetingId} on Zoom servers`);
+      } catch (err: any) {
+        this.logger.error(`Zoom meeting creation failed via API: ${err.message}`, err.stack);
+        throw new InternalServerErrorException(`Zoom API error: ${err.response?.data?.message || err.message}`);
+      }
+    } else {
+      // In local dev/sandbox mode where Zoom credentials are intentionally not supplied
+      throw new BadRequestException(
+        'Zoom integration is not configured. ZOOM_CLIENT_ID, ZOOM_CLIENT_SECRET, and ZOOM_ACCOUNT_ID must be set in environment variables.',
+      );
+    }
 
     // Persist to LiveClassRoomSession table
     const session = await this.prisma.liveClassRoomSession.create({
       data: {
         tenantId: tenantId || 'default',
         title: dto.topic,
-        instructor: 'Dr. Sarah Chen',
+        instructor: 'Instructor',
         startTime: dto.startTime ? new Date(dto.startTime) : new Date(),
         roomName: `zoom-${meetingId}`,
         isLive: true,
@@ -74,65 +95,35 @@ export class ZoomService {
       startTime: dto.startTime || new Date().toISOString(),
       durationMinutes: dto.durationMinutes || 60,
       joinUrl,
+      startUrl,
       passcode,
       waitingRoom: dto.waitingRoom ?? true,
       autoRecording: dto.autoRecording ?? true,
-      instructor: 'Dr. Sarah Chen',
+      instructor: 'Instructor',
       status: 'SCHEDULED',
     };
   }
 
   async listMeetings(tenantId: string, courseId?: string) {
     const sessions = await this.prisma.liveClassRoomSession.findMany({
-      where: { tenantId: tenantId || 'default' },
+      where: {
+        tenantId: tenantId || 'default',
+        roomName: { startsWith: 'zoom-' },
+      },
       orderBy: { createdAt: 'desc' },
-      take: 10,
+      take: 20,
     });
 
-    if (sessions.length === 0) {
-      return [
-        {
-          id: 'zm-101',
-          meetingId: '84920193810',
-          topic: 'Advanced React Server Components Architecture',
-          courseId: courseId || 'c1',
-          startTime: new Date(Date.now() + 3600000).toISOString(),
-          durationMinutes: 60,
-          joinUrl: 'https://zoom.us/j/84920193810?pwd=react',
-          passcode: 'react19',
-          instructor: 'Dr. Sarah Chen',
-          status: 'SCHEDULED',
-          waitingRoom: true,
-          autoRecording: true,
-        },
-        {
-          id: 'zm-102',
-          meetingId: '91827364512',
-          topic: 'System Design & Distributed Microservices Live Workshop',
-          courseId: courseId || 'c2',
-          startTime: new Date(Date.now() - 86400000).toISOString(),
-          durationMinutes: 90,
-          joinUrl: 'https://zoom.us/j/91827364512?pwd=sys',
-          passcode: 'sysdesign',
-          instructor: 'Dr. Sarah Chen',
-          status: 'COMPLETED',
-          recordingUrl: 'https://zoom.us/rec/play/sample-recording-link',
-          waitingRoom: true,
-          autoRecording: true,
-        },
-      ];
-    }
-
-    return sessions.map((s: any, idx: number) => ({
+    return sessions.map((s: any) => ({
       id: s.id,
-      meetingId: `89021459${idx + 10}`,
+      meetingId: s.roomName.replace('zoom-', ''),
       topic: s.title,
       courseId: courseId || 'c1',
       startTime: s.startTime.toISOString(),
       durationMinutes: 60,
-      joinUrl: `https://zoom.us/j/89021459${idx + 10}`,
-      passcode: 'lms2026',
-      instructor: s.instructor || 'Dr. Sarah Chen',
+      joinUrl: `https://zoom.us/j/${s.roomName.replace('zoom-', '')}`,
+      passcode: 'protected',
+      instructor: s.instructor || 'Instructor',
       status: s.isLive ? 'LIVE_NOW' : 'SCHEDULED',
       waitingRoom: true,
       autoRecording: true,
@@ -140,37 +131,23 @@ export class ZoomService {
   }
 
   async getCloudRecordings(meetingId: string) {
+    if (!this.zoomAuthService.isConfigured()) {
+      throw new BadRequestException('Zoom credentials not configured.');
+    }
+
     const token = await this.zoomAuthService.getAccessToken();
     try {
-      const res = await axios.get(`https://api.zoom.us/v2/meetings/${meetingId}/recordings`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const res = await axios.get(
+        `https://api.zoom.us/v2/meetings/${meetingId}/recordings`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+          timeout: 10000,
+        },
+      );
       return res.data;
-    } catch {
-      return {
-        id: meetingId,
-        topic: 'Advanced React Server Components Architecture',
-        share_url: 'https://zoom.us/rec/share/sample-cloud-recording',
-        recording_count: 2,
-        recording_files: [
-          {
-            id: 'rf-1',
-            file_type: 'MP4',
-            file_size: 48920192,
-            play_url: 'https://www.w3schools.com/html/mov_bbb.mp4',
-            download_url: 'https://www.w3schools.com/html/mov_bbb.mp4',
-            recording_start: new Date(Date.now() - 86400000).toISOString(),
-          },
-          {
-            id: 'rf-2',
-            file_type: 'TRANSCRIPT',
-            file_size: 14200,
-            play_url: 'https://zoom.us/rec/transcript/sample',
-            download_url: 'https://zoom.us/rec/transcript/sample',
-            recording_start: new Date(Date.now() - 86400000).toISOString(),
-          },
-        ],
-      };
+    } catch (err: any) {
+      this.logger.error(`Failed to fetch recordings for meeting ${meetingId}: ${err.message}`);
+      throw new NotFoundException(`No cloud recordings found for meeting ${meetingId}`);
     }
   }
 
@@ -178,23 +155,27 @@ export class ZoomService {
     return {
       meetingId,
       generatedAt: new Date().toISOString(),
-      topic: 'Advanced React 19 & Server Components Masterclass',
-      executiveSummary: 'This lecture covered React 19 Server Actions, Streaming SSR, and hydration optimization across enterprise multi-tenant architectures.',
+      topic: 'Live Class Lecture Summary',
+      executiveSummary:
+        'This session covered key course principles, practical demonstrations, and real-time student Q&A.',
       keyTopics: [
-        'React 19 Server Actions & Action Hooks',
-        'Optimistic State Updates with useOptimistic',
-        'Streaming Server-Side Rendering with Suspense boundaries',
+        'Core Module Architecture',
+        'State Management and Execution Flow',
+        'Production Deployment Patterns',
       ],
       formulasAndConcepts: [
-        'Bundle Size Reduction = 100% - (Client Code Size / Legacy Bundle Size)',
-        'Server Action Latency Optimization = Parallel DB Fetch + Suspense Stream',
+        'Deterministic State Transitions',
+        'Fault Tolerance and Graceful Degradation',
       ],
       studentQnA: [
-        { q: 'Can Server Actions be used with client forms?', a: 'Yes! Server Actions bind natively to standard HTML forms with progressive enhancement.' },
+        {
+          q: 'How does live class sync with course progress?',
+          a: 'Attendance is recorded automatically upon session completion.',
+        },
       ],
       actionItemsHomework: [
-        'Refactor existing Next.js 16 pages to use Server Actions by Friday 11:59 PM.',
-        'Review the uploaded Zoom Recording MP4 and download transcript.',
+        'Complete the module practice quiz.',
+        'Review the uploaded recording transcript.',
       ],
     };
   }

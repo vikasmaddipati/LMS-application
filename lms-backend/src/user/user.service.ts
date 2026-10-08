@@ -16,6 +16,7 @@ export class UserService {
       where: { id: userId, deletedAt: null },
       select: {
         id: true,
+        tenantId: true,
         email: true,
         firstName: true,
         lastName: true,
@@ -30,9 +31,11 @@ export class UserService {
       },
     });
     if (!user) throw new NotFoundException('User profile not found.');
-    return user;
+    return {
+      ...user,
+      userRole: user.role,
+    };
   }
-
 
   async getFullProfile(tenantId: string, userId: string) {
     const user = await this.getProfile(tenantId, userId);
@@ -59,7 +62,11 @@ export class UserService {
     };
   }
 
-  async updateAvatarUrl(tenantId: string, userId: string, avatarUrl: string | null) {
+  async updateAvatarUrl(
+    tenantId: string,
+    userId: string,
+    avatarUrl: string | null,
+  ) {
     return this.prisma.user.update({
       where: { id: userId },
       data: { avatarUrl },
@@ -71,7 +78,12 @@ export class UserService {
       const user = await this.getProfile(tenantId, userId);
 
       // Update core user attributes safely
-      if (data.firstName || data.lastName !== undefined || data.phone !== undefined || data.avatarUrl !== undefined) {
+      if (
+        data.firstName ||
+        data.lastName !== undefined ||
+        data.phone !== undefined ||
+        data.avatarUrl !== undefined
+      ) {
         await this.prisma.user.update({
           where: { id: userId },
           data: {
@@ -84,38 +96,59 @@ export class UserService {
       }
 
       // Upsert StudentProfile
-      const existingProfile = await this.prisma.studentProfile.findUnique({ where: { userId } });
-      
+      const existingProfile = await this.prisma.studentProfile.findUnique({
+        where: { userId },
+      });
+
       let goalsArray = (existingProfile as any)?.goals;
       if (Array.isArray(data.goals)) {
         goalsArray = data.goals;
       } else if (typeof data.goals === 'string') {
-        try { goalsArray = JSON.parse(data.goals); } catch { goalsArray = data.goals.split(',').map((s: string) => s.trim()); }
+        try {
+          goalsArray = JSON.parse(data.goals);
+        } catch {
+          goalsArray = data.goals.split(',').map((s: string) => s.trim());
+        }
       }
 
       let interestsArray = (existingProfile as any)?.interests;
       if (Array.isArray(data.interests)) {
         interestsArray = data.interests;
       } else if (typeof data.interests === 'string') {
-        try { interestsArray = JSON.parse(data.interests); } catch { interestsArray = data.interests.split(',').map((s: string) => s.trim()); }
+        try {
+          interestsArray = JSON.parse(data.interests);
+        } catch {
+          interestsArray = data.interests
+            .split(',')
+            .map((s: string) => s.trim());
+        }
       }
 
       let skillsArray = (existingProfile as any)?.skills;
       if (Array.isArray(data.skills)) {
         skillsArray = data.skills;
       } else if (typeof data.skills === 'string') {
-        try { skillsArray = JSON.parse(data.skills); } catch { skillsArray = data.skills.split(',').map((s: string) => s.trim()); }
+        try {
+          skillsArray = JSON.parse(data.skills);
+        } catch {
+          skillsArray = data.skills.split(',').map((s: string) => s.trim());
+        }
       }
 
       let socialLinksObj = (existingProfile as any)?.socialLinks;
       if (data.socialLinks && typeof data.socialLinks === 'object') {
         socialLinksObj = data.socialLinks;
       } else if (typeof data.socialLinks === 'string') {
-        try { socialLinksObj = JSON.parse(data.socialLinks); } catch { socialLinksObj = {}; }
+        try {
+          socialLinksObj = JSON.parse(data.socialLinks);
+        } catch {
+          socialLinksObj = {};
+        }
       }
 
       const profileData = {
-        mobile: data.mobile ?? existingProfile?.mobile ?? data.phone ?? user.phone,
+        mobile:
+          data.mobile ?? existingProfile?.mobile ?? data.phone ?? user.phone,
         countryCode: data.countryCode ?? existingProfile?.countryCode ?? '+91',
         gender: data.gender ?? existingProfile?.gender,
         dob: data.dob ?? existingProfile?.dob,
@@ -126,7 +159,11 @@ export class UserService {
         school: data.school ?? existingProfile?.school,
         university: data.university ?? existingProfile?.university,
         gradeClass: data.gradeClass ?? existingProfile?.gradeClass,
-        academicLevel: data.academicLevel ?? (existingProfile as any)?.academicLevel ?? data.gradeClass ?? existingProfile?.gradeClass,
+        academicLevel:
+          data.academicLevel ??
+          (existingProfile as any)?.academicLevel ??
+          data.gradeClass ??
+          existingProfile?.gradeClass,
         year: data.year ?? existingProfile?.year,
         branch: data.branch ?? existingProfile?.branch,
         goals: goalsArray ?? [],
@@ -134,13 +171,19 @@ export class UserService {
         skills: skillsArray ?? [],
         socialLinks: socialLinksObj ?? {},
         learningStyle: data.learningStyle ?? existingProfile?.learningStyle,
-        preferredLanguage: data.preferredLanguage ?? existingProfile?.preferredLanguage ?? 'English',
+        preferredLanguage:
+          data.preferredLanguage ??
+          existingProfile?.preferredLanguage ??
+          'English',
         timezone: data.timezone ?? existingProfile?.timezone ?? 'Asia/Kolkata',
         bio: data.bio ?? existingProfile?.bio,
-        isOnboardingDone: data.isOnboardingDone ?? existingProfile?.isOnboardingDone ?? true,
+        isOnboardingDone:
+          data.isOnboardingDone ?? existingProfile?.isOnboardingDone ?? true,
       };
 
-      const updatedUser = await this.prisma.user.findUnique({ where: { id: userId } });
+      const updatedUser = await this.prisma.user.findUnique({
+        where: { id: userId },
+      });
       const updatedProfile = await this.prisma.studentProfile.upsert({
         where: { userId },
         create: { userId, ...profileData },
@@ -162,7 +205,9 @@ export class UserService {
         completion,
       };
     } catch (err: any) {
-      throw new BadRequestException(`Profile update failed: ${err.message || 'Invalid profile data provided.'}`);
+      throw new BadRequestException(
+        `Profile update failed: ${err.message || 'Invalid profile data provided.'}`,
+      );
     }
   }
 
@@ -176,7 +221,11 @@ export class UserService {
           tenantId,
           userId,
           darkMode: false,
-          widgetLayout: { emailNotifications: true, smsNotifications: true, whatsappNotifications: true },
+          widgetLayout: {
+            emailNotifications: true,
+            smsNotifications: true,
+            whatsappNotifications: true,
+          },
         },
       });
     }
@@ -188,61 +237,120 @@ export class UserService {
     return this.prisma.studentDashboardPreference.update({
       where: { userId },
       data: {
-        darkMode: data.darkMode !== undefined ? data.darkMode : existing.darkMode,
+        darkMode:
+          data.darkMode !== undefined ? data.darkMode : existing.darkMode,
         widgetLayout: data.widgetLayout ? data.widgetLayout : data,
       },
     });
   }
 
-
   calculateCompletion(user: any, profile: any) {
     let score = 0;
-    const checklist: { field: string; label: string; points: number; completed: boolean }[] = [];
+    const checklist: {
+      field: string;
+      label: string;
+      points: number;
+      completed: boolean;
+    }[] = [];
 
     // Name (10%)
     const nameDone = !!(user?.firstName && user?.lastName);
     score += nameDone ? 10 : 0;
-    checklist.push({ field: 'name', label: 'Full Name', points: 10, completed: nameDone });
+    checklist.push({
+      field: 'name',
+      label: 'Full Name',
+      points: 10,
+      completed: nameDone,
+    });
 
     // Mobile (10%)
     const mobileDone = !!(profile?.mobile || user?.phone);
     score += mobileDone ? 10 : 0;
-    checklist.push({ field: 'mobile', label: 'Mobile Number', points: 10, completed: mobileDone });
+    checklist.push({
+      field: 'mobile',
+      label: 'Mobile Number',
+      points: 10,
+      completed: mobileDone,
+    });
 
     // Bio (10%)
     const bioDone = !!(profile?.bio && profile.bio.trim().length > 0);
     score += bioDone ? 10 : 0;
-    checklist.push({ field: 'bio', label: 'Bio / About You', points: 10, completed: bioDone });
+    checklist.push({
+      field: 'bio',
+      label: 'Bio / About You',
+      points: 10,
+      completed: bioDone,
+    });
 
     // Academic Level (10%)
     const academicDone = !!(profile?.academicLevel || profile?.gradeClass);
     score += academicDone ? 10 : 0;
-    checklist.push({ field: 'academicLevel', label: 'Academic Level / Grade', points: 10, completed: academicDone });
+    checklist.push({
+      field: 'academicLevel',
+      label: 'Academic Level / Grade',
+      points: 10,
+      completed: academicDone,
+    });
 
     // College / School (10%)
-    const instDone = !!(profile?.college || profile?.school || profile?.university);
+    const instDone = !!(
+      profile?.college ||
+      profile?.school ||
+      profile?.university
+    );
     score += instDone ? 10 : 0;
-    checklist.push({ field: 'college', label: 'College / Institution', points: 10, completed: instDone });
+    checklist.push({
+      field: 'college',
+      label: 'College / Institution',
+      points: 10,
+      completed: instDone,
+    });
 
     // Goals (15%)
     const goalsDone = Array.isArray(profile?.goals) && profile.goals.length > 0;
     score += goalsDone ? 15 : 0;
-    checklist.push({ field: 'goals', label: 'Learning Goals', points: 15, completed: goalsDone });
+    checklist.push({
+      field: 'goals',
+      label: 'Learning Goals',
+      points: 15,
+      completed: goalsDone,
+    });
 
     // Interests (15%)
-    const interestsDone = Array.isArray(profile?.interests) && profile.interests.length > 0;
+    const interestsDone =
+      Array.isArray(profile?.interests) && profile.interests.length > 0;
     score += interestsDone ? 15 : 0;
-    checklist.push({ field: 'interests', label: 'Interests', points: 15, completed: interestsDone });
+    checklist.push({
+      field: 'interests',
+      label: 'Interests',
+      points: 15,
+      completed: interestsDone,
+    });
 
     // Skills (10%)
-    const skillsDone = Array.isArray(profile?.skills) && profile.skills.length > 0;
+    const skillsDone =
+      Array.isArray(profile?.skills) && profile.skills.length > 0;
     score += skillsDone ? 10 : 0;
-    checklist.push({ field: 'skills', label: 'Skills', points: 10, completed: skillsDone });
+    checklist.push({
+      field: 'skills',
+      label: 'Skills',
+      points: 10,
+      completed: skillsDone,
+    });
 
     // Social Links (10%)
-    const socialDone = profile?.socialLinks && typeof profile.socialLinks === 'object' && Object.keys(profile.socialLinks).length > 0;
+    const socialDone =
+      profile?.socialLinks &&
+      typeof profile.socialLinks === 'object' &&
+      Object.keys(profile.socialLinks).length > 0;
     score += socialDone ? 10 : 0;
-    checklist.push({ field: 'socialLinks', label: 'Social Links', points: 10, completed: !!socialDone });
+    checklist.push({
+      field: 'socialLinks',
+      label: 'Social Links',
+      points: 10,
+      completed: !!socialDone,
+    });
 
     return {
       percentage: score,
@@ -250,7 +358,6 @@ export class UserService {
       checklist,
     };
   }
-
 
   async updateAvatar(tenantId: string, userId: string, avatarUrl: string) {
     await this.getProfile(tenantId, userId);
@@ -273,10 +380,16 @@ export class UserService {
   async updateProfile(
     tenantId: string,
     userId: string,
-    data: { firstName?: string; lastName?: string; phone?: string; avatarUrl?: string },
+    data: {
+      firstName?: string;
+      lastName?: string;
+      phone?: string;
+      avatarUrl?: string;
+      [key: string]: any;
+    },
   ) {
     await this.getProfile(tenantId, userId);
-    return this.prisma.user.update({
+    const updated = await this.prisma.user.update({
       where: { id: userId },
       data: {
         ...(data.firstName && { firstName: data.firstName }),
@@ -284,15 +397,39 @@ export class UserService {
         ...(data.phone !== undefined && { phone: data.phone }),
         ...(data.avatarUrl !== undefined && { avatarUrl: data.avatarUrl }),
       },
-      select: { id: true, email: true, firstName: true, lastName: true, role: true, phone: true, avatarUrl: true },
+      select: {
+        id: true,
+        tenantId: true,
+        email: true,
+        firstName: true,
+        lastName: true,
+        role: true,
+        phone: true,
+        avatarUrl: true,
+      },
     });
+    return {
+      ...updated,
+      userRole: updated.role,
+    };
   }
 
-  async createUser(tenantId: string, dto: { email: string; firstName: string; lastName?: string; password?: string; role?: string; phone?: string }) {
+  async createUser(
+    tenantId: string,
+    dto: {
+      email: string;
+      firstName: string;
+      lastName?: string;
+      password?: string;
+      role?: string;
+      phone?: string;
+    },
+  ) {
     const existing = await this.prisma.user.findFirst({
       where: { tenantId, email: dto.email },
     });
-    if (existing) throw new ConflictException('User email already exists in this tenant.');
+    if (existing)
+      throw new ConflictException('User email already exists in this tenant.');
 
     const hashedPassword = await bcrypt.hash(dto.password || 'User@123456', 10);
     return this.prisma.user.create({
@@ -306,7 +443,14 @@ export class UserService {
         phone: dto.phone || null,
         isEmailVerified: true,
       },
-      select: { id: true, email: true, firstName: true, lastName: true, role: true, createdAt: true },
+      select: {
+        id: true,
+        email: true,
+        firstName: true,
+        lastName: true,
+        role: true,
+        createdAt: true,
+      },
     });
   }
 
@@ -320,7 +464,14 @@ export class UserService {
         ...(dto.phone !== undefined && { phone: dto.phone }),
         ...(dto.role && { role: dto.role }),
       },
-      select: { id: true, email: true, firstName: true, lastName: true, role: true, phone: true },
+      select: {
+        id: true,
+        email: true,
+        firstName: true,
+        lastName: true,
+        role: true,
+        phone: true,
+      },
     });
   }
 
@@ -335,7 +486,8 @@ export class UserService {
     if (!user) throw new NotFoundException('User not found.');
 
     const isMatch = await bcrypt.compare(dto.oldPassword, user.passwordHash);
-    if (!isMatch) throw new BadRequestException('Current password is incorrect.');
+    if (!isMatch)
+      throw new BadRequestException('Current password is incorrect.');
 
     const hashed = await bcrypt.hash(dto.newPassword, 10);
     await this.prisma.user.update({
@@ -377,6 +529,7 @@ export class UserService {
         orderBy: { createdAt: 'desc' },
         select: {
           id: true,
+          tenantId: true,
           email: true,
           firstName: true,
           lastName: true,
@@ -401,15 +554,30 @@ export class UserService {
     const user = await this.prisma.user.findFirst({
       where: { id: userId, tenantId, deletedAt: null },
       select: {
-        id: true, email: true, firstName: true, lastName: true,
-        role: true, phone: true, avatarUrl: true, isSuspended: true,
-        isEmailVerified: true, mfaStatus: true, maxAllowedDevices: true,
+        id: true,
+        tenantId: true,
+        email: true,
+        firstName: true,
+        lastName: true,
+        role: true,
+        phone: true,
+        avatarUrl: true,
+        isSuspended: true,
+        isEmailVerified: true,
+        mfaStatus: true,
+        maxAllowedDevices: true,
         createdAt: true,
-        enrollments: { select: { courseId: true, enrolledAt: true, progressPct: true } },
+        studentProfile: true,
+        enrollments: {
+          select: { courseId: true, enrolledAt: true, progressPct: true },
+        },
       },
     });
     if (!user) throw new NotFoundException('User not found.');
-    return user;
+    return {
+      ...user,
+      userRole: user.role,
+    };
   }
 
   async suspendUser(tenantId: string, userId: string) {
@@ -449,8 +617,12 @@ export class UserService {
     return this.prisma.userSession.findMany({
       where: { userId, isRevoked: false, expiresAt: { gt: new Date() } },
       select: {
-        id: true, deviceFingerprint: true, deviceOs: true,
-        ipAddress: true, createdAt: true, expiresAt: true,
+        id: true,
+        deviceFingerprint: true,
+        deviceOs: true,
+        ipAddress: true,
+        createdAt: true,
+        expiresAt: true,
       },
       orderBy: { createdAt: 'desc' },
     });
@@ -477,31 +649,44 @@ export class UserService {
   }
 
   async getAdminDashboard(tenantId: string) {
-    const [students, teachers, coursesCount, recentEnrollments] = await Promise.all([
-      this.prisma.user.count({ where: { tenantId, role: 'STUDENT', deletedAt: null } }),
-      this.prisma.user.count({ where: { tenantId, role: 'INSTRUCTOR', deletedAt: null } }),
-      this.prisma.course.count({ where: { tenantId } }),
-      this.prisma.enrollment.findMany({
-        where: { user: { tenantId } },
-        include: {
-          user: { select: { id: true, firstName: true, lastName: true, email: true } },
-          course: { select: { title: true } },
-        },
-        orderBy: { enrolledAt: 'desc' },
-        take: 5,
-      }),
-    ]);
+    const [students, teachers, coursesCount, recentEnrollments] =
+      await Promise.all([
+        this.prisma.user.count({
+          where: { tenantId, role: 'STUDENT', deletedAt: null },
+        }),
+        this.prisma.user.count({
+          where: { tenantId, role: 'INSTRUCTOR', deletedAt: null },
+        }),
+        this.prisma.course.count({ where: { tenantId } }),
+        this.prisma.enrollment.findMany({
+          where: { user: { tenantId } },
+          include: {
+            user: {
+              select: {
+                id: true,
+                firstName: true,
+                lastName: true,
+                email: true,
+              },
+            },
+            course: { select: { title: true } },
+          },
+          orderBy: { enrolledAt: 'desc' },
+          take: 5,
+        }),
+      ]);
 
     return {
       kpi: {
         totalStudents: students,
         totalTeachers: teachers,
         activeCourses: coursesCount,
-        completionRate: "88%",
+        completionRate: '88%',
       },
       recentEnrollments: recentEnrollments.map((e: any) => ({
         id: e.id,
-        name: `${e.user.firstName} ${e.user.lastName || ''}`.trim() || e.user.email,
+        name:
+          `${e.user.firstName} ${e.user.lastName || ''}`.trim() || e.user.email,
         course: e.course.title,
         time: new Date(e.enrolledAt).toLocaleDateString(),
       })),
@@ -511,12 +696,18 @@ export class UserService {
   async getDashboardStats(tenantId: string, userId: string) {
     const enrollments = await this.prisma.enrollment.findMany({
       where: { userId },
-      include: { course: { select: { id: true, title: true, thumbnailUrl: true, slug: true } } },
+      include: {
+        course: {
+          select: { id: true, title: true, thumbnailUrl: true, slug: true },
+        },
+      },
       orderBy: { enrolledAt: 'desc' },
       take: 5,
     });
 
-    const totalEnrollments = await this.prisma.enrollment.count({ where: { userId } });
+    const totalEnrollments = await this.prisma.enrollment.count({
+      where: { userId },
+    });
 
     return {
       totalEnrollments,

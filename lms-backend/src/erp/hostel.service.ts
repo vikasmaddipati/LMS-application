@@ -7,13 +7,13 @@ export class HostelService {
 
   async createHostel(dto: any) {
     return this.prisma.extended.hostel.create({
-      data: dto
+      data: dto,
     });
   }
 
   async getHostels() {
     return this.prisma.extended.hostel.findMany({
-      include: { rooms: true }
+      include: { rooms: true },
     });
   }
 
@@ -21,8 +21,8 @@ export class HostelService {
     return this.prisma.extended.roomAllocation.create({
       data: {
         roomId,
-        userId
-      }
+        userId,
+      },
     });
   }
 }

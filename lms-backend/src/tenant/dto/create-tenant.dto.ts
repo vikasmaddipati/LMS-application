@@ -15,4 +15,16 @@ export class CreateTenantDto {
   @IsObject()
   @IsOptional()
   settings?: any;
+
+  @IsString()
+  @IsOptional()
+  adminEmail?: string;
+
+  @IsString()
+  @IsOptional()
+  adminFirstName?: string;
+
+  @IsString()
+  @IsOptional()
+  adminLastName?: string;
 }

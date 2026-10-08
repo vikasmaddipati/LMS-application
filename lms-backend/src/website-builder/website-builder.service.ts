@@ -29,7 +29,11 @@ export class WebsiteBuilderService {
         title: dto.title || 'Official Institute Website',
         slug,
         layoutJson: dto.layoutJson || [
-          { type: 'HERO', title: 'Empowering Next-Gen Learners', subtitle: 'Join 50,000+ Students Preparing for Competitive Exams' },
+          {
+            type: 'HERO',
+            title: 'Empowering Next-Gen Learners',
+            subtitle: 'Join 50,000+ Students Preparing for Competitive Exams',
+          },
           { type: 'COURSES_GRID', count: 6 },
           { type: 'TESTIMONIALS', count: 4 },
         ],
@@ -45,7 +49,10 @@ export class WebsiteBuilderService {
     });
 
     if (pages.length === 0) {
-      const defaultPage = await this.upsertPage(tenantId, { slug: 'home', title: 'Institute Homepage' });
+      const defaultPage = await this.upsertPage(tenantId, {
+        slug: 'home',
+        title: 'Institute Homepage',
+      });
       return [defaultPage];
     }
 

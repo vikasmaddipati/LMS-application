@@ -11,10 +11,18 @@ import { ToolRegistryService } from './agent/tool-registry.service';
 import { AiObservabilityService } from './agent/ai-observability.service';
 import { CoordinatorAgentService } from './agent/coordinator-agent.service';
 
+import { ConfigModule } from '@nestjs/config';
+import { OpenAiProvider } from './providers/openai.provider';
+import { GeminiProvider } from './providers/gemini.provider';
+import { AiProviderFactory } from './providers/ai-provider.factory';
+
 @Module({
-  imports: [PrismaModule],
+  imports: [PrismaModule, ConfigModule],
   controllers: [AiController, StudyPlannerController, PredictionController],
   providers: [
+    OpenAiProvider,
+    GeminiProvider,
+    AiProviderFactory,
     AiService,
     StudyPlannerService,
     PredictionService,
@@ -24,6 +32,9 @@ import { CoordinatorAgentService } from './agent/coordinator-agent.service';
     CoordinatorAgentService,
   ],
   exports: [
+    OpenAiProvider,
+    GeminiProvider,
+    AiProviderFactory,
     AiService,
     StudyPlannerService,
     PredictionService,

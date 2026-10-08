@@ -13,15 +13,19 @@ import {
   LogOut,
   ChevronRight,
   ChevronLeft,
-  User
+  User,
+  Building2,
+  Activity,
 } from "lucide-react";
 
 const navItems = [
   { href: "/admin", icon: LayoutDashboard, label: "Institute Dashboard" },
+  { href: "/admin/tenants", icon: Building2, label: "Institutions & Tenants" },
   { href: "/admin/teachers", icon: UserCheck, label: "Manage Teachers" },
   { href: "/admin/students", icon: Users, label: "Manage Students" },
   { href: "/admin/courses", icon: BookOpen, label: "Courses" },
   { href: "/admin/reports", icon: PieChart, label: "Reports" },
+  { href: "/admin/health", icon: Activity, label: "System Health & Audit" },
   { href: "/admin/settings", icon: Settings, label: "Institute Settings" },
   { href: "/admin/profile", icon: User, label: "My Profile" },
 ];

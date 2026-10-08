@@ -51,7 +51,8 @@ export class LivePresenceService {
     const redisKey = `live-room:${roomName}`;
     try {
       const client = this.redisService.getClient();
-      const teacherState = (await client.hget(redisKey, 'teacherState')) || 'WAITING';
+      const teacherState =
+        (await client.hget(redisKey, 'teacherState')) || 'WAITING';
       const studentIds = await client.smembers(`${redisKey}:students`);
       const viewerCount = studentIds.length;
 
@@ -65,12 +66,19 @@ export class LivePresenceService {
       };
 
       if (this.broadcastGateway.server) {
-        this.broadcastGateway.server.to(`room:${roomName}`).emit('room-presence-updated', presenceData);
+        this.broadcastGateway.server
+          .to(`room:${roomName}`)
+          .emit('room-presence-updated', presenceData);
       }
 
       return presenceData;
     } catch (_) {
-      return { roomName, teacherState: 'WAITING', viewerCount: 0, isTeacherOnline: false };
+      return {
+        roomName,
+        teacherState: 'WAITING',
+        viewerCount: 0,
+        isTeacherOnline: false,
+      };
     }
   }
 }

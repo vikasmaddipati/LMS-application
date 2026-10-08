@@ -8,7 +8,7 @@ import { motion } from "framer-motion";
 export default function SuperAdminLoginPage() {
   const { login } = useAuth();
   const [email, setEmail] = useState("superadmin@lms.com");
-  const [password, setPassword] = useState("SuperAdmin123!");
+  const [password, setPassword] = useState("password123");
   const [securityCode, setSecurityCode] = useState("884920");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");

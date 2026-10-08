@@ -18,9 +18,10 @@ export class AiProctoringService {
   ): Promise<FrameAnalysisResult> {
     // Simulated Vision AI model detection output
     const facesDetected = 1; // Replace with ONNX / Vision API model inference
-    const gazeYawAngle = 0;   // Replace with head pose estimation model
+    const gazeYawAngle = 0; // Replace with head pose estimation model
 
-    let violation: 'FACE_MISSING' | 'MULTIPLE_FACES' | 'GAZE_OFF_SCREEN' | null = null;
+    let violation:
+      'FACE_MISSING' | 'MULTIPLE_FACES' | 'GAZE_OFF_SCREEN' | null = null;
 
     if (facesDetected === 0) violation = 'FACE_MISSING';
     else if (facesDetected > 1) violation = 'MULTIPLE_FACES';
@@ -39,7 +40,8 @@ export class AiProctoringService {
     });
 
     const maxViolations = 3;
-    const status = attempt.violationCount >= maxViolations ? 'TERMINATE' : 'WARNING';
+    const status =
+      attempt.violationCount >= maxViolations ? 'TERMINATE' : 'WARNING';
 
     return {
       status,
@@ -48,4 +50,3 @@ export class AiProctoringService {
     };
   }
 }
-

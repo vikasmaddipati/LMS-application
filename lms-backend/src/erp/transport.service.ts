@@ -7,7 +7,7 @@ export class TransportService {
 
   async createRoute(dto: any) {
     return this.prisma.extended.transportRoute.create({
-      data: dto
+      data: dto,
     });
   }
 

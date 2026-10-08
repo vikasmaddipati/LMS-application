@@ -2,28 +2,27 @@
 import React, { useState } from "react";
 import { Award, ShieldCheck, Download, Share2, CheckCircle2 } from "lucide-react";
 import { FaLinkedin } from "react-icons/fa6";
+import api from "@/lib/api";
+import BackButton from "@/components/ui/BackButton";
 
 export default function CertificatesPage() {
-  const [activeTab, setActiveTab] = useState("certificates");
+  const [certificates, setCertificates] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState('certificates');
 
-  const certificates = [
-    {
-      id: 1,
-      title: "Advanced React & Next.js Architecture",
-      issuer: "LMS Enterprise Academy",
-      date: "October 12, 2026",
-      credentialId: "CRT-2026-89X4",
-      verified: true
-    },
-    {
-      id: 2,
-      title: "System Design Fundamentals",
-      issuer: "Tech University",
-      date: "August 05, 2026",
-      credentialId: "CRT-2026-33A1",
-      verified: true
-    }
-  ];
+  React.useEffect(() => {
+    const fetchCerts = async () => {
+      try {
+        const res = await api.get('/certificate/my-certificates');
+        setCertificates(res.data);
+      } catch (e) {
+        console.error("Error fetching certificates", e);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchCerts();
+  }, []);
 
   const badges = [
     { id: 1, title: "7-Day Streak", description: "Learned for 7 consecutive days", icon: "🔥", color: "from-orange-400 to-red-500" },
@@ -33,7 +32,9 @@ export default function CertificatesPage() {
   ];
 
   return (
-    <div className="max-w-7xl mx-auto space-y-8 pb-12">
+    <div className="max-w-7xl mx-auto space-y-6 pb-12">
+      <BackButton label="Back to Dashboard" fallbackUrl="/student" />
+
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-1">Achievements</h1>

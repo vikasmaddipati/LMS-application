@@ -10,25 +10,27 @@ import {
 import { useAuth } from "@/context/AuthContext";
 import api from "@/lib/api";
 import UserAvatar from "@/components/ui/UserAvatar";
+import BackButton from "@/components/BackButton";
 
 export default function InstructorSettingsPage() {
-  const { user, setUser } = useAuth();
+  const { user, setUser, reload } = useAuth();
   const [activeTab, setActiveTab] = useState<"profile" | "professional" | "credentials" | "notifications" | "security" | "privacy">("profile");
   const [saving, setSaving] = useState(false);
   const [savedSuccess, setSavedSuccess] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   // 1. Personal Details State
-  const [firstName, setFirstName] = useState(user?.firstName || "Dr. Sarah");
-  const [lastName, setLastName] = useState(user?.lastName || "Chen");
-  const [email, setEmail] = useState(user?.email || "sarah.chen@university.edu");
-  const [phone, setPhone] = useState("+1 (555) 234-5678");
-  const [department, setDepartment] = useState("Computer Science & Engineering");
-  const [qualification, setQualification] = useState("Ph.D. in Artificial Intelligence & System Architecture");
-  const [experience, setExperience] = useState("12 Years Teaching & Research");
-  const [bio, setBio] = useState("Senior Professor of Computer Science specializing in Distributed Systems, High-Performance Web Architecture, and Microservices.");
-  const [address, setAddress] = useState("120 University Avenue, Tech Park, San Francisco, CA");
-  const [officeLocation, setOfficeLocation] = useState("Engineering Building B, Room 402");
-  const [avatarUrlInput, setAvatarUrlInput] = useState(user?.avatarUrl || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150");
+  const [firstName, setFirstName] = useState(user?.firstName || "");
+  const [lastName, setLastName] = useState(user?.lastName || "");
+  const [email, setEmail] = useState(user?.email || "");
+  const [phone, setPhone] = useState(user?.phone || "");
+  const [department, setDepartment] = useState("");
+  const [qualification, setQualification] = useState("");
+  const [experience, setExperience] = useState("");
+  const [bio, setBio] = useState("");
+  const [address, setAddress] = useState("");
+  const [officeLocation, setOfficeLocation] = useState("");
+  const [avatarUrlInput, setAvatarUrlInput] = useState(user?.avatarUrl || "");
 
   // 2. Credentials & Awards State
   const [degrees, setDegrees] = useState("Ph.D. in CS (MIT), M.Tech in Software Engineering (IIT Bombay), B.Tech CSE");
@@ -80,12 +82,39 @@ export default function InstructorSettingsPage() {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   useEffect(() => {
-    if (user) {
-      if (user.firstName) setFirstName(user.firstName);
-      if (user.lastName) setLastName(user.lastName);
-      if (user.email) setEmail(user.email);
-      if (user.avatarUrl) setAvatarUrlInput(user.avatarUrl);
-    }
+    let isCancelled = false;
+
+    const fetchUserData = async () => {
+      try {
+        const res = await api.get('/users/me');
+        const data = res.data?.data || res.data;
+        if (!isCancelled && data) {
+          if (data.firstName) setFirstName(data.firstName);
+          if (data.lastName) setLastName(data.lastName);
+          if (data.email) setEmail(data.email);
+          if (data.phone) setPhone(data.phone);
+          if (data.avatarUrl) setAvatarUrlInput(data.avatarUrl);
+          if (data.bio) setBio(data.bio);
+          if (data.department) setDepartment(data.department);
+          if (data.qualification) setQualification(data.qualification);
+          if (data.experience) setExperience(data.experience);
+          if (data.address) setAddress(data.address);
+          if (data.officeLocation) setOfficeLocation(data.officeLocation);
+        }
+      } catch {
+        if (!isCancelled && user) {
+          if (user.firstName) setFirstName(user.firstName);
+          if (user.lastName) setLastName(user.lastName);
+          if (user.email) setEmail(user.email);
+          if (user.avatarUrl) setAvatarUrlInput(user.avatarUrl);
+        }
+      }
+    };
+
+    fetchUserData();
+    return () => {
+      isCancelled = true;
+    };
   }, [user]);
 
   const handleChangePassword = async (e: React.FormEvent) => {
@@ -151,6 +180,7 @@ export default function InstructorSettingsPage() {
   const handleSaveChanges = async () => {
     setSaving(true);
     setSavedSuccess(false);
+    setSaveError(null);
     try {
       const payload = {
         firstName,
@@ -168,30 +198,15 @@ export default function InstructorSettingsPage() {
 
       await api.patch('/users/me', payload);
 
-      const updatedUser = {
-        ...user,
-        firstName,
-        lastName,
-        email,
-        avatarUrl: avatarUrlInput,
-      };
-      setUser(updatedUser as any);
-      localStorage.setItem('lms_user', JSON.stringify(updatedUser));
+      if (reload) {
+        await reload();
+      }
 
       setSavedSuccess(true);
       setTimeout(() => setSavedSuccess(false), 3000);
-    } catch {
-      const updatedUser = {
-        ...user,
-        firstName,
-        lastName,
-        email,
-        avatarUrl: avatarUrlInput,
-      };
-      setUser(updatedUser as any);
-      localStorage.setItem('lms_user', JSON.stringify(updatedUser));
-      setSavedSuccess(true);
-      setTimeout(() => setSavedSuccess(false), 3000);
+    } catch (err: any) {
+      setSaveError(err.response?.data?.message || err.message || "Failed to update profile.");
+      setTimeout(() => setSaveError(null), 5000);
     } finally {
       setSaving(false);
     }
@@ -199,7 +214,7 @@ export default function InstructorSettingsPage() {
 
   return (
     <div className="max-w-7xl mx-auto space-y-8 pb-16 font-sans">
-      
+      <BackButton href="/instructor" />
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -225,6 +240,13 @@ export default function InstructorSettingsPage() {
           )}
         </button>
       </div>
+
+      {saveError && (
+        <div className="bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 px-4 py-3 rounded-xl text-sm flex items-center gap-2">
+          <AlertTriangle size={18} className="shrink-0 text-red-500" />
+          <span>{saveError}</span>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
         

@@ -28,6 +28,29 @@ interface LiveKitRoomContainerProps {
   onLeave: () => void;
 }
 
+const formatLiveKitUrl = (url?: string) => {
+  let base = url || process.env.NEXT_PUBLIC_LIVEKIT_URL || "ws://localhost:7880";
+  if (typeof window !== "undefined") {
+    const isHttps = window.location.protocol === "https:";
+    const hostname = window.location.hostname;
+
+    // Handle Docker internal hostname or remote access
+    if (base.includes("livekit:7880")) {
+      base = base.replace(/livekit:7880/g, `${hostname}:7880`);
+    } else if (hostname && hostname !== "localhost" && hostname !== "127.0.0.1" && base.includes("localhost:7880")) {
+      base = base.replace(/localhost:7880/g, `${hostname}:7880`);
+    }
+
+    // Match WebSocket protocol to page security context
+    if (isHttps && base.startsWith("ws://")) {
+      base = base.replace(/^ws:\/\//, "wss://");
+    } else if (!isHttps && base.startsWith("wss://") && (hostname === "localhost" || hostname === "127.0.0.1")) {
+      base = base.replace(/^wss:\/\//, "ws://");
+    }
+  }
+  return base.trim().replace(/\/+$/, "").replace(/\/rtc\/?$/, "");
+};
+
 export default function LiveKitRoomContainer({
   token,
   serverUrl,
@@ -37,10 +60,11 @@ export default function LiveKitRoomContainer({
   isHost = false,
   onLeave,
 }: LiveKitRoomContainerProps) {
+  const formattedUrl = formatLiveKitUrl(serverUrl);
   return (
     <LiveKitRoom
       token={token}
-      serverUrl={serverUrl}
+      serverUrl={formattedUrl}
       connect={true}
       audio={false}
       video={false}

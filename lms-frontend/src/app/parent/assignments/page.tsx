@@ -3,6 +3,8 @@ import React, { useState } from "react";
 import { BookOpen, Clock, CheckCircle2, AlertTriangle, FileText, Download, MessageSquare, BrainCircuit, Calendar } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, RadialBarChart, RadialBar, Legend } from 'recharts';
 
+import BackButton from "@/components/ui/BackButton";
+
 export default function AssignmentsPage() {
   const [activeTab, setActiveTab] = useState("pending");
 
@@ -24,9 +26,12 @@ export default function AssignmentsPage() {
   return (
     <div className="max-w-7xl mx-auto space-y-8 pb-12">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-1">Assignments & Homework</h1>
-          <p className="text-gray-500">Monitor Emma's pending tasks, workload, and teacher feedback.</p>
+        <div className="flex items-center gap-3">
+          <BackButton fallbackUrl="/parent" />
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-1">Assignments & Homework</h1>
+            <p className="text-gray-500">Monitor pending tasks, homework workload, and teacher feedback.</p>
+          </div>
         </div>
       </div>
 
@@ -168,7 +173,7 @@ export default function AssignmentsPage() {
               <BrainCircuit size={18} /> AI Workload Insights
             </h2>
             <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-              Emma has a heavy Science workload this week. She usually completes Math assignments 2 days before the deadline, but her Chemistry assignments are frequently submitted on the due date.
+              Your student has upcoming assignments this week. Review pending items and milestones to help maintain consistent progress.
             </p>
             <div className="p-3 bg-white dark:bg-gray-800 rounded-lg border border-gray-100 dark:border-gray-700 text-sm font-medium">
               Suggestion: Encourage starting the Physics Lab Report tonight to avoid a backlog.

@@ -15,7 +15,12 @@ export class CoordinatorAgentService {
     private readonly prisma: PrismaService,
   ) {}
 
-  async processInstructorPrompt(tenantId: string, userId: string, role: string, prompt: string) {
+  async processInstructorPrompt(
+    tenantId: string,
+    userId: string,
+    role: string,
+    prompt: string,
+  ) {
     const startTime = Date.now();
     const requestId = `req-${Date.now()}`;
 
@@ -27,20 +32,46 @@ export class CoordinatorAgentService {
     const toolsToExecute: string[] = [];
     let requiresHitl = false;
 
-    if (lower.includes('course') || lower.includes('material')) toolsToExecute.push('CourseTool');
-    if (lower.includes('quiz') || lower.includes('exam') || lower.includes('test')) toolsToExecute.push('ExamTool');
+    if (lower.includes('course') || lower.includes('material'))
+      toolsToExecute.push('CourseTool');
+    if (
+      lower.includes('quiz') ||
+      lower.includes('exam') ||
+      lower.includes('test')
+    )
+      toolsToExecute.push('ExamTool');
     if (lower.includes('assignment') || lower.includes('rubric')) {
       toolsToExecute.push('AssignmentTool');
       requiresHitl = true;
     }
-    if (lower.includes('attendance') || lower.includes('absent')) toolsToExecute.push('AttendanceTool');
-    if (lower.includes('student') || lower.includes('weak') || lower.includes('risk')) toolsToExecute.push('StudentAnalyticsTool');
-    if (lower.includes('schedule') || lower.includes('live') || lower.includes('meeting')) toolsToExecute.push('CalendarTool');
-    if (lower.includes('notify') || lower.includes('email') || lower.includes('announce')) {
+    if (lower.includes('attendance') || lower.includes('absent'))
+      toolsToExecute.push('AttendanceTool');
+    if (
+      lower.includes('student') ||
+      lower.includes('weak') ||
+      lower.includes('risk')
+    )
+      toolsToExecute.push('StudentAnalyticsTool');
+    if (
+      lower.includes('schedule') ||
+      lower.includes('live') ||
+      lower.includes('meeting')
+    )
+      toolsToExecute.push('CalendarTool');
+    if (
+      lower.includes('notify') ||
+      lower.includes('email') ||
+      lower.includes('announce')
+    ) {
       toolsToExecute.push('NotificationTool');
       requiresHitl = true;
     }
-    if (lower.includes('lesson') || lower.includes('slide') || lower.includes('worksheet')) toolsToExecute.push('ContentGeneratorTool');
+    if (
+      lower.includes('lesson') ||
+      lower.includes('slide') ||
+      lower.includes('worksheet')
+    )
+      toolsToExecute.push('ContentGeneratorTool');
 
     // Default tool if none matched explicitly
     if (toolsToExecute.length === 0) {
@@ -50,11 +81,19 @@ export class CoordinatorAgentService {
     // 3. Tool Execution Engine
     const toolResults: Record<string, any> = {};
     for (const toolName of toolsToExecute) {
-      toolResults[toolName] = await this.toolRegistry.executeTool(toolName, { prompt }, { userId, tenantId, role });
+      toolResults[toolName] = await this.toolRegistry.executeTool(
+        toolName,
+        { prompt },
+        { userId, tenantId, role },
+      );
     }
 
     // 4. Response Synthesizer
-    const synthesizedText = this.buildSynthesizedResponse(prompt, toolsToExecute, toolResults);
+    const synthesizedText = this.buildSynthesizedResponse(
+      prompt,
+      toolsToExecute,
+      toolResults,
+    );
     const latencyMs = Date.now() - startTime;
     const tokensUsed = Math.floor(prompt.length * 1.5) + 180;
 
@@ -86,7 +125,11 @@ export class CoordinatorAgentService {
     };
   }
 
-  private buildSynthesizedResponse(prompt: string, tools: string[], results: Record<string, any>): string {
+  private buildSynthesizedResponse(
+    prompt: string,
+    tools: string[],
+    results: Record<string, any>,
+  ): string {
     let text = `### AI Teaching Assistant Execution Summary\n\n**User Prompt:** "${prompt}"\n\n`;
 
     if (tools.includes('ExamTool')) {
@@ -102,7 +145,13 @@ export class CoordinatorAgentService {
     if (tools.includes('ContentGeneratorTool')) {
       const g = results['ContentGeneratorTool'];
       text += `📘 **Lesson Outline Created:**\n`;
-      (g?.outline || ['Introduction', 'Core Architecture', 'Practice Exercises']).forEach((step: string) => {
+      (
+        g?.outline || [
+          'Introduction',
+          'Core Architecture',
+          'Practice Exercises',
+        ]
+      ).forEach((step: string) => {
         text += `- ${step}\n`;
       });
       text += `\n`;

@@ -1,5 +1,14 @@
 import {
-  Controller, Post, Get, Put, Body, Param, Request, UseGuards, HttpCode, HttpStatus
+  Controller,
+  Post,
+  Get,
+  Put,
+  Body,
+  Param,
+  Request,
+  UseGuards,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { StudyPlannerService } from './study-planner.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -15,11 +24,15 @@ export class StudyPlannerController {
   @Post('generate')
   @ApiOperation({ summary: 'Generate AI personalized study plan' })
   async generatePlan(@Request() req: any, @Body() body: any) {
-    return this.plannerService.generatePlan(req.user.tenantId, req.user.sub, body);
+    return this.plannerService.generatePlan(
+      req.user.tenantId,
+      req.user.sub,
+      body,
+    );
   }
 
   @Get('today')
-  @ApiOperation({ summary: 'Get today\'s active study plan' })
+  @ApiOperation({ summary: "Get today's active study plan" })
   async getTodayPlan(@Request() req: any) {
     return this.plannerService.getTodayPlan(req.user.tenantId, req.user.sub);
   }
@@ -46,8 +59,15 @@ export class StudyPlannerController {
 
   @Post('goals')
   @ApiOperation({ summary: 'Create a new learning goal' })
-  async createGoal(@Request() req: any, @Body() body: { title: string; targetDate: string }) {
-    return this.plannerService.createGoal(req.user.tenantId, req.user.sub, body);
+  async createGoal(
+    @Request() req: any,
+    @Body() body: { title: string; targetDate: string },
+  ) {
+    return this.plannerService.createGoal(
+      req.user.tenantId,
+      req.user.sub,
+      body,
+    );
   }
 
   @Get('goals')

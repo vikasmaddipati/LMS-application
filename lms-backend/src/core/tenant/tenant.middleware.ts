@@ -10,7 +10,7 @@ export class TenantMiddleware implements NestMiddleware {
 
   constructor(
     private jwtService: JwtService,
-    private prisma: PrismaService
+    private prisma: PrismaService,
   ) {}
 
   async use(req: Request, res: Response, next: NextFunction) {
@@ -22,7 +22,9 @@ export class TenantMiddleware implements NestMiddleware {
       const token = authHeader.split(' ')[1];
       try {
         const decoded = this.jwtService.verify(token, {
-          secret: process.env.JWT_SECRET || 'lms-super-secret-jwt-key-change-in-production-min-32-chars'
+          secret:
+            process.env.JWT_SECRET ||
+            'lms-super-secret-jwt-key-change-in-production-min-32-chars',
         });
         if (decoded && decoded.tenantId) {
           tenantId = decoded.tenantId;
@@ -37,30 +39,51 @@ export class TenantMiddleware implements NestMiddleware {
       tenantId = req.headers['x-tenant-id'] as string;
     }
 
-    // 3. Resolve via Custom Domain or Subdomain Slug
-    if (!tenantId) {
-      const host = req.headers.host || '';
-      const slugMatch = host.split('.')[0];
-      
+    // 3. Resolve via x-tenant-slug Header (Standard Frontend Client Header)
+    const slugHeader = req.headers['x-tenant-slug'] as string;
+    if (!tenantId && slugHeader) {
       try {
         const tenant = await this.prisma.tenant.findFirst({
-          where: {
-            OR: [
-              { customDomain: host },
-              { slug: slugMatch }
-            ]
-          },
-          select: { id: true }
+          where: { slug: slugHeader },
+          select: { id: true },
+        });
+        if (tenant) {
+          tenantId = tenant.id;
+        }
+      } catch (err: any) {
+        this.logger.warn(`Tenant lookup by slug '${slugHeader}' failed: ${err.message}`);
+      }
+    }
+
+    // 4. Resolve via Custom Domain or Subdomain Host
+    if (!tenantId) {
+      const host = (req.headers.host || '').split(':')[0]; // strip port
+      const isLocalhost = host === 'localhost' || host === '127.0.0.1';
+      const slugMatch = !isLocalhost ? host.split('.')[0] : null;
+
+      try {
+        const whereClause: any[] = [{ customDomain: host }];
+        if (slugMatch) {
+          whereClause.push({ slug: slugMatch });
+        }
+
+        const tenant = await this.prisma.tenant.findFirst({
+          where: { OR: whereClause },
+          select: { id: true },
         });
 
         if (tenant) {
           tenantId = tenant.id;
         }
       } catch (err: any) {
-        this.logger.warn(`MySQL connection pending during tenant lookup for ${host}. Defaulting tenant context.`);
-        tenantId = 'default';
+        this.logger.warn(
+          `Tenant lookup for host '${host}' failed: ${err.message}`,
+        );
       }
     }
+
+    // Attach resolved tenantId to express request
+    (req as any).tenantId = tenantId;
 
     tenantContext.run({ tenantId: tenantId || 'default' }, () => {
       next();

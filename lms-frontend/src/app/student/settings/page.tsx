@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { useTheme } from "next-themes";
 import ProfilePhotoUploader from "@/components/profile/ProfilePhotoUploader";
+import BackButton from "@/components/ui/BackButton";
 
 export default function SettingsPage() {
   const { user, reload } = useAuth();
@@ -151,6 +152,8 @@ export default function SettingsPage() {
 
   return (
     <div className="max-w-5xl mx-auto space-y-6 pb-12 font-sans text-gray-900 dark:text-white">
+      <BackButton label="Back to Dashboard" fallbackUrl="/student" />
+
       {/* Settings Navigation */}
       <div className="flex flex-col md:flex-row gap-6">
         {/* Sidebar Nav */}

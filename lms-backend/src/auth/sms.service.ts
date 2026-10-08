@@ -11,7 +11,9 @@ export class SmsService {
     // 1. FAST2SMS (INDIA +91 REAL SMS GATEWAY)
     if (process.env.FAST2SMS_API_KEY) {
       try {
-        const cleanNumber = formattedPhone.replace('+91', '').replace(/[^0-9]/g, '');
+        const cleanNumber = formattedPhone
+          .replace('+91', '')
+          .replace(/[^0-9]/g, '');
         const response = await axios.post(
           'https://www.fast2sms.com/dev/bulkV2',
           {
@@ -25,10 +27,14 @@ export class SmsService {
             },
           },
         );
-        this.logger.log(`[REAL Fast2SMS Gateway] Dispatched to ${cleanNumber}: ${JSON.stringify(response.data)}`);
+        this.logger.log(
+          `[REAL Fast2SMS Gateway] Dispatched to ${cleanNumber}: ${JSON.stringify(response.data)}`,
+        );
         return true;
       } catch (err: any) {
-        this.logger.error(`[Fast2SMS Error] ${err.response?.data?.message || err.message}`);
+        this.logger.error(
+          `[Fast2SMS Error] ${err.response?.data?.message || err.message}`,
+        );
       }
     }
 
@@ -39,21 +45,35 @@ export class SmsService {
         const authToken = process.env.TWILIO_AUTH_TOKEN;
         const fromPhone = process.env.TWILIO_PHONE_NUMBER;
 
-        const authHeader = 'Basic ' + Buffer.from(`${accountSid}:${authToken}`).toString('base64');
+        const authHeader =
+          'Basic ' +
+          Buffer.from(`${accountSid}:${authToken}`).toString('base64');
         const params = new URLSearchParams();
         params.append('To', formattedPhone);
         params.append('From', fromPhone || '');
-        params.append('Body', `Your LMS Verification Code is ${otp}. Valid for 10 minutes.`);
+        params.append(
+          'Body',
+          `Your LMS Verification Code is ${otp}. Valid for 10 minutes.`,
+        );
 
         await axios.post(
           `https://api.twilio.com/2010-04-01/Accounts/${accountSid}/Messages.json`,
           params.toString(),
-          { headers: { Authorization: authHeader, 'Content-Type': 'application/x-www-form-urlencoded' } },
+          {
+            headers: {
+              Authorization: authHeader,
+              'Content-Type': 'application/x-www-form-urlencoded',
+            },
+          },
         );
-        this.logger.log(`[REAL Twilio Gateway] SMS OTP sent to ${formattedPhone}`);
+        this.logger.log(
+          `[REAL Twilio Gateway] SMS OTP sent to ${formattedPhone}`,
+        );
         return true;
       } catch (err: any) {
-        this.logger.error(`[Twilio Error] ${err.response?.data?.message || err.message}`);
+        this.logger.error(
+          `[Twilio Error] ${err.response?.data?.message || err.message}`,
+        );
       }
     }
 
@@ -94,11 +114,15 @@ export class SmsService {
         this.logger.log(`[REAL WhatsApp Cloud API] OTP sent to ${cleanNumber}`);
         return true;
       } catch (err: any) {
-        this.logger.error(`[WhatsApp API Error] ${err.response?.data?.message || err.message}`);
+        this.logger.error(
+          `[WhatsApp API Error] ${err.response?.data?.message || err.message}`,
+        );
       }
     }
 
-    this.logger.warn(`[SMS Service] No active SMS Gateway API key configured in .env. Console log fallback for phone: ${formattedPhone}`);
+    this.logger.warn(
+      `[SMS Service] No active SMS Gateway API key configured in .env. Console log fallback for phone: ${formattedPhone}`,
+    );
     return false;
   }
 }

@@ -47,7 +47,7 @@ export class RedisService {
   async set(key: string, value: string, ttlSeconds?: number): Promise<void> {
     this.cache.set(key, {
       value,
-      expiresAt: ttlSeconds ? Date.now() + (ttlSeconds * 1000) : null
+      expiresAt: ttlSeconds ? Date.now() + ttlSeconds * 1000 : null,
     });
   }
 
@@ -70,7 +70,7 @@ export class RedisService {
   }
 
   async incr(key: string): Promise<number> {
-    let current = parseInt(await this.get(key) || '0', 10);
+    let current = parseInt((await this.get(key)) || '0', 10);
     if (isNaN(current)) current = 0;
     current += 1;
     await this.set(key, current.toString());
@@ -80,7 +80,7 @@ export class RedisService {
   async expire(key: string, seconds: number): Promise<number> {
     const entry = this.cache.get(key);
     if (entry) {
-      entry.expiresAt = Date.now() + (seconds * 1000);
+      entry.expiresAt = Date.now() + seconds * 1000;
       return 1;
     }
     return 0;

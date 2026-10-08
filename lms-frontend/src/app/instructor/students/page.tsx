@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import api from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
+import BackButton from "@/components/BackButton";
 
 export default function InstructorStudentsPage() {
   const { user } = useAuth();
@@ -186,7 +187,7 @@ export default function InstructorStudentsPage() {
 
   return (
     <div className="max-w-7xl mx-auto space-y-8 pb-12">
-      
+      <BackButton href="/instructor" />
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -314,12 +315,12 @@ export default function InstructorStudentsPage() {
                       </span>
                     </td>
                     <td className="p-4 text-right">
-                      <button 
-                        onClick={() => setSelectedStudent(s)}
-                        className="px-3 py-1.5 bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 hover:bg-blue-100 rounded-xl font-bold transition-colors cursor-pointer"
+                      <a 
+                        href={`/profile/${s.id}`}
+                        className="px-3 py-1.5 bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 hover:bg-blue-100 rounded-xl font-bold transition-colors cursor-pointer inline-block"
                       >
                         View Profile
-                      </button>
+                      </a>
                     </td>
                   </tr>
                 ))}

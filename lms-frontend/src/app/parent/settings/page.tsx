@@ -2,13 +2,18 @@
 import React from "react";
 import { User, Shield, Bell, Lock, Globe, Smartphone, Eye, Key, LogOut } from "lucide-react";
 
+import BackButton from "@/components/ui/BackButton";
+
 export default function SettingsPage() {
   return (
     <div className="max-w-7xl mx-auto space-y-8 pb-12">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-1">Profile & Settings</h1>
-          <p className="text-gray-500">Manage your parent account, security, privacy, and notifications.</p>
+        <div className="flex items-center gap-3">
+          <BackButton fallbackUrl="/parent" />
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-1">Profile & Settings</h1>
+            <p className="text-gray-500">Manage your parent account, security, privacy, and notifications.</p>
+          </div>
         </div>
       </div>
 

@@ -43,13 +43,23 @@ export class AssignmentController {
 
   @Get('course/:courseId')
   @ApiOperation({ summary: 'Get assignments by course ID' })
-  async getAssignmentsByCourse(@Request() req: any, @Param('courseId') courseId: string) {
-    return this.assignmentService.getAssignmentsByCourse(req.user.tenantId, courseId);
+  async getAssignmentsByCourse(
+    @Request() req: any,
+    @Param('courseId') courseId: string,
+  ) {
+    return this.assignmentService.getAssignmentsByCourse(
+      req.user.tenantId,
+      courseId,
+    );
   }
 
   @Put(':id')
   @ApiOperation({ summary: 'Instructor edits an existing assignment' })
-  async updateAssignment(@Request() req: any, @Param('id') id: string, @Body() dto: any) {
+  async updateAssignment(
+    @Request() req: any,
+    @Param('id') id: string,
+    @Body() dto: any,
+  ) {
     return this.assignmentService.updateAssignment(req.user.tenantId, id, dto);
   }
 
@@ -64,25 +74,45 @@ export class AssignmentController {
   @ApiOperation({ summary: 'Student submits an assignment' })
   async submitAssignment(
     @Request() req: any,
-    @Body() dto: { assignmentId: string; fileUrl?: string; fileType?: string; submissionText?: string },
+    @Body()
+    dto: {
+      assignmentId: string;
+      fileUrl?: string;
+      fileType?: string;
+      submissionText?: string;
+    },
   ) {
-    return this.assignmentService.submitAssignment(req.user.tenantId, req.user.sub, dto);
+    return this.assignmentService.submitAssignment(
+      req.user.tenantId,
+      req.user.sub,
+      dto,
+    );
   }
 
   @Get('my-submissions')
   @ApiOperation({ summary: 'Student retrieves their past submissions' })
   async getMySubmissions(@Request() req: any) {
-    return this.assignmentService.getMySubmissions(req.user.tenantId, req.user.sub);
+    return this.assignmentService.getMySubmissions(
+      req.user.tenantId,
+      req.user.sub,
+    );
   }
 
   @Put('submissions/:id/grade')
-  @ApiOperation({ summary: 'Instructor grades a student submission with score & feedback' })
+  @ApiOperation({
+    summary: 'Instructor grades a student submission with score & feedback',
+  })
   async gradeSubmission(
     @Request() req: any,
     @Param('id') id: string,
     @Body() dto: { gradedScore: number; teacherNote?: string },
   ) {
-    return this.assignmentService.gradeSubmission(req.user.tenantId, id, dto.gradedScore, dto.teacherNote);
+    return this.assignmentService.gradeSubmission(
+      req.user.tenantId,
+      id,
+      dto.gradedScore,
+      dto.teacherNote,
+    );
   }
 }
 
@@ -110,6 +140,11 @@ export class AssignmentsPluralController {
     @Param('id') id: string,
     @Body() dto: { gradedScore: number; teacherNote?: string },
   ) {
-    return this.assignmentService.gradeSubmission(req.user.tenantId, id, dto.gradedScore, dto.teacherNote);
+    return this.assignmentService.gradeSubmission(
+      req.user.tenantId,
+      id,
+      dto.gradedScore,
+      dto.teacherNote,
+    );
   }
 }

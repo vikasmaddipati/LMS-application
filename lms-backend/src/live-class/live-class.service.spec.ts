@@ -1,6 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { LiveClassService } from './live-class.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { EventBusService } from '../common/events/event-bus.service';
 
 describe('LiveClassService', () => {
   let service: LiveClassService;
@@ -10,6 +11,7 @@ describe('LiveClassService', () => {
       providers: [
         LiveClassService,
         { provide: PrismaService, useValue: {} },
+        { provide: EventBusService, useValue: { publish: () => {} } },
       ],
     }).compile();
 

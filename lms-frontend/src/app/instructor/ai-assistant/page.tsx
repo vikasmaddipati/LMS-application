@@ -7,6 +7,7 @@ import {
   Users, BarChart2, Plus, Download, RefreshCw
 } from "lucide-react";
 import { motion } from "framer-motion";
+import BackButton from "@/components/BackButton";
 
 export default function InstructorAIAssistantSuite() {
   const [activeTab, setActiveTab] = useState<"lesson-plan" | "worksheet" | "alerts">("lesson-plan");
@@ -64,6 +65,7 @@ export default function InstructorAIAssistantSuite() {
 
   return (
     <div className="max-w-7xl mx-auto p-6 space-y-6 font-sans text-gray-900 dark:text-white">
+      <BackButton href="/instructor" />
       {/* Header */}
       <div className="bg-gradient-to-r from-purple-900 via-indigo-900 to-slate-900 text-white p-6 rounded-3xl shadow-xl flex justify-between items-center border border-purple-700/50">
         <div className="space-y-1">

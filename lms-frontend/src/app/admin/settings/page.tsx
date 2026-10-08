@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from "react";
 import { Save, RefreshCw, Palette, Image as ImageIcon, Globe, Mail } from "lucide-react";
 import api from "@/lib/api";
+import BackButton from "@/components/BackButton";
 
 export default function WhiteLabelSettings() {
   const [config, setConfig] = useState({
@@ -68,6 +69,7 @@ export default function WhiteLabelSettings() {
 
   return (
     <div className="max-w-6xl mx-auto space-y-6 pb-12">
+      <BackButton fallbackUrl="/admin" />
       <div className="flex justify-between items-center">
         <div>
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white flex items-center gap-2">

@@ -30,7 +30,7 @@ export class ProctoringGateway {
     @MessageBody() payload: FramePayload,
   ) {
     const buffer = Buffer.from(payload.imageBase64, 'base64');
-    
+
     const result = await this.aiProctoringService.analyzeFrameBuffer(
       payload.attemptId,
       buffer,
@@ -47,4 +47,3 @@ export class ProctoringGateway {
     }
   }
 }
-

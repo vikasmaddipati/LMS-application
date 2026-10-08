@@ -36,15 +36,21 @@ export class WhatsAppService {
           },
         );
 
-        this.logger.log(`[Meta WhatsApp Cloud API] Dispatched OTP to ${cleanNumber}: ${JSON.stringify(response.data)}`);
+        this.logger.log(
+          `[Meta WhatsApp Cloud API] Dispatched OTP to ${cleanNumber}: ${JSON.stringify(response.data)}`,
+        );
         return true;
       } catch (err: any) {
-        this.logger.error(`[Meta WhatsApp API Error] ${err.response?.data?.error?.message || err.message}. Attempting SMS Fallback...`);
+        this.logger.error(
+          `[Meta WhatsApp API Error] ${err.response?.data?.error?.message || err.message}. Attempting SMS Fallback...`,
+        );
       }
     }
 
     // Fallback to SMS Gateway (Fast2SMS / Twilio) if Meta WhatsApp API fails or is not configured
-    this.logger.log(`[WhatsApp -> SMS Fallback] Triggering real SMS dispatch for ${formattedPhone}`);
+    this.logger.log(
+      `[WhatsApp -> SMS Fallback] Triggering real SMS dispatch for ${formattedPhone}`,
+    );
     return this.smsService.sendRealSms(formattedPhone, otp);
   }
 }

@@ -1,13 +1,29 @@
 import {
-  Controller, Post, Get, Put, Delete, Patch,
-  Body, Headers, HttpCode, HttpStatus,
-  Request, UseGuards, Param,
+  Controller,
+  Post,
+  Get,
+  Put,
+  Delete,
+  Patch,
+  Body,
+  Headers,
+  HttpCode,
+  HttpStatus,
+  Request,
+  UseGuards,
+  Param,
 } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto, WhatsAppLoginDto } from './dto/login.dto';
 import { ForgotPasswordDto, ResetPasswordDto } from './dto/password-reset.dto';
-import { ApiTags, ApiOperation, ApiResponse, ApiHeader, ApiBearerAuth } from '@nestjs/swagger';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiHeader,
+  ApiBearerAuth,
+} from '@nestjs/swagger';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 
 @ApiTags('Authentication & Security')
@@ -38,7 +54,10 @@ export class AuthController {
     @Headers('x-forwarded-for') ipAddress?: string,
   ) {
     const slug = tenantSlug || (dto as any).tenantId || 'default';
-    const result = await this.authService.loginWithEmail(dto, slug, { userAgent, ipAddress });
+    const result = await this.authService.loginWithEmail(dto, slug, {
+      userAgent,
+      ipAddress,
+    });
     return { status: 'success', data: result };
   }
 
@@ -52,7 +71,20 @@ export class AuthController {
     @Headers('x-forwarded-for') ipAddress?: string,
   ) {
     const slug = tenantSlug || (dto as any).tenantId || 'default';
-    const result = await this.authService.loginWithWhatsApp(dto, slug, { userAgent, ipAddress });
+    const result = await this.authService.loginWithWhatsApp(dto, slug, {
+      userAgent,
+      ipAddress,
+    });
+    return { status: 'success', data: result };
+  }
+
+  @Get('me')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Get currently authenticated user identity.' })
+  async getMe(@Request() req: any) {
+    const userId = req.user?.sub || req.user?.id || req.user?.userId;
+    const result = await this.authService.getAuthMe(userId);
     return { status: 'success', data: result };
   }
 
@@ -73,7 +105,10 @@ export class AuthController {
     @Request() req: any,
     @Body('refreshToken') refreshToken: string,
   ) {
-    const result = await this.authService.logout(req.user.sub, refreshToken || '');
+    const result = await this.authService.logout(
+      req.user.sub,
+      refreshToken || '',
+    );
     return { status: 'success', data: result };
   }
 
@@ -86,7 +121,11 @@ export class AuthController {
     @Request() req: any,
     @Body() dto: { currentPassword: string; newPassword: string },
   ) {
-    return this.authService.changePassword(req.user.sub || req.user.userId, dto.currentPassword, dto.newPassword);
+    return this.authService.changePassword(
+      req.user.sub || req.user.userId,
+      dto.currentPassword,
+      dto.newPassword,
+    );
   }
 
   @Post('2fa/enable')
@@ -111,7 +150,9 @@ export class AuthController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Logout all other active devices' })
   async revokeOtherSessions(@Request() req: any) {
-    return this.authService.revokeOtherSessions(req.user.sub || req.user.userId);
+    return this.authService.revokeOtherSessions(
+      req.user.sub || req.user.userId,
+    );
   }
 
   @Post('forgot-password')
@@ -121,7 +162,10 @@ export class AuthController {
     @Body() dto: ForgotPasswordDto,
     @Headers('x-tenant-slug') tenantSlug?: string,
   ) {
-    const result = await this.authService.forgotPassword(dto.email, tenantSlug || 'default');
+    const result = await this.authService.forgotPassword(
+      dto.email,
+      tenantSlug || 'default',
+    );
     return { status: 'success', data: result };
   }
 

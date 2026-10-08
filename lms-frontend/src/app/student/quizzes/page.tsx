@@ -3,6 +3,7 @@ import React, { useState, useEffect } from "react";
 import { CheckCircle2, Clock, AlertTriangle, Search, Filter, PlayCircle, Lock } from "lucide-react";
 import { examApi } from "@/lib/exam-api";
 import { useRouter } from "next/navigation";
+import BackButton from "@/components/ui/BackButton";
 
 export default function QuizzesPage() {
   const router = useRouter();
@@ -48,8 +49,13 @@ export default function QuizzesPage() {
     return true;
   });
 
+  const [showFilter, setShowFilter] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState("ALL");
+
   return (
-    <div className="max-w-7xl mx-auto space-y-8 pb-12">
+    <div className="max-w-7xl mx-auto space-y-6 pb-12">
+      <BackButton label="Back to Dashboard" fallbackUrl="/student" />
+
       {/* Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
@@ -68,9 +74,34 @@ export default function QuizzesPage() {
               className="w-full pl-10 pr-4 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
             />
           </div>
-          <button className="flex items-center gap-2 px-4 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
-            <Filter size={18} /> Filter
-          </button>
+          <div className="relative">
+            <button 
+              type="button"
+              onClick={() => setShowFilter(!showFilter)}
+              className="flex items-center gap-2 px-4 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+            >
+              <Filter size={18} /> Filter
+            </button>
+            {showFilter && (
+              <div className="absolute right-0 mt-2 w-48 bg-white dark:bg-gray-800 rounded-xl shadow-xl border border-gray-200 dark:border-gray-700 py-2 z-20 text-xs">
+                {["ALL", "Mock Test", "Coding Test", "Practice Test"].map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => {
+                      setSelectedCategory(cat);
+                      setShowFilter(false);
+                    }}
+                    className={`w-full text-left px-3 py-1.5 hover:bg-gray-100 dark:hover:bg-gray-700 ${
+                      selectedCategory === cat ? "font-bold text-primary-600" : ""
+                    }`}
+                  >
+                    {cat === "ALL" ? "All Categories" : cat}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </div>
 

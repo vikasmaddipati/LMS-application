@@ -1,6 +1,7 @@
 "use client";
 import React, { useState } from "react";
 import { Settings, Key, Globe, Shield, Save } from "lucide-react";
+import BackButton from "@/components/BackButton";
 
 export default function GlobalIntegrationsPage() {
   const [saved, setSaved] = useState(false);
@@ -13,6 +14,7 @@ export default function GlobalIntegrationsPage() {
 
   return (
     <div className="p-8 max-w-7xl mx-auto space-y-8">
+      <BackButton fallbackUrl="/super-admin" />
       <div>
         <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Global Integrations & Security</h1>
         <p className="text-gray-500 text-sm mt-1">Manage global system API keys, LiveKit WebRTC credentials, and payment gateway options.</p>

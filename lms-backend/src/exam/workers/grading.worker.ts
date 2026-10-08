@@ -8,7 +8,7 @@ export class GradingWorker {
 
   constructor(
     private prisma: PrismaService,
-    private redis: RedisService
+    private redis: RedisService,
   ) {}
 
   /**
@@ -20,7 +20,7 @@ export class GradingWorker {
     // 1. Fetch selections from local MemoryCache (formerly Redis)
     const redisKey = `exam_attempt:${attemptId}`;
     const cachedStateStr = await this.redis.get(redisKey);
-    
+
     if (!cachedStateStr) {
       this.logger.warn(`No state found in cache for attempt ${attemptId}`);
       return;
@@ -37,12 +37,12 @@ export class GradingWorker {
           include: {
             sections: {
               include: {
-                questions: { include: { options: true } }
-              }
-            }
-          }
-        }
-      }
+                questions: { include: { options: true } },
+              },
+            },
+          },
+        },
+      },
     });
 
     if (!attempt) return;
@@ -54,7 +54,9 @@ export class GradingWorker {
       for (const question of section.questions) {
         const studentAnswerId = selections[question.id];
         if (studentAnswerId) {
-          const correctOption = question.options.find((opt: any) => opt.isCorrect);
+          const correctOption = question.options.find(
+            (opt: any) => opt.isCorrect,
+          );
           if (correctOption && studentAnswerId === correctOption.id) {
             totalScore += Number(question.marks);
           } else {
@@ -71,12 +73,14 @@ export class GradingWorker {
       data: {
         status: 'EVALUATED',
         scoreObtained: totalScore,
-      }
+      },
     });
 
     // 5. Cleanup Cache
     await this.redis.del(redisKey);
 
-    this.logger.log(`Attempt ${attemptId} graded successfully. Score: ${totalScore}`);
+    this.logger.log(
+      `Attempt ${attemptId} graded successfully. Score: ${totalScore}`,
+    );
   }
 }

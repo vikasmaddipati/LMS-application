@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import api from "@/lib/api";
+import BackButton from "@/components/ui/BackButton";
 import {
   Calendar as CalendarIcon, Clock, CheckCircle2, RefreshCw, Flame, Target,
   Zap, Trophy, Plus, ShieldAlert, Sparkles, ArrowRight, Play, BookOpen, AlertCircle
@@ -106,7 +107,7 @@ export default function CalendarPage() {
       setShowGoalModal(false);
       setNewGoalTitle("");
     } catch {
-      setGoals(prev => [{ id: Date.now().toString(), title: newGoalTitle, targetDate: newGoalDate || "2026-12-31", progressPct: 10 }, ...prev]);
+      setGoals(prev => [{ id: Date.now().toString(), title: newGoalTitle, targetDate: newGoalDate || "2026-12-31", progressPct: 0 }, ...prev]);
       setShowGoalModal(false);
       setNewGoalTitle("");
     }
@@ -122,7 +123,9 @@ export default function CalendarPage() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto space-y-8 pb-12 font-sans text-gray-900 dark:text-white">
+    <div className="max-w-7xl mx-auto space-y-6 pb-12 font-sans text-gray-900 dark:text-white">
+      <BackButton label="Back to Dashboard" fallbackUrl="/student" />
+
       {/* Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>

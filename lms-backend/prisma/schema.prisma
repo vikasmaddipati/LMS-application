@@ -48,6 +48,16 @@ model Tenant {
   leads                  Lead[]
   marketingCampaigns     MarketingCampaign[]
   certificateTemplates   CertificateTemplate[]
+  webinars               Webinar[]
+
+  // Mentorship & Toolkit Relations
+  mentorProfiles         MentorProfile[]
+  resourceToolkits       ResourceToolkit[]
+
+  // Phase 5 Relations
+  partnerCommissions     PartnerCommission[]
+  partnerInvoices        PartnerInvoice[]
+  learningPaths          LearningPath[]
 
   @@map("tenants")
 }
@@ -109,6 +119,25 @@ model User {
   studentProfile         StudentProfile?
   liveClassRecordings    LiveClassRecording[]
   liveClassRecordingProgress LiveClassRecordingProgress[]
+
+  // Webinar Relations
+  hostedWebinars          Webinar[]              @relation("WebinarHost")
+  createdWebinars         Webinar[]              @relation("WebinarCreator")
+  webinarPresenterRoles   WebinarPresenter[]
+  webinarRegistrations    WebinarRegistration[]
+  webinarReminders        WebinarReminder[]
+
+  // Mentorship Relations
+  mentorProfile           MentorProfile?
+  mentorshipSlots         MentorshipSlot[]
+  mentorBookings          MentorshipBooking[] @relation("MentorBookings")
+  studentBookings         MentorshipBooking[] @relation("StudentBookings")
+
+  // Learning Paths
+  learningPathEnrollments LearningPathEnrollment[]
+
+  // Bookmarks
+  bookmarks               Bookmark[]
 
   @@unique([tenantId, email])
   @@map("users")
@@ -180,6 +209,7 @@ enum Role {
   TEACHER
   STUDENT
   PARENT
+  PARTNER
 }
 
 enum MFAStatus {
@@ -280,6 +310,8 @@ model Course {
   flashcardDecks       FlashcardDeck[]
   certificateTemplates CertificateTemplate[]
   liveClassRecordings  LiveClassRecording[]
+
+  learningPathCourses  LearningPathCourse[]
 
   @@unique([tenantId, slug])
   @@index([tenantId, status])
@@ -1395,6 +1427,8 @@ model AITutorSession {
   tenantId  String   @map("tenant_id") @db.VarChar(36)
   userId    String   @map("user_id") @db.VarChar(36)
   contextId String?  @map("context_id") @db.VarChar(36) // e.g., lessonId or examId context
+  persona   String   @default("TUTOR") @db.VarChar(50) // e.g. "BUSINESS_COACH", "TUTOR"
+  language  String   @default("en") @db.VarChar(10) // e.g. "hi", "mr", "gu"
   startedAt DateTime @default(now()) @map("started_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
@@ -1433,6 +1467,19 @@ model AIGeneratedQuiz {
 
   @@index([tenantId, userId])
   @@map("ai_generated_quizzes")
+}
+
+model AIToolUsage {
+  id          String   @id @default(uuid()) @db.VarChar(36)
+  tenantId    String   @map("tenant_id") @db.VarChar(36)
+  userId      String   @map("user_id") @db.VarChar(36)
+  toolType    String   @map("tool_type") @db.VarChar(50) // "EMAIL", "SOCIAL", "WHATSAPP"
+  context     Json?
+  output      String   @db.Text
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@index([tenantId, userId])
+  @@map("ai_tool_usages")
 }
 
 model AIVideoSummary {
@@ -1864,12 +1911,24 @@ model WebinarSession {
 }
 
 model WebinarRegistration {
-  id        String   @id @default(uuid()) @db.VarChar(36)
-  webinarId String   @map("webinar_id") @db.VarChar(36)
-  userId    String   @map("user_id") @db.VarChar(36)
-  createdAt DateTime @default(now()) @map("created_at")
+  id                 String                     @id @default(uuid()) @db.VarChar(36)
+  webinarId          String                     @map("webinar_id") @db.VarChar(36)
+  userId             String                     @map("user_id") @db.VarChar(36)
+  referenceId        String                     @unique @map("reference_id") @db.VarChar(50)
+  registrationStatus WebinarRegistrationStatus   @default(REGISTERED) @map("registration_status")
+  attendanceStatus   WebinarAttendanceStatus     @default(PENDING) @map("attendance_status")
+  joinedAt           DateTime?                  @map("joined_at")
+  leftAt             DateTime?                  @map("left_at")
+  durationSeconds    Int                        @default(0) @map("duration_seconds")
+  registeredAt       DateTime                   @default(now()) @map("registered_at")
+  updatedAt          DateTime                   @updatedAt @map("updated_at")
+
+  webinar Webinar @relation(fields: [webinarId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([webinarId, userId])
+  @@index([webinarId, registrationStatus])
+  @@index([userId])
   @@map("webinar_registrations")
 }
 
@@ -2028,6 +2087,8 @@ model Lead {
   leadScore      Int       @default(50) @map("lead_score")
   scoreCategory  String    @default("Warm") @map("score_category") @db.VarChar(50) // Cold, Warm, Hot
   counselorName  String?   @map("counselor_name") @db.VarChar(100)
+  partnerId      String?   @map("partner_id") @db.VarChar(36)
+  potentialValue Float?    @map("potential_value")
   timelineJson   Json?     @map("timeline_json")
   createdAt      DateTime  @default(now()) @map("created_at")
   updatedAt      DateTime  @updatedAt @map("updated_at")
@@ -2045,6 +2106,38 @@ enum LeadStage {
   DEMO_SCHEDULED
   CONVERTED
   LOST
+}
+
+model PartnerCommission {
+  id             String    @id @default(uuid()) @db.VarChar(36)
+  tenantId       String    @map("tenant_id") @db.VarChar(36)
+  partnerId      String    @map("partner_id") @db.VarChar(36)
+  leadId         String    @map("lead_id") @db.VarChar(36)
+  amount         Float
+  status         String    @default("PENDING") @db.VarChar(20) // PENDING, PAID, CANCELLED
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  // Assuming partnerId matches User.id
+
+  @@index([tenantId, partnerId])
+  @@map("partner_commissions")
+}
+
+model PartnerInvoice {
+  id             String    @id @default(uuid()) @db.VarChar(36)
+  tenantId       String    @map("tenant_id") @db.VarChar(36)
+  partnerId      String    @map("partner_id") @db.VarChar(36)
+  totalAmount    Float     @map("total_amount")
+  status         String    @default("UNPAID") @db.VarChar(20) // UNPAID, PAID
+  periodStart    DateTime  @map("period_start")
+  periodEnd      DateTime  @map("period_end")
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, partnerId])
+  @@map("partner_invoices")
 }
 
 model MarketingCampaign {
@@ -2226,6 +2319,268 @@ model PasswordResetToken {
   @@map("password_reset_tokens")
 }
 
+// -----------------------------------------------------------------------------
+// WEBINAR AUTOMATION MODULE
+// -----------------------------------------------------------------------------
 
+enum WebinarStatus {
+  DRAFT
+  SCHEDULED
+  REGISTRATION_OPEN
+  STARTING
+  LIVE
+  COMPLETED
+  CANCELLED
+  POSTPONED
+}
 
+enum WebinarRegistrationStatus {
+  REGISTERED
+  CANCELLED
+  WAITLISTED
+}
 
+enum WebinarAttendanceStatus {
+  PENDING
+  ATTENDED
+  ABSENT
+}
+
+model Webinar {
+  id                   String        @id @default(uuid()) @db.VarChar(36)
+  tenantId             String        @map("tenant_id") @db.VarChar(36)
+  title                String        @db.VarChar(255)
+  slug                 String        @db.VarChar(191)
+  description          String?       @db.Text
+  scheduledDate        DateTime      @map("scheduled_date")
+  startTime            DateTime      @map("start_time")
+  endTime              DateTime      @map("end_time")
+  timezone             String        @default("Asia/Kolkata") @db.VarChar(50)
+  hostId               String        @map("host_id") @db.VarChar(36)
+  maxParticipants      Int?          @map("max_participants")
+  registrationDeadline DateTime?     @map("registration_deadline")
+  joiningUrl           String?       @map("joining_url") @db.VarChar(500)
+  registrationUrl      String?       @map("registration_url") @db.VarChar(500)
+  status               WebinarStatus @default(DRAFT)
+  recordingUrl         String?       @map("recording_url") @db.VarChar(500)
+  recordingAvailable   Boolean       @default(false) @map("recording_available")
+  liveSessionId        String?       @map("live_session_id") @db.VarChar(36)
+  createdById          String        @map("created_by_id") @db.VarChar(36)
+  createdAt            DateTime      @default(now()) @map("created_at")
+  updatedAt            DateTime      @updatedAt @map("updated_at")
+
+  tenant        Tenant                @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  host          User                  @relation("WebinarHost", fields: [hostId], references: [id])
+  createdBy     User                  @relation("WebinarCreator", fields: [createdById], references: [id])
+  presenters    WebinarPresenter[]
+  registrations WebinarRegistration[]
+  reminders     WebinarReminder[]
+  automationLog WebinarAutomationLog[]
+
+  @@unique([tenantId, slug])
+  @@index([tenantId, status])
+  @@index([tenantId, scheduledDate])
+  @@map("webinars")
+}
+
+model WebinarPresenter {
+  id        String   @id @default(uuid()) @db.VarChar(36)
+  webinarId String   @map("webinar_id") @db.VarChar(36)
+  userId    String   @map("user_id") @db.VarChar(36)
+  role      String   @default("PRESENTER") @db.VarChar(50)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  webinar Webinar @relation(fields: [webinarId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([webinarId, userId])
+  @@map("webinar_presenters")
+}
+
+model WebinarReminder {
+  id           String   @id @default(uuid()) @db.VarChar(36)
+  webinarId    String   @map("webinar_id") @db.VarChar(36)
+  userId       String   @map("user_id") @db.VarChar(36)
+  reminderType String   @map("reminder_type") @db.VarChar(20)
+  sentAt       DateTime @default(now()) @map("sent_at")
+
+  webinar Webinar @relation(fields: [webinarId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([webinarId, userId, reminderType])
+  @@map("webinar_reminders")
+}
+
+model WebinarAutomationLog {
+  id          String   @id @default(uuid()) @db.VarChar(36)
+  webinarId   String   @map("webinar_id") @db.VarChar(36)
+  eventType   String   @map("event_type") @db.VarChar(50)
+  status      String   @default("SUCCESS") @db.VarChar(20)
+  details     String?  @db.Text
+  processedAt DateTime @default(now()) @map("processed_at")
+
+  webinar Webinar @relation(fields: [webinarId], references: [id], onDelete: Cascade)
+
+  @@index([webinarId, eventType])
+  @@map("webinar_automation_logs")
+}
+
+// -----------------------------------------------------------------------------
+// MENTORSHIP & COACHING
+// -----------------------------------------------------------------------------
+
+model MentorProfile {
+  id              String   @id @default(uuid()) @db.VarChar(36)
+  tenantId        String   @map("tenant_id") @db.VarChar(36)
+  userId          String   @unique @map("user_id") @db.VarChar(36)
+  headline        String?  @db.VarChar(255)
+  bio             String?  @db.Text
+  expertiseAreas  Json?    @map("expertise_areas") // Array of strings
+  hourlyRate      Decimal  @default(0.00) @map("hourly_rate") @db.Decimal(10, 2)
+  isAvailable     Boolean  @default(true) @map("is_available")
+  rating          Decimal  @default(0.00) @db.Decimal(3, 2)
+  reviewCount     Int      @default(0) @map("review_count")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, isAvailable])
+  @@map("mentor_profiles")
+}
+
+model MentorshipSlot {
+  id        String   @id @default(uuid()) @db.VarChar(36)
+  mentorId  String   @map("mentor_id") @db.VarChar(36)
+  startTime DateTime @map("start_time")
+  endTime   DateTime @map("end_time")
+  isBooked  Boolean  @default(false) @map("is_booked")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  mentor User @relation(fields: [mentorId], references: [id], onDelete: Cascade)
+
+  @@index([mentorId, startTime, isBooked])
+  @@map("mentorship_slots")
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+model MentorshipBooking {
+  id            String        @id @default(uuid()) @db.VarChar(36)
+  slotId        String        @unique @map("slot_id") @db.VarChar(36)
+  mentorId      String        @map("mentor_id") @db.VarChar(36)
+  studentId     String        @map("student_id") @db.VarChar(36)
+  status        BookingStatus @default(PENDING)
+  meetingUrl    String?       @map("meeting_url") @db.VarChar(500)
+  studentNotes  String?       @map("student_notes") @db.Text
+  amountPaid    Decimal       @default(0.00) @map("amount_paid") @db.Decimal(10, 2)
+  createdAt     DateTime      @default(now()) @map("created_at")
+  updatedAt     DateTime      @updatedAt @map("updated_at")
+
+  mentor  User           @relation("MentorBookings", fields: [mentorId], references: [id])
+  student User           @relation("StudentBookings", fields: [studentId], references: [id])
+
+  @@index([mentorId, status])
+  @@index([studentId, status])
+  @@map("mentorship_bookings")
+}
+
+// -----------------------------------------------------------------------------
+// BUSINESS TOOLKITS / RESOURCES
+// -----------------------------------------------------------------------------
+
+model ResourceToolkit {
+  id           String   @id @default(uuid()) @db.VarChar(36)
+  tenantId     String   @map("tenant_id") @db.VarChar(36)
+  title        String   @db.VarChar(255)
+  description  String?  @db.Text
+  category     String   @db.VarChar(100)
+  fileUrl      String   @map("file_url") @db.VarChar(500)
+  thumbnailUrl String?  @map("thumbnail_url") @db.VarChar(500)
+  isPremium    Boolean  @default(false) @map("is_premium")
+  downloads    Int      @default(0)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, category])
+  @@map("resource_toolkits")
+}
+
+// ==========================================
+// LEARNING PATHS (Phase 5)
+// ==========================================
+
+model LearningPath {
+  id           String   @id @default(uuid()) @db.VarChar(36)
+  tenantId     String   @map("tenant_id") @db.VarChar(36)
+  title        String   @db.VarChar(255)
+  slug         String   @db.VarChar(191)
+  description  String?  @db.Text
+  thumbnailUrl String?  @map("thumbnail_url") @db.VarChar(500)
+  price        Decimal? @db.Decimal(10, 2)
+  isPublished  Boolean  @default(false) @map("is_published")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  
+  learningPathCourses     LearningPathCourse[]
+  learningPathEnrollments LearningPathEnrollment[]
+
+  @@unique([tenantId, slug])
+  @@map("learning_paths")
+}
+
+model LearningPathCourse {
+  id             String   @id @default(uuid()) @db.VarChar(36)
+  learningPathId String   @map("learning_path_id") @db.VarChar(36)
+  courseId       String   @map("course_id") @db.VarChar(36)
+  orderIndex     Int      @default(0) @map("order_index")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  learningPath LearningPath @relation(fields: [learningPathId], references: [id], onDelete: Cascade)
+  course       Course       @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([learningPathId, courseId])
+  @@map("learning_path_courses")
+}
+
+model LearningPathEnrollment {
+  id             String   @id @default(uuid()) @db.VarChar(36)
+  learningPathId String   @map("learning_path_id") @db.VarChar(36)
+  userId         String   @map("user_id") @db.VarChar(36)
+  progressPct    Int      @default(0) @map("progress_pct")
+  enrolledAt     DateTime @default(now()) @map("enrolled_at")
+
+  learningPath LearningPath @relation(fields: [learningPathId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([learningPathId, userId])
+  @@map("learning_path_enrollments")
+}
+
+// ==========================================
+// BOOKMARKS (Phase 7)
+// ==========================================
+
+model Bookmark {
+  id           String   @id @default(uuid()) @db.VarChar(36)
+  userId       String   @map("user_id") @db.VarChar(36)
+  resourceType String   @db.VarChar(50) // 'COURSE', 'LEARNING_PATH', 'WEBINAR'
+  resourceId   String   @map("resource_id") @db.VarChar(36)
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@unique([userId, resourceType, resourceId])
+  @@map("bookmarks")
+}

@@ -31,7 +31,7 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
   async handleConnection(client: Socket) {
     // In production, extract JWT from handshake auth/headers and decode userId
     const userId = client.handshake.query.userId as string;
-    
+
     if (!userId) {
       client.disconnect();
       return;
@@ -63,7 +63,10 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
     @ConnectedSocket() client: Socket,
   ) {
     // 1. Verify access via DB
-    const hasAccess = await this.chatService.validateChannelAccess(payload.channelId, client.data.userId);
+    const hasAccess = await this.chatService.validateChannelAccess(
+      payload.channelId,
+      client.data.userId,
+    );
     if (hasAccess) {
       // 2. Join native Socket.io room
       client.join(payload.channelId);
@@ -82,7 +85,8 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
 
   @SubscribeMessage('sendMessage')
   async handleSendMessage(
-    @MessageBody() payload: { channelId: string; content: string; mediaUrl?: string },
+    @MessageBody()
+    payload: { channelId: string; content: string; mediaUrl?: string },
     @ConnectedSocket() client: Socket,
   ) {
     const userId = client.data.userId;
@@ -93,12 +97,12 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
         payload.channelId,
         userId,
         payload.content,
-        payload.mediaUrl
+        payload.mediaUrl,
       );
 
       // 2. Broadcast to all clients in the room (including sender to ack)
       this.server.to(payload.channelId).emit('newMessage', savedMessage);
-      
+
       return { status: 'success' };
     } catch (error) {
       return { status: 'error', message: error.message };

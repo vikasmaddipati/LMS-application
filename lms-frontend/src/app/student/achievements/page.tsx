@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import api from "@/lib/api";
+import BackButton from "@/components/ui/BackButton";
 import {
   Trophy, Flame, Star, Award, Zap, CheckCircle2, Sparkles, ArrowRight, Shield, Play, Gift, RefreshCw
 } from "lucide-react";
@@ -98,7 +99,9 @@ export default function AchievementsPage() {
   const progressPct = Math.min(100, Math.round((currentXpProgress / xpForNextLevel) * 100));
 
   return (
-    <div className="max-w-7xl mx-auto space-y-8 pb-12 font-sans text-gray-900 dark:text-white">
+    <div className="max-w-7xl mx-auto space-y-6 pb-12 font-sans text-gray-900 dark:text-white">
+      <BackButton label="Back to Dashboard" fallbackUrl="/student" />
+
       {/* Gamification Header Banner */}
       <div className="bg-gradient-to-r from-indigo-900 via-purple-900 to-slate-900 rounded-3xl p-8 text-white shadow-xl flex flex-col md:flex-row justify-between items-start md:items-center gap-6 relative overflow-hidden border border-indigo-700/50">
         <div className="space-y-2 max-w-xl z-10">

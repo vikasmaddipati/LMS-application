@@ -12,7 +12,7 @@ export const createTenantExtension = () =>
 
             // Models that do not have a tenantId or are global
             const globalModels = ['Tenant', 'Device', 'Session'];
-            
+
             if (!globalModels.includes(model) && tenantId) {
               if (
                 operation === 'findUnique' ||
@@ -28,7 +28,7 @@ export const createTenantExtension = () =>
               ) {
                 args.where = { ...(args.where as any), tenantId };
               }
-              
+
               if (operation === 'create' || operation === 'createMany') {
                 if (Array.isArray((args as any).data)) {
                   (args as any).data = (args as any).data.map((item: any) => ({
@@ -48,15 +48,25 @@ export const createTenantExtension = () =>
                 err?.code === 'P1001' ||
                 err?.code === 'P1002' ||
                 err?.name === 'PrismaClientInitializationError' ||
-                (err?.message && String(err.message).includes("Can't reach database server"));
+                (err?.message &&
+                  String(err.message).includes("Can't reach database server"));
 
               if (isConnectionError) {
                 if (operation === 'findMany') return [];
                 if (operation === 'count') return 0;
-                if (operation === 'findFirst' || operation === 'findUnique') return null;
-                if (operation === 'deleteMany' || operation === 'updateMany') return { count: 0 };
-                if (operation === 'create' || operation === 'update' || operation === 'delete') {
-                  return { id: `id-${Date.now()}`, ...((args as any)?.data || {}) };
+                if (operation === 'findFirst' || operation === 'findUnique')
+                  return null;
+                if (operation === 'deleteMany' || operation === 'updateMany')
+                  return { count: 0 };
+                if (
+                  operation === 'create' ||
+                  operation === 'update' ||
+                  operation === 'delete'
+                ) {
+                  return {
+                    id: `id-${Date.now()}`,
+                    ...((args as any)?.data || {}),
+                  };
                 }
                 return null;
               }

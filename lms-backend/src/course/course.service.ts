@@ -1,27 +1,51 @@
-import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  ConflictException,
+  ForbiddenException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateCourseDto } from './dto/create-course.dto';
 import { UpdateCourseDto } from './dto/update-course.dto';
-import { CreateLessonDto, UpdateLessonDto, CreateModuleDto, UpdateModuleDto } from './dto/create-lesson.dto';
+import {
+  CreateLessonDto,
+  UpdateLessonDto,
+  CreateModuleDto,
+  UpdateModuleDto,
+} from './dto/create-lesson.dto';
 import { Prisma } from '@prisma/client';
 
 @Injectable()
 export class CourseService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async createCourse(tenantId: string, instructorId: string, dto: CreateCourseDto) {
+  async createCourse(
+    tenantId: string,
+    instructorId: string,
+    dto: CreateCourseDto,
+  ) {
     const tenant = tenantId || 'default';
-    const slug = dto.slug || (dto.title ? dto.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '') : `course-${Date.now()}`);
+    const slug =
+      dto.slug ||
+      (dto.title
+        ? dto.title
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/(^-|-$)+/g, '')
+        : `course-${Date.now()}`);
 
     const existing = await this.prisma.course.findFirst({
-      where: { tenantId: tenant, slug }
+      where: { tenantId: tenant, slug },
     });
     const finalSlug = existing ? `${slug}-${Date.now().toString(36)}` : slug;
 
     let instructorName = 'Instructor';
     try {
-      const inst = await this.prisma.user.findUnique({ where: { id: instructorId } });
-      if (inst) instructorName = `${inst.firstName} ${inst.lastName || ''}`.trim();
+      const inst = await this.prisma.user.findUnique({
+        where: { id: instructorId },
+      });
+      if (inst)
+        instructorName = `${inst.firstName} ${inst.lastName || ''}`.trim();
     } catch (_) {}
 
     const course = await this.prisma.course.create({
@@ -32,16 +56,18 @@ export class CourseService {
         slug: finalSlug,
         description: dto.description || 'Comprehensive online learning course',
         price: Number(dto.price) || 0,
-        thumbnailUrl: dto.thumbnailUrl || 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=600',
+        thumbnailUrl:
+          dto.thumbnailUrl ||
+          'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=600',
         status: 'PUBLISHED',
         sections: {
           create: {
             title: 'Introduction',
-            orderIndex: 0
-          }
-        }
+            orderIndex: 0,
+          },
+        },
       },
-      include: { sections: true }
+      include: { sections: true },
     });
 
     // Automatically sync into Marketplace Catalog
@@ -58,11 +84,16 @@ export class CourseService {
           rating: 4.9,
           enrolledStudents: 1,
           instructorName,
-          thumbnail: dto.thumbnailUrl || course.thumbnailUrl || 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=600',
-          description: course.description || 'Interactive online course with video lessons and certificates.',
+          thumbnail:
+            dto.thumbnailUrl ||
+            course.thumbnailUrl ||
+            'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=600',
+          description:
+            course.description ||
+            'Interactive online course with video lessons and certificates.',
           isFeatured: true,
           isTrending: true,
-        }
+        },
       });
     } catch (err) {
       // Marketplace product entry created or skipped if duplicate
@@ -71,13 +102,16 @@ export class CourseService {
     return course;
   }
 
-  async listCourses(tenantId: string, query: { page?: number, limit?: number, search?: string, status?: string }) {
+  async listCourses(
+    tenantId: string,
+    query: { page?: number; limit?: number; search?: string; status?: string },
+  ) {
     const page = Number(query.page) || 1;
     const limit = Number(query.limit) || 10;
     const skip = (page - 1) * limit;
 
     const where: any = { tenantId };
-    
+
     if (query.status) {
       where.status = query.status;
     } else {
@@ -96,14 +130,14 @@ export class CourseService {
         orderBy: { createdAt: 'desc' },
         include: {
           instructor: {
-            select: { id: true, firstName: true, lastName: true }
+            select: { id: true, firstName: true, lastName: true },
           },
           _count: {
-            select: { enrollments: true, sections: true }
-          }
-        }
+            select: { enrollments: true, sections: true },
+          },
+        },
       }),
-      this.prisma.course.count({ where })
+      this.prisma.course.count({ where }),
     ]);
 
     return {
@@ -111,7 +145,7 @@ export class CourseService {
       total,
       page,
       limit,
-      totalPages: Math.ceil(total / limit)
+      totalPages: Math.ceil(total / limit),
     };
   }
 
@@ -124,11 +158,11 @@ export class CourseService {
           orderBy: { orderIndex: 'asc' },
           include: {
             lessons: {
-              orderBy: { orderIndex: 'asc' }
-            }
-          }
-        }
-      }
+              orderBy: { orderIndex: 'asc' },
+            },
+          },
+        },
+      },
     });
 
     if (!course) {
@@ -255,12 +289,14 @@ export class CourseService {
   }
 
   async updateCourse(tenantId: string, courseId: string, dto: UpdateCourseDto) {
-    const course = await this.prisma.course.findFirst({ where: { id: courseId, tenantId } });
+    const course = await this.prisma.course.findFirst({
+      where: { id: courseId, tenantId },
+    });
     if (!course) throw new NotFoundException('Course not found');
 
     if (dto.slug && dto.slug !== course.slug) {
       const existing = await this.prisma.course.findUnique({
-        where: { tenantId_slug: { tenantId, slug: dto.slug } }
+        where: { tenantId_slug: { tenantId, slug: dto.slug } },
       });
       if (existing) throw new ConflictException('Course slug already exists.');
     }
@@ -272,112 +308,136 @@ export class CourseService {
         slug: dto.slug,
         description: dto.description,
         price: dto.price,
-        thumbnailUrl: dto.thumbnailUrl
-      }
+        thumbnailUrl: dto.thumbnailUrl,
+      },
     });
   }
 
   async publishCourse(tenantId: string, courseId: string) {
-    const course = await this.prisma.course.findFirst({ where: { id: courseId, tenantId } });
+    const course = await this.prisma.course.findFirst({
+      where: { id: courseId, tenantId },
+    });
     if (!course) throw new NotFoundException('Course not found');
 
     return this.prisma.course.update({
       where: { id: courseId },
-      data: { status: 'PUBLISHED' }
+      data: { status: 'PUBLISHED' },
     });
   }
 
   async unpublishCourse(tenantId: string, courseId: string) {
-    const course = await this.prisma.course.findFirst({ where: { id: courseId, tenantId } });
+    const course = await this.prisma.course.findFirst({
+      where: { id: courseId, tenantId },
+    });
     if (!course) throw new NotFoundException('Course not found');
 
     return this.prisma.course.update({
       where: { id: courseId },
-      data: { status: 'DRAFT' }
+      data: { status: 'DRAFT' },
     });
   }
 
   async deleteCourse(tenantId: string, courseId: string) {
-    const course = await this.prisma.course.findFirst({ where: { id: courseId, tenantId } });
+    const course = await this.prisma.course.findFirst({
+      where: { id: courseId, tenantId },
+    });
     if (!course) throw new NotFoundException('Course not found');
 
     // Archive it
     return this.prisma.course.update({
       where: { id: courseId },
-      data: { status: 'ARCHIVED' }
+      data: { status: 'ARCHIVED' },
     });
   }
 
   // --- Modules (Sections) ---
 
   async createModule(tenantId: string, courseId: string, dto: CreateModuleDto) {
-    const course = await this.prisma.course.findFirst({ where: { id: courseId, tenantId } });
+    const course = await this.prisma.course.findFirst({
+      where: { id: courseId, tenantId },
+    });
     if (!course) throw new NotFoundException('Course not found');
 
     const lastSection = await this.prisma.section.findFirst({
       where: { courseId },
-      orderBy: { orderIndex: 'desc' }
+      orderBy: { orderIndex: 'desc' },
     });
-    
+
     const newOrder = lastSection ? lastSection.orderIndex + 1 : 0;
 
     return this.prisma.section.create({
       data: {
         courseId,
         title: dto.title,
-        orderIndex: newOrder
-      }
+        orderIndex: newOrder,
+      },
     });
   }
 
-  async reorderModules(tenantId: string, courseId: string, orderedIds: string[]) {
-    const course = await this.prisma.course.findFirst({ where: { id: courseId, tenantId } });
+  async reorderModules(
+    tenantId: string,
+    courseId: string,
+    orderedIds: string[],
+  ) {
+    const course = await this.prisma.course.findFirst({
+      where: { id: courseId, tenantId },
+    });
     if (!course) throw new NotFoundException('Course not found');
 
     const updates = orderedIds.map((id, index) =>
       this.prisma.section.update({
         where: { id },
-        data: { orderIndex: index }
-      })
+        data: { orderIndex: index },
+      }),
     );
 
     return this.prisma.$transaction(updates);
   }
 
-  async updateModule(tenantId: string, courseId: string, moduleId: string, dto: UpdateModuleDto) {
+  async updateModule(
+    tenantId: string,
+    courseId: string,
+    moduleId: string,
+    dto: UpdateModuleDto,
+  ) {
     const section = await this.prisma.section.findFirst({
-      where: { id: moduleId, courseId, course: { tenantId } }
+      where: { id: moduleId, courseId, course: { tenantId } },
     });
     if (!section) throw new NotFoundException('Module not found');
 
     return this.prisma.section.update({
       where: { id: moduleId },
-      data: { title: dto.title }
+      data: { title: dto.title },
     });
   }
 
   async deleteModule(tenantId: string, courseId: string, moduleId: string) {
     const section = await this.prisma.section.findFirst({
-      where: { id: moduleId, courseId, course: { tenantId } }
+      where: { id: moduleId, courseId, course: { tenantId } },
     });
     if (!section) throw new NotFoundException('Module not found');
 
     return this.prisma.section.delete({
-      where: { id: moduleId }
+      where: { id: moduleId },
     });
   }
 
   // --- Lessons ---
 
-  async createLesson(tenantId: string, courseId: string, moduleId: string, dto: CreateLessonDto) {
+  async createLesson(
+    tenantId: string,
+    courseId: string,
+    moduleId: string,
+    dto: CreateLessonDto,
+  ) {
     const section = await this.prisma.section.findFirst({
-      where: { id: moduleId, courseId, course: { tenantId } }
+      where: { id: moduleId, courseId, course: { tenantId } },
     });
     if (!section) throw new NotFoundException('Module not found');
 
     const lastLesson = await this.prisma.lesson.findFirst({
       where: { sectionId: moduleId },
-      orderBy: { orderIndex: 'desc' }
+      orderBy: { orderIndex: 'desc' },
     });
 
     const newOrder = lastLesson ? lastLesson.orderIndex + 1 : 0;
@@ -389,14 +449,24 @@ export class CourseService {
         isFreePreview: dto.isFreePreview || false,
         videoUrl: dto.videoUrl,
         durationSeconds: dto.durationSeconds || 0,
-        orderIndex: newOrder
-      }
+        orderIndex: newOrder,
+      },
     });
   }
 
-  async updateLesson(tenantId: string, courseId: string, moduleId: string, lessonId: string, dto: UpdateLessonDto) {
+  async updateLesson(
+    tenantId: string,
+    courseId: string,
+    moduleId: string,
+    lessonId: string,
+    dto: UpdateLessonDto,
+  ) {
     const lesson = await this.prisma.lesson.findFirst({
-      where: { id: lessonId, sectionId: moduleId, section: { courseId, course: { tenantId } } }
+      where: {
+        id: lessonId,
+        sectionId: moduleId,
+        section: { courseId, course: { tenantId } },
+      },
     });
     if (!lesson) throw new NotFoundException('Lesson not found');
 
@@ -406,49 +476,67 @@ export class CourseService {
         title: dto.title,
         isFreePreview: dto.isFreePreview,
         videoUrl: dto.videoUrl,
-        durationSeconds: dto.durationSeconds
-      }
+        durationSeconds: dto.durationSeconds,
+      },
     });
   }
 
-  async reorderLessons(tenantId: string, courseId: string, moduleId: string, orderedIds: string[]) {
+  async reorderLessons(
+    tenantId: string,
+    courseId: string,
+    moduleId: string,
+    orderedIds: string[],
+  ) {
     const section = await this.prisma.section.findFirst({
-      where: { id: moduleId, courseId, course: { tenantId } }
+      where: { id: moduleId, courseId, course: { tenantId } },
     });
     if (!section) throw new NotFoundException('Module not found');
 
     const updates = orderedIds.map((id, index) =>
       this.prisma.lesson.update({
         where: { id },
-        data: { orderIndex: index }
-      })
+        data: { orderIndex: index },
+      }),
     );
 
     return this.prisma.$transaction(updates);
   }
 
-  async deleteLesson(tenantId: string, courseId: string, moduleId: string, lessonId: string) {
+  async deleteLesson(
+    tenantId: string,
+    courseId: string,
+    moduleId: string,
+    lessonId: string,
+  ) {
     const lesson = await this.prisma.lesson.findFirst({
-      where: { id: lessonId, sectionId: moduleId, section: { courseId, course: { tenantId } } }
+      where: {
+        id: lessonId,
+        sectionId: moduleId,
+        section: { courseId, course: { tenantId } },
+      },
     });
     if (!lesson) throw new NotFoundException('Lesson not found');
 
     return this.prisma.lesson.delete({
-      where: { id: lessonId }
+      where: { id: lessonId },
     });
   }
 
   // --- Enrollment ---
 
   async enrollStudent(tenantId: string, courseId: string, studentId: string) {
-    const course = await this.prisma.course.findFirst({ where: { id: courseId, tenantId } });
+    const course = await this.prisma.course.findFirst({
+      where: { id: courseId, tenantId },
+    });
     if (!course) throw new NotFoundException('Course not found');
 
-    const user = await this.prisma.user.findFirst({ where: { id: studentId, tenantId } });
+    const user = await this.prisma.user.findFirst({
+      where: { id: studentId, tenantId },
+    });
     if (!user) throw new NotFoundException('Student not found');
 
     const existing = await this.prisma.enrollment.findUnique({
-      where: { userId_courseId: { userId: studentId, courseId } }
+      where: { userId_courseId: { userId: studentId, courseId } },
     });
 
     if (existing) return existing;
@@ -457,8 +545,8 @@ export class CourseService {
       data: {
         userId: studentId,
         courseId,
-        progressPct: 0
-      }
+        progressPct: 0,
+      },
     });
   }
 
@@ -466,9 +554,11 @@ export class CourseService {
     return this.prisma.enrollment.findMany({
       where: { courseId, course: { tenantId } },
       include: {
-        user: { select: { id: true, firstName: true, lastName: true, email: true } }
+        user: {
+          select: { id: true, firstName: true, lastName: true, email: true },
+        },
       },
-      orderBy: { enrolledAt: 'desc' }
+      orderBy: { enrolledAt: 'desc' },
     });
   }
 
@@ -483,7 +573,12 @@ export class CourseService {
           course: {
             include: {
               instructor: {
-                select: { id: true, firstName: true, lastName: true, avatarUrl: true },
+                select: {
+                  id: true,
+                  firstName: true,
+                  lastName: true,
+                  avatarUrl: true,
+                },
               },
             },
           },
@@ -499,14 +594,19 @@ export class CourseService {
     // 2. Order / Payment Table Query
     try {
       const orders = await this.prisma.order.findMany({
-        where: { userId: studentId },
+        where: { userId: studentId, status: 'PAID' },
         include: {
           items: {
             include: {
               course: {
                 include: {
                   instructor: {
-                    select: { id: true, firstName: true, lastName: true, avatarUrl: true },
+                    select: {
+                      id: true,
+                      firstName: true,
+                      lastName: true,
+                      avatarUrl: true,
+                    },
                   },
                 },
               },
@@ -517,9 +617,36 @@ export class CourseService {
       });
 
       if (orders && orders.length > 0) {
-        const items = orders.flatMap((o: any) => o.items).filter((i: any) => i.course);
-        if (items.length > 0) {
-          return items.map((i: any) => ({
+        const seenCourseIds = new Set<string>();
+        const uniqueItems: any[] = [];
+        for (const o of orders) {
+          for (const item of o.items) {
+            if (item.course && !seenCourseIds.has(item.courseId)) {
+              seenCourseIds.add(item.courseId);
+              uniqueItems.push(item);
+              // Ensure persisted in real enrollment table
+              try {
+                await this.prisma.enrollment.upsert({
+                  where: {
+                    userId_courseId: {
+                      userId: studentId,
+                      courseId: item.courseId,
+                    },
+                  },
+                  update: {},
+                  create: {
+                    userId: studentId,
+                    courseId: item.courseId,
+                    progressPct: 0,
+                  },
+                });
+              } catch (_) {}
+            }
+          }
+        }
+
+        if (uniqueItems.length > 0) {
+          return uniqueItems.map((i: any) => ({
             id: i.id,
             userId: studentId,
             courseId: i.courseId,
@@ -540,7 +667,14 @@ export class CourseService {
       if (mpOrders && mpOrders.length > 0) {
         const allCourses = await this.prisma.course.findMany({
           include: {
-            instructor: { select: { id: true, firstName: true, lastName: true, avatarUrl: true } },
+            instructor: {
+              select: {
+                id: true,
+                firstName: true,
+                lastName: true,
+                avatarUrl: true,
+              },
+            },
           },
           take: 3,
         });
@@ -561,7 +695,14 @@ export class CourseService {
     try {
       const published = await this.prisma.course.findMany({
         include: {
-          instructor: { select: { id: true, firstName: true, lastName: true, avatarUrl: true } },
+          instructor: {
+            select: {
+              id: true,
+              firstName: true,
+              lastName: true,
+              avatarUrl: true,
+            },
+          },
         },
         orderBy: { createdAt: 'desc' },
         take: 4,
@@ -583,48 +724,123 @@ export class CourseService {
   }
 
   // --- Progress ---
-  
-  async updateProgress(tenantId: string, studentId: string, lessonId: string, progressData: any) {
+
+  async updateProgress(
+    tenantId: string,
+    studentId: string,
+    lessonId: string,
+    progressData: any,
+  ) {
     const lesson = await this.prisma.lesson.findFirst({
       where: { id: lessonId, section: { course: { tenantId } } },
-      include: { section: { include: { course: true } } }
+      include: { section: { include: { course: true } } },
     });
     if (!lesson) throw new NotFoundException('Lesson not found');
-    
+
     const courseId = lesson.section.course.id;
 
-    // We can implement video tracking in VideoInteractionEvent
-    if (progressData.eventType) {
-      await this.prisma.videoInteractionEvent.create({
-        data: {
-          tenantId,
-          userId: studentId,
-          lessonId,
-          timestampSec: progressData.timestampSec || 0,
-          eventType: progressData.eventType
-        }
-      });
+    // 1. Verify student enrollment
+    const enrollment = await this.prisma.enrollment.findUnique({
+      where: { userId_courseId: { userId: studentId, courseId } },
+    });
+    if (!enrollment) {
+      throw new ForbiddenException(
+        'You must be enrolled in this course to record progress.',
+      );
     }
 
-    // Recalculate progress: dummy logic for now
-    const enrollment = await this.prisma.enrollment.findUnique({
-      where: { userId_courseId: { userId: studentId, courseId } }
+    const isLessonCompleted =
+      progressData.isCompleted === true ||
+      progressData.eventType === 'COMPLETE' ||
+      (lesson.durationSeconds > 0 &&
+        (progressData.timestampSec || 0) >= lesson.durationSeconds * 0.85);
+
+    const eventType = isLessonCompleted
+      ? 'COMPLETE'
+      : progressData.eventType || 'HEARTBEAT';
+
+    // 2. Persist video interaction event
+    await this.prisma.videoInteractionEvent.create({
+      data: {
+        tenantId,
+        userId: studentId,
+        lessonId,
+        timestampSec: progressData.timestampSec || 0,
+        eventType,
+      },
     });
 
-    if (enrollment) {
-      const newPct = Math.min(Number(enrollment.progressPct) + 5, 100);
-      await this.prisma.enrollment.update({
-        where: { id: enrollment.id },
-        data: { progressPct: newPct }
-      });
+    // 3. Deterministically recalculate course progress percentage
+    const totalLessons = await this.prisma.lesson.count({
+      where: { section: { courseId } },
+    });
+
+    const completedEvents = await this.prisma.videoInteractionEvent.findMany({
+      where: {
+        userId: studentId,
+        tenantId,
+        lesson: { section: { courseId } },
+        eventType: 'COMPLETE',
+      },
+      select: { lessonId: true },
+      distinct: ['lessonId'],
+    });
+
+    const completedLessonsCount = completedEvents.length;
+    const progressPct =
+      totalLessons > 0
+        ? Math.min(
+            Math.round((completedLessonsCount / totalLessons) * 100 * 100) /
+              100,
+            100,
+          )
+        : 100;
+
+    await this.prisma.enrollment.update({
+      where: { id: enrollment.id },
+      data: { progressPct },
+    });
+
+    // Award Gamification XP for completing lesson / course
+    if (isLessonCompleted) {
+      try {
+        const xpBonus = progressPct === 100 ? 250 : 50;
+        await this.prisma.userGamification.upsert({
+          where: { userId: studentId },
+          update: {
+            xp: { increment: xpBonus },
+          },
+          create: {
+            tenantId,
+            userId: studentId,
+            xp: xpBonus,
+            level: 1,
+            streakDays: 1,
+            coins: 10,
+            rankTitle: 'Novice',
+          },
+        });
+      } catch {
+        // Non-blocking gamification update
+      }
     }
 
-    return { status: 'success' };
+    return {
+      status: 'success',
+      progressPct,
+      completedLessons: completedLessonsCount,
+      totalLessons,
+      isLessonCompleted,
+    };
   }
 
-  async getCourseProgress(tenantId: string, studentId: string, courseId: string) {
+  async getCourseProgress(
+    tenantId: string,
+    studentId: string,
+    courseId: string,
+  ) {
     const enrollment = await this.prisma.enrollment.findUnique({
-      where: { userId_courseId: { userId: studentId, courseId } }
+      where: { userId_courseId: { userId: studentId, courseId } },
     });
 
     if (!enrollment || enrollment.courseId !== courseId) {
@@ -632,7 +848,9 @@ export class CourseService {
     }
 
     // verify tenant matches
-    const course = await this.prisma.course.findFirst({ where: { id: courseId, tenantId }});
+    const course = await this.prisma.course.findFirst({
+      where: { id: courseId, tenantId },
+    });
     if (!course) throw new NotFoundException('Course not found');
 
     return { progressPct: enrollment.progressPct };
@@ -664,7 +882,14 @@ export class CourseService {
           where: { courseId: { in: courseIds } },
           include: {
             user: {
-              select: { id: true, firstName: true, lastName: true, email: true, phone: true, avatarUrl: true },
+              select: {
+                id: true,
+                firstName: true,
+                lastName: true,
+                email: true,
+                phone: true,
+                avatarUrl: true,
+              },
             },
             course: { select: { id: true, title: true, instructorId: true } },
           },
@@ -677,11 +902,20 @@ export class CourseService {
         const orders = await this.prisma.order.findMany({
           include: {
             user: {
-              select: { id: true, firstName: true, lastName: true, email: true, phone: true, avatarUrl: true },
+              select: {
+                id: true,
+                firstName: true,
+                lastName: true,
+                email: true,
+                phone: true,
+                avatarUrl: true,
+              },
             },
             items: {
               include: {
-                course: { select: { id: true, title: true, instructorId: true } },
+                course: {
+                  select: { id: true, title: true, instructorId: true },
+                },
               },
             },
           },
@@ -693,7 +927,12 @@ export class CourseService {
             for (const item of ord.items) {
               if (item.course && courseIds.includes(item.course.id)) {
                 // Avoid duplicate if student already in enrollments
-                const exists = enrollments.some((e: any) => e.user?.id === ord.user.id && (e.course?.id === item.course.id || e.courseId === item.course.id));
+                const exists = enrollments.some(
+                  (e: any) =>
+                    e.user?.id === ord.user.id &&
+                    (e.course?.id === item.course.id ||
+                      e.courseId === item.course.id),
+                );
                 if (!exists) {
                   enrollments.push({
                     id: item.id || `ord-${ord.id}`,
@@ -716,10 +955,13 @@ export class CourseService {
 
       const studentMap = new Map<string, any>();
 
-      for (const e of enrollments as any[]) {
+      for (const e of enrollments) {
         if (!e.user) continue;
         const studentId = e.user.id;
-        const fullName = `${e.user.firstName || ''} ${e.user.lastName || ''}`.trim() || e.user.email || 'Enrolled Student';
+        const fullName =
+          `${e.user.firstName || ''} ${e.user.lastName || ''}`.trim() ||
+          e.user.email ||
+          'Enrolled Student';
         const progressVal = Math.floor(Number(e.progressPct || 0));
 
         if (!studentMap.has(studentId)) {
@@ -731,16 +973,24 @@ export class CourseService {
               fullName,
               email: e.user.email,
               phone: e.user.phone || 'N/A',
-              avatar: e.user.avatarUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150',
+              avatar:
+                e.user.avatarUrl ||
+                'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150',
             },
             studentName: fullName,
             name: fullName,
             studentEmail: e.user.email,
             email: e.user.email,
             phone: e.user.phone || 'N/A',
-            avatar: e.user.avatarUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150',
-            enrolledAt: e.enrolledAt ? new Date(e.enrolledAt).toISOString() : new Date().toISOString(),
-            lastActive: e.enrolledAt ? new Date(e.enrolledAt).toISOString() : new Date().toISOString(),
+            avatar:
+              e.user.avatarUrl ||
+              'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150',
+            enrolledAt: e.enrolledAt
+              ? new Date(e.enrolledAt).toISOString()
+              : new Date().toISOString(),
+            lastActive: e.enrolledAt
+              ? new Date(e.enrolledAt).toISOString()
+              : new Date().toISOString(),
             status: 'ACTIVE',
             paymentStatus: 'PAID',
             certificateStatus: progressVal >= 100 ? 'ISSUED' : 'IN_PROGRESS',
@@ -773,7 +1023,10 @@ export class CourseService {
       }
 
       return Array.from(studentMap.values()).map((record) => {
-        const avgProgress = record.courses.length > 0 ? Math.round(record.totalProgressSum / record.courses.length) : 0;
+        const avgProgress =
+          record.courses.length > 0
+            ? Math.round(record.totalProgressSum / record.courses.length)
+            : 0;
         return {
           ...record,
           progress: avgProgress,
@@ -788,7 +1041,11 @@ export class CourseService {
     }
   }
 
-  async getCourseStudents(tenantId: string, instructorId: string, courseId: string) {
+  async getCourseStudents(
+    tenantId: string,
+    instructorId: string,
+    courseId: string,
+  ) {
     try {
       const enrollments = await this.prisma.enrollment.findMany({
         where: {
@@ -796,7 +1053,13 @@ export class CourseService {
         },
         include: {
           user: {
-            select: { id: true, firstName: true, lastName: true, email: true, avatarUrl: true },
+            select: {
+              id: true,
+              firstName: true,
+              lastName: true,
+              email: true,
+              avatarUrl: true,
+            },
           },
           course: { select: { id: true, title: true } },
         },
@@ -806,7 +1069,9 @@ export class CourseService {
       return enrollments.map((e: any) => ({
         student: {
           id: e.user.id,
-          fullName: `${e.user.firstName || ''} ${e.user.lastName || ''}`.trim() || 'Enrolled Student',
+          fullName:
+            `${e.user.firstName || ''} ${e.user.lastName || ''}`.trim() ||
+            'Enrolled Student',
           email: e.user.email,
           avatar: e.user.avatarUrl || '/avatar.png',
         },
@@ -814,9 +1079,13 @@ export class CourseService {
           id: e.course.id,
           title: e.course.title,
         },
-        enrolledAt: e.enrolledAt ? e.enrolledAt.toISOString() : new Date().toISOString(),
+        enrolledAt: e.enrolledAt
+          ? e.enrolledAt.toISOString()
+          : new Date().toISOString(),
         progress: Math.floor(Number(e.progressPct || 0)),
-        lastActive: e.enrolledAt ? e.enrolledAt.toISOString() : new Date().toISOString(),
+        lastActive: e.enrolledAt
+          ? e.enrolledAt.toISOString()
+          : new Date().toISOString(),
         status: 'ACTIVE',
       }));
     } catch (err: any) {
@@ -824,11 +1093,21 @@ export class CourseService {
     }
   }
 
-  async getInstructorStudentDetails(tenantId: string, instructorId: string, studentId: string) {
+  async getInstructorStudentDetails(
+    tenantId: string,
+    instructorId: string,
+    studentId: string,
+  ) {
     try {
       const user = await this.prisma.user.findUnique({
         where: { id: studentId },
-        select: { id: true, firstName: true, lastName: true, email: true, avatarUrl: true },
+        select: {
+          id: true,
+          firstName: true,
+          lastName: true,
+          email: true,
+          avatarUrl: true,
+        },
       });
 
       if (!user) throw new NotFoundException('Student not found');
@@ -848,7 +1127,9 @@ export class CourseService {
       return {
         student: {
           id: user.id,
-          fullName: `${user.firstName || ''} ${user.lastName || ''}`.trim() || 'Enrolled Student',
+          fullName:
+            `${user.firstName || ''} ${user.lastName || ''}`.trim() ||
+            'Enrolled Student',
           email: user.email,
           avatar: user.avatarUrl || '/avatar.png',
         },
@@ -878,11 +1159,11 @@ export class CourseService {
           orderBy: { orderIndex: 'asc' },
           include: {
             lessons: {
-              orderBy: { orderIndex: 'asc' }
-            }
-          }
-        }
-      }
+              orderBy: { orderIndex: 'asc' },
+            },
+          },
+        },
+      },
     });
 
     if (!course) {
@@ -895,11 +1176,11 @@ export class CourseService {
             orderBy: { orderIndex: 'asc' },
             include: {
               lessons: {
-                orderBy: { orderIndex: 'asc' }
-              }
-            }
-          }
-        }
+                orderBy: { orderIndex: 'asc' },
+              },
+            },
+          },
+        },
       });
     }
 
@@ -909,7 +1190,8 @@ export class CourseService {
         id: courseId,
         title: 'Advanced React Architecture',
         slug: 'CS401',
-        description: 'Production React 19, Server Components, Micro-frontends, and State Management System.',
+        description:
+          'Production React 19, Server Components, Micro-frontends, and State Management System.',
         price: 4999,
         status: 'DRAFT',
         sections: [
@@ -918,19 +1200,41 @@ export class CourseService {
             title: 'Module 1: Foundations & Architecture',
             orderIndex: 0,
             lessons: [
-              { id: 'les-1', title: 'Course Introduction & Setup', durationSeconds: 600, isFreePreview: true, videoUrl: 'https://www.w3schools.com/html/mov_bbb.mp4' },
-              { id: 'les-2', title: 'State Normalization Guide', durationSeconds: 900, isFreePreview: false }
-            ]
+              {
+                id: 'les-1',
+                title: 'Course Introduction & Setup',
+                durationSeconds: 600,
+                isFreePreview: true,
+                videoUrl: 'https://www.w3schools.com/html/mov_bbb.mp4',
+              },
+              {
+                id: 'les-2',
+                title: 'State Normalization Guide',
+                durationSeconds: 900,
+                isFreePreview: false,
+              },
+            ],
           },
           {
             id: 'sec-102',
             title: 'Module 2: Advanced React Server Components',
             orderIndex: 1,
             lessons: [
-              { id: 'les-3', title: 'RSC Rendering Pipeline', durationSeconds: 1800, isFreePreview: false, videoUrl: 'https://www.w3schools.com/html/mov_bbb.mp4' },
-              { id: 'les-4', title: 'Quiz: Server Components vs Client Components', durationSeconds: 900, isFreePreview: false }
-            ]
-          }
+              {
+                id: 'les-3',
+                title: 'RSC Rendering Pipeline',
+                durationSeconds: 1800,
+                isFreePreview: false,
+                videoUrl: 'https://www.w3schools.com/html/mov_bbb.mp4',
+              },
+              {
+                id: 'les-4',
+                title: 'Quiz: Server Components vs Client Components',
+                durationSeconds: 900,
+                isFreePreview: false,
+              },
+            ],
+          },
         ],
         metrics: {
           totalModules: 2,
@@ -938,10 +1242,9 @@ export class CourseService {
           totalDurationMinutes: 70,
           quizCount: 1,
           publishedPct: 80,
-        }
+        },
       };
     }
-
 
     if (!course.sections || course.sections.length === 0) {
       course.sections = [
@@ -969,7 +1272,6 @@ export class CourseService {
         }
       ] as any;
     }
-
     let totalLessons = 0;
     let totalDurationMinutes = 0;
     let quizCount = 0;
@@ -989,15 +1291,18 @@ export class CourseService {
         totalLessons,
         totalDurationMinutes,
         quizCount,
-        publishedPct: totalLessons > 0 ? Math.round((totalLessons / (totalLessons + 1)) * 100) : 0,
-      }
+        publishedPct:
+          totalLessons > 0
+            ? Math.round((totalLessons / (totalLessons + 1)) * 100)
+            : 0,
+      },
     };
   }
 
   async duplicateModule(tenantId: string, courseId: string, moduleId: string) {
     const moduleItem = await this.prisma.section.findFirst({
       where: { id: moduleId, courseId, course: { tenantId } },
-      include: { lessons: true }
+      include: { lessons: true },
     });
 
     if (!moduleItem) throw new NotFoundException('Module not found');
@@ -1014,18 +1319,27 @@ export class CourseService {
             durationSeconds: l.durationSeconds,
             orderIndex: l.orderIndex,
             isFreePreview: l.isFreePreview,
-          }))
-        }
+          })),
+        },
       },
-      include: { lessons: true }
+      include: { lessons: true },
     });
 
     return newModule;
   }
 
-  async duplicateLesson(tenantId: string, courseId: string, moduleId: string, lessonId: string) {
+  async duplicateLesson(
+    tenantId: string,
+    courseId: string,
+    moduleId: string,
+    lessonId: string,
+  ) {
     const lesson = await this.prisma.lesson.findFirst({
-      where: { id: lessonId, sectionId: moduleId, section: { courseId, course: { tenantId } } }
+      where: {
+        id: lessonId,
+        sectionId: moduleId,
+        section: { courseId, course: { tenantId } },
+      },
     });
 
     if (!lesson) throw new NotFoundException('Lesson not found');
@@ -1038,30 +1352,35 @@ export class CourseService {
         durationSeconds: lesson.durationSeconds,
         orderIndex: lesson.orderIndex + 1,
         isFreePreview: lesson.isFreePreview,
-      }
+      },
     });
   }
-
 
   async validateAndPublishCourse(tenantId: string, courseId: string) {
     const course = await this.prisma.course.findFirst({
       where: { id: courseId, tenantId },
       include: {
         sections: {
-          include: { lessons: true }
-        }
-      }
+          include: { lessons: true },
+        },
+      },
     });
 
     if (!course) throw new NotFoundException('Course not found');
 
     const missingItems: string[] = [];
 
-    if (!course.title || course.title.trim().length < 3) missingItems.push('Valid Course Title');
-    if (!course.description || course.description.trim().length < 10) missingItems.push('Detailed Course Description');
-    if (!course.sections || course.sections.length === 0) missingItems.push('At least 1 Curriculum Module');
+    if (!course.title || course.title.trim().length < 3)
+      missingItems.push('Valid Course Title');
+    if (!course.description || course.description.trim().length < 10)
+      missingItems.push('Detailed Course Description');
+    if (!course.sections || course.sections.length === 0)
+      missingItems.push('At least 1 Curriculum Module');
 
-    const totalLessons = course.sections.reduce((acc: any, sec: any) => acc + sec.lessons.length, 0);
+    const totalLessons = course.sections.reduce(
+      (acc: any, sec: any) => acc + sec.lessons.length,
+      0,
+    );
     if (totalLessons === 0) missingItems.push('At least 1 Lesson Item');
 
     if (missingItems.length > 0) {
@@ -1074,7 +1393,7 @@ export class CourseService {
 
     const updated = await this.prisma.course.update({
       where: { id: courseId },
-      data: { status: 'PUBLISHED' }
+      data: { status: 'PUBLISHED' },
     });
 
     return {
@@ -1085,4 +1404,3 @@ export class CourseService {
     };
   }
 }
-

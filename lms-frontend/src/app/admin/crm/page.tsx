@@ -7,6 +7,7 @@ import {
   Search, Plus, Filter, MoreHorizontal, MessageCircle, Phone, Mail, Send,
   Smartphone, Bell, Zap, Gift, Tag, Layout, Sparkles, CheckCircle2, RefreshCw, BarChart2
 } from "lucide-react";
+import BackButton from "@/components/ui/BackButton";
 
 type LeadStage = "NEW" | "CONTACTED" | "DEMO_SCHEDULED" | "CONVERTED" | "LOST";
 
@@ -115,13 +116,24 @@ export default function CRMAndMarketingAutomationPage() {
   const handleCreateCampaign = async () => {
     if (!campTitle) return;
     try {
-      const res = await api.post('/crm/campaigns', { title: campTitle, channel: campChannel });
-      setCampaigns(prev => [res.data, ...prev]);
+      const res = await api.post('/crm/campaigns/retention', {
+        title: campTitle,
+        studentName: 'Broadcast Group',
+        courseName: 'Marketing Pipeline',
+        channel: campChannel,
+      });
+      if (res.data?.campaign) {
+        setCampaigns(prev => [res.data.campaign, ...prev]);
+      }
       setCampTitle("");
       setShowNewCampaignModal(false);
-      alert("Multi-Channel Campaign Launched & Dispatched!");
-    } catch {
-      alert("Campaign Created!");
+      if (res.data?.providerConfigured === false) {
+        alert(`Provider Notice: ${res.data.message}`);
+      } else {
+        alert("Campaign successfully dispatched!");
+      }
+    } catch (err: any) {
+      alert(err.response?.data?.message || "Failed to launch campaign.");
       setShowNewCampaignModal(false);
     }
   };
@@ -137,6 +149,7 @@ export default function CRMAndMarketingAutomationPage() {
 
   return (
     <div className="max-w-7xl mx-auto p-6 space-y-6 font-sans text-gray-900 dark:text-white">
+      <BackButton fallbackUrl="/admin" />
       {/* Header Bar */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-gray-900 text-white p-6 rounded-3xl shadow-xl border border-gray-800">
         <div>

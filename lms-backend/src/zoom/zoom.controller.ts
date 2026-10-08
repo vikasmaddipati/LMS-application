@@ -1,4 +1,13 @@
-import { Controller, Get, Post, Body, Param, Query, UseGuards, Request } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Param,
+  Query,
+  UseGuards,
+  Request,
+} from '@nestjs/common';
 import { ZoomService } from './zoom.service';
 import { ZoomSdkService } from './zoom-sdk.service';
 import { ZoomAuthService } from './zoom-auth.service';
@@ -11,7 +20,7 @@ export class ZoomController {
   constructor(
     private readonly zoomService: ZoomService,
     private readonly zoomSdkService: ZoomSdkService,
-    private readonly zoomAuthService: ZoomAuthService
+    private readonly zoomAuthService: ZoomAuthService,
   ) {}
 
   @Post('meetings')
@@ -22,16 +31,22 @@ export class ZoomController {
   }
 
   @Get('meetings')
-  async listMeetings(@Request() req: any, @Query('courseId') courseId?: string) {
+  async listMeetings(
+    @Request() req: any,
+    @Query('courseId') courseId?: string,
+  ) {
     const tenantId = req.user?.tenantId || 'default';
     return this.zoomService.listMeetings(tenantId, courseId);
   }
 
   @Post('sdk-signature')
   async getSdkSignature(
-    @Body() body: { meetingNumber: string; role?: number }
+    @Body() body: { meetingNumber: string; role?: number },
   ) {
-    return this.zoomSdkService.generateSdkSignature(body.meetingNumber, body.role || 0);
+    return this.zoomSdkService.generateSdkSignature(
+      body.meetingNumber,
+      body.role || 0,
+    );
   }
 
   @Get('recordings/:meetingId')

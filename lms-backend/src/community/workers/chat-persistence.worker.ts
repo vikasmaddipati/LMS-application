@@ -12,7 +12,7 @@ export class ChatPersistenceWorker {
    */
   async processPersistJob(job: { data: any }) {
     const message = job.data;
-    
+
     // Asynchronous batch insertion to avoid Postgres locking
     await this.prisma.extended.chatMessage.create({
       data: {
@@ -20,8 +20,8 @@ export class ChatPersistenceWorker {
         senderId: message.senderId,
         content: message.content,
         isFlagged: message.isFlagged,
-        createdAt: new Date(message.timestamp)
-      }
+        createdAt: new Date(message.timestamp),
+      },
     });
 
     this.logger.debug(`Persisted message for channel ${message.channelId}`);

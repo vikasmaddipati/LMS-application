@@ -114,7 +114,25 @@ interface LiveKitRoomProps {
 }
 
 const formatLiveKitUrl = (url?: string) => {
-  const base = url || process.env.NEXT_PUBLIC_LIVEKIT_URL || "wss://webrtc.hacksinfo.org:15001";
+  let base = url || process.env.NEXT_PUBLIC_LIVEKIT_URL || "ws://localhost:7880";
+  if (typeof window !== "undefined") {
+    const isHttps = window.location.protocol === "https:";
+    const hostname = window.location.hostname;
+
+    // Handle Docker internal hostname or remote access
+    if (base.includes("livekit:7880")) {
+      base = base.replace(/livekit:7880/g, `${hostname}:7880`);
+    } else if (hostname && hostname !== "localhost" && hostname !== "127.0.0.1" && base.includes("localhost:7880")) {
+      base = base.replace(/localhost:7880/g, `${hostname}:7880`);
+    }
+
+    // Match WebSocket protocol to page security context
+    if (isHttps && base.startsWith("ws://")) {
+      base = base.replace(/^ws:\/\//, "wss://");
+    } else if (!isHttps && base.startsWith("wss://") && (hostname === "localhost" || hostname === "127.0.0.1")) {
+      base = base.replace(/^wss:\/\//, "ws://");
+    }
+  }
   return base.trim().replace(/\/+$/, "").replace(/\/rtc\/?$/, "");
 };
 
@@ -134,6 +152,7 @@ export default function LiveKitRoom({
   );
   const [loading, setLoading] = useState<boolean>(!tokenProp);
   const [connectionError, setConnectionError] = useState<string | null>(null);
+  const [isDemoMode, setIsDemoMode] = useState<boolean>(false);
 
   const userRoleUpper = (user?.role || user?.userRole || "").toUpperCase();
   const isInstructorUser =
@@ -391,6 +410,7 @@ export default function LiveKitRoom({
         }
       }}
       onError={(err: any) => {
+        if (isDemoMode) return;
         const msg = err?.message || String(err || "");
         if (
           msg.includes("DataChannel") ||
@@ -427,10 +447,12 @@ function LiveClassRoomInner({
   roomName,
   onClose,
   serverUrl,
+  isDemoMode = false,
 }: {
   roomName: string;
   onClose: () => void;
   serverUrl: string;
+  isDemoMode?: boolean;
 }) {
   const { user } = useAuth();
   const connectionState = useConnectionState();
@@ -491,7 +513,26 @@ function LiveClassRoomInner({
     return p.identity ? `Participant ${p.identity.substring(0, 6)}` : "Participant";
   };
 
-  const displayParticipants = participants.length > 0 ? participants : [localParticipant].filter(Boolean);
+  const demoMockStudents = [
+    { identity: "demo-alex", name: "Alex Chen (Student)", isLocal: false },
+    { identity: "demo-priya", name: "Priya Sharma (Student)", isLocal: false },
+    { identity: "demo-marcus", name: "Marcus Vance (Student)", isLocal: false },
+  ];
+
+  const displayParticipants = participants.length > 0
+    ? participants
+    : isDemoMode
+    ? [
+        localParticipant || {
+          identity: "local-host",
+          name: typeof window !== "undefined" && window.location.pathname.includes("/instructor")
+            ? "Instructor Host"
+            : (user?.firstName ? `${user.firstName} ${user.lastName || ""}`.trim() : "Instructor Host"),
+          isLocal: true,
+        },
+        ...demoMockStudents,
+      ]
+    : [localParticipant].filter(Boolean);
 
   const handleToggleMic = async () => {
     const nextState = !isMicActive;
@@ -626,12 +667,22 @@ function LiveClassRoomInner({
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 relative" />
           </div>
           <div>
-            <h2 className="font-extrabold text-sm flex items-center gap-2">
-              <Video size={18} className="text-emerald-400" /> LiveKit Classroom: <span className="text-emerald-300">{roomName}</span>
-            </h2>
+            <div className="flex items-center gap-2">
+              <h2 className="font-extrabold text-sm flex items-center gap-2">
+                <Video size={18} className="text-emerald-400" /> LiveKit Classroom: <span className="text-emerald-300">{roomName}</span>
+              </h2>
+              {isDemoMode && (
+                <span className="px-2 py-0.5 bg-amber-500/20 text-amber-300 border border-amber-500/40 rounded-full text-[10px] font-extrabold">
+                  DEMO / LOCAL MODE
+                </span>
+              )}
+            </div>
             <p className="text-[11px] text-gray-400 flex items-center gap-2">
-              <Radio size={12} className="text-emerald-400" /> {serverUrl} • State:{" "}
-              <span className="text-emerald-400 font-bold uppercase">{connectionState}</span> • {displayParticipants.length} Active Participants
+              <Radio size={12} className={isDemoMode ? "text-amber-400" : "text-emerald-400"} /> {serverUrl} • State:{" "}
+              <span className={`${isDemoMode ? "text-amber-400" : "text-emerald-400"} font-bold uppercase`}>
+                {isDemoMode ? "ACTIVE (LOCAL HD PREVIEW)" : connectionState}
+              </span>{" "}
+              • {displayParticipants.length} Participants
             </p>
           </div>
         </div>

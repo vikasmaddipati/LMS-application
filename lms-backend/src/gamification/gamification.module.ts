@@ -5,6 +5,6 @@ import { GamificationService } from './gamification.service';
 @Module({
   controllers: [GamificationController],
   providers: [GamificationService],
-  exports: [GamificationService]
+  exports: [GamificationService],
 })
 export class GamificationModule {}

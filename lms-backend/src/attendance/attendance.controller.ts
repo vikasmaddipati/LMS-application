@@ -1,5 +1,15 @@
-import { Controller, Get, Post, Body, Param, UseGuards, Request } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Param,
+  Query,
+  UseGuards,
+  Request,
+} from '@nestjs/common';
 import { AttendanceService } from './attendance.service';
+import { BatchAttendanceDto } from './dto/mark-attendance.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 
@@ -18,7 +28,13 @@ export class AttendanceController {
   ) {
     const tenantId = req.user?.tenantId || 'default';
     const studentId = req.user?.sub;
-    return this.attendanceService.recordStudentJoin(tenantId, studentId, dto.liveClassId, dto.device, dto.network);
+    return this.attendanceService.recordStudentJoin(
+      tenantId,
+      studentId,
+      dto.liveClassId,
+      dto.device,
+      dto.network,
+    );
   }
 
   @Post('leave')
@@ -29,14 +45,25 @@ export class AttendanceController {
   ) {
     const tenantId = req.user?.tenantId || 'default';
     const studentId = req.user?.sub;
-    return this.attendanceService.recordStudentLeave(tenantId, studentId, dto.liveClassId, dto.durationSeconds);
+    return this.attendanceService.recordStudentLeave(
+      tenantId,
+      studentId,
+      dto.liveClassId,
+      dto.durationSeconds,
+    );
   }
 
   @Get('history/:studentId')
   @ApiOperation({ summary: 'Get student attendance history' })
-  async getStudentAttendanceHistory(@Request() req: any, @Param('studentId') studentId: string) {
+  async getStudentAttendanceHistory(
+    @Request() req: any,
+    @Param('studentId') studentId: string,
+  ) {
     const tenantId = req.user?.tenantId || 'default';
-    return this.attendanceService.getStudentAttendanceHistory(tenantId, studentId);
+    return this.attendanceService.getStudentAttendanceHistory(
+      tenantId,
+      studentId,
+    );
   }
 
   @Get('overview')
@@ -44,5 +71,27 @@ export class AttendanceController {
   async getInstructorAttendanceOverview(@Request() req: any) {
     const tenantId = req.user?.tenantId || 'default';
     return this.attendanceService.getInstructorAttendanceOverview(tenantId);
+  }
+
+  @Get('students')
+  @ApiOperation({ summary: 'Get enrolled students for attendance marking' })
+  async getAttendanceStudents(
+    @Request() req: any,
+    @Query('courseId') courseId?: string,
+  ) {
+    const tenantId = req.user?.tenantId || 'default';
+    const instructorId = req.user?.sub;
+    return this.attendanceService.getAttendanceStudents(tenantId, instructorId, courseId);
+  }
+
+  @Post('mark')
+  @ApiOperation({ summary: 'Mark and save student attendance to database' })
+  async markAttendance(
+    @Request() req: any,
+    @Body() dto: BatchAttendanceDto,
+  ) {
+    const tenantId = req.user?.tenantId || 'default';
+    const instructorId = req.user?.sub;
+    return this.attendanceService.markAttendance(tenantId, instructorId, dto);
   }
 }

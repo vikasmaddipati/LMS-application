@@ -1,4 +1,12 @@
-import { Controller, Post, Body, Headers, Logger, HttpCode, HttpStatus } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  Body,
+  Headers,
+  Logger,
+  HttpCode,
+  HttpStatus,
+} from '@nestjs/common';
 import { AttendanceService } from '../attendance/attendance.service';
 import { LivePresenceService } from './live-presence.service';
 import { LiveClassService } from './live-class.service';
@@ -17,13 +25,17 @@ export class LiveKitWebhookController {
 
   @Post()
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Receive LiveKit Server Webhook events (Participant joined/left, Room finished, Egress ended)' })
+  @ApiOperation({
+    summary:
+      'Receive LiveKit Server Webhook events (Participant joined/left, Room finished, Egress ended)',
+  })
   async handleLiveKitWebhook(
     @Body() body: any,
     @Headers('authorization') authHeader?: string,
   ) {
     const event = body.event || body.type;
-    const roomName = body.room?.name || body.room_name || body.egressInfo?.roomName;
+    const roomName =
+      body.room?.name || body.room_name || body.egressInfo?.roomName;
     const participant = body.participant;
 
     this.logger.log(`Received LiveKit Webhook: ${event} for room ${roomName}`);
@@ -36,7 +48,11 @@ export class LiveKitWebhookController {
             participant.identity,
             roomName,
           );
-          await this.presenceService.trackUserJoin(roomName, participant.identity, 'STUDENT');
+          await this.presenceService.trackUserJoin(
+            roomName,
+            participant.identity,
+            'STUDENT',
+          );
         }
         break;
 
@@ -47,19 +63,33 @@ export class LiveKitWebhookController {
             participant.identity,
             roomName,
           );
-          await this.presenceService.trackUserLeave(roomName, participant.identity, 'STUDENT');
+          await this.presenceService.trackUserLeave(
+            roomName,
+            participant.identity,
+            'STUDENT',
+          );
         }
         break;
 
       case 'room_finished':
-        this.logger.log(`LiveKit room ${roomName} finished. Triggering automated session end.`);
-        await this.liveClassService.endLiveClassById('default', 'system', roomName);
+        this.logger.log(
+          `LiveKit room ${roomName} finished. Triggering automated session end.`,
+        );
+        await this.liveClassService.endLiveClassById(
+          'default',
+          'system',
+          roomName,
+        );
         break;
 
       case 'egress_ended':
-        const fileUrl = body.egressInfo?.fileResults?.[0]?.filename || body.egressInfo?.file?.location;
+        const fileUrl =
+          body.egressInfo?.fileResults?.[0]?.filename ||
+          body.egressInfo?.file?.location;
         if (fileUrl) {
-          this.logger.log(`LiveKit Recording MP4 available for room ${roomName}: ${fileUrl}`);
+          this.logger.log(
+            `LiveKit Recording MP4 available for room ${roomName}: ${fileUrl}`,
+          );
         }
         break;
 

@@ -1,6 +1,7 @@
 "use client";
 import React from "react";
 import { Activity, Server, Cpu, Database, CheckCircle2, RefreshCw } from "lucide-react";
+import BackButton from "@/components/BackButton";
 
 export default function TelemetryPage() {
   const services = [
@@ -12,6 +13,7 @@ export default function TelemetryPage() {
 
   return (
     <div className="p-8 max-w-7xl mx-auto space-y-8">
+      <BackButton fallbackUrl="/super-admin" />
       <div className="flex justify-between items-center">
         <div>
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white">System Telemetry & Health</h1>

@@ -281,7 +281,9 @@ export class LiveClassService implements OnModuleInit, OnModuleDestroy {
   private async resolveTenantId(tenantId?: string): Promise<string> {
     try {
       if (tenantId && tenantId !== 'default') {
-        const t = await this.prisma.tenant.findFirst({ where: { id: tenantId } });
+        const t = await this.prisma.tenant.findFirst({
+          where: { OR: [{ id: tenantId }, { slug: tenantId }] },
+        });
         if (t) return t.id;
       }
       const firstTenant = await this.prisma.tenant.findFirst();
@@ -327,18 +329,23 @@ export class LiveClassService implements OnModuleInit, OnModuleDestroy {
 
     const apiKey = process.env.LIVEKIT_API_KEY || 'API8KjZFqdXZAny';
     const apiSecret = process.env.LIVEKIT_API_SECRET || 'ix0TsjkeB3nFun5yGjF48ByMDnY300xx7ieTH7Qskqq';
-    const rawServerUrl = process.env.LIVEKIT_URL || 'wss://webrtc.hacksinfo.org:15001';
+    const rawServerUrl = process.env.LIVEKIT_URL || 'ws://localhost:7880';
     const serverUrl = rawServerUrl.replace(/\/+$/, '').replace(/\/rtc$/, '');
 
     let displayName = userName;
     if (!displayName && userId) {
       try {
-        const dbUser = await this.prisma.user.findUnique({ where: { id: userId } });
+        const dbUser = await this.prisma.user.findUnique({
+          where: { id: userId },
+        });
         if (dbUser) {
           displayName = `${dbUser.firstName} ${dbUser.lastName || ''}`.trim();
         }
       } catch (err) {
-        this.logger.warn(`Could not lookup user ${userId} for LiveKit token:`, err);
+        this.logger.warn(
+          `Could not lookup user ${userId} for LiveKit token:`,
+          err,
+        );
       }
     }
     if (!displayName) {
@@ -709,7 +716,9 @@ export class LiveClassService implements OnModuleInit, OnModuleDestroy {
 
     let teacherName = 'Instructor Host';
     try {
-      const inst = await this.prisma.user.findUnique({ where: { id: instructorId } });
+      const inst = await this.prisma.user.findUnique({
+        where: { id: instructorId },
+      });
       if (inst) teacherName = `${inst.firstName} ${inst.lastName || ''}`.trim();
     } catch (_) {}
 
@@ -960,19 +969,15 @@ export class LiveClassService implements OnModuleInit, OnModuleDestroy {
       session = LiveClassService.memorySessions.get(id) || LiveClassService.memorySessions.get(id.toLowerCase());
     }
 
-    if (!session && (id.startsWith('room-') || id.includes('room') || id.startsWith('sess-'))) {
-      session = {
-        id: id,
-        roomName: id,
-        courseId: 'c1',
-        status: 'LIVE',
-        isLive: true,
-      };
-      LiveClassService.memorySessions.set(id, session);
-    }
-
     if (!session) {
       throw new NotFoundException(`Live class session "${id}" not found. Room must be created by an instructor first.`);
+    }
+
+    if (tenantId && tenantId !== 'default' && session.tenantId && session.tenantId !== 'default') {
+      const resolvedTenant = await this.resolveTenantId(tenantId);
+      if (session.tenantId !== tenantId && session.tenantId !== resolvedTenant) {
+        throw new NotFoundException('Live class session not found for this organization.');
+      }
     }
 
     if (
@@ -2069,5 +2074,39 @@ export class LiveClassService implements OnModuleInit, OnModuleDestroy {
         creator: { select: { id: true, firstName: true, lastName: true } },
       },
     });
+  }
+
+  async getWebinars(tenantId: string) {
+    try {
+      return await this.prisma.liveSession.findMany({
+        where: {
+          tenantId: tenantId || 'default',
+          sessionType: { in: ['LIVE_WEBINAR', 'SIMULATED_WEBINAR'] },
+        },
+        include: {
+          instructor: {
+            select: { id: true, firstName: true, lastName: true, email: true },
+          },
+        },
+        orderBy: { scheduledAt: 'asc' },
+      });
+    } catch (_) {
+      return [];
+    }
+  }
+
+  async deleteRoom(tenantId: string, roomName: string) {
+    return this.endLiveClassRoom(tenantId, 'system', roomName);
+  }
+
+  async getLiveSessions(tenantId: string) {
+    try {
+      return await this.db.liveSession.findMany({
+        where: { tenantId: tenantId || 'default' },
+        orderBy: { scheduledAt: 'desc' },
+      });
+    } catch (_) {
+      return [];
+    }
   }
 }

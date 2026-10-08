@@ -1,6 +1,9 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { randomUUID } from 'crypto';
 
+/**
+ * @deprecated Unused early prototype. Production AI generation is handled by AIStudioService via AiProviderFactory.
+ */
 @Injectable()
 export class StudioService {
   private readonly logger = new Logger(StudioService.name);
@@ -11,8 +14,10 @@ export class StudioService {
    * and return a generated JSON structure or markdown.
    */
   async generateAISlides(topic: string, slideCount: number = 5) {
-    this.logger.log(`[AI SERVICE] Generating ${slideCount} slides for topic: ${topic}`);
-    
+    this.logger.log(
+      `[AI SERVICE] Generating ${slideCount} slides for topic: ${topic}`,
+    );
+
     // Simulate API delay
     await new Promise((resolve) => setTimeout(resolve, 2000));
 
@@ -29,12 +34,18 @@ export class StudioService {
     };
   }
 
-  async generateDynamicCertificate(studentId: string, courseId: string, templateId: string) {
-    this.logger.log(`[CERT ENGINE] Generating certificate for Student ${studentId} in Course ${courseId}`);
+  async generateDynamicCertificate(
+    studentId: string,
+    courseId: string,
+    templateId: string,
+  ) {
+    this.logger.log(
+      `[CERT ENGINE] Generating certificate for Student ${studentId} in Course ${courseId}`,
+    );
 
     const certificateId = randomUUID();
     const qrValidationUrl = `https://verify.institute.com/cert/${certificateId}`;
-    
+
     // Simulate generation delay
     await new Promise((resolve) => setTimeout(resolve, 1500));
 
@@ -68,7 +79,9 @@ export class StudioService {
     // const s3Url = await this.s3Service.upload(pdfBuffer, `certs/${certificateId}.pdf`);
     */
 
-    this.logger.log(`[CERT ENGINE] Stamped QR Code pointing to: ${qrValidationUrl}`);
+    this.logger.log(
+      `[CERT ENGINE] Stamped QR Code pointing to: ${qrValidationUrl}`,
+    );
 
     return {
       status: 'success',

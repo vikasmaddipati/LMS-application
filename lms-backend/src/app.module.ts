@@ -30,18 +30,33 @@ import { CrmModule } from './crm/crm.module';
 import { ZoomModule } from './zoom/zoom.module';
 import { ChatModule } from './chat/chat.module';
 import { SearchModule } from './search/search.module';
+import { WebinarModule } from './webinar/webinar.module';
+import { ScheduleModule } from '@nestjs/schedule';
+import { BullModule } from '@nestjs/bull';
+import { MentorshipModule } from './mentorship/mentorship.module';
+import { ResourcesModule } from './resources/resources.module';
+import { LearningPathModule } from './learning-path/learning-path.module';
+import { BookmarkModule } from './bookmark/bookmark.module';
+import { AuditModule } from './audit/audit.module';
+import { CertificateModule } from './certificate/certificate.module';
+import { AnalyticsModule } from './analytics/analytics.module';
+
+import { ConfigModule } from '@nestjs/config';
 
 @Module({
   imports: [
+    ConfigModule.forRoot({ isGlobal: true }),
     PrismaModule,
+    CertificateModule,
+    AnalyticsModule,
     RedisModule,
     UserModule,
-    AuthModule, 
-    CourseModule, 
-    CommunityModule, 
-    MediaModule, 
-    LiveClassModule, 
-    TestModule, 
+    AuthModule,
+    CourseModule,
+    CommunityModule,
+    MediaModule,
+    LiveClassModule,
+    TestModule,
     NotificationModule,
     StoreModule,
     PaymentModule,
@@ -61,6 +76,19 @@ import { SearchModule } from './search/search.module';
     ZoomModule,
     SearchModule,
     ChatModule,
+    WebinarModule,
+    MentorshipModule,
+    ResourcesModule,
+    LearningPathModule,
+    BookmarkModule,
+    AuditModule,
+    ScheduleModule.forRoot(),
+    BullModule.forRoot({
+      redis: {
+        host: process.env.REDIS_HOST || 'localhost',
+        port: parseInt(process.env.REDIS_PORT || '6379'),
+      },
+    }),
   ],
 
   controllers: [AppController],
@@ -68,8 +96,6 @@ import { SearchModule } from './search/search.module';
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {
-    consumer
-      .apply(TenantMiddleware)
-      .forRoutes('*');
+    consumer.apply(TenantMiddleware).forRoutes('*');
   }
 }

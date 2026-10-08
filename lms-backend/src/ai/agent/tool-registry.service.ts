@@ -25,64 +25,102 @@ export class ToolRegistryService {
       {
         name: 'CourseTool',
         description: 'Create, update, or list courses and curriculum modules.',
-        parameters: { action: 'list | create | update', title: 'string', description: 'string' },
+        parameters: {
+          action: 'list | create | update',
+          title: 'string',
+          description: 'string',
+        },
       },
       {
         name: 'AssignmentTool',
-        description: 'Create assignments, generate rubrics, or grade submissions.',
+        description:
+          'Create assignments, generate rubrics, or grade submissions.',
         parameters: { courseId: 'string', title: 'string', rubric: 'string' },
         requiresHitl: true,
       },
       {
         name: 'AttendanceTool',
-        description: 'Retrieve class attendance, mark attendance, or identify absent students.',
+        description:
+          'Retrieve class attendance, mark attendance, or identify absent students.',
         parameters: { courseId: 'string', date: 'string' },
       },
       {
         name: 'StudentAnalyticsTool',
-        description: 'Analyze student weaknesses, performance trends, and predicted dropout risk.',
+        description:
+          'Analyze student weaknesses, performance trends, and predicted dropout risk.',
         parameters: { studentId: 'string', courseId: 'string' },
       },
       {
         name: 'CalendarTool',
         description: 'Schedule a live class, meeting, or office hours.',
-        parameters: { title: 'string', startTime: 'string', durationMins: 'number' },
+        parameters: {
+          title: 'string',
+          startTime: 'string',
+          durationMins: 'number',
+        },
       },
       {
         name: 'NotificationTool',
-        description: 'Send class announcements, emails, or push notifications to students.',
-        parameters: { courseId: 'string', subject: 'string', message: 'string' },
+        description:
+          'Send class announcements, emails, or push notifications to students.',
+        parameters: {
+          courseId: 'string',
+          subject: 'string',
+          message: 'string',
+        },
         requiresHitl: true,
       },
       {
         name: 'ContentGeneratorTool',
-        description: 'Generate structured lesson plans, Markdown slide decks, and PDF practice worksheets.',
-        parameters: { subject: 'string', topic: 'string', format: 'plan | slides | worksheet' },
+        description:
+          'Generate structured lesson plans, Markdown slide decks, and PDF practice worksheets.',
+        parameters: {
+          subject: 'string',
+          topic: 'string',
+          format: 'plan | slides | worksheet',
+        },
       },
       {
         name: 'LiveKitTool',
-        description: 'Provision virtual classroom tokens, trigger cloud recordings, and fetch participant logs.',
+        description:
+          'Provision virtual classroom tokens, trigger cloud recordings, and fetch participant logs.',
         parameters: { roomName: 'string' },
       },
       {
         name: 'ExamTool',
-        description: 'Generate proctored quiz questions (MCQ, Coding, Numerical) and save to test bank.',
-        parameters: { title: 'string', difficulty: 'Easy | Medium | Hard', count: 'number' },
+        description:
+          'Generate proctored quiz questions (MCQ, Coding, Numerical) and save to test bank.',
+        parameters: {
+          title: 'string',
+          difficulty: 'Easy | Medium | Hard',
+          count: 'number',
+        },
       },
       {
         name: 'ResearchRagTool',
-        description: 'Perform contextual semantic search across course PDFs, notes, and syllabi.',
+        description:
+          'Perform contextual semantic search across course PDFs, notes, and syllabi.',
         parameters: { query: 'string' },
       },
     ];
   }
 
-  async executeTool(toolName: string, params: any, ctx: ToolContext): Promise<any> {
+  async executeTool(
+    toolName: string,
+    params: any,
+    ctx: ToolContext,
+  ): Promise<any> {
     this.logger.log(`Executing tool: ${toolName} by user: ${ctx.userId}`);
 
     // Safety Layer Check
-    if (ctx.role !== 'INSTRUCTOR' && ctx.role !== 'ADMIN' && ctx.role !== 'SUPER_ADMIN') {
-      throw new ForbiddenException('Unauthorized to execute instructor agent tools.');
+    if (
+      ctx.role !== 'INSTRUCTOR' &&
+      ctx.role !== 'ADMIN' &&
+      ctx.role !== 'SUPER_ADMIN'
+    ) {
+      throw new ForbiddenException(
+        'Unauthorized to execute instructor agent tools.',
+      );
     }
 
     switch (toolName) {
@@ -107,7 +145,12 @@ export class ToolRegistryService {
       case 'ResearchRagTool':
         return this.executeResearchRagTool(params, ctx);
       default:
-        return { status: 'executed', tool: toolName, params, result: 'Tool completed successfully.' };
+        return {
+          status: 'executed',
+          tool: toolName,
+          params,
+          result: 'Tool completed successfully.',
+        };
     }
   }
 
@@ -154,11 +197,13 @@ export class ToolRegistryService {
         roomName: `class-${Date.now()}`,
         title: params.title || 'Live AI Guided Seminar',
         startTime: new Date(),
-
-
       },
     });
-    return { status: 'success', sessionId: session.id, roomName: session.roomName };
+    return {
+      status: 'success',
+      sessionId: session.id,
+      roomName: session.roomName,
+    };
   }
 
   private async executeNotificationTool(params: any, ctx: ToolContext) {
@@ -199,8 +244,16 @@ export class ToolRegistryService {
         title: params.title || 'AI Auto-Generated Quiz',
         difficulty: params.difficulty || 'Medium',
         questions: [
-          { q: 'Explain the concept of React Server Components.', type: 'Descriptive' },
-          { q: 'What is the hook used for side effects in React?', type: 'MCQ', options: ['useState', 'useEffect', 'useMemo', 'useRef'], answer: 'useEffect' },
+          {
+            q: 'Explain the concept of React Server Components.',
+            type: 'Descriptive',
+          },
+          {
+            q: 'What is the hook used for side effects in React?',
+            type: 'MCQ',
+            options: ['useState', 'useEffect', 'useMemo', 'useRef'],
+            answer: 'useEffect',
+          },
         ],
         totalCount: params.count || 5,
       },
@@ -213,8 +266,18 @@ export class ToolRegistryService {
       status: 'success',
       query: params.query,
       results: [
-        { document: 'Syllabus_2026.pdf', snippet: 'Course grading criteria: 40% Assignments, 30% Midterm, 30% Final Project.', score: 0.94 },
-        { document: 'Lecture_04_Notes.docx', snippet: 'State lifting should only be applied when sibling components share mutable data.', score: 0.89 },
+        {
+          document: 'Syllabus_2026.pdf',
+          snippet:
+            'Course grading criteria: 40% Assignments, 30% Midterm, 30% Final Project.',
+          score: 0.94,
+        },
+        {
+          document: 'Lecture_04_Notes.docx',
+          snippet:
+            'State lifting should only be applied when sibling components share mutable data.',
+          score: 0.89,
+        },
       ],
     };
   }

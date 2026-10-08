@@ -14,13 +14,25 @@ export type User = {
   avatarUrl?: string | null;
   avatar?: string | null;
   name?: string | null;
+  phone?: string | null;
+  bio?: string | null;
 };
 
+
+export const getRolePrefix = (role?: string | null): string => {
+  if (!role) return '';
+  const upper = role.toUpperCase();
+  if (upper === 'INSTRUCTOR' || upper === 'TEACHER') return 'instructor';
+  if (upper === 'ADMIN' || upper === 'SUPER_ADMIN') return 'admin';
+  if (upper === 'STUDENT') return 'student';
+  return '';
+};
 
 type AuthContextType = {
   user: User | null;
   token: string | null;
   isLoading: boolean;
+  rolePrefix: string;
   login: (data: any) => Promise<User>;
   register: (data: any) => Promise<User>;
   logout: () => void;
@@ -37,33 +49,94 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [isLoading, setIsLoading] = useState(true);
 
   const reload = useCallback(async () => {
+    // Helper: normalize role to uppercase and merge with previous user to
+    // avoid unnecessary re-renders that trigger RoleGuard redirects.
+    const applyUserData = (apiData: any) => {
+      const normalizedRole = (apiData.role || apiData.userRole || '').toUpperCase();
+      const normalized = { ...apiData, role: normalizedRole, userRole: normalizedRole };
+      setUser((prev) => {
+        // If the role hasn't changed and it's the same user, merge to preserve
+        // object identity and avoid triggering downstream effects unnecessarily.
+        if (prev && prev.id === normalized.id && prev.role === normalizedRole) {
+          const merged = { ...prev, ...normalized };
+          sessionStorage.setItem('lms_user', JSON.stringify(merged));
+          return merged;
+        }
+        sessionStorage.setItem('lms_user', JSON.stringify(normalized));
+        return normalized;
+      });
+    };
+
     try {
-      const res = await api.get('/users/me');
+      const res = await api.get('/auth/me');
       const userData = res.data?.data || res.data;
-      if (userData) {
-        setUser(userData);
-        localStorage.setItem('lms_user', JSON.stringify(userData));
+      if (userData && userData.id && (userData.role || userData.userRole)) {
+        applyUserData(userData);
       }
     } catch {
-      // Ignore reload failures
+      try {
+        const res = await api.get('/users/me');
+        const userData = res.data?.data || res.data;
+        if (userData && userData.id && (userData.role || userData.userRole)) {
+          applyUserData(userData);
+        }
+      } catch {
+        // Leave existing user intact or ignore
+      }
     }
   }, []);
 
   useEffect(() => {
     // Check for saved auth state on mount
-    const savedToken = localStorage.getItem('lms_access_token') || localStorage.getItem('lms_token');
-    const savedUser = localStorage.getItem('lms_user');
+    const savedToken = sessionStorage.getItem('lms_access_token') || sessionStorage.getItem('lms_token');
+    const savedUser = sessionStorage.getItem('lms_user');
 
-    if (savedToken && savedUser) {
+    if (savedToken) {
       setToken(savedToken);
-      try {
-        setUser(JSON.parse(savedUser));
-      } catch {
-        setUser(null);
+      if (savedUser) {
+        try {
+          const parsed = JSON.parse(savedUser);
+          if (parsed && typeof parsed === 'object' && parsed.id) {
+            // Normalize role to uppercase to prevent case-mismatch redirects
+            if (parsed.role) parsed.role = parsed.role.toUpperCase();
+            if (parsed.userRole) parsed.userRole = parsed.userRole.toUpperCase();
+            setUser(parsed);
+          }
+        } catch {
+          setUser(null);
+        }
       }
-      reload();
+      
+      // Wait for backend validation before dropping the loading state
+      reload().finally(() => {
+        setIsLoading(false);
+      });
+    } else {
+      setIsLoading(false);
     }
-    setIsLoading(false);
+
+    const handleTokenRefreshed = (event: Event) => {
+      const customEvent = event as CustomEvent;
+      const authData = customEvent.detail;
+      if (authData?.accessToken) {
+        setToken(authData.accessToken);
+      }
+      if (authData?.user) {
+        // Normalize role on token refresh to prevent cross-domain redirects
+        const refreshedUser = { ...authData.user };
+        if (refreshedUser.role) refreshedUser.role = refreshedUser.role.toUpperCase();
+        if (refreshedUser.userRole) refreshedUser.userRole = refreshedUser.userRole.toUpperCase();
+        setUser(refreshedUser);
+        sessionStorage.setItem('lms_user', JSON.stringify(refreshedUser));
+      } else {
+        reload();
+      }
+    };
+
+    window.addEventListener('auth-token-refreshed', handleTokenRefreshed);
+    return () => {
+      window.removeEventListener('auth-token-refreshed', handleTokenRefreshed);
+    };
   }, [reload]);
 
   const login = async (credentials: any) => {
@@ -71,7 +144,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const data = response.data?.data || response.data;
     const { accessToken, refreshToken } = data;
     
-    const userRole = data.userRole || data.role || data.user?.userRole || data.user?.role || 'STUDENT';
+    const userRole = (data.userRole || data.role || data.user?.userRole || data.user?.role || '').toUpperCase();
     const emailStr = data.user?.email || data.email || credentials.email || 'user@lms.com';
     const defaultFirstName = emailStr.split('@')[0].split('.')[0] || 'Instructor';
     const defaultLastName = emailStr.split('@')[0].split('.')[1] || '';
@@ -94,14 +167,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     setUser(userData);
     
     if (authToken) {
-      localStorage.setItem('lms_token', authToken);
-      localStorage.setItem('lms_access_token', authToken);
+      sessionStorage.setItem('lms_token', authToken);
+      sessionStorage.setItem('lms_access_token', authToken);
     }
     if (refreshToken) {
-      localStorage.setItem('lms_refresh_token', refreshToken);
+      sessionStorage.setItem('lms_refresh_token', refreshToken);
     }
     if (userData) {
-      localStorage.setItem('lms_user', JSON.stringify(userData));
+      sessionStorage.setItem('lms_user', JSON.stringify(userData));
     }
     
     // Fetch full profile immediately
@@ -121,14 +194,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     setUser(newUserData);
     
     if (authToken) {
-      localStorage.setItem('lms_token', authToken);
-      localStorage.setItem('lms_access_token', authToken);
+      sessionStorage.setItem('lms_token', authToken);
+      sessionStorage.setItem('lms_access_token', authToken);
     }
     if (refreshToken) {
-      localStorage.setItem('lms_refresh_token', refreshToken);
+      sessionStorage.setItem('lms_refresh_token', refreshToken);
     }
     if (newUserData) {
-      localStorage.setItem('lms_user', JSON.stringify(newUserData));
+      sessionStorage.setItem('lms_user', JSON.stringify(newUserData));
     }
     return newUserData;
   };
@@ -137,7 +210,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     setUser((prevUser) => {
       if (!prevUser) return null;
       const updated = { ...prevUser, avatarUrl, avatar: avatarUrl };
-      localStorage.setItem('lms_user', JSON.stringify(updated));
+      sessionStorage.setItem('lms_user', JSON.stringify(updated));
       return updated;
     });
   };
@@ -145,15 +218,17 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const logout = () => {
     setToken(null);
     setUser(null);
-    localStorage.removeItem('lms_token');
-    localStorage.removeItem('lms_access_token');
-    localStorage.removeItem('lms_refresh_token');
-    localStorage.removeItem('lms_user');
+    sessionStorage.removeItem('lms_token');
+    sessionStorage.removeItem('lms_access_token');
+    sessionStorage.removeItem('lms_refresh_token');
+    sessionStorage.removeItem('lms_user');
     window.location.href = '/login';
   };
 
+  const rolePrefix = getRolePrefix(user?.role);
+
   return (
-    <AuthContext.Provider value={{ user, token, isLoading, login, register, logout, reload, updateUserAvatar, setUser }}>
+    <AuthContext.Provider value={{ user, token, isLoading, rolePrefix, login, register, logout, reload, updateUserAvatar, setUser }}>
       {children}
     </AuthContext.Provider>
   );
@@ -166,4 +241,5 @@ export const useAuth = () => {
   }
   return context;
 };
+
 

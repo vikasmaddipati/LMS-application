@@ -1,5 +1,6 @@
 "use client";
 import React, { useState } from "react";
+import BackButton from "@/components/ui/BackButton";
 import { Briefcase, FileText, CheckCircle2, ChevronRight, TrendingUp, Sparkles, Building2 } from "lucide-react";
 
 export default function CareerPage() {
@@ -30,6 +31,7 @@ export default function CareerPage() {
 
   return (
     <div className="max-w-7xl mx-auto space-y-8 pb-12">
+      <BackButton href="/student" />
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-1">Placement & Career</h1>

@@ -16,7 +16,9 @@ import { Server, Socket } from 'socket.io';
   },
   namespace: '/live-broadcast',
 })
-export class LiveClassBroadcastGateway implements OnGatewayConnection, OnGatewayDisconnect {
+export class LiveClassBroadcastGateway
+  implements OnGatewayConnection, OnGatewayDisconnect
+{
   @WebSocketServer()
   server: Server;
 
@@ -27,30 +29,47 @@ export class LiveClassBroadcastGateway implements OnGatewayConnection, OnGateway
   }
 
   handleDisconnect(client: Socket) {
-    this.logger.log(`Client Disconnected from Live Broadcast Gateway: ${client.id}`);
+    this.logger.log(
+      `Client Disconnected from Live Broadcast Gateway: ${client.id}`,
+    );
   }
 
   @SubscribeMessage('join-user-room')
-  handleJoinUserRoom(@ConnectedSocket() client: Socket, @MessageBody() data: { userId: string }) {
+  handleJoinUserRoom(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() data: { userId: string },
+  ) {
     if (data?.userId) {
       client.join(`user:${data.userId}`);
-      this.logger.log(`Socket ${client.id} joined user room: user:${data.userId}`);
+      this.logger.log(
+        `Socket ${client.id} joined user room: user:${data.userId}`,
+      );
     }
   }
 
   @SubscribeMessage('join-course-room')
-  handleJoinCourseRoom(@ConnectedSocket() client: Socket, @MessageBody() data: { courseId: string }) {
+  handleJoinCourseRoom(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() data: { courseId: string },
+  ) {
     if (data?.courseId) {
       client.join(`course:${data.courseId}`);
-      this.logger.log(`Socket ${client.id} joined course room: course:${data.courseId}`);
+      this.logger.log(
+        `Socket ${client.id} joined course room: course:${data.courseId}`,
+      );
     }
   }
 
   @SubscribeMessage('join-instructor-room')
-  handleJoinInstructorRoom(@ConnectedSocket() client: Socket, @MessageBody() data: { instructorId: string }) {
+  handleJoinInstructorRoom(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() data: { instructorId: string },
+  ) {
     if (data?.instructorId) {
       client.join(`instructor:${data.instructorId}`);
-      this.logger.log(`Socket ${client.id} joined instructor room: instructor:${data.instructorId}`);
+      this.logger.log(
+        `Socket ${client.id} joined instructor room: instructor:${data.instructorId}`,
+      );
     }
   }
 
@@ -63,7 +82,9 @@ export class LiveClassBroadcastGateway implements OnGatewayConnection, OnGateway
     enrolledAt: Date;
   }) {
     if (!this.server || !payload.instructorId) return;
-    this.server.to(`instructor:${payload.instructorId}`).emit('student-enrolled', payload);
+    this.server
+      .to(`instructor:${payload.instructorId}`)
+      .emit('student-enrolled', payload);
   }
 
   // Helper method to emit live class start event to enrolled course channel & user rooms
@@ -78,7 +99,9 @@ export class LiveClassBroadcastGateway implements OnGatewayConnection, OnGateway
     if (!this.server) return;
 
     // Broadcast to course channel
-    this.server.to(`course:${payload.courseId}`).emit('live-class-started', payload);
+    this.server
+      .to(`course:${payload.courseId}`)
+      .emit('live-class-started', payload);
 
     // Broadcast to individual student sockets
     for (const studentId of payload.enrolledStudentIds) {
@@ -94,13 +117,23 @@ export class LiveClassBroadcastGateway implements OnGatewayConnection, OnGateway
       });
     }
 
-    this.logger.log(`Broadcasted live-class-started event to ${payload.enrolledStudentIds.length} enrolled students.`);
+    this.logger.log(
+      `Broadcasted live-class-started event to ${payload.enrolledStudentIds.length} enrolled students.`,
+    );
   }
 
-  broadcastLiveClassEnded(payload: { liveClassId: string; roomName: string; courseId: string; instructorId?: string; enrolledStudentIds?: string[] }) {
+  broadcastLiveClassEnded(payload: {
+    liveClassId: string;
+    roomName: string;
+    courseId: string;
+    instructorId?: string;
+    enrolledStudentIds?: string[];
+  }) {
     if (!this.server) return;
     this.server.emit('live-class-ended', payload);
-    this.logger.log(`Broadcasted live-class-ended event for room ${payload.roomName}`);
+    this.logger.log(
+      `Broadcasted live-class-ended event for room ${payload.roomName}`,
+    );
   }
 
   broadcastLiveClassTerminated(payload: { liveClassId: string; roomName: string; courseId: string; reason?: string; instructorId?: string; terminatedAt?: Date | string }) {
@@ -124,7 +157,8 @@ export class LiveClassBroadcastGateway implements OnGatewayConnection, OnGateway
   @SubscribeMessage('room-chat-send')
   handleRoomChatSend(
     @ConnectedSocket() client: Socket,
-    @MessageBody() data: { roomName: string; senderName: string; message: string },
+    @MessageBody()
+    data: { roomName: string; senderName: string; message: string },
   ) {
     if (!this.server || !data || !data.message) return;
     const chatPayload = {

@@ -24,7 +24,9 @@ export class EmiCronService {
       data: { status: 'OVERDUE' },
     });
 
-    this.logger.log(`Marked ${overdueSchedules.count} EMI schedules as OVERDUE.`);
+    this.logger.log(
+      `Marked ${overdueSchedules.count} EMI schedules as OVERDUE.`,
+    );
 
     // 2. Query Orders with severely overdue schedules (> 14 days)
     const fourteenDaysAgo = new Date();
@@ -50,9 +52,10 @@ export class EmiCronService {
         where: { id: order.id },
         data: { status: 'DEFAULTED' },
       });
-      
-      this.logger.warn(`Order ${order.id} for User ${order.userId} flagged as DEFAULTED due to unpaid EMI.`);
+
+      this.logger.warn(
+        `Order ${order.id} for User ${order.userId} flagged as DEFAULTED due to unpaid EMI.`,
+      );
     }
   }
 }
-

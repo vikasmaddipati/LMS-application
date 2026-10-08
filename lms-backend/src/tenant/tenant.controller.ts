@@ -1,24 +1,40 @@
-import { Controller, Post, Body, Get, Param, UseGuards, Put, Delete, Query, Req } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  Body,
+  Get,
+  Param,
+  UseGuards,
+  Put,
+  Delete,
+  Query,
+  Req,
+} from '@nestjs/common';
 
 import { TenantService } from './tenant.service';
 import { CreateTenantDto } from './dto/create-tenant.dto';
 import { UpdateTenantDto } from './dto/update-tenant.dto';
 import { WhiteLabelDto } from './dto/whitelabel.dto';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiBearerAuth,
+} from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
 
 @ApiTags('Tenant Management')
-@Controller('api/v1/tenants')
+@Controller(['tenants', 'api/v1/tenants'])
 export class TenantController {
   constructor(private readonly tenantService: TenantService) {}
 
   @Get()
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('SUPER_ADMIN')
+  @Roles('ADMIN', 'SUPER_ADMIN')
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'List all tenants (SuperAdmin only).' })
+  @ApiOperation({ summary: 'List all tenants (Admin & SuperAdmin).' })
   async getAllTenants(@Query() query: any) {
     const result = await this.tenantService.findAllOrgs(query);
     return { status: 'success', data: result };
@@ -26,7 +42,7 @@ export class TenantController {
 
   @Post()
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('SUPER_ADMIN')
+  @Roles('ADMIN', 'SUPER_ADMIN')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Provision a new Tenant (Organization).' })
   @ApiResponse({ status: 201, description: 'Tenant created.' })
@@ -47,7 +63,7 @@ export class TenantController {
 
   @Get(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('SUPER_ADMIN')
+  @Roles('ADMIN', 'SUPER_ADMIN')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Get tenant by id' })
   async getTenantById(@Param('id') id: string) {
@@ -57,7 +73,7 @@ export class TenantController {
 
   @Put(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('SUPER_ADMIN')
+  @Roles('ADMIN', 'SUPER_ADMIN')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Update tenant by id' })
   async updateTenant(@Param('id') id: string, @Body() dto: UpdateTenantDto) {
@@ -67,7 +83,7 @@ export class TenantController {
 
   @Post(':id/suspend')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('SUPER_ADMIN')
+  @Roles('ADMIN', 'SUPER_ADMIN')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Suspend tenant' })
   async suspendTenant(@Param('id') id: string) {
@@ -77,7 +93,7 @@ export class TenantController {
 
   @Post(':id/activate')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('SUPER_ADMIN')
+  @Roles('ADMIN', 'SUPER_ADMIN')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Activate tenant' })
   async activateTenant(@Param('id') id: string) {
@@ -145,7 +161,9 @@ export class TenantController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('SUPER_ADMIN')
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Get Super Admin CEO SaaS Telemetry & Financial Metrics' })
+  @ApiOperation({
+    summary: 'Get Super Admin CEO SaaS Telemetry & Financial Metrics',
+  })
   async getSaaSOverviewStats() {
     return this.tenantService.getSaaSOverviewStats();
   }
@@ -154,11 +172,15 @@ export class TenantController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('SUPER_ADMIN')
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Audit-logged 1-click tenant impersonation for platform owner' })
+  @ApiOperation({
+    summary: 'Audit-logged 1-click tenant impersonation for platform owner',
+  })
   async impersonateTenant(@Req() req: any, @Param('id') id: string) {
-    return this.tenantService.impersonateTenant(req.user?.sub || 'SUPER_ADMIN', id);
+    return this.tenantService.impersonateTenant(
+      req.user?.sub || 'SUPER_ADMIN',
+      id,
+    );
   }
-
 
   @Get('feature-flags')
   @UseGuards(JwtAuthGuard)
@@ -168,5 +190,3 @@ export class TenantController {
     return this.tenantService.getFeatureFlags(tenantId);
   }
 }
-
-

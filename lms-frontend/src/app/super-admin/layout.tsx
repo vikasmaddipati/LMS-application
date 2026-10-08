@@ -16,10 +16,10 @@ export default function SuperAdminLayout({ children }: { children: React.ReactNo
     try {
       logout();
     } catch {
-      localStorage.removeItem("lms_access_token");
-      localStorage.removeItem("lms_token");
-      localStorage.removeItem("lms_refresh_token");
-      localStorage.removeItem("lms_user");
+      sessionStorage.removeItem("lms_access_token");
+      sessionStorage.removeItem("lms_token");
+      sessionStorage.removeItem("lms_refresh_token");
+      sessionStorage.removeItem("lms_user");
     }
     router.push("/super-admin/login");
   };
@@ -101,3 +101,4 @@ export default function SuperAdminLayout({ children }: { children: React.ReactNo
     </div>
   );
 }
+

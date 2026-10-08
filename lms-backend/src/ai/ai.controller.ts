@@ -1,5 +1,14 @@
 import {
-  Controller, Post, Get, Body, Param, Query, Request, UseGuards, HttpCode, HttpStatus
+  Controller,
+  Post,
+  Get,
+  Body,
+  Param,
+  Query,
+  Request,
+  UseGuards,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { AiService } from './ai.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -19,11 +28,17 @@ export class AiController {
     private readonly observability: AiObservabilityService,
   ) {}
 
-
   @Post('session')
   @ApiOperation({ summary: 'Start a new AI Tutor session' })
-  async startSession(@Request() req: any, @Body('contextId') contextId?: string) {
-    return this.aiService.startSession(req.user.tenantId, req.user.sub, contextId);
+  async startSession(
+    @Request() req: any,
+    @Body('contextId') contextId?: string,
+  ) {
+    return this.aiService.startSession(
+      req.user.tenantId,
+      req.user.sub,
+      contextId,
+    );
   }
 
   @Post('chat')
@@ -36,7 +51,13 @@ export class AiController {
     @Body('language') language?: string,
     @Body('level') level?: string,
   ) {
-    return this.aiService.chat(sessionId, req.user.sub, message, language, level);
+    return this.aiService.chat(
+      sessionId,
+      req.user.sub,
+      message,
+      language,
+      level,
+    );
   }
 
   @Get('history/:sessionId')
@@ -47,14 +68,54 @@ export class AiController {
 
   @Post('doubt')
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Solve student doubt with multi-level explanations' })
+  @ApiOperation({
+    summary: 'Solve student doubt with multi-level explanations',
+  })
   async solveDoubt(
     @Request() req: any,
     @Body('doubt') doubt: string,
     @Body('level') level?: string,
     @Body('language') language?: string,
   ) {
-    return this.aiService.solveDoubt(req.user.tenantId, req.user.sub, doubt, level, language);
+    return this.aiService.solveDoubt(
+      req.user.tenantId,
+      req.user.sub,
+      doubt,
+      level,
+      language,
+    );
+  }
+
+  @Post('business-coach')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Ask the AI Business Coach (Baadabusiness)' })
+  async askBusinessCoach(
+    @Request() req: any,
+    @Body('query') query: string,
+    @Body('language') language?: string,
+  ) {
+    return this.aiService.askBusinessCoach(
+      req.user.tenantId,
+      req.user.sub,
+      query,
+      language,
+    );
+  }
+
+  @Post('marketing-content')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Generate Marketing Content (Baadabusiness)' })
+  async generateMarketingContent(
+    @Request() req: any,
+    @Body('toolType') toolType: string,
+    @Body('context') context: any,
+  ) {
+    return this.aiService.generateMarketingContent(
+      req.user.tenantId,
+      req.user.sub,
+      toolType,
+      context,
+    );
   }
 
   @Post('quiz/generate')
@@ -65,30 +126,57 @@ export class AiController {
     @Body('difficulty') difficulty?: string,
     @Body('count') count?: number,
   ) {
-    return this.aiService.generateQuiz(req.user.tenantId, req.user.sub, title, difficulty, count);
+    return this.aiService.generateQuiz(
+      req.user.tenantId,
+      req.user.sub,
+      title,
+      difficulty,
+      count,
+    );
   }
 
   @Post('video/summarize')
-  @ApiOperation({ summary: 'Summarize video lecture into key concepts and FAQs' })
+  @ApiOperation({
+    summary: 'Summarize video lecture into key concepts and FAQs',
+  })
   async summarizeVideo(
     @Request() req: any,
     @Body('videoTitle') videoTitle: string,
     @Body('transcript') transcript?: string,
   ) {
-    return this.aiService.summarizeVideo(req.user.tenantId, req.user.sub, videoTitle, transcript);
+    return this.aiService.summarizeVideo(
+      req.user.tenantId,
+      req.user.sub,
+      videoTitle,
+      transcript,
+    );
   }
 
   @Post('revision-notes')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Generate one-page exam revision notes' })
-  async generateRevisionNotes(@Request() req: any, @Body('subject') subject: string) {
-    return this.aiService.generateRevisionNotes(req.user.tenantId, req.user.sub, subject);
+  async generateRevisionNotes(
+    @Request() req: any,
+    @Body('subject') subject: string,
+  ) {
+    return this.aiService.generateRevisionNotes(
+      req.user.tenantId,
+      req.user.sub,
+      subject,
+    );
   }
 
   @Post('flashcards')
   @ApiOperation({ summary: 'Generate AI flashcards' })
-  async generateFlashcards(@Request() req: any, @Body('subject') subject: string) {
-    return this.aiService.generateFlashcards(req.user.tenantId, req.user.sub, subject);
+  async generateFlashcards(
+    @Request() req: any,
+    @Body('subject') subject: string,
+  ) {
+    return this.aiService.generateFlashcards(
+      req.user.tenantId,
+      req.user.sub,
+      subject,
+    );
   }
 
   @Get('recommendations')
@@ -100,8 +188,15 @@ export class AiController {
   @Post('voice')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Process voice tutor audio query' })
-  async processVoice(@Request() req: any, @Body('voicePrompt') voicePrompt: string) {
-    return this.aiService.processVoiceTutor(req.user.tenantId, req.user.sub, voicePrompt);
+  async processVoice(
+    @Request() req: any,
+    @Body('voicePrompt') voicePrompt: string,
+  ) {
+    return this.aiService.processVoiceTutor(
+      req.user.tenantId,
+      req.user.sub,
+      voicePrompt,
+    );
   }
 
   @Post('lesson-plan')
@@ -111,7 +206,12 @@ export class AiController {
     @Body('subject') subject: string,
     @Body('topic') topic: string,
   ) {
-    return this.aiService.generateLessonPlan(req.user.tenantId, req.user.sub, subject, topic);
+    return this.aiService.generateLessonPlan(
+      req.user.tenantId,
+      req.user.sub,
+      subject,
+      topic,
+    );
   }
 
   @Post('worksheet')
@@ -135,27 +235,31 @@ export class AiController {
       req.user.tenantId,
       req.user.sub,
       req.user.role,
-      prompt || 'Help me prepare for tomorrow class'
+      prompt || 'Help me prepare for tomorrow class',
     );
   }
 
   @Post('agent/command')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Execute Command Palette (Ctrl+K) quick AI action' })
-  async agentCommand(@Request() req: any, @Body('command') command: string, @Body('params') params?: any) {
+  async agentCommand(
+    @Request() req: any,
+    @Body('command') command: string,
+    @Body('params') params?: any,
+  ) {
     return this.coordinatorAgent.processInstructorPrompt(
       req.user.tenantId,
       req.user.sub,
       req.user.role,
-      command
+      command,
     );
   }
 
   @Get('agent/analytics')
-  @ApiOperation({ summary: 'Get AI request observability metrics, token usage & latency' })
+  @ApiOperation({
+    summary: 'Get AI request observability metrics, token usage & latency',
+  })
   async getAgentAnalytics(@Request() req: any) {
     return this.observability.getAnalytics(req.user.tenantId);
   }
 }
-
-

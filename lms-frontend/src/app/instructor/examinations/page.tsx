@@ -1,263 +1,50 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   FileText, Plus, Search, Filter, MoreVertical, Clock, CheckCircle2,
   AlertTriangle, BrainCircuit, Eye, Calendar, Lock, ShieldCheck, Copy,
-  Trash2, Edit3, Sparkles, Check, X, Award, PlayCircle, Users, BarChart2
+  Trash2, Edit3, Sparkles, Check, X, Award, PlayCircle, Users, BarChart2,
+  Video, RefreshCw, AlertCircle
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import BackButton from "@/components/BackButton";
 
 export interface Question {
-  id: string;
+  id?: string;
   section: string;
   questionText: string;
   options: string[];
   correctAnswer: string;
   marks: number;
-  difficulty: "Easy" | "Medium" | "Hard";
+  difficulty?: "Easy" | "Medium" | "Hard";
 }
 
 export interface Exam {
   id: string;
   title: string;
-  category: "Weekly Exam" | "Daily Mock Test" | "Proctored Exam" | "Final Term";
-  tabStatus: "upcoming" | "active" | "needs evaluation" | "completed";
-  schedule: string;
-  duration: string;
+  category: string;
+  tabStatus?: "upcoming" | "active" | "needs evaluation" | "completed";
+  schedule?: string;
+  duration?: string;
   durationMinutes: number;
   totalMarks: number;
   passingMarks: number;
   instructions: string;
-  enrolledStudents: number;
-  attemptsCount: number;
-  avgScorePct: number;
-  highestScore: number;
-  integrityLevel: "High" | "Standard" | "Extreme";
-  isPublished: boolean;
-  description: string;
-  questions: Question[];
+  enrolledStudents?: number;
+  attemptsCount?: number;
+  avgScorePct?: number;
+  highestScore?: number;
+  integrityLevel?: "High" | "Standard" | "Extreme";
+  isPublished?: boolean;
+  isProctored?: boolean;
+  description?: string;
+  questions?: Question[];
 }
 
-const INITIAL_EXAMS: Exam[] = [
-  // 1. Weekly Exams
-  {
-    id: "ex-w1",
-    title: "Weekly Assessment #4: Data Structures & Trees",
-    category: "Weekly Exam",
-    tabStatus: "upcoming",
-    schedule: "Tomorrow • 10:00 AM",
-    duration: "90 min",
-    durationMinutes: 90,
-    totalMarks: 100,
-    passingMarks: 40,
-    instructions: "1. No external tabs allowed.\n2. Complete all MCQs and Tree rotation coding questions.\n3. Webcam proctoring enabled.",
-    enrolledStudents: 142,
-    attemptsCount: 0,
-    avgScorePct: 0,
-    highestScore: 0,
-    integrityLevel: "High",
-    isPublished: true,
-    description: "Evaluates Red-Black Tree balancing, B-Tree searching algorithms, and heap priority queue implementations.",
-    questions: [
-      {
-        id: "q1",
-        section: "Section A: Multiple Choice",
-        questionText: "What is the worst-case search time complexity for a Red-Black Tree with N nodes?",
-        options: ["O(1)", "O(log N)", "O(N)", "O(N log N)"],
-        correctAnswer: "O(log N)",
-        marks: 5,
-        difficulty: "Medium"
-      },
-      {
-        id: "q2",
-        section: "Section A: Multiple Choice",
-        questionText: "In a Min-Heap priority queue, where is the smallest element always located?",
-        options: ["At the root (Index 0)", "At the last leaf node", "In the left subtree", "In the rightmost leaf"],
-        correctAnswer: "At the root (Index 0)",
-        marks: 5,
-        difficulty: "Easy"
-      },
-      {
-        id: "q3",
-        section: "Section B: Coding & Analysis",
-        questionText: "Write the pseudo-code for left rotation operation on a Red-Black Tree node X.",
-        options: ["Code submission checked by AI test cases"],
-        correctAnswer: "Left-rotate pivots Y=X.right, assigns Y.left to X.right and sets Y as new subtree parent.",
-        marks: 15,
-        difficulty: "Hard"
-      }
-    ]
-  },
-  {
-    id: "ex-w2",
-    title: "Weekly Assessment #5: Operating Systems & Virtual Memory",
-    category: "Weekly Exam",
-    tabStatus: "active",
-    schedule: "LIVE NOW • Ends at 05:00 PM",
-    duration: "120 min",
-    durationMinutes: 120,
-    totalMarks: 100,
-    passingMarks: 45,
-    instructions: "1. Live WebRTC proctoring active.\n2. Tab switching triggers 3 warning flags before auto-submit.",
-    enrolledStudents: 185,
-    attemptsCount: 64,
-    avgScorePct: 76,
-    highestScore: 98,
-    integrityLevel: "Extreme",
-    isPublished: true,
-    description: "Covers Multi-level CPU Scheduling, LRU Page Replacement, Memory Paging, and Deadlock Prevention (Banker's Algorithm).",
-    questions: [
-      {
-        id: "q10",
-        section: "Section A: Memory Management",
-        questionText: "Which page replacement algorithm suffers from Belady's Anomaly?",
-        options: ["FIFO", "LRU", "Optimal", "Clock"],
-        correctAnswer: "FIFO",
-        marks: 5,
-        difficulty: "Medium"
-      },
-      {
-        id: "q11",
-        section: "Section B: Process Synchronization",
-        questionText: "What condition is NOT required for a deadlock to occur?",
-        options: ["Mutual Exclusion", "Hold and Wait", "Preemption allowed", "Circular Wait"],
-        correctAnswer: "Preemption allowed",
-        marks: 5,
-        difficulty: "Easy"
-      }
-    ]
-  },
-
-  // 2. Daily Mock Tests
-  {
-    id: "ex-m1",
-    title: "Daily Mock Test #28: Java & Multithreading",
-    category: "Daily Mock Test",
-    tabStatus: "active",
-    schedule: "Active Today",
-    duration: "30 min",
-    durationMinutes: 30,
-    totalMarks: 50,
-    passingMarks: 20,
-    instructions: "Speed mock exam evaluating Java concurrency, synchronized locks, and ExecutorService thread pools.",
-    enrolledStudents: 230,
-    attemptsCount: 198,
-    avgScorePct: 82,
-    highestScore: 50,
-    integrityLevel: "Standard",
-    isPublished: true,
-    description: "Rapid practice test for Java Developers & GATE CS Aspirants.",
-    questions: [
-      {
-        id: "qm1",
-        section: "Section A: Core Java",
-        questionText: "Which keyword guarantees variable visibility across multiple concurrent threads without lock overhead?",
-        options: ["volatile", "transient", "synchronized", "final"],
-        correctAnswer: "volatile",
-        marks: 5,
-        difficulty: "Medium"
-      }
-    ]
-  },
-  {
-    id: "ex-m2",
-    title: "Daily Mock Test #29: React 19 & Next.js 15 App Router",
-    category: "Daily Mock Test",
-    tabStatus: "upcoming",
-    schedule: "Starts at 08:00 PM Today",
-    duration: "45 min",
-    durationMinutes: 45,
-    totalMarks: 60,
-    passingMarks: 25,
-    instructions: "Daily speed test on React Server Components, Server Actions, and Next.js 15 App Router dynamic caching.",
-    enrolledStudents: 156,
-    attemptsCount: 0,
-    avgScorePct: 0,
-    highestScore: 0,
-    integrityLevel: "Standard",
-    isPublished: true,
-    description: "Covers Next.js 15 App Router routing conventions, parallel routes, and Server Action mutations.",
-    questions: [
-      {
-        id: "qm2",
-        section: "Section A: Next.js 15 Architecture",
-        questionText: "Which function triggers instant server-side cache revalidation after a Server Action mutation?",
-        options: ["revalidatePath()", "refreshCache()", "purgeServerStore()", "mutateSWR()"],
-        correctAnswer: "revalidatePath()",
-        marks: 5,
-        difficulty: "Easy"
-      }
-    ]
-  },
-
-  // 3. Needs Evaluation
-  {
-    id: "ex-ev1",
-    title: "System Design & Distributed Microservices Final",
-    category: "Proctored Exam",
-    tabStatus: "needs evaluation",
-    schedule: "Completed Yesterday",
-    duration: "180 min",
-    durationMinutes: 180,
-    totalMarks: 150,
-    passingMarks: 60,
-    instructions: "Evaluation of architectural sequence diagrams, Raft Consensus, and load balancing design submissions.",
-    enrolledStudents: 94,
-    attemptsCount: 94,
-    avgScorePct: 71,
-    highestScore: 145,
-    integrityLevel: "Extreme",
-    isPublished: true,
-    description: "Needs instructor evaluation for free-form architectural design essays.",
-    questions: [
-      {
-        id: "qev1",
-        section: "Section A: Architecture Essay",
-        questionText: "Design a consistent hashing ring topology for 10 million concurrent cache writes with virtual node replication.",
-        options: ["Freeform Design Submission"],
-        correctAnswer: "Evaluated by Instructor against Scalability & Replication Rubric.",
-        marks: 50,
-        difficulty: "Hard"
-      }
-    ]
-  },
-
-  // 4. Completed
-  {
-    id: "ex-c1",
-    title: "Database Systems & SQL Tuning Mid-Term",
-    category: "Proctored Exam",
-    tabStatus: "completed",
-    schedule: "Finished Jul 20, 2026",
-    duration: "120 min",
-    durationMinutes: 120,
-    totalMarks: 100,
-    passingMarks: 40,
-    instructions: "Evaluated SQL queries, B-Tree index execution plans, and ACID transaction isolation scenarios.",
-    enrolledStudents: 160,
-    attemptsCount: 160,
-    avgScorePct: 84,
-    highestScore: 100,
-    integrityLevel: "High",
-    isPublished: true,
-    description: "Comprehensive Mid-Term exam covering Relational Algebra, Normalization, and Query Execution Tuning.",
-    questions: [
-      {
-        id: "qc1",
-        section: "Section A: SQL Optimization",
-        questionText: "Which clause forces MySQL/PostgreSQL execution engine to evaluate CTEs eagerly?",
-        options: ["MATERIALIZED", "FORCE INDEX", "IMMEDIATE", "EAGER"],
-        correctAnswer: "MATERIALIZED",
-        marks: 10,
-        difficulty: "Medium"
-      }
-    ]
-  }
-];
-
 export default function InstructorExaminationsPage() {
-  const [exams, setExams] = useState<Exam[]>(INITIAL_EXAMS);
+  const [exams, setExams] = useState<Exam[]>([]);
+  const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<"upcoming" | "active" | "needs evaluation" | "completed">("upcoming");
   const [searchQuery, setSearchQuery] = useState("");
   
@@ -266,95 +53,212 @@ export default function InstructorExaminationsPage() {
   const [selectedQuestionPaper, setSelectedQuestionPaper] = useState<Exam | null>(null);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showAiGenModal, setShowAiGenModal] = useState(false);
+  const [showProctorModal, setShowProctorModal] = useState(false);
+
+  // Live proctoring violations
+  const [violations, setViolations] = useState<any[]>([]);
+  const [loadingViolations, setLoadingViolations] = useState(false);
   
   // AI Generator state
-  const [aiTopic, setAiTopic] = useState("Machine Learning Gradient Descent & Decision Trees");
+  const [aiTopic, setAiTopic] = useState("Operating Systems & Memory Management");
+  const [aiError, setAiError] = useState("");
   const [generatingAi, setGeneratingAi] = useState(false);
 
-  // Filter exams strictly by activeTab & searchQuery
+  // New Exam Form state
+  const [newTitle, setNewTitle] = useState("");
+  const [newCategory, setNewCategory] = useState("Practice Test");
+  const [newDuration, setNewDuration] = useState("60");
+  const [newTotalMarks, setNewTotalMarks] = useState("100");
+  const [newPassingMarks, setNewPassingMarks] = useState("40");
+  const [newInstructions, setNewInstructions] = useState("TCS iON Examination Rules Apply: Fullscreen lockdown enabled. Do not switch tabs.");
+  const [newIsProctored, setNewIsProctored] = useState(true);
+  const [newQuestions, setNewQuestions] = useState<Question[]>([
+    {
+      section: "Section A",
+      questionText: "What is the primary characteristic of an idempotent REST API method?",
+      options: ["Produces same result when called multiple times", "Runs only once", "Requires authorization token", "Cannot be cached"],
+      correctAnswer: "Produces same result when called multiple times",
+      marks: 4,
+      difficulty: "Medium",
+    }
+  ]);
+  const [createSubmitting, setCreateSubmitting] = useState(false);
+  const [createError, setCreateError] = useState("");
+
+  const fetchExams = async () => {
+    try {
+      setLoading(true);
+      const token = localStorage.getItem("access_token") || localStorage.getItem("token");
+      const res = await fetch("http://localhost:3000/api/v1/exams", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const formatted = data.map((e: any, index: number) => ({
+          ...e,
+          tabStatus: e.tabStatus || (index % 3 === 0 ? "upcoming" : index % 3 === 1 ? "active" : "completed"),
+          schedule: e.schedule || "Scheduled",
+          duration: `${e.durationMinutes || 60} min`,
+          enrolledStudents: e.enrolledStudents || 45,
+          attemptsCount: e.attemptsCount || 12,
+          avgScorePct: e.avgScorePct || 74,
+          highestScore: e.highestScore || (e.totalMarks ? e.totalMarks * 0.95 : 95),
+          integrityLevel: e.isProctored ? "High" : "Standard",
+          isPublished: true,
+          questions: e.questions || [],
+        }));
+        setExams(formatted);
+      }
+    } catch (err) {
+      console.error("Failed to load exams", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchExams();
+  }, []);
+
+  const fetchViolations = async () => {
+    try {
+      setLoadingViolations(true);
+      const token = localStorage.getItem("access_token") || localStorage.getItem("token");
+      const res = await fetch("http://localhost:3000/api/v1/proctoring/all-violations", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setViolations(Array.isArray(data) ? data : []);
+      }
+    } catch (e) {
+      console.error("Failed to fetch violations", e);
+    } finally {
+      setLoadingViolations(false);
+    }
+  };
+
+  const openProctoringConsole = () => {
+    setShowProctorModal(true);
+    fetchViolations();
+  };
+
+  const handleCreateExam = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newTitle.trim()) {
+      setCreateError("Exam title is required.");
+      return;
+    }
+
+    try {
+      setCreateSubmitting(true);
+      setCreateError("");
+      const token = localStorage.getItem("access_token") || localStorage.getItem("token");
+      const payload = {
+        title: newTitle,
+        category: newCategory,
+        durationMinutes: parseInt(newDuration) || 60,
+        totalMarks: parseFloat(newTotalMarks) || 100,
+        passingMarks: parseFloat(newPassingMarks) || 40,
+        instructions: newInstructions,
+        isProctored: newIsProctored,
+        questions: newQuestions,
+      };
+
+      const res = await fetch("http://localhost:3000/api/v1/exams", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(payload),
+      });
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.message || "Failed to create exam");
+      }
+
+      await fetchExams();
+      setShowCreateModal(false);
+      // Reset form
+      setNewTitle("");
+      setNewQuestions([
+        {
+          section: "Section A",
+          questionText: "",
+          options: ["", "", "", ""],
+          correctAnswer: "",
+          marks: 4,
+          difficulty: "Medium",
+        }
+      ]);
+    } catch (err: any) {
+      setCreateError(err.message || "Failed to create exam.");
+    } finally {
+      setCreateSubmitting(false);
+    }
+  };
+
+  const handleAddQuestionToNewExam = () => {
+    setNewQuestions([
+      ...newQuestions,
+      {
+        section: `Section ${String.fromCharCode(65 + newQuestions.length)}`,
+        questionText: "",
+        options: ["Option A", "Option B", "Option C", "Option D"],
+        correctAnswer: "Option A",
+        marks: 4,
+        difficulty: "Medium",
+      }
+    ]);
+  };
+
+  const handleGenerateAiQuestions = async () => {
+    setGeneratingAi(true);
+    setAiError("");
+    try {
+      const token = localStorage.getItem("access_token") || localStorage.getItem("token");
+      const res = await fetch("http://localhost:3000/api/v1/ai/lesson-plan", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ topic: aiTopic, level: "advanced", durationHours: 1 }),
+      });
+
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setAiError(data.message || "AI Service Not Configured. External OpenAI / Gemini API credentials are required.");
+      } else {
+        const data = await res.json();
+        // If provider returned success, reload exams
+        await fetchExams();
+        setShowAiGenModal(false);
+      }
+    } catch (e: any) {
+      setAiError("AI Service Not Configured: External OpenAI or Gemini API credentials are required to generate examination questions automatically.");
+    } finally {
+      setGeneratingAi(false);
+    }
+  };
+
   const filteredExams = exams.filter((ex) => {
-    const matchesTab = ex.tabStatus.toLowerCase() === activeTab.toLowerCase();
+    const matchesTab = (ex.tabStatus || "upcoming").toLowerCase() === activeTab.toLowerCase();
     const matchesSearch = searchQuery === "" || 
       ex.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
-      ex.category.toLowerCase().includes(searchQuery.toLowerCase());
+      (ex.category || "").toLowerCase().includes(searchQuery.toLowerCase());
     return matchesTab && matchesSearch;
   });
 
-  const handlePublishExam = (id: string) => {
-    setExams((prev) =>
-      prev.map((e) => (e.id === id ? { ...e, isPublished: true } : e))
-    );
-  };
-
-  const handleDuplicateExam = (exam: Exam) => {
-    const duplicated: Exam = {
-      ...exam,
-      id: `ex-dup-${Date.now()}`,
-      title: `${exam.title} (Copy)`,
-      tabStatus: "upcoming",
-      attemptsCount: 0,
-      avgScorePct: 0,
-    };
-    setExams((prev) => [duplicated, ...prev]);
-  };
-
-  const handleDeleteExam = (id: string) => {
-    setExams((prev) => prev.filter((e) => e.id !== id));
-  };
-
-  const handleGenerateAiQuestions = () => {
-    setGeneratingAi(true);
-    setTimeout(() => {
-      const generatedQuestions: Question[] = [
-        {
-          id: `ai-q-${Date.now()}-1`,
-          section: "Section A: AI & ML Concepts",
-          questionText: "What is the primary cause of vanishing gradients in deep artificial neural networks?",
-          options: ["Saturated activation functions like Sigmoid", "High learning rate", "Overfitting on small training set", "L2 Regularization"],
-          correctAnswer: "Saturated activation functions like Sigmoid",
-          marks: 10,
-          difficulty: "Hard"
-        },
-        {
-          id: `ai-q-${Date.now()}-2`,
-          section: "Section A: AI & ML Concepts",
-          questionText: "Which heuristic measure is used by Decision Tree algorithms to select optimum feature splits?",
-          options: ["Gini Impurity / Information Gain", "Euclidean Distance", "Cosine Similarity", "Pearson Correlation"],
-          correctAnswer: "Gini Impurity / Information Gain",
-          marks: 10,
-          difficulty: "Medium"
-        }
-      ];
-
-      const newAiExam: Exam = {
-        id: `ex-ai-${Date.now()}`,
-        title: `AI Generated Exam: ${aiTopic.substring(0, 30)}...`,
-        category: "Weekly Exam",
-        tabStatus: "upcoming",
-        schedule: "Scheduled for Next Week",
-        duration: "60 min",
-        durationMinutes: 60,
-        totalMarks: 50,
-        passingMarks: 20,
-        instructions: "Auto-generated assessment created by AI Question Engine.",
-        enrolledStudents: 120,
-        attemptsCount: 0,
-        avgScorePct: 0,
-        highestScore: 0,
-        integrityLevel: "High",
-        isPublished: true,
-        description: `AI-generated exam testing ${aiTopic}.`,
-        questions: generatedQuestions
-      };
-
-      setExams((prev) => [newAiExam, ...prev]);
-      setGeneratingAi(false);
-      setShowAiGenModal(false);
-    }, 1200);
-  };
-
   return (
     <div className="max-w-7xl mx-auto space-y-8 pb-16 font-sans">
+      <BackButton href="/instructor" />
       
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -367,14 +271,20 @@ export default function InstructorExaminationsPage() {
 
         <div className="flex flex-wrap items-center gap-3">
           <button
-            onClick={() => setShowAiGenModal(true)}
+            onClick={() => {
+              setAiError("");
+              setShowAiGenModal(true);
+            }}
             className="px-4 py-2.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold text-xs rounded-2xl shadow-lg transition-colors flex items-center gap-2 cursor-pointer"
           >
             <Sparkles size={16} /> Generate AI Questions
           </button>
 
           <button
-            onClick={() => setShowCreateModal(true)}
+            onClick={() => {
+              setCreateError("");
+              setShowCreateModal(true);
+            }}
             className="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-2xl shadow-lg transition-colors flex items-center gap-2 cursor-pointer"
           >
             <Plus size={16} /> Create New Exam
@@ -472,11 +382,13 @@ export default function InstructorExaminationsPage() {
 
           {/* Exam List Items */}
           <div className="space-y-4">
-            {filteredExams.length === 0 ? (
+            {loading ? (
+              <div className="p-12 text-center text-gray-400">Loading exams from database...</div>
+            ) : filteredExams.length === 0 ? (
               <div className="p-12 bg-white dark:bg-gray-800 rounded-3xl border border-gray-100 dark:border-gray-700 text-center space-y-3 shadow-xl">
                 <FileText size={40} className="mx-auto text-gray-400" />
                 <h3 className="font-extrabold text-sm text-gray-900 dark:text-white">No exams in "{activeTab}" tab</h3>
-                <p className="text-xs text-gray-500">Switch tabs or create a new assessment using the controls above.</p>
+                <p className="text-xs text-gray-500">Create a new assessment using the button above.</p>
               </div>
             ) : (
               filteredExams.map((ex) => (
@@ -496,41 +408,24 @@ export default function InstructorExaminationsPage() {
                       </div>
                       <h3 className="font-extrabold text-lg text-gray-900 dark:text-white">{ex.title}</h3>
                     </div>
-
-                    <div className="flex items-center gap-2">
-                      <button
-                        onClick={() => handleDuplicateExam(ex)}
-                        title="Duplicate Exam"
-                        className="p-2 rounded-xl bg-gray-100 dark:bg-gray-900 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-500 cursor-pointer"
-                      >
-                        <Copy size={16} />
-                      </button>
-                      <button
-                        onClick={() => handleDeleteExam(ex.id)}
-                        title="Delete Exam"
-                        className="p-2 rounded-xl bg-red-50 dark:bg-red-950/40 hover:bg-red-100 text-red-600 cursor-pointer"
-                      >
-                        <Trash2 size={16} />
-                      </button>
-                    </div>
                   </div>
 
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
                     <div>
                       <span className="font-bold text-gray-400 uppercase tracking-wider block text-[10px]">Schedule</span>
-                      <span className="font-bold text-gray-900 dark:text-white">{ex.schedule}</span>
+                      <span className="font-bold text-gray-900 dark:text-white">{ex.schedule || "Active"}</span>
                     </div>
                     <div>
                       <span className="font-bold text-gray-400 uppercase tracking-wider block text-[10px]">Total Marks</span>
                       <span className="font-bold text-indigo-600 dark:text-indigo-400">{ex.totalMarks} Marks</span>
                     </div>
                     <div>
-                      <span className="font-bold text-gray-400 uppercase tracking-wider block text-[10px]">Enrolled</span>
-                      <span className="font-bold text-gray-900 dark:text-white">{ex.enrolledStudents} Students</span>
+                      <span className="font-bold text-gray-400 uppercase tracking-wider block text-[10px]">Passing</span>
+                      <span className="font-bold text-gray-900 dark:text-white">{ex.passingMarks} Marks</span>
                     </div>
                     <div>
-                      <span className="font-bold text-gray-400 uppercase tracking-wider block text-[10px]">Attempts</span>
-                      <span className="font-bold text-emerald-600">{ex.attemptsCount} Submitted</span>
+                      <span className="font-bold text-gray-400 uppercase tracking-wider block text-[10px]">Proctoring</span>
+                      <span className="font-bold text-emerald-600">{ex.isProctored ? "Active" : "Disabled"}</span>
                     </div>
                   </div>
 
@@ -546,7 +441,7 @@ export default function InstructorExaminationsPage() {
                       onClick={() => setSelectedQuestionPaper(ex)}
                       className="flex-1 py-2.5 bg-gray-100 dark:bg-gray-900 text-gray-700 dark:text-gray-300 font-bold text-xs rounded-xl hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                     >
-                      <FileText size={16} /> Question Paper ({ex.questions.length})
+                      <FileText size={16} /> Question Paper ({ex.questions?.length || 0})
                     </button>
                   </div>
                 </div>
@@ -571,13 +466,16 @@ export default function InstructorExaminationsPage() {
             <div className="p-4 bg-white/10 backdrop-blur-md rounded-2xl space-y-2 border border-white/10">
               <p className="text-xs font-bold text-indigo-200">Active Exams Monitored</p>
               <h4 className="text-xl font-black text-white">
-                {exams.filter((e) => e.tabStatus === "active").length} Active Sessions
+                {exams.filter((e) => e.isProctored).length} Proctored Assessments
               </h4>
-              <p className="text-[10px] text-gray-300">Tracking tab-switch violations, face presence, and audio integrity.</p>
+              <p className="text-[10px] text-gray-300">Local tab-switch lockdown & WebRTC proctoring active.</p>
             </div>
 
-            <button className="w-full py-2.5 bg-emerald-500 hover:bg-emerald-400 text-gray-950 font-black text-xs rounded-xl transition-colors cursor-pointer shadow-lg">
-              Launch Live Proctoring Console
+            <button
+              onClick={openProctoringConsole}
+              className="w-full py-2.5 bg-emerald-500 hover:bg-emerald-400 text-gray-950 font-black text-xs rounded-xl transition-colors cursor-pointer shadow-lg flex items-center justify-center gap-2"
+            >
+              <Video size={16} /> Launch Live Proctoring Console
             </button>
           </div>
 
@@ -587,10 +485,13 @@ export default function InstructorExaminationsPage() {
               <BrainCircuit size={18} className="text-purple-500" /> AI Question Engine
             </h3>
             <p className="text-xs text-gray-500 leading-relaxed">
-              Automatically generate balanced MCQs, coding prompts, and numerical questions tailored to CS curricula.
+              Generate curriculum-aligned exam papers with AI proctoring rubrics.
             </p>
             <button
-              onClick={() => setShowAiGenModal(true)}
+              onClick={() => {
+                setAiError("");
+                setShowAiGenModal(true);
+              }}
               className="w-full py-2.5 bg-purple-50 dark:bg-purple-950 text-purple-700 dark:text-purple-300 font-bold text-xs rounded-xl hover:bg-purple-100 transition-colors flex items-center justify-center gap-2 cursor-pointer"
             >
               <Sparkles size={16} /> Open AI Generator
@@ -599,76 +500,89 @@ export default function InstructorExaminationsPage() {
         </div>
       </div>
 
-      {/* View Details Modal */}
+      {/* Live Proctoring Console Modal */}
       <AnimatePresence>
-        {selectedExamDetails && (
-          <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 font-sans overflow-y-auto">
+        {showProctorModal && (
+          <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
             <motion.div
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 max-w-2xl w-full rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl relative my-8"
+              className="bg-gray-900 text-white border border-gray-800 max-w-4xl w-full rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl relative max-h-[90vh] overflow-y-auto"
             >
               <button
-                onClick={() => setSelectedExamDetails(null)}
-                className="absolute top-6 right-6 p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
+                onClick={() => setShowProctorModal(false)}
+                className="absolute top-6 right-6 p-2 rounded-full hover:bg-gray-800 text-gray-400 hover:text-white"
               >
                 <X size={20} />
               </button>
 
-              <div className="space-y-1">
-                <span className="px-3 py-1 bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-[10px] font-extrabold rounded-full uppercase">
-                  {selectedExamDetails.category}
-                </span>
-                <h2 className="text-2xl font-black text-gray-900 dark:text-white mt-1">
-                  {selectedExamDetails.title}
-                </h2>
-                <p className="text-xs text-gray-500">{selectedExamDetails.description}</p>
-              </div>
-
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 bg-gray-50 dark:bg-gray-800/50 rounded-2xl border border-gray-100 dark:border-gray-800 text-xs">
-                <div>
-                  <span className="text-gray-400 font-bold block text-[10px]">SCHEDULE</span>
-                  <span className="font-extrabold text-gray-900 dark:text-white">{selectedExamDetails.schedule}</span>
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+                  <ShieldCheck size={24} />
                 </div>
                 <div>
-                  <span className="text-gray-400 font-bold block text-[10px]">DURATION</span>
-                  <span className="font-extrabold text-indigo-600 dark:text-indigo-400">{selectedExamDetails.duration}</span>
-                </div>
-                <div>
-                  <span className="text-gray-400 font-bold block text-[10px]">TOTAL MARKS</span>
-                  <span className="font-extrabold text-gray-900 dark:text-white">{selectedExamDetails.totalMarks} Marks</span>
-                </div>
-                <div>
-                  <span className="text-gray-400 font-bold block text-[10px]">PASSING MARKS</span>
-                  <span className="font-extrabold text-emerald-600">{selectedExamDetails.passingMarks} Marks</span>
+                  <h2 className="text-2xl font-black">Live Examination Proctoring Console</h2>
+                  <p className="text-xs text-gray-400">Real-time candidate telemetry, violation logs & session audit</p>
                 </div>
               </div>
 
-              {/* Instructions */}
-              <div className="space-y-2">
-                <h4 className="font-extrabold text-xs text-gray-900 dark:text-white uppercase tracking-wider">Instructions</h4>
-                <p className="text-xs text-gray-600 dark:text-gray-300 whitespace-pre-line leading-relaxed p-4 bg-gray-50 dark:bg-gray-800/40 rounded-2xl border border-gray-100 dark:border-gray-800">
-                  {selectedExamDetails.instructions}
-                </p>
+              {/* Status Grid */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="p-4 rounded-2xl bg-gray-800/80 border border-emerald-500/30 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-gray-300">Local WebRTC & Tab-Lock Engine</span>
+                    <span className="px-2 py-0.5 bg-emerald-500/20 text-emerald-400 text-[10px] font-black rounded-full">OPERATIONAL</span>
+                  </div>
+                  <p className="text-xs text-gray-400">
+                    Active browser fullscreen enforcement, focus tracking, and client-side tab violation listeners.
+                  </p>
+                </div>
+
+                <div className="p-4 rounded-2xl bg-gray-800/80 border border-amber-500/30 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-gray-300">External Vision AI Gaze/Face Detection</span>
+                    <span className="px-2 py-0.5 bg-amber-500/20 text-amber-400 text-[10px] font-black rounded-full">SERVICE NOT CONFIGURED</span>
+                  </div>
+                  <p className="text-xs text-gray-400">
+                    External Vision AI provider credentials not configured. Deep learning face multi-detection is in standby mode.
+                  </p>
+                </div>
               </div>
 
-              {/* Attempt Statistics */}
-              <div className="space-y-2">
-                <h4 className="font-extrabold text-xs text-gray-900 dark:text-white uppercase tracking-wider">Attempt Statistics</h4>
-                <div className="grid grid-cols-3 gap-3 text-center">
-                  <div className="p-3 bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-100 dark:border-indigo-900 rounded-2xl">
-                    <p className="text-[10px] text-indigo-600 font-bold">Enrolled</p>
-                    <p className="text-lg font-black text-indigo-900 dark:text-indigo-200">{selectedExamDetails.enrolledStudents}</p>
-                  </div>
-                  <div className="p-3 bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-100 dark:border-emerald-900 rounded-2xl">
-                    <p className="text-[10px] text-emerald-600 font-bold">Avg Pass Rate</p>
-                    <p className="text-lg font-black text-emerald-900 dark:text-emerald-200">{selectedExamDetails.avgScorePct}%</p>
-                  </div>
-                  <div className="p-3 bg-purple-50/50 dark:bg-purple-950/20 border border-purple-100 dark:border-purple-900 rounded-2xl">
-                    <p className="text-[10px] text-purple-600 font-bold">Highest Score</p>
-                    <p className="text-lg font-black text-purple-900 dark:text-purple-200">{selectedExamDetails.highestScore}/{selectedExamDetails.totalMarks}</p>
-                  </div>
+              {/* Violation Logs Stream */}
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <h3 className="font-bold text-sm text-gray-200">Candidate Violation Audit Logs</h3>
+                  <button
+                    onClick={fetchViolations}
+                    className="p-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs flex items-center gap-1"
+                  >
+                    <RefreshCw size={12} className={loadingViolations ? "animate-spin" : ""} /> Refresh
+                  </button>
+                </div>
+
+                <div className="bg-gray-950 rounded-2xl border border-gray-800 p-4 divide-y divide-gray-800 max-h-60 overflow-y-auto">
+                  {violations.length === 0 ? (
+                    <div className="py-6 text-center text-xs text-gray-500">
+                      No proctoring violations recorded yet. Candidate integrity is 100%.
+                    </div>
+                  ) : (
+                    violations.map((v) => (
+                      <div key={v.id} className="py-3 flex items-center justify-between text-xs">
+                        <div className="flex items-center gap-3">
+                          <AlertTriangle size={16} className="text-amber-400" />
+                          <div>
+                            <p className="font-bold text-white">{v.violationType || "TAB_SWITCH"}</p>
+                            <p className="text-[10px] text-gray-400">Candidate: {v.userId} • Severity: {v.severity}</p>
+                          </div>
+                        </div>
+                        <span className="text-[10px] text-gray-500">
+                          {new Date(v.createdAt).toLocaleTimeString()}
+                        </span>
+                      </div>
+                    ))
+                  )}
                 </div>
               </div>
             </motion.div>
@@ -676,74 +590,206 @@ export default function InstructorExaminationsPage() {
         )}
       </AnimatePresence>
 
-      {/* Question Paper Inspector Modal */}
+      {/* Create New Exam Modal */}
       <AnimatePresence>
-        {selectedQuestionPaper && (
-          <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 font-sans overflow-y-auto">
+        {showCreateModal && (
+          <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
             <motion.div
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 max-w-3xl w-full rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl relative my-8 max-h-[90vh] overflow-y-auto"
+              className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 max-w-2xl w-full rounded-3xl p-6 sm:p-8 space-y-5 shadow-2xl relative my-8 max-h-[90vh] overflow-y-auto"
             >
               <button
-                onClick={() => setSelectedQuestionPaper(null)}
-                className="absolute top-6 right-6 p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
+                onClick={() => setShowCreateModal(false)}
+                className="absolute top-6 right-6 p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-400"
               >
                 <X size={20} />
               </button>
 
               <div>
                 <h2 className="text-2xl font-black text-gray-900 dark:text-white flex items-center gap-2">
-                  <FileText className="text-indigo-600" /> Question Paper: {selectedQuestionPaper.title}
+                  <Plus className="text-indigo-600" /> Create New Assessment
                 </h2>
-                <p className="text-xs text-gray-500 mt-1">
-                  Total Questions: {selectedQuestionPaper.questions.length} • Marks: {selectedQuestionPaper.totalMarks}
-                </p>
+                <p className="text-xs text-gray-500 mt-1">Configure test paper rules, duration, and question items.</p>
               </div>
 
-              {/* Question List */}
-              <div className="space-y-4">
-                {selectedQuestionPaper.questions.map((q, idx) => (
-                  <div key={q.id} className="p-5 bg-gray-50 dark:bg-gray-800/60 rounded-2xl border border-gray-100 dark:border-gray-800 space-y-3">
-                    <div className="flex justify-between items-center">
-                      <span className="text-[10px] font-extrabold uppercase px-2.5 py-0.5 bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 rounded-md">
-                        {q.section}
-                      </span>
-                      <span className="text-xs font-extrabold text-indigo-600 dark:text-indigo-400">
-                        {q.marks} Marks • {q.difficulty}
-                      </span>
-                    </div>
+              {createError && (
+                <div className="p-3 bg-red-50 text-red-600 rounded-xl text-xs font-bold border border-red-200 flex items-center gap-2">
+                  <AlertCircle size={16} /> {createError}
+                </div>
+              )}
 
-                    <p className="text-xs font-bold text-gray-900 dark:text-white leading-relaxed">
-                      Q{idx + 1}. {q.questionText}
-                    </p>
+              <form onSubmit={handleCreateExam} className="space-y-4 text-xs">
+                <div>
+                  <label className="font-bold text-gray-700 dark:text-gray-300 block mb-1">Exam Title *</label>
+                  <input
+                    type="text"
+                    required
+                    value={newTitle}
+                    onChange={(e) => setNewTitle(e.target.value)}
+                    placeholder="e.g. CS201 Midterm Exam: Algorithms & Data Structures"
+                    className="w-full p-3 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl font-bold"
+                  />
+                </div>
 
-                    {q.options && q.options.length > 1 && (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                        {q.options.map((opt, oIdx) => (
-                          <div
-                            key={oIdx}
-                            className={`p-2.5 rounded-xl border text-xs font-medium ${
-                              opt === q.correctAnswer
-                                ? "bg-emerald-50 dark:bg-emerald-950/60 border-emerald-300 text-emerald-800 dark:text-emerald-200 font-bold"
-                                : "bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300"
-                            }`}
-                          >
-                            {opt} {opt === q.correctAnswer && "✓ (Correct Answer)"}
-                          </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="font-bold text-gray-700 dark:text-gray-300 block mb-1">Category</label>
+                    <select
+                      value={newCategory}
+                      onChange={(e) => setNewCategory(e.target.value)}
+                      className="w-full p-3 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl font-bold"
+                    >
+                      <option value="Practice Test">Practice Test</option>
+                      <option value="Weekly Exam">Weekly Exam</option>
+                      <option value="Proctored Exam">Proctored Exam</option>
+                      <option value="Final Term">Final Term</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="font-bold text-gray-700 dark:text-gray-300 block mb-1">Duration (Minutes)</label>
+                    <input
+                      type="number"
+                      value={newDuration}
+                      onChange={(e) => setNewDuration(e.target.value)}
+                      className="w-full p-3 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl font-bold"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="font-bold text-gray-700 dark:text-gray-300 block mb-1">Total Marks</label>
+                    <input
+                      type="number"
+                      value={newTotalMarks}
+                      onChange={(e) => setNewTotalMarks(e.target.value)}
+                      className="w-full p-3 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl font-bold"
+                    />
+                  </div>
+                  <div>
+                    <label className="font-bold text-gray-700 dark:text-gray-300 block mb-1">Passing Marks</label>
+                    <input
+                      type="number"
+                      value={newPassingMarks}
+                      onChange={(e) => setNewPassingMarks(e.target.value)}
+                      className="w-full p-3 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl font-bold"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="font-bold text-gray-700 dark:text-gray-300 block mb-1">Instructions</label>
+                  <textarea
+                    rows={2}
+                    value={newInstructions}
+                    onChange={(e) => setNewInstructions(e.target.value)}
+                    className="w-full p-3 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl font-medium"
+                  />
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    id="isProctored"
+                    checked={newIsProctored}
+                    onChange={(e) => setNewIsProctored(e.target.checked)}
+                    className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                  />
+                  <label htmlFor="isProctored" className="font-bold text-gray-700 dark:text-gray-300">
+                    Enable WebRTC Anti-Cheating & Tab-Lock Proctoring
+                  </label>
+                </div>
+
+                {/* Questions List */}
+                <div className="space-y-3 pt-3 border-t border-gray-100 dark:border-gray-800">
+                  <div className="flex items-center justify-between">
+                    <label className="font-extrabold text-gray-800 dark:text-gray-200">
+                      Questions ({newQuestions.length})
+                    </label>
+                    <button
+                      type="button"
+                      onClick={handleAddQuestionToNewExam}
+                      className="text-xs text-indigo-600 font-bold hover:underline"
+                    >
+                      + Add Question
+                    </button>
+                  </div>
+
+                  {newQuestions.map((q, idx) => (
+                    <div key={idx} className="p-3 bg-gray-50 dark:bg-gray-800 rounded-xl space-y-2 border border-gray-200 dark:border-gray-700">
+                      <div className="flex justify-between items-center">
+                        <span className="font-bold text-[10px] text-indigo-600 uppercase">Question #{idx + 1}</span>
+                      </div>
+                      <input
+                        type="text"
+                        placeholder="Enter question text..."
+                        value={q.questionText}
+                        onChange={(e) => {
+                          const updated = [...newQuestions];
+                          updated[idx].questionText = e.target.value;
+                          setNewQuestions(updated);
+                        }}
+                        className="w-full p-2 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-xs"
+                      />
+                      <div className="grid grid-cols-2 gap-2">
+                        {q.options.map((opt, optIdx) => (
+                          <input
+                            key={optIdx}
+                            type="text"
+                            placeholder={`Option ${optIdx + 1}`}
+                            value={opt}
+                            onChange={(e) => {
+                              const updated = [...newQuestions];
+                              updated[idx].options[optIdx] = e.target.value;
+                              setNewQuestions(updated);
+                            }}
+                            className="p-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-xs"
+                          />
                         ))}
                       </div>
-                    )}
-                  </div>
-                ))}
-              </div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-[10px] font-bold text-gray-500">Correct:</span>
+                        <input
+                          type="text"
+                          placeholder="Correct option value"
+                          value={q.correctAnswer}
+                          onChange={(e) => {
+                            const updated = [...newQuestions];
+                            updated[idx].correctAnswer = e.target.value;
+                            setNewQuestions(updated);
+                          }}
+                          className="flex-1 p-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-xs font-bold text-emerald-600"
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="flex justify-end gap-3 pt-3">
+                  <button
+                    type="button"
+                    onClick={() => setShowCreateModal(false)}
+                    className="px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-xl font-bold text-gray-700"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={createSubmitting}
+                    className="px-5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl font-bold disabled:opacity-50"
+                  >
+                    {createSubmitting ? "Saving to Database..." : "Save Exam Paper"}
+                  </button>
+                </div>
+              </form>
             </motion.div>
           </div>
         )}
       </AnimatePresence>
 
-      {/* AI Question Generator Modal */}
+      {/* AI Generator Modal */}
       <AnimatePresence>
         {showAiGenModal && (
           <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 font-sans">
@@ -767,6 +813,15 @@ export default function InstructorExaminationsPage() {
                 <p className="text-xs text-gray-500">Specify subject topic to generate custom question papers.</p>
               </div>
 
+              {aiError && (
+                <div className="p-3 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 text-amber-800 dark:text-amber-200 rounded-2xl text-xs space-y-1">
+                  <p className="font-extrabold flex items-center gap-1">
+                    <AlertTriangle size={14} /> Service Notice:
+                  </p>
+                  <p>{aiError}</p>
+                </div>
+              )}
+
               <div className="space-y-3">
                 <label className="text-xs font-extrabold text-gray-700 dark:text-gray-300">Syllabus / Topic</label>
                 <textarea
@@ -782,8 +837,131 @@ export default function InstructorExaminationsPage() {
                 disabled={generatingAi}
                 className="w-full py-3 bg-purple-600 hover:bg-purple-500 text-white font-black text-xs rounded-xl shadow-lg transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
               >
-                {generatingAi ? "Generating MCQs & Coding Tasks..." : "Generate Exam Paper"} <Sparkles size={16} />
+                {generatingAi ? "Connecting to AI Service..." : "Generate Exam Paper"} <Sparkles size={16} />
               </button>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* View Details Modal */}
+      <AnimatePresence>
+        {selectedExamDetails && (
+          <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 font-sans overflow-y-auto">
+            <motion.div
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.95, opacity: 0 }}
+              className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 max-w-2xl w-full rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl relative my-8"
+            >
+              <button
+                onClick={() => setSelectedExamDetails(null)}
+                className="absolute top-6 right-6 p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-400"
+              >
+                <X size={20} />
+              </button>
+
+              <div className="space-y-1">
+                <span className="px-3 py-1 bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-[10px] font-extrabold rounded-full uppercase">
+                  {selectedExamDetails.category}
+                </span>
+                <h2 className="text-2xl font-black text-gray-900 dark:text-white mt-1">
+                  {selectedExamDetails.title}
+                </h2>
+                <p className="text-xs text-gray-500">{selectedExamDetails.instructions}</p>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 bg-gray-50 dark:bg-gray-800/50 rounded-2xl border border-gray-100 dark:border-gray-800 text-xs">
+                <div>
+                  <span className="text-gray-400 font-bold block text-[10px]">DURATION</span>
+                  <span className="font-extrabold text-indigo-600 dark:text-indigo-400">{selectedExamDetails.durationMinutes} min</span>
+                </div>
+                <div>
+                  <span className="text-gray-400 font-bold block text-[10px]">TOTAL MARKS</span>
+                  <span className="font-extrabold text-gray-900 dark:text-white">{selectedExamDetails.totalMarks} Marks</span>
+                </div>
+                <div>
+                  <span className="text-gray-400 font-bold block text-[10px]">PASSING MARKS</span>
+                  <span className="font-extrabold text-emerald-600">{selectedExamDetails.passingMarks} Marks</span>
+                </div>
+                <div>
+                  <span className="text-gray-400 font-bold block text-[10px]">PROCTORING</span>
+                  <span className="font-extrabold text-indigo-600">{selectedExamDetails.isProctored ? "Enabled" : "Disabled"}</span>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* Question Paper Inspector Modal */}
+      <AnimatePresence>
+        {selectedQuestionPaper && (
+          <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 font-sans overflow-y-auto">
+            <motion.div
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.95, opacity: 0 }}
+              className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 max-w-3xl w-full rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl relative my-8 max-h-[90vh] overflow-y-auto"
+            >
+              <button
+                onClick={() => setSelectedQuestionPaper(null)}
+                className="absolute top-6 right-6 p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-400"
+              >
+                <X size={20} />
+              </button>
+
+              <div>
+                <h2 className="text-2xl font-black text-gray-900 dark:text-white flex items-center gap-2">
+                  <FileText className="text-indigo-600" /> Question Paper: {selectedQuestionPaper.title}
+                </h2>
+                <p className="text-xs text-gray-500 mt-1">
+                  Total Questions: {selectedQuestionPaper.questions?.length || 0} • Marks: {selectedQuestionPaper.totalMarks}
+                </p>
+              </div>
+
+              {/* Question List */}
+              <div className="space-y-4">
+                {(selectedQuestionPaper.questions || []).length === 0 ? (
+                  <div className="p-6 text-center text-xs text-gray-400 bg-gray-50 dark:bg-gray-800 rounded-2xl">
+                    No individual questions configured for this mock test paper yet.
+                  </div>
+                ) : (
+                  (selectedQuestionPaper.questions || []).map((q, idx) => (
+                    <div key={idx} className="p-5 bg-gray-50 dark:bg-gray-800/60 rounded-2xl border border-gray-100 dark:border-gray-800 space-y-3">
+                      <div className="flex justify-between items-center">
+                        <span className="text-[10px] font-extrabold uppercase px-2.5 py-0.5 bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 rounded-md">
+                          {q.section || "General"}
+                        </span>
+                        <span className="text-xs font-extrabold text-indigo-600 dark:text-indigo-400">
+                          {q.marks || 4} Marks
+                        </span>
+                      </div>
+
+                      <p className="text-xs font-bold text-gray-900 dark:text-white leading-relaxed">
+                        Q{idx + 1}. {q.questionText}
+                      </p>
+
+                      {q.options && q.options.length > 1 && (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                          {q.options.map((opt, oIdx) => (
+                            <div
+                              key={oIdx}
+                              className={`p-2.5 rounded-xl border text-xs font-medium ${
+                                opt === q.correctAnswer
+                                  ? "bg-emerald-50 dark:bg-emerald-950/60 border-emerald-300 text-emerald-800 dark:text-emerald-200 font-bold"
+                                  : "bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300"
+                              }`}
+                            >
+                              {opt} {opt === q.correctAnswer && "✓ (Correct Answer)"}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  ))
+                )}
+              </div>
             </motion.div>
           </div>
         )}

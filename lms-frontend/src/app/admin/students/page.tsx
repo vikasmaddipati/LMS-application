@@ -5,6 +5,8 @@ import api from "@/lib/api";
 import { Users, Search, Plus, Mail, Shield, CheckCircle2, ShieldAlert, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
+import BackButton from "@/components/ui/BackButton";
+
 export default function AdminStudentsPage() {
   const [students, setStudents] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -96,9 +98,12 @@ export default function AdminStudentsPage() {
   return (
     <div className="space-y-8 max-w-7xl mx-auto">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Student Directory</h1>
-          <p className="text-gray-500 mt-1">Manage enrolled students, monitor account status, and add new learners manually.</p>
+        <div className="flex items-center gap-3">
+          <BackButton fallbackUrl="/admin" />
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Student Directory</h1>
+            <p className="text-gray-500 mt-1">Manage enrolled students, monitor account status, and add new learners manually.</p>
+          </div>
         </div>
         <div className="flex items-center gap-4 w-full md:w-auto">
           <div className="relative flex-1 md:w-64">

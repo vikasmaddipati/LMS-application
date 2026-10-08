@@ -1,5 +1,8 @@
 import { Module } from '@nestjs/common';
-import { LiveClassController, LiveClassesPluralController } from './live-class.controller';
+import {
+  LiveClassController,
+  LiveClassesPluralController,
+} from './live-class.controller';
 import { LiveKitWebhookController } from './livekit-webhook.controller';
 import { LiveClassService } from './live-class.service';
 import { LivePresenceService } from './live-presence.service';
@@ -13,7 +16,11 @@ import { EventBusService } from '../common/events/event-bus.service';
 
 @Module({
   imports: [PrismaModule, RedisModule, NotificationModule, AttendanceModule],
-  controllers: [LiveClassController, LiveClassesPluralController, LiveKitWebhookController],
+  controllers: [
+    LiveClassController,
+    LiveClassesPluralController,
+    LiveKitWebhookController,
+  ],
   providers: [
     LiveClassService,
     LivePresenceService,
@@ -21,6 +28,11 @@ import { EventBusService } from '../common/events/event-bus.service';
     WebinarSimulationService,
     EventBusService,
   ],
-  exports: [LiveClassService, LivePresenceService, LiveClassBroadcastGateway, EventBusService],
+  exports: [
+    LiveClassService,
+    LivePresenceService,
+    LiveClassBroadcastGateway,
+    EventBusService,
+  ],
 })
 export class LiveClassModule {}

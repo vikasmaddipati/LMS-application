@@ -1,6 +1,18 @@
 import {
-  Controller, Post, Get, Body, Param, Query, Request, UseGuards, HttpCode, HttpStatus
+  Controller,
+  Post,
+  Get,
+  Body,
+  Param,
+  Query,
+  Request,
+  Response as ResDecorator,
+  UseGuards,
+  HttpCode,
+  HttpStatus,
+  NotFoundException,
 } from '@nestjs/common';
+import type { Response } from 'express';
 import { ErpService } from './erp.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
@@ -16,6 +28,26 @@ export class ErpController {
   @ApiOperation({ summary: 'Get ERP GST Invoices with 18% Tax breakdown' })
   async getInvoices(@Request() req: any) {
     return this.erpService.getInvoices(req.user.tenantId);
+  }
+
+  @Get('invoices/:id/pdf')
+  @ApiOperation({ summary: 'Download ERP GST Invoice PDF document' })
+  async downloadInvoicePdf(
+    @Param('id') id: string,
+    @Request() req: any,
+    @ResDecorator() res: Response,
+  ) {
+    const invoice = await this.erpService.getInvoiceById(req.user?.tenantId, id);
+    if (!invoice) {
+      throw new NotFoundException(`Invoice ${id} not found`);
+    }
+    const pdfBuffer = await this.erpService.generateInvoicePDF(invoice);
+    res.set({
+      'Content-Type': 'application/pdf',
+      'Content-Disposition': `attachment; filename="Tax_Invoice_${invoice.invoiceNo}.pdf"`,
+      'Content-Length': pdfBuffer.length,
+    });
+    res.end(pdfBuffer);
   }
 
   @Get('revenue-split')
@@ -37,9 +69,10 @@ export class ErpController {
   }
 
   @Get('revenue-analytics')
-  @ApiOperation({ summary: 'Get AI Revenue Intelligence & Multi-Stream Breakdown' })
+  @ApiOperation({
+    summary: 'Get AI Revenue Intelligence & Multi-Stream Breakdown',
+  })
   async getRevenueAnalytics() {
     return this.erpService.getRevenueAnalytics();
   }
 }
-

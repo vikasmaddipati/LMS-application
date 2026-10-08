@@ -40,3 +40,18 @@ build/
 .docker/
 docker-compose.override.yml
 LMS-Enterprise/
+
+# Binaries & local test uploads
+livekit-bin/
+livekit.yaml
+uploads/
+lms-backend/uploads/
+scratch/
+test-results/
+**/test-results/
+playwright-report/
+**/playwright-report/
+check_db.js
+seed_docker_db.js
+lms-backend/check_db.js
+lms-backend/seed_docker_db.js

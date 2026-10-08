@@ -39,4 +39,3 @@ export class GamificationService {
     return profile;
   }
 }
-

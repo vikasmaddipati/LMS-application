@@ -1,9 +1,17 @@
-import { Injectable, Logger, OnModuleInit, OnModuleDestroy } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+  OnModuleInit,
+  OnModuleDestroy,
+} from '@nestjs/common';
 import { PrismaClient } from '@prisma/client';
 import { createTenantExtension } from '../core/tenant/tenant.extension';
 
 @Injectable()
-export class PrismaService extends PrismaClient implements OnModuleInit, OnModuleDestroy {
+export class PrismaService
+  extends PrismaClient
+  implements OnModuleInit, OnModuleDestroy
+{
   private readonly logger = new Logger(PrismaService.name);
   public readonly extended: any;
 
@@ -17,9 +25,14 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
   async onModuleInit() {
     try {
       await this.$connect();
-      this.logger.log('Database Connected - Prisma client initialized successfully.');
+      this.logger.log(
+        'Database Connected - Prisma client initialized successfully.',
+      );
     } catch (err: any) {
-      this.logger.error(`Database Connection Failed on localhost:3306: ${err.message}`, err.stack);
+      this.logger.error(
+        `Database Connection Failed on localhost:3306: ${err.message}`,
+        err.stack,
+      );
     }
   }
 
@@ -32,5 +45,3 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
     }
   }
 }
-
-

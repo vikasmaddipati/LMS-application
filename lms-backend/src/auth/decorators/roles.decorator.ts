@@ -10,5 +10,5 @@ export enum Role {
 }
 
 export const ROLES_KEY = 'roles';
-export const Roles = (...roles: (Role | string)[]) => SetMetadata(ROLES_KEY, roles);
-
+export const Roles = (...roles: (Role | string)[]) =>
+  SetMetadata(ROLES_KEY, roles);

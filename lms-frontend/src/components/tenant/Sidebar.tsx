@@ -7,6 +7,7 @@ const menu = [
   { href: "/admin", label: "Dashboard", icon: <FaHome /> },
   { href: "/admin/organizations", label: "Organizations", icon: <FaBuilding /> },
   { href: "/admin/analytics", label: "Analytics", icon: <FaChartBar /> },
+  { href: "/admin/analytics/cohorts", label: "Cohort Analytics", icon: <FaChartBar /> },
   { href: "/admin/security", label: "Security", icon: <FaShieldAlt /> },
   { href: "/admin/settings", label: "Settings", icon: <FaCog /> },
 ];

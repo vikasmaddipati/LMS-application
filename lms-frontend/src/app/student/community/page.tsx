@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import UserAvatar from "@/components/ui/UserAvatar";
+import BackButton from "@/components/ui/BackButton";
 
 
 export default function EnterpriseCommunityPage() {
@@ -131,6 +132,7 @@ export default function EnterpriseCommunityPage() {
 
   return (
     <div className="max-w-7xl mx-auto space-y-8 pb-12 font-sans text-gray-900 dark:text-white">
+      <BackButton href="/student" />
       {/* Header Banner */}
       <div className="bg-gradient-to-r from-indigo-900 via-purple-900 to-slate-900 rounded-3xl p-8 text-white shadow-xl flex flex-col md:flex-row justify-between items-start md:items-center gap-6 border border-indigo-700/50 relative overflow-hidden">
         <div className="space-y-2 max-w-xl z-10">

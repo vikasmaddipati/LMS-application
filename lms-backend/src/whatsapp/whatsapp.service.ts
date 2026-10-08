@@ -12,8 +12,8 @@ export class WhatsappService {
       data: {
         templateName: dto.templateName,
         recipientGroup: dto.recipientGroup,
-        status: 'PROCESSING'
-      }
+        status: 'PROCESSING',
+      },
     });
 
     // Queue to BullMQ
@@ -24,6 +24,8 @@ export class WhatsappService {
 
   private triggerDispatchWorker(campaignId: string) {
     // BullMQ Queue.add('dispatch_campaign', { campaignId })
-    this.logger.log(`[Queue] Triggered dispatch worker for campaign ${campaignId}`);
+    this.logger.log(
+      `[Queue] Triggered dispatch worker for campaign ${campaignId}`,
+    );
   }
 }

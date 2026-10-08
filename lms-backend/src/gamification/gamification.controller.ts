@@ -1,5 +1,13 @@
 import {
-  Controller, Post, Get, Body, Param, Request, UseGuards, HttpCode, HttpStatus
+  Controller,
+  Post,
+  Get,
+  Body,
+  Param,
+  Request,
+  UseGuards,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { GamificationService } from './gamification.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -13,15 +21,35 @@ export class GamificationController {
   constructor(private readonly gamificationService: GamificationService) {}
 
   @Get('stats')
-  @ApiOperation({ summary: 'Get user XP, Level, Coins, Streak, Badges and Missions' })
+  @ApiOperation({
+    summary: 'Get user XP, Level, Coins, Streak, Badges and Missions',
+  })
   async getUserStats(@Request() req: any) {
-    return this.gamificationService.getUserStats(req.user.tenantId, req.user.sub);
+    return this.gamificationService.getUserStats(
+      req.user.tenantId,
+      req.user.sub,
+    );
+  }
+
+  @Get('profile')
+  @ApiOperation({
+    summary: 'Get user gamification profile (alias for stats)',
+  })
+  async getUserProfile(@Request() req: any) {
+    return this.gamificationService.getUserStats(
+      req.user.tenantId,
+      req.user.sub,
+    );
   }
 
   @Post('add-xp')
   @ApiOperation({ summary: 'Add XP reward points to user' })
   async addXp(@Request() req: any, @Body('amount') amount: number) {
-    return this.gamificationService.addXp(req.user.tenantId, req.user.sub, amount || 50);
+    return this.gamificationService.addXp(
+      req.user.tenantId,
+      req.user.sub,
+      amount || 50,
+    );
   }
 
   @Get('leaderboard')
@@ -38,8 +66,13 @@ export class GamificationController {
   }
 
   @Get('recommendations')
-  @ApiOperation({ summary: 'Get Netflix-style personalized AI learning recommendations' })
+  @ApiOperation({
+    summary: 'Get Netflix-style personalized AI learning recommendations',
+  })
   async getRecommendations(@Request() req: any) {
-    return this.gamificationService.getRecommendations(req.user.tenantId, req.user.sub);
+    return this.gamificationService.getRecommendations(
+      req.user.tenantId,
+      req.user.sub,
+    );
   }
 }

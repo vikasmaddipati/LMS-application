@@ -1,7 +1,9 @@
 import axios from 'axios';
 
-// Target NestJS backend directly on port 5000
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
+const API_BASE =
+  typeof window === 'undefined'
+    ? (process.env.INTERNAL_API_URL || process.env.API_URL || 'http://api:5000')
+    : (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000');
 
 export const api = axios.create({
   baseURL: API_BASE,
@@ -27,14 +29,14 @@ const processQueue = (error: any, token: string | null = null) => {
   failedQueue = [];
 };
 
-// Attach JWT token & tenant slug from localStorage
+// Attach JWT token & tenant slug from sessionStorage
 api.interceptors.request.use((config) => {
   if (typeof window !== 'undefined') {
-    const token = localStorage.getItem('lms_access_token') || localStorage.getItem('lms_token');
+    const token = sessionStorage.getItem('lms_access_token') || sessionStorage.getItem('lms_token');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
-    const tenantSlug = localStorage.getItem('lms_tenant_slug') || 'global-university';
+    const tenantSlug = sessionStorage.getItem('lms_tenant_slug') || 'global-university';
     config.headers['x-tenant-slug'] = tenantSlug;
   }
 
@@ -60,17 +62,6 @@ api.interceptors.response.use(
     // Handle Network Errors (Offline backend on port 5000)
     if (!err.response || err.code === 'ERR_NETWORK') {
       console.warn(`[Axios Network Notice] Backend at ${API_BASE} is restarting or offline. Method: ${originalRequest?.method?.toUpperCase()} ${originalRequest?.url}`);
-      
-      // For GET requests, return an empty structured fallback object to prevent UI crashes
-      if (originalRequest?.method === 'get') {
-        return Promise.resolve({
-          data: [],
-          status: 200,
-          statusText: 'OK (Fallback)',
-          headers: {},
-          config: originalRequest,
-        });
-      }
       return Promise.reject(new Error("Unable to connect to backend server. Please verify NestJS is running on port 5000."));
     }
 
@@ -96,13 +87,15 @@ api.interceptors.response.use(
       originalRequest._retry = true;
       isRefreshing = true;
 
-      const refreshToken = localStorage.getItem('lms_refresh_token');
+      const refreshToken = sessionStorage.getItem('lms_refresh_token');
 
       if (!refreshToken) {
         isRefreshing = false;
         if (typeof window !== 'undefined') {
-          localStorage.removeItem('lms_access_token');
-          localStorage.removeItem('lms_user');
+          sessionStorage.removeItem('lms_token');
+          sessionStorage.removeItem('lms_access_token');
+          sessionStorage.removeItem('lms_refresh_token');
+          sessionStorage.removeItem('lms_user');
           window.location.href = '/login';
         }
         return Promise.reject(err);
@@ -116,14 +109,22 @@ api.interceptors.response.use(
         const authData = response.data?.data || response.data;
         const newAccessToken = authData?.accessToken;
         const newRefreshToken = authData?.refreshToken;
+        const refreshedUser = authData?.user;
 
         if (newAccessToken) {
-          localStorage.setItem('lms_access_token', newAccessToken);
+          sessionStorage.setItem('lms_token', newAccessToken);
+          sessionStorage.setItem('lms_access_token', newAccessToken);
           if (newRefreshToken) {
-            localStorage.setItem('lms_refresh_token', newRefreshToken);
+            sessionStorage.setItem('lms_refresh_token', newRefreshToken);
+          }
+          if (refreshedUser) {
+            sessionStorage.setItem('lms_user', JSON.stringify(refreshedUser));
           }
           api.defaults.headers.common.Authorization = `Bearer ${newAccessToken}`;
           originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
+          
+          window.dispatchEvent(new CustomEvent('auth-token-refreshed', { detail: authData }));
+          
           processQueue(null, newAccessToken);
           return api(originalRequest);
         } else {
@@ -131,9 +132,10 @@ api.interceptors.response.use(
         }
       } catch (refreshErr) {
         processQueue(refreshErr, null);
-        localStorage.removeItem('lms_access_token');
-        localStorage.removeItem('lms_refresh_token');
-        localStorage.removeItem('lms_user');
+        sessionStorage.removeItem('lms_token');
+        sessionStorage.removeItem('lms_access_token');
+        sessionStorage.removeItem('lms_refresh_token');
+        sessionStorage.removeItem('lms_user');
         if (typeof window !== 'undefined') {
           window.location.href = '/login';
         }
@@ -148,3 +150,4 @@ api.interceptors.response.use(
 );
 
 export default api;
+

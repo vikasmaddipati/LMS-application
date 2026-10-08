@@ -16,6 +16,29 @@ export default function OrganizationAdminExecutiveDashboard() {
   const [dropoutRisks, setDropoutRisks] = useState<any[]>([]);
   const [videoHeatmaps, setVideoHeatmaps] = useState<any[]>([]);
   const [questionCount, setQuestionCount] = useState(1420);
+  const [campaignStatus, setCampaignStatus] = useState<Record<string, string>>({});
+  const [retentionFeedback, setRetentionFeedback] = useState<any>(null);
+
+  const handleTriggerRetention = async (riskItem: any) => {
+    setCampaignStatus((prev) => ({ ...prev, [riskItem.id]: 'loading' }));
+    try {
+      const res = await api.post('/crm/campaigns/retention', {
+        studentName: riskItem.studentName,
+        courseName: riskItem.courseName,
+        suggestedAction: riskItem.suggestedAction,
+        channel: 'WHATSAPP',
+      });
+      setRetentionFeedback(res.data);
+    } catch (err: any) {
+      setRetentionFeedback({
+        providerConfigured: false,
+        provider: 'WhatsApp Cloud API',
+        message: err.response?.data?.message || 'External messaging provider (WhatsApp Cloud API) is not configured. Missing WHATSAPP_ACCESS_TOKEN and WHATSAPP_PHONE_NUMBER_ID credentials.',
+      });
+    } finally {
+      setCampaignStatus((prev) => ({ ...prev, [riskItem.id]: 'done' }));
+    }
+  };
 
   useEffect(() => {
     fetchAdminData();
@@ -149,13 +172,61 @@ export default function OrganizationAdminExecutiveDashboard() {
                 <p className="text-xs text-indigo-600 font-medium italic">"{r.suggestedAction}"</p>
               </div>
 
-              <button className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-sm whitespace-nowrap">
-                Trigger Retention Campaign
+              <button 
+                onClick={() => handleTriggerRetention(r)}
+                disabled={campaignStatus[r.id] === 'loading'}
+                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-sm whitespace-nowrap disabled:opacity-50 transition"
+              >
+                {campaignStatus[r.id] === 'loading' ? 'Checking Provider...' : 'Trigger Retention Campaign'}
               </button>
             </div>
           ))}
         </div>
       </div>
+
+      {/* Retention Status Modal */}
+      {retentionFeedback && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+          <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4">
+            <div className="flex items-center gap-3">
+              {retentionFeedback.providerConfigured ? (
+                <div className="p-2.5 bg-green-100 text-green-600 rounded-2xl">
+                  <CheckCircle2 size={24} />
+                </div>
+              ) : (
+                <div className="p-2.5 bg-amber-100 text-amber-600 rounded-2xl">
+                  <AlertCircle size={24} />
+                </div>
+              )}
+              <div>
+                <h3 className="font-bold text-base text-gray-900 dark:text-white">
+                  {retentionFeedback.providerConfigured ? "Campaign Dispatched" : "Messaging Provider Not Configured"}
+                </h3>
+                <p className="text-xs text-gray-500">
+                  Target Channel: {retentionFeedback.provider || "WhatsApp Cloud API"}
+                </p>
+              </div>
+            </div>
+
+            <div className={`p-4 rounded-2xl text-xs leading-relaxed ${
+              retentionFeedback.providerConfigured
+                ? "bg-green-50 dark:bg-green-950/20 text-green-800 dark:text-green-300 border border-green-200 dark:border-green-900"
+                : "bg-amber-50 dark:bg-amber-950/20 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-900"
+            }`}>
+              {retentionFeedback.message}
+            </div>
+
+            <div className="flex justify-end pt-2">
+              <button
+                onClick={() => setRetentionFeedback(null)}
+                className="px-5 py-2.5 bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-xs font-bold rounded-xl"
+              >
+                Acknowledge
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* AI VIDEO HEATMAP ANALYTICS */}
       <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-6 shadow-sm space-y-4">

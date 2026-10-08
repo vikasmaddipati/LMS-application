@@ -4,15 +4,19 @@ import {
   SubscribeMessage,
   OnGatewayConnection,
   OnGatewayDisconnect,
+  ConnectedSocket,
+  MessageBody,
 } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
-import { Logger } from '@nestjs/common';
-import { RedisService } from '../core/redis/redis.service';
+import { Logger, Inject, forwardRef } from '@nestjs/common';
+import { CommunityService } from './community.service';
+import { NotificationService } from '../notification/notification.service';
 
 @WebSocketGateway({
   cors: {
     origin: '*',
   },
+  namespace: '/community-chat',
 })
 export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
   @WebSocketServer()
@@ -20,45 +24,80 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
 
   private readonly logger = new Logger(ChatGateway.name);
 
-  constructor(private readonly redisService: RedisService) {}
+  constructor(
+    @Inject(forwardRef(() => CommunityService))
+    private readonly communityService: CommunityService,
+    private readonly notificationService: NotificationService,
+  ) {}
 
   handleConnection(client: Socket) {
-    // In production, decode JWT from client.handshake.auth.token
-    this.logger.log(`Client connected: ${client.id}`);
+    this.logger.log(`Client connected to Community Chat: ${client.id}`);
   }
 
   handleDisconnect(client: Socket) {
-    this.logger.log(`Client disconnected: ${client.id}`);
+    this.logger.log(`Client disconnected from Community Chat: ${client.id}`);
   }
 
   @SubscribeMessage('join_channel')
-  handleJoinChannel(client: Socket, payload: { channelId: string }) {
-    client.join(payload.channelId);
-    this.logger.log(`Client ${client.id} joined channel ${payload.channelId}`);
+  handleJoinChannel(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() payload: { channelId: string },
+  ) {
+    if (payload?.channelId) {
+      client.join(payload.channelId);
+      this.logger.log(`Client ${client.id} joined channel ${payload.channelId}`);
+    }
   }
 
   @SubscribeMessage('send_message')
-  async handleMessage(client: Socket, payload: { channelId: string, content: string, senderId: string }) {
-    this.logger.log(`Message received for channel ${payload.channelId}`);
-    
-    // 1. AI Moderation Heuristic (Stub)
-    const isFlagged = payload.content.includes('badword');
-    
-    const message = {
-      ...payload,
-      isFlagged,
-      timestamp: new Date().toISOString()
-    };
+  async handleMessage(
+    @ConnectedSocket() client: Socket,
+    @MessageBody()
+    payload: {
+      channelId: string;
+      content: string;
+      senderId: string;
+      tenantId?: string;
+      isGroup?: boolean;
+    },
+  ) {
+    if (!payload?.channelId || !payload?.content || !payload?.senderId) {
+      return;
+    }
 
-    // 2. Broadcast immediately to socket clients
-    this.server.to(payload.channelId).emit('new_message', message);
+    this.logger.log(`Persisting message for channel ${payload.channelId}`);
 
-    // 3. Queue for persistence in PostgreSQL (BullMQ simulation)
-    this.triggerPersistenceWorker(message);
-  }
+    try {
+      // 1. Real Database Persistence
+      const saved = await this.communityService.saveMessage(
+        payload.tenantId || 'default',
+        payload.senderId,
+        payload.channelId,
+        payload.content,
+        Boolean(payload.isGroup),
+      );
 
-  private triggerPersistenceWorker(message: any) {
-    // BullMQ Queue.add('persist_message', message)
-    // console.log(`[Queue] Triggered async chat persistence`);
+      // 2. Broadcast in real-time to all socket subscribers in the room
+      if (this.server) {
+        this.server.to(payload.channelId).emit('new_message', saved);
+        this.server.emit('community_message_received', saved);
+      }
+
+      // 3. Notification dispatch if direct message
+      if (!payload.isGroup && payload.channelId) {
+        await this.notificationService.createNotification(
+          payload.tenantId || 'default',
+          payload.channelId,
+          '💬 New Community Message',
+          payload.content.substring(0, 100),
+          'COMMUNITY_CHAT',
+        );
+      }
+
+      return { status: 'success', message: saved };
+    } catch (err: any) {
+      this.logger.error(`Failed to handle chat message: ${err.message}`);
+      client.emit('chat_error', { error: err.message });
+    }
   }
 }

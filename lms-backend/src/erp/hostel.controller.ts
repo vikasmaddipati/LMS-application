@@ -22,7 +22,7 @@ export class HostelController {
 
   @Post('allocate')
   @Roles('ADMIN')
-  async allocateRoom(@Body() dto: { roomId: string, userId: string }) {
+  async allocateRoom(@Body() dto: { roomId: string; userId: string }) {
     return this.hostelService.allocateRoom(dto.roomId, dto.userId);
   }
 }

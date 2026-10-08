@@ -3,20 +3,29 @@
 import React, { useState, useEffect } from "react";
 import api from "@/lib/api";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import {
   Sparkles, Play, Video, Clock, FileText, Target, Calendar, Award, Flame,
-  Star, Bell, Search, AlertCircle, ArrowRight, CheckCircle2, RefreshCw, Zap, BookOpen, ShieldAlert, Tag, Gift
+  Star, Bell, Search, AlertCircle, ArrowRight, CheckCircle2, RefreshCw, Zap, BookOpen, ShieldAlert, Tag, Gift, Settings2, Filter, X
 } from "lucide-react";
 import { motion } from "framer-motion";
+import { DashboardWidgetEngine } from "@/components/student/dashboard/DashboardWidgetEngine";
 
 export default function DynamicStudentDashboard() {
+  const router = useRouter();
   const { user } = useAuth();
   const [loading, setLoading] = useState(true);
   const [dashboardData, setDashboardData] = useState<any>(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const [searchResults, setSearchResults] = useState<any[]>([]);
+  const [isSearching, setIsSearching] = useState(false);
+  const [showSearchDropdown, setShowSearchDropdown] = useState(false);
+  const [testSearch, setTestSearch] = useState("");
+  const [testDifficultyFilter, setTestDifficultyFilter] = useState("ALL");
   const [mounted, setMounted] = useState(false);
   const [liveAlert, setLiveAlert] = useState<any>(null);
+  const [isEditMode, setIsEditMode] = useState(false);
 
   useEffect(() => {
     setMounted(true);
@@ -53,6 +62,27 @@ export default function DynamicStudentDashboard() {
       };
     }
   }, [user?.id]);
+
+  useEffect(() => {
+    if (!searchQuery.trim()) {
+      setSearchResults([]);
+      setShowSearchDropdown(false);
+      return;
+    }
+    const timer = setTimeout(async () => {
+      setIsSearching(true);
+      try {
+        const res = await api.get('/search', { params: { q: searchQuery } });
+        setSearchResults(res.data?.results || []);
+        setShowSearchDropdown(true);
+      } catch (err) {
+        console.error("Search error", err);
+      } finally {
+        setIsSearching(false);
+      }
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
 
   const getGreeting = () => {
     if (!mounted) return "Welcome back, Student! 👋";
@@ -245,9 +275,76 @@ export default function DynamicStudentDashboard() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && searchQuery.trim()) {
+                  if (searchResults.length > 0) {
+                    router.push(searchResults[0].url);
+                  } else {
+                    router.push(`/student/marketplace?q=${encodeURIComponent(searchQuery)}`);
+                  }
+                  setShowSearchDropdown(false);
+                }
+              }}
+              onFocus={() => {
+                if (searchResults.length > 0) setShowSearchDropdown(true);
+              }}
               placeholder="Search courses, lessons, tests, or ask AI Tutor..."
-              className="w-full pl-10 pr-4 py-2.5 bg-white/10 backdrop-blur-md border border-white/20 rounded-xl text-xs text-white placeholder-indigo-200 focus:outline-none focus:ring-2 focus:ring-yellow-400"
+              className="w-full pl-10 pr-10 py-2.5 bg-white/10 backdrop-blur-md border border-white/20 rounded-xl text-xs text-white placeholder-indigo-200 focus:outline-none focus:ring-2 focus:ring-yellow-400"
             />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery("");
+                  setSearchResults([]);
+                  setShowSearchDropdown(false);
+                }}
+                className="absolute right-3 top-5 text-gray-300 hover:text-white"
+              >
+                <X size={16} />
+              </button>
+            )}
+
+            {/* Live Search Results Dropdown */}
+            {showSearchDropdown && (
+              <div className="absolute left-0 right-0 top-full mt-2 bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700 overflow-hidden z-50 text-gray-900 dark:text-white max-h-80 overflow-y-auto">
+                <div className="p-3 border-b dark:border-gray-700 flex justify-between items-center text-xs text-gray-500">
+                  <span className="font-bold">Search Results ({searchResults.length})</span>
+                  {isSearching && <span className="animate-pulse">Searching...</span>}
+                </div>
+                {searchResults.length === 0 ? (
+                  <div className="p-4 text-center text-xs text-gray-500">
+                    No matching courses, lessons, or tests found.
+                  </div>
+                ) : (
+                  <div className="divide-y divide-gray-100 dark:divide-gray-700">
+                    {searchResults.map((item: any) => (
+                      <Link
+                        key={item.id}
+                        href={item.url || "/student/marketplace"}
+                        onClick={() => setShowSearchDropdown(false)}
+                        className="p-3.5 flex items-center justify-between hover:bg-indigo-50 dark:hover:bg-gray-700/50 transition-colors block"
+                      >
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span className="px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+                              {item.type || item.badge || "ITEM"}
+                            </span>
+                            <h4 className="font-bold text-xs">{item.title}</h4>
+                          </div>
+                          {item.subtitle && (
+                            <p className="text-[11px] text-gray-500 mt-0.5 line-clamp-1">
+                              {item.subtitle}
+                            </p>
+                          )}
+                        </div>
+                        <ArrowRight size={14} className="text-gray-400 shrink-0 ml-2" />
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </div>
 
@@ -278,54 +375,21 @@ export default function DynamicStudentDashboard() {
         </div>
       </div>
 
-      {/* END-TO-END STUDENT JOURNEY STEPPER WIDGET */}
-      <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-3xl p-6 shadow-sm space-y-4">
-        <div className="flex justify-between items-center border-b pb-3">
-          <div className="flex items-center gap-2 text-indigo-600">
-            <Zap size={18} />
-            <h2 className="font-extrabold text-base text-gray-900 dark:text-white">Your End-to-End LMS Student Journey</h2>
-          </div>
-          <span className="text-xs font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-950/30 px-3 py-1 rounded-full border border-emerald-200 dark:border-emerald-800">
-            Stage 7 of 15 Active
-          </span>
+      {!isDiscoveryMode && (
+        <div className="flex justify-end">
+          <button 
+            onClick={() => setIsEditMode(!isEditMode)}
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold shadow-sm transition-all ${
+              isEditMode 
+                ? "bg-indigo-600 text-white" 
+                : "bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700"
+            }`}
+          >
+            <Settings2 size={16} />
+            {isEditMode ? "Done Editing" : "Customize Dashboard"}
+          </button>
         </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-8 gap-3 text-center">
-          {[
-            { step: "1. Onboarding", link: "/onboarding", done: true },
-            { step: "2. Profile", link: "/profile-completion", done: true },
-            { step: "3. Marketplace", link: "/student/marketplace", done: true },
-            { step: "4. Checkout", link: "/student/marketplace/c1", done: true },
-            { step: "5. Live Class", link: "/student/live-classes", done: true },
-            { step: "6. Lessons", link: "/student/courses/c1/play", done: true },
-            { step: "7. Assignments", link: "/student/assignments", done: true, active: true },
-            { step: "8. AI Proctor Test", link: "/student/exam/t1/play", done: false },
-            { step: "9. AI Feedback", link: "/student/ai-assistant", done: false },
-            { step: "10. Badges & XP", link: "/student/achievements", done: false },
-            { step: "11. Community", link: "/student/community", done: false },
-            { step: "12. Analytics", link: "/student/analytics", done: false },
-            { step: "13. Completion", link: "/student/my-learning", done: false },
-            { step: "14. Certificate", link: "/student/certificates", done: false },
-            { step: "15. Next Course", link: "/student/marketplace", done: false },
-          ].map((s, idx) => (
-            <Link
-              key={idx}
-              href={s.link}
-              className={`p-3 rounded-2xl border text-xs font-bold transition-all flex flex-col items-center justify-center gap-1 ${
-                s.active
-                  ? "bg-indigo-600 text-white border-indigo-600 shadow-md ring-2 ring-indigo-400"
-                  : s.done
-                  ? "bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800"
-                  : "bg-gray-50 dark:bg-gray-900 text-gray-500 hover:border-indigo-400"
-              }`}
-            >
-              {s.done && !s.active && <CheckCircle2 size={14} className="text-emerald-500" />}
-              <span className="text-[10px] leading-tight">{s.step}</span>
-            </Link>
-          ))}
-        </div>
-      </div>
-
+      )}
 
       {/* DISCOVERY DASHBOARD MODE (IF STUDENT HAS NO PURCHASED COURSES) */}
       {isDiscoveryMode && (
@@ -345,216 +409,296 @@ export default function DynamicStudentDashboard() {
 
       {/* PURCHASED DYNAMIC DASHBOARD SECTIONS */}
       {!isDiscoveryMode && (
-        <>
-          {/* SECTION 2 & 3: CONTINUE LEARNING & UPCOMING LIVE CLASSES */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            
-            {/* SECTION 2: CONTINUE LEARNING CARD */}
-            {continueLrn && (
-              <div className="lg:col-span-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-6 shadow-sm space-y-4">
+        <DashboardWidgetEngine
+          isEditMode={isEditMode}
+          initialLayout={dashboardData?.widgetLayout}
+          widgets={{
+            "journey-stepper": (
+              <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-3xl p-6 shadow-sm space-y-4">
                 <div className="flex justify-between items-center border-b pb-3">
-                  <div className="flex items-center gap-2">
-                    <Play className="text-indigo-600 fill-indigo-600" size={18} />
-                    <h2 className="font-bold text-lg">Continue Learning</h2>
+                  <div className="flex items-center gap-2 text-indigo-600">
+                    <Zap size={18} />
+                    <h2 className="font-extrabold text-base text-gray-900 dark:text-white">Your End-to-End LMS Student Journey</h2>
                   </div>
-                  <span className="text-xs font-bold text-gray-400">Last watched: {continueLrn.lastWatched}</span>
+                  <span className="text-xs font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-950/30 px-3 py-1 rounded-full border border-emerald-200 dark:border-emerald-800">
+                    Stage 7 of 15 Active
+                  </span>
                 </div>
 
-                <div className="flex flex-col md:flex-row gap-5 items-center">
-                  <img src={continueLrn.thumbnail} alt={continueLrn.courseTitle} className="w-full md:w-48 h-32 object-cover rounded-xl shadow-sm" />
-                  <div className="space-y-2 flex-1">
-                    <span className="text-[10px] font-bold uppercase text-indigo-600 tracking-wider">{continueLrn.courseTitle}</span>
-                    <h3 className="font-extrabold text-base text-gray-900 dark:text-white leading-snug">{continueLrn.lessonName}</h3>
-                    
-                    {/* Progress Bar */}
-                    <div className="space-y-1 pt-1">
-                      <div className="flex justify-between text-xs font-bold">
-                        <span className="text-indigo-600">{continueLrn.progressPct}% Complete</span>
-                        <span className="text-gray-400">{continueLrn.timeRemaining}</span>
+                <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-8 gap-3 text-center">
+                  {[
+                    { step: "1. Onboarding", link: "/onboarding", done: true },
+                    { step: "2. Profile", link: "/profile-completion", done: true },
+                    { step: "3. Marketplace", link: "/student/marketplace", done: true },
+                    { step: "4. Checkout", link: "/student/marketplace/c1", done: true },
+                    { step: "5. Live Class", link: "/student/live-classes", done: true },
+                    { step: "6. Lessons", link: "/student/courses/c1/play", done: true },
+                    { step: "7. Assignments", link: "/student/assignments", done: true, active: true },
+                    { step: "8. AI Proctor Test", link: "/student/exam/t1/play", done: false },
+                    { step: "9. AI Feedback", link: "/student/ai-assistant", done: false },
+                    { step: "10. Badges & XP", link: "/student/achievements", done: false },
+                    { step: "11. Community", link: "/student/community", done: false },
+                    { step: "12. Analytics", link: "/student/analytics", done: false },
+                    { step: "13. Completion", link: "/student/my-learning", done: false },
+                    { step: "14. Certificate", link: "/student/certificates", done: false },
+                    { step: "15. Next Course", link: "/student/marketplace", done: false },
+                  ].map((s, idx) => (
+                    <Link
+                      key={idx}
+                      href={s.link}
+                      className={`p-3 rounded-2xl border text-xs font-bold transition-all flex flex-col items-center justify-center gap-1 ${
+                        s.active
+                          ? "bg-indigo-600 text-white border-indigo-600 shadow-md ring-2 ring-indigo-400"
+                          : s.done
+                          ? "bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800"
+                          : "bg-gray-50 dark:bg-gray-900 text-gray-500 hover:border-indigo-400"
+                      }`}
+                    >
+                      {s.done && !s.active && <CheckCircle2 size={14} className="text-emerald-500" />}
+                      <span className="text-[10px] leading-tight">{s.step}</span>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            ),
+            "continue-learning-row": (
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                {continueLrn && (
+                  <div className="lg:col-span-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-6 shadow-sm space-y-4">
+                    <div className="flex justify-between items-center border-b pb-3">
+                      <div className="flex items-center gap-2">
+                        <Play className="text-indigo-600 fill-indigo-600" size={18} />
+                        <h2 className="font-bold text-lg">Continue Learning</h2>
                       </div>
-                      <div className="w-full h-2.5 bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden">
-                        <div className="h-full bg-indigo-600 rounded-full" style={{ width: `${continueLrn.progressPct}%` }}></div>
-                      </div>
+                      <span className="text-xs font-bold text-gray-400">Last watched: {continueLrn.lastWatched}</span>
                     </div>
 
-                    <div className="pt-2">
-                      <Link href={`/student/courses/${continueLrn.courseId}`} className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-md inline-flex items-center gap-2">
-                        <Play size={14} className="fill-white" /> Resume Lesson
+                    <div className="flex flex-col md:flex-row gap-5 items-center">
+                      <img src={continueLrn.thumbnail} alt={continueLrn.courseTitle} className="w-full md:w-48 h-32 object-cover rounded-xl shadow-sm" />
+                      <div className="space-y-2 flex-1">
+                        <span className="text-[10px] font-bold uppercase text-indigo-600 tracking-wider">{continueLrn.courseTitle}</span>
+                        <h3 className="font-extrabold text-base text-gray-900 dark:text-white leading-snug">{continueLrn.lessonName}</h3>
+                        
+                        {/* Progress Bar */}
+                        <div className="space-y-1 pt-1">
+                          <div className="flex justify-between text-xs font-bold">
+                            <span className="text-indigo-600">{continueLrn.progressPct}% Complete</span>
+                            <span className="text-gray-400">{continueLrn.timeRemaining}</span>
+                          </div>
+                          <div className="w-full h-2.5 bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden">
+                            <div className="h-full bg-indigo-600 rounded-full" style={{ width: `${continueLrn.progressPct}%` }}></div>
+                          </div>
+                        </div>
+
+                        <div className="pt-2">
+                          <Link href={`/student/courses/${continueLrn.courseId}`} className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-md inline-flex items-center gap-2">
+                            <Play size={14} className="fill-white" /> Resume Lesson
+                          </Link>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-6 shadow-sm space-y-4">
+                  <div className="flex justify-between items-center border-b pb-3">
+                    <div className="flex items-center gap-2">
+                      <Video className="text-red-500" size={18} />
+                      <h2 className="font-bold text-lg">Upcoming Live Class</h2>
+                    </div>
+                    <span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-ping"></span>
+                  </div>
+
+                  {liveClasses.map((lc: any) => (
+                    <div
+                      key={lc.id}
+                      className={`p-4 rounded-xl border space-y-3 transition-all ${
+                        lc.startsInMinutes <= 10
+                          ? "bg-red-50 dark:bg-red-950/20 border-red-300 dark:border-red-800/50 ring-2 ring-red-500/30"
+                          : "bg-gray-50 dark:bg-gray-900 border-gray-200 dark:border-gray-700"
+                      }`}
+                    >
+                      <div className="flex justify-between items-start">
+                        <h3 className="font-bold text-sm leading-snug">{lc.courseTitle}</h3>
+                        {lc.startsInMinutes <= 10 && <span className="px-2 py-0.5 bg-red-500 text-white text-[10px] font-extrabold rounded">STARTS IN {lc.startsInMinutes}M</span>}
+                      </div>
+                      <p className="text-xs text-gray-500">Instructor: {lc.instructorName} • {lc.startTime}</p>
+                      
+                      <a href={lc.joinUrl} target="_blank" rel="noreferrer" className="w-full py-2 bg-red-600 hover:bg-red-700 text-white font-bold text-xs rounded-lg shadow-sm flex items-center justify-center gap-2">
+                        <Video size={14} /> Join Live Class Now
+                      </a>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ),
+            "assignments-tests-row": (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-6 shadow-sm space-y-4">
+                  <div className="flex justify-between items-center border-b pb-3">
+                    <div className="flex items-center gap-2">
+                      <FileText className="text-amber-500" size={18} />
+                      <h2 className="font-bold text-lg">Pending Assignments</h2>
+                    </div>
+                    <Link href="/student/assignments" className="text-xs font-bold text-indigo-600 hover:underline">View All</Link>
+                  </div>
+
+                  {assignments.map((a: any) => (
+                    <div key={a.id} className="p-4 border rounded-xl dark:bg-gray-900 space-y-2">
+                      <div className="flex justify-between items-start">
+                        <h3 className="font-bold text-sm text-gray-900 dark:text-white">{a.title}</h3>
+                        <span className="px-2 py-0.5 bg-amber-100 text-amber-700 text-[10px] font-extrabold rounded">{a.priority}</span>
+                      </div>
+                      <p className="text-xs text-gray-500">{a.courseTitle} • Due: {a.dueDate}</p>
+                      {a.lateWarning && <p className="text-[10px] text-red-500 font-bold flex items-center gap-1"><AlertCircle size={12} /> {a.lateWarning}</p>}
+                      <Link href="/student/assignments" className="inline-block mt-2 px-3 py-1.5 bg-amber-600 text-white text-xs font-bold rounded-lg shadow-sm">
+                        Upload Solution
                       </Link>
                     </div>
+                  ))}
+                </div>
+
+                <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-6 shadow-sm space-y-4">
+                  <div className="flex justify-between items-center border-b pb-3">
+                    <div className="flex items-center gap-2">
+                      <Target className="text-purple-500" size={18} />
+                      <h2 className="font-bold text-lg">Today's Tests</h2>
+                    </div>
+                    <Link href="/student/examinations" className="text-xs font-bold text-indigo-600 hover:underline">View All</Link>
                   </div>
+
+                  {/* Search & Filter for Today's Tests */}
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <div className="relative flex-1">
+                      <Search className="absolute left-3 top-2.5 text-gray-400" size={14} />
+                      <input
+                        type="text"
+                        value={testSearch}
+                        onChange={(e) => setTestSearch(e.target.value)}
+                        placeholder="Search tests..."
+                        className="w-full pl-8 pr-3 py-1.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-xs focus:outline-none focus:ring-1 focus:ring-purple-500"
+                      />
+                    </div>
+                    <select
+                      value={testDifficultyFilter}
+                      onChange={(e) => setTestDifficultyFilter(e.target.value)}
+                      className="px-2 py-1.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-xs font-semibold text-gray-700 dark:text-gray-300 focus:outline-none"
+                    >
+                      <option value="ALL">All Levels</option>
+                      <option value="EASY">Easy</option>
+                      <option value="MEDIUM">Medium</option>
+                      <option value="HARD">Hard</option>
+                    </select>
+                  </div>
+
+                  {tests
+                    .filter((t: any) => {
+                      const matchesSearch = !testSearch || (t.testName || "").toLowerCase().includes(testSearch.toLowerCase());
+                      const matchesDiff = testDifficultyFilter === "ALL" || (t.difficulty || "").toUpperCase() === testDifficultyFilter;
+                      return matchesSearch && matchesDiff;
+                    })
+                    .map((t: any) => (
+                      <div key={t.id} className="p-4 border rounded-xl dark:bg-gray-900 space-y-2">
+                        <div className="flex justify-between items-start">
+                          <h3 className="font-bold text-sm text-gray-900 dark:text-white">{t.testName}</h3>
+                          <span className="px-2 py-0.5 bg-purple-100 text-purple-700 dark:bg-purple-950 dark:text-purple-300 text-[10px] font-extrabold rounded">{t.difficulty}</span>
+                        </div>
+                        <p className="text-xs text-gray-500">{t.durationMinutes} mins • {t.questionsCount} Questions • {t.totalMarks} Marks</p>
+                        <Link href={`/student/exam/${t.id}/play`} className="inline-block mt-2 px-3 py-1.5 bg-purple-600 text-white text-xs font-bold rounded-lg shadow-sm hover:bg-purple-700 transition-colors">
+                          Start Test Now
+                        </Link>
+                      </div>
+                    ))}
+                  {tests.filter((t: any) => {
+                    const matchesSearch = !testSearch || (t.testName || "").toLowerCase().includes(testSearch.toLowerCase());
+                    const matchesDiff = testDifficultyFilter === "ALL" || (t.difficulty || "").toUpperCase() === testDifficultyFilter;
+                    return matchesSearch && matchesDiff;
+                  }).length === 0 && (
+                    <div className="p-6 text-center text-xs text-gray-400">
+                      No tests match your search or filter.
+                    </div>
+                  )}
                 </div>
               </div>
-            )}
-
-            {/* SECTION 3: UPCOMING LIVE CLASSES (HIGHLIGHT IF < 10 MINS) */}
-            <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-6 shadow-sm space-y-4">
-              <div className="flex justify-between items-center border-b pb-3">
-                <div className="flex items-center gap-2">
-                  <Video className="text-red-500" size={18} />
-                  <h2 className="font-bold text-lg">Upcoming Live Class</h2>
-                </div>
-                <span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-ping"></span>
-              </div>
-
-              {liveClasses.map((lc: any) => (
-                <div
-                  key={lc.id}
-                  className={`p-4 rounded-xl border space-y-3 transition-all ${
-                    lc.startsInMinutes <= 10
-                      ? "bg-red-50 dark:bg-red-950/20 border-red-300 dark:border-red-800/50 ring-2 ring-red-500/30"
-                      : "bg-gray-50 dark:bg-gray-900 border-gray-200 dark:border-gray-700"
-                  }`}
-                >
-                  <div className="flex justify-between items-start">
-                    <h3 className="font-bold text-sm leading-snug">{lc.courseTitle}</h3>
-                    {lc.startsInMinutes <= 10 && <span className="px-2 py-0.5 bg-red-500 text-white text-[10px] font-extrabold rounded">STARTS IN {lc.startsInMinutes}M</span>}
+            ),
+            "progress-recommendations-row": (
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                {progress && (
+                  <div className="lg:col-span-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-6 shadow-sm space-y-4">
+                    <h2 className="font-bold text-lg border-b pb-3">Learning Progress & Study Stats</h2>
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                      <div className="p-4 border rounded-xl bg-gray-50 dark:bg-gray-900 text-center">
+                        <span className="text-[10px] font-bold text-gray-400 uppercase">Overall Progress</span>
+                        <p className="text-2xl font-black text-indigo-600 mt-1">{progress.overallProgressPct}%</p>
+                      </div>
+                      <div className="p-4 border rounded-xl bg-gray-50 dark:bg-gray-900 text-center">
+                        <span className="text-[10px] font-bold text-gray-400 uppercase">Weekly Hours</span>
+                        <p className="text-2xl font-black text-purple-600 mt-1">{progress.weeklyHoursStudied}h</p>
+                      </div>
+                      <div className="p-4 border rounded-xl bg-gray-50 dark:bg-gray-900 text-center">
+                        <span className="text-[10px] font-bold text-gray-400 uppercase">Lessons Completed</span>
+                        <p className="text-2xl font-black text-emerald-600 mt-1">{progress.lessonsCompleted}</p>
+                      </div>
+                      <div className="p-4 border rounded-xl bg-gray-50 dark:bg-gray-900 text-center">
+                        <span className="text-[10px] font-bold text-gray-400 uppercase">Attendance</span>
+                        <p className="text-2xl font-black text-blue-600 mt-1">{progress.attendancePct}%</p>
+                      </div>
+                    </div>
                   </div>
-                  <p className="text-xs text-gray-500">Instructor: {lc.instructorName} • {lc.startTime}</p>
-                  
-                  <a href={lc.joinUrl} target="_blank" rel="noreferrer" className="w-full py-2 bg-red-600 hover:bg-red-700 text-white font-bold text-xs rounded-lg shadow-sm flex items-center justify-center gap-2">
-                    <Video size={14} /> Join Live Class Now
-                  </a>
-                </div>
-              ))}
-            </div>
+                )}
 
-          </div>
-
-          {/* SECTION 4 & 5: PENDING ASSIGNMENTS & TODAY'S TESTS */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            
-            {/* SECTION 4: PENDING ASSIGNMENTS */}
-            <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-6 shadow-sm space-y-4">
-              <div className="flex justify-between items-center border-b pb-3">
-                <div className="flex items-center gap-2">
-                  <FileText className="text-amber-500" size={18} />
-                  <h2 className="font-bold text-lg">Pending Assignments</h2>
-                </div>
-                <Link href="/student/assignments" className="text-xs font-bold text-indigo-600 hover:underline">View All</Link>
-              </div>
-
-              {assignments.map((a: any) => (
-                <div key={a.id} className="p-4 border rounded-xl dark:bg-gray-900 space-y-2">
-                  <div className="flex justify-between items-start">
-                    <h3 className="font-bold text-sm text-gray-900 dark:text-white">{a.title}</h3>
-                    <span className="px-2 py-0.5 bg-amber-100 text-amber-700 text-[10px] font-extrabold rounded">{a.priority}</span>
+                <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-6 shadow-sm space-y-4">
+                  <div className="flex items-center gap-2 border-b pb-3 text-indigo-600">
+                    <Sparkles size={18} />
+                    <h2 className="font-bold text-lg text-gray-900 dark:text-white">AI Learning Recommendation</h2>
                   </div>
-                  <p className="text-xs text-gray-500">{a.courseTitle} • Due: {a.dueDate}</p>
-                  {a.lateWarning && <p className="text-[10px] text-red-500 font-bold flex items-center gap-1"><AlertCircle size={12} /> {a.lateWarning}</p>}
-                  <Link href="/student/assignments" className="inline-block mt-2 px-3 py-1.5 bg-amber-600 text-white text-xs font-bold rounded-lg shadow-sm">
-                    Upload Solution
+
+                  {aiRecs.map((r: any) => (
+                    <div key={r.id} className="p-4 border rounded-xl bg-indigo-50/50 dark:bg-indigo-950/20 space-y-2">
+                      <span className="text-[10px] font-bold text-indigo-600 uppercase">{r.type}</span>
+                      <h3 className="font-bold text-xs text-gray-900 dark:text-white">{r.title}</h3>
+                      <p className="text-xs text-gray-500 italic">"{r.reason}"</p>
+                      <Link href="/student/ai-assistant" className="inline-block mt-1 px-3 py-1 bg-indigo-600 text-white text-[11px] font-bold rounded-lg shadow-sm">
+                        {r.actionLabel}
+                      </Link>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ),
+            "quick-actions": (
+              <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-6 shadow-sm space-y-4">
+                <h2 className="font-bold text-lg">Quick Actions</h2>
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4">
+                  <Link href="/student/my-learning" className="p-4 border rounded-xl bg-gray-50 dark:bg-gray-900 hover:border-indigo-500 flex flex-col items-center gap-2 transition-all">
+                    <Play className="text-indigo-600" size={20} />
+                    <span className="text-xs font-bold">Resume</span>
+                  </Link>
+                  <Link href="/student/live-classes" className="p-4 border rounded-xl bg-gray-50 dark:bg-gray-900 hover:border-indigo-500 flex flex-col items-center gap-2 transition-all">
+                    <Video className="text-red-500" size={20} />
+                    <span className="text-xs font-bold">Live Class</span>
+                  </Link>
+                  <Link href="/student/ai-assistant" className="p-4 border rounded-xl bg-gray-50 dark:bg-gray-900 hover:border-indigo-500 flex flex-col items-center gap-2 transition-all">
+                    <Sparkles className="text-purple-500" size={20} />
+                    <span className="text-xs font-bold">AI Tutor</span>
+                  </Link>
+                  <Link href="/student/quizzes" className="p-4 border rounded-xl bg-gray-50 dark:bg-gray-900 hover:border-indigo-500 flex flex-col items-center gap-2 transition-all">
+                    <Target className="text-emerald-500" size={20} />
+                    <span className="text-xs font-bold">Tests</span>
+                  </Link>
+                  <Link href="/student/assignments" className="p-4 border rounded-xl bg-gray-50 dark:bg-gray-900 hover:border-indigo-500 flex flex-col items-center gap-2 transition-all">
+                    <FileText className="text-amber-500" size={20} />
+                    <span className="text-xs font-bold">Assignments</span>
+                  </Link>
+                  <Link href="/student/calendar" className="p-4 border rounded-xl bg-gray-50 dark:bg-gray-900 hover:border-indigo-500 flex flex-col items-center gap-2 transition-all">
+                    <Calendar className="text-blue-500" size={20} />
+                    <span className="text-xs font-bold">Planner</span>
                   </Link>
                 </div>
-              ))}
-            </div>
-
-            {/* SECTION 5: TODAY'S TESTS */}
-            <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-6 shadow-sm space-y-4">
-              <div className="flex justify-between items-center border-b pb-3">
-                <div className="flex items-center gap-2">
-                  <Target className="text-purple-500" size={18} />
-                  <h2 className="font-bold text-lg">Today's Tests</h2>
-                </div>
-                <Link href="/student/quizzes" className="text-xs font-bold text-indigo-600 hover:underline">View All</Link>
               </div>
-
-              {tests.map((t: any) => (
-                <div key={t.id} className="p-4 border rounded-xl dark:bg-gray-900 space-y-2">
-                  <div className="flex justify-between items-start">
-                    <h3 className="font-bold text-sm text-gray-900 dark:text-white">{t.testName}</h3>
-                    <span className="px-2 py-0.5 bg-purple-100 text-purple-700 text-[10px] font-extrabold rounded">{t.difficulty}</span>
-                  </div>
-                  <p className="text-xs text-gray-500">{t.durationMinutes} mins • {t.questionsCount} Questions • {t.totalMarks} Marks</p>
-                  <Link href="/student/quizzes" className="inline-block mt-2 px-3 py-1.5 bg-purple-600 text-white text-xs font-bold rounded-lg shadow-sm">
-                    Start Test Now
-                  </Link>
-                </div>
-              ))}
-            </div>
-
-          </div>
-
-          {/* SECTION 7 & 8: LEARNING PROGRESS & AI RECOMMENDATIONS */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            
-            {/* SECTION 7: LEARNING PROGRESS */}
-            {progress && (
-              <div className="lg:col-span-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-6 shadow-sm space-y-4">
-                <h2 className="font-bold text-lg border-b pb-3">Learning Progress & Study Stats</h2>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                  <div className="p-4 border rounded-xl bg-gray-50 dark:bg-gray-900 text-center">
-                    <span className="text-[10px] font-bold text-gray-400 uppercase">Overall Progress</span>
-                    <p className="text-2xl font-black text-indigo-600 mt-1">{progress.overallProgressPct}%</p>
-                  </div>
-                  <div className="p-4 border rounded-xl bg-gray-50 dark:bg-gray-900 text-center">
-                    <span className="text-[10px] font-bold text-gray-400 uppercase">Weekly Hours</span>
-                    <p className="text-2xl font-black text-purple-600 mt-1">{progress.weeklyHoursStudied}h</p>
-                  </div>
-                  <div className="p-4 border rounded-xl bg-gray-50 dark:bg-gray-900 text-center">
-                    <span className="text-[10px] font-bold text-gray-400 uppercase">Lessons Completed</span>
-                    <p className="text-2xl font-black text-emerald-600 mt-1">{progress.lessonsCompleted}</p>
-                  </div>
-                  <div className="p-4 border rounded-xl bg-gray-50 dark:bg-gray-900 text-center">
-                    <span className="text-[10px] font-bold text-gray-400 uppercase">Attendance</span>
-                    <p className="text-2xl font-black text-blue-600 mt-1">{progress.attendancePct}%</p>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* SECTION 8: AI RECOMMENDATIONS */}
-            <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-6 shadow-sm space-y-4">
-              <div className="flex items-center gap-2 border-b pb-3 text-indigo-600">
-                <Sparkles size={18} />
-                <h2 className="font-bold text-lg text-gray-900 dark:text-white">AI Learning Recommendation</h2>
-              </div>
-
-              {aiRecs.map((r: any) => (
-                <div key={r.id} className="p-4 border rounded-xl bg-indigo-50/50 dark:bg-indigo-950/20 space-y-2">
-                  <span className="text-[10px] font-bold text-indigo-600 uppercase">{r.type}</span>
-                  <h3 className="font-bold text-xs text-gray-900 dark:text-white">{r.title}</h3>
-                  <p className="text-xs text-gray-500 italic">"{r.reason}"</p>
-                  <Link href="/student/ai-assistant" className="inline-block mt-1 px-3 py-1 bg-indigo-600 text-white text-[11px] font-bold rounded-lg shadow-sm">
-                    {r.actionLabel}
-                  </Link>
-                </div>
-              ))}
-            </div>
-
-          </div>
-
-          {/* SECTION 9: QUICK ACTIONS BUTTONS */}
-          <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-6 shadow-sm space-y-4">
-            <h2 className="font-bold text-lg">Quick Actions</h2>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4">
-              <Link href="/student/my-learning" className="p-4 border rounded-xl bg-gray-50 dark:bg-gray-900 hover:border-indigo-500 flex flex-col items-center gap-2 transition-all">
-                <Play className="text-indigo-600" size={20} />
-                <span className="text-xs font-bold">Resume</span>
-              </Link>
-              <Link href="/student/live-classes" className="p-4 border rounded-xl bg-gray-50 dark:bg-gray-900 hover:border-indigo-500 flex flex-col items-center gap-2 transition-all">
-                <Video className="text-red-500" size={20} />
-                <span className="text-xs font-bold">Live Class</span>
-              </Link>
-              <Link href="/student/ai-assistant" className="p-4 border rounded-xl bg-gray-50 dark:bg-gray-900 hover:border-indigo-500 flex flex-col items-center gap-2 transition-all">
-                <Sparkles className="text-purple-500" size={20} />
-                <span className="text-xs font-bold">AI Tutor</span>
-              </Link>
-              <Link href="/student/quizzes" className="p-4 border rounded-xl bg-gray-50 dark:bg-gray-900 hover:border-indigo-500 flex flex-col items-center gap-2 transition-all">
-                <Target className="text-emerald-500" size={20} />
-                <span className="text-xs font-bold">Tests</span>
-              </Link>
-              <Link href="/student/assignments" className="p-4 border rounded-xl bg-gray-50 dark:bg-gray-900 hover:border-indigo-500 flex flex-col items-center gap-2 transition-all">
-                <FileText className="text-amber-500" size={20} />
-                <span className="text-xs font-bold">Assignments</span>
-              </Link>
-              <Link href="/student/calendar" className="p-4 border rounded-xl bg-gray-50 dark:bg-gray-900 hover:border-indigo-500 flex flex-col items-center gap-2 transition-all">
-                <Calendar className="text-blue-500" size={20} />
-                <span className="text-xs font-bold">Planner</span>
-              </Link>
-            </div>
-          </div>
-        </>
+            )
+          }}
+        />
       )}
     </div>
   );

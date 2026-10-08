@@ -11,6 +11,7 @@ import {
 import LiveKitRoom from "@/components/livekit/LiveKitRoom";
 import api from "@/lib/api";
 import RecordedClassPlayerModal from "@/components/student/RecordedClassPlayerModal";
+import BackButton from "@/components/BackButton";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -412,6 +413,7 @@ export default function CourseContentManager({ params }: PageProps) {
 
   return (
     <div className="max-w-7xl mx-auto space-y-8 pb-12 font-sans relative">
+      <BackButton href="/instructor/courses" />
       {/* Top Banner & Title Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-gray-900 p-6 rounded-3xl border border-gray-100 dark:border-gray-800 shadow-sm">
         <div>

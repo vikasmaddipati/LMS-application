@@ -15,6 +15,7 @@ type DatePeriod = any;
 
 
 import { motion, AnimatePresence } from "framer-motion";
+import BackButton from "@/components/BackButton";
 
 export default function InstructorLiveClassesPage({ defaultRoomName }: { defaultRoomName?: string }) {
   const [activeRoom, setActiveRoom] = useState<string | null>(null);
@@ -388,7 +389,7 @@ export default function InstructorLiveClassesPage({ defaultRoomName }: { default
 
   return (
     <div className="max-w-7xl mx-auto space-y-8 pb-16 font-sans relative">
-      
+      <BackButton href="/instructor" />
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>

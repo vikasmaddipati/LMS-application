@@ -52,6 +52,7 @@ export default function LoginPage() {
     else if (role === 'ADMIN') router.push('/admin');
     else if (role === 'INSTRUCTOR' || role === 'TEACHER') router.push('/instructor');
     else if (role === 'PARENT') router.push('/parent');
+    else if (role === 'PARTNER') router.push('/partner/dashboard');
     else {
       try {
         const res = await api.get('/profile/status');

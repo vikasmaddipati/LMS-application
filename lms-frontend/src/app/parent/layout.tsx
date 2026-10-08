@@ -15,13 +15,28 @@ export default function ParentLayout({ children }: { children: React.ReactNode }
   const pathname = usePathname();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [childDropdownOpen, setChildDropdownOpen] = useState(false);
+  const [childrenList, setChildrenList] = useState<any[]>([]);
+  const [activeChildIndex, setActiveChildIndex] = useState(0);
   const { logout } = useAuth();
 
-  // Mock Active Child
-  const activeChild = {
-    name: "Emma Doe",
+  React.useEffect(() => {
+    let isMounted = true;
+    import('@/lib/api').then(({ default: api }) => {
+      api.get('/users/parent/children')
+        .then((res: any) => {
+          if (isMounted && res.data && Array.isArray(res.data) && res.data.length > 0) {
+            setChildrenList(res.data);
+          }
+        })
+        .catch(() => {});
+    });
+    return () => { isMounted = false; };
+  }, []);
+
+  const activeChild = childrenList[activeChildIndex] || {
+    name: "Student",
     grade: "10th Grade",
-    avatar: "E"
+    avatar: "S"
   };
 
   const navItems = [
@@ -90,20 +105,24 @@ export default function ParentLayout({ children }: { children: React.ReactNode }
             {/* Dropdown menu */}
             {childDropdownOpen && (
               <div className="absolute top-full left-0 right-0 mt-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg z-50 overflow-hidden">
-                <button className="w-full flex items-center gap-3 p-3 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors text-left border-b border-gray-100 dark:border-gray-700/50">
-                  <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-sm">E</div>
-                  <div>
-                    <p className="text-sm font-bold text-gray-900 dark:text-white">Emma Doe</p>
-                    <p className="text-xs text-gray-500">10th Grade</p>
-                  </div>
-                </button>
-                <button className="w-full flex items-center gap-3 p-3 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors text-left border-b border-gray-100 dark:border-gray-700/50">
-                  <div className="w-8 h-8 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center font-bold text-sm">L</div>
-                  <div>
-                    <p className="text-sm font-bold text-gray-900 dark:text-white">Lucas Doe</p>
-                    <p className="text-xs text-gray-500">7th Grade</p>
-                  </div>
-                </button>
+                {childrenList.map((ch, idx) => (
+                  <button
+                    key={ch.id || idx}
+                    onClick={() => {
+                      setActiveChildIndex(idx);
+                      setChildDropdownOpen(false);
+                    }}
+                    className={`w-full flex items-center gap-3 p-3 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors text-left border-b border-gray-100 dark:border-gray-700/50 ${activeChildIndex === idx ? 'bg-blue-50/50 dark:bg-blue-900/20' : ''}`}
+                  >
+                    <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-sm">
+                      {ch.avatar || ch.name?.charAt(0) || 'S'}
+                    </div>
+                    <div>
+                      <p className="text-sm font-bold text-gray-900 dark:text-white">{ch.name}</p>
+                      <p className="text-xs text-gray-500">{ch.grade}</p>
+                    </div>
+                  </button>
+                ))}
                 <Link href="/parent/children" className="w-full block p-3 text-center text-sm font-bold text-blue-600 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
                   Manage Children
                 </Link>

@@ -3,6 +3,8 @@ import React from "react";
 import { Video, Clock, Mic, CheckCircle2, MessageSquare, AlertTriangle, PlayCircle, Download } from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 
+import BackButton from "@/components/ui/BackButton";
+
 export default function LiveClassesPage() {
   const engagementData = [
     { time: '0m', score: 95 },
@@ -25,9 +27,12 @@ export default function LiveClassesPage() {
   return (
     <div className="max-w-7xl mx-auto space-y-8 pb-12">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-1">Live Classes Monitoring</h1>
-          <p className="text-gray-500">Track Emma's live learning activities, participation, and access recordings.</p>
+        <div className="flex items-center gap-3">
+          <BackButton fallbackUrl="/parent" />
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-1">Live Classes Monitoring</h1>
+            <p className="text-gray-500">Track your child's live learning activities, participation, and access recordings.</p>
+          </div>
         </div>
       </div>
 
@@ -129,7 +134,7 @@ export default function LiveClassesPage() {
                 <div className="text-sm text-gray-500 font-bold uppercase">Average Participation Score</div>
               </div>
               <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
-                Emma actively participates in polls and frequently uses chat during Science modules. Her attention generally drops slightly around the 45-minute mark.
+                The student actively participates in polls and frequently uses chat during interactive modules. Attendance and responsiveness are high throughout sessions.
               </p>
             </div>
           </div>

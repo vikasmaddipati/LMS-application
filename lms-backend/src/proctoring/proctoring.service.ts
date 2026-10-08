@@ -7,14 +7,20 @@ export class ProctoringService {
 
   constructor(private readonly prisma: PrismaService) {}
 
-  async logViolation(userId: string, submissionId: string | null, violationType: string, severity: string = 'HIGH') {
+  async logViolation(
+    userId: string,
+    submissionId: string | null,
+    violationType: string,
+    severity: string = 'HIGH',
+  ) {
     const violation = await this.prisma.proctoringViolationLog.create({
       data: {
         userId,
         submissionId: submissionId || null,
         violationType: violationType || 'TAB_SWITCH',
         severity,
-        snapshotUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150',
+        snapshotUrl:
+          'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150',
       },
     });
 
@@ -23,7 +29,9 @@ export class ProctoringService {
       where: { userId },
     });
 
-    this.logger.warn(`Proctoring violation logged for user ${userId}: ${violationType} (Total: ${count})`);
+    this.logger.warn(
+      `Proctoring violation logged for user ${userId}: ${violationType} (Total: ${count})`,
+    );
 
     const isTerminated = count >= 3;
 
@@ -34,7 +42,9 @@ export class ProctoringService {
       totalViolations: count,
       maxAllowed: 3,
       isTerminated,
-      message: isTerminated ? 'MAX SECURITY VIOLATIONS EXCEEDED. EXAM TERMINATED.' : `Warning ${count}/3 logged.`,
+      message: isTerminated
+        ? 'MAX SECURITY VIOLATIONS EXCEEDED. EXAM TERMINATED.'
+        : `Warning ${count}/3 logged.`,
     };
   }
 
@@ -42,6 +52,13 @@ export class ProctoringService {
     return this.prisma.proctoringViolationLog.findMany({
       where: { userId },
       orderBy: { createdAt: 'desc' },
+    });
+  }
+
+  async getAllViolations() {
+    return this.prisma.proctoringViolationLog.findMany({
+      orderBy: { createdAt: 'desc' },
+      take: 50,
     });
   }
 }

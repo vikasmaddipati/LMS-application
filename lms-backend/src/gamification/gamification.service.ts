@@ -5,6 +5,14 @@ import { PrismaService } from '../prisma/prisma.service';
 export class GamificationService {
   constructor(private readonly prisma: PrismaService) {}
 
+  calculateRankTitle(level: number): string {
+    if (level >= 15) return 'Grandmaster';
+    if (level >= 10) return 'Adept';
+    if (level >= 6) return 'Scholar';
+    if (level >= 3) return 'Apprentice';
+    return 'Novice';
+  }
+
   async getUserStats(tenantId: string, userId: string) {
     let stats = await this.prisma.userGamification.findUnique({
       where: { userId },
@@ -13,13 +21,13 @@ export class GamificationService {
     if (!stats) {
       stats = await this.prisma.userGamification.create({
         data: {
-          tenantId,
+          tenantId: tenantId || 'default',
           userId,
-          xp: 1250,
-          level: 4,
-          streakDays: 14,
-          coins: 320,
-          rankTitle: 'Scholar III',
+          xp: 0,
+          level: 1,
+          streakDays: 1,
+          coins: 0,
+          rankTitle: 'Novice',
         },
       });
     }
@@ -37,41 +45,42 @@ export class GamificationService {
   }
 
   async addXp(tenantId: string, userId: string, amount: number) {
-    const stats = await this.getUserStats(tenantId, userId);
-    const newXp = stats.stats.xp + amount;
+    const userStats = await this.getUserStats(tenantId, userId);
+    const newXp = (userStats.stats.xp || 0) + amount;
     const newLevel = Math.floor(newXp / 300) + 1;
+    const newRank = this.calculateRankTitle(newLevel);
 
     return this.prisma.userGamification.update({
       where: { userId },
       data: {
         xp: newXp,
         level: newLevel,
+        rankTitle: newRank,
       },
     });
   }
 
   async getBadges(userId: string) {
-    let badges = await this.prisma.userBadge.findMany({
+    return this.prisma.userBadge.findMany({
       where: { userId },
       orderBy: { earnedAt: 'desc' },
     });
+  }
 
-    if (badges.length === 0) {
-      const defaultBadges = [
-        { userId, badgeName: "First Steps", badgeIcon: "🚀", category: "Milestone" },
-        { userId, badgeName: "7-Day Streak Master", badgeIcon: "🔥", category: "Consistency" },
-        { userId, badgeName: "Quiz Master", badgeIcon: "🏆", category: "Academic" },
-        { userId, badgeName: "AI Explorer", badgeIcon: "🤖", category: "Technology" },
-      ];
+  async awardBadge(userId: string, badgeName: string, badgeIcon: string, category = 'Academic') {
+    const existing = await this.prisma.userBadge.findFirst({
+      where: { userId, badgeName },
+    });
+    if (existing) return existing;
 
-      for (const b of defaultBadges) {
-        await this.prisma.userBadge.create({ data: b });
-      }
-
-      badges = await this.prisma.userBadge.findMany({ where: { userId } });
-    }
-
-    return badges;
+    return this.prisma.userBadge.create({
+      data: {
+        userId,
+        badgeName,
+        badgeIcon,
+        category,
+      },
+    });
   }
 
   async getMissions(userId: string) {
@@ -82,9 +91,24 @@ export class GamificationService {
 
     if (missions.length === 0) {
       const defaultMissions = [
-        { userId, title: "Complete 1 Lesson on System Design", xpReward: 50, isCompleted: true },
-        { userId, title: "Solve 1 Doubt using AI Tutor", xpReward: 30, isCompleted: false },
-        { userId, title: "Achieve > 80% on Daily Speed Quiz", xpReward: 75, isCompleted: false },
+        {
+          userId,
+          title: 'Complete 1 Interactive Lesson',
+          xpReward: 50,
+          isCompleted: false,
+        },
+        {
+          userId,
+          title: 'Attempt an Assessment or Quiz',
+          xpReward: 40,
+          isCompleted: false,
+        },
+        {
+          userId,
+          title: 'Participate in Study Group Discussion',
+          xpReward: 30,
+          isCompleted: false,
+        },
       ];
 
       for (const m of defaultMissions) {
@@ -98,7 +122,9 @@ export class GamificationService {
   }
 
   async completeMission(missionId: string) {
-    const mission = await this.prisma.dailyMission.findUnique({ where: { id: missionId } });
+    const mission = await this.prisma.dailyMission.findUnique({
+      where: { id: missionId },
+    });
     if (!mission) throw new NotFoundException('Mission not found.');
 
     const updated = await this.prisma.dailyMission.update({
@@ -111,20 +137,67 @@ export class GamificationService {
   }
 
   async getLeaderboard(tenantId: string) {
-    return [
-      { rank: 1, name: "Deekshith J.", xp: 3450, level: 11, avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100", title: "Master II" },
-      { rank: 2, name: "Priya Sharma", xp: 3120, level: 10, avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100", title: "Scholar I" },
-      { rank: 3, name: "Rahul Verma", xp: 2890, level: 9, avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100", title: "Scholar I" },
-      { rank: 4, name: "Ananya Roy", xp: 2640, level: 8, avatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100", title: "Scholar II" },
-      { rank: 5, name: "Karthik Nair", xp: 2400, level: 7, avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100", title: "Scholar III" },
-    ];
+    const tenant = tenantId || 'default';
+    const topGamers = await this.prisma.userGamification.findMany({
+      where: { tenantId: tenant },
+      orderBy: { xp: 'desc' },
+      take: 10,
+    });
+
+    if (topGamers.length === 0) {
+      return [];
+    }
+
+    const userIds = topGamers.map((g) => g.userId);
+    const users = await this.prisma.user.findMany({
+      where: { id: { in: userIds } },
+      select: { id: true, firstName: true, lastName: true, avatarUrl: true },
+    });
+    const userMap = new Map(users.map((u) => [u.id, u]));
+
+    return topGamers.map((g, index) => {
+      const user = userMap.get(g.userId);
+      const name = user
+        ? `${user.firstName} ${user.lastName || ''}`.trim()
+        : 'Student';
+      return {
+        rank: index + 1,
+        name: name || 'Student',
+        xp: g.xp,
+        level: g.level,
+        avatar:
+          user?.avatarUrl ||
+          'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100',
+        title: g.rankTitle,
+      };
+    });
   }
 
   async getRecommendations(tenantId: string, userId: string) {
-    return [
-      { id: "r1", itemType: "COURSE", title: "Distributed Systems Architecture", description: "Based on your 98% match in System Design & React", matchScore: 98, reason: "Next step for Software Engineering Track" },
-      { id: "r2", itemType: "QUIZ", title: "Calculus Revision Speed Test", description: "AI identified 12% accuracy drop in Integration", matchScore: 94, reason: "Weak topic practice recommendation" },
-      { id: "r3", itemType: "VIDEO", title: "15-Min Summary: Organic Chemistry", description: "One-page visual summary lecture", matchScore: 91, reason: "High-yield exam topic" },
-    ];
+    const tenant = tenantId || 'default';
+    const enrollments = await this.prisma.enrollment.findMany({
+      where: { userId },
+      select: { courseId: true },
+    });
+    const enrolledIds = enrollments.map((e) => e.courseId);
+
+    const recCourses = await this.prisma.course.findMany({
+      where: {
+        tenantId: tenant,
+        status: 'PUBLISHED',
+        id: { notIn: enrolledIds },
+      },
+      take: 3,
+      select: { id: true, title: true, description: true },
+    });
+
+    return recCourses.map((c, idx) => ({
+      id: c.id,
+      itemType: 'COURSE',
+      title: c.title,
+      description: c.description || 'Recommended for your academic curriculum',
+      matchScore: 98 - idx * 4,
+      reason: 'Personalized next step in your curriculum',
+    }));
   }
 }

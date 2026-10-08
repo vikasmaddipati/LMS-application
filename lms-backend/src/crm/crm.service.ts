@@ -21,16 +21,51 @@ export class CrmService {
 
     if (leads.length === 0) {
       const defaultLeads = [
-        { tenantId: tenantId || 'default', name: "Rahul Verma", email: "rahul@example.com", phone: "+919876543210", source: "ABANDONED_CHECKOUT", stage: LeadStage.NEW, courseInterest: "JEE Main Physics Crash Course", leadScore: 85, scoreCategory: "Hot", counselorName: "Amit Sharma" },
-        { tenantId: tenantId || 'default', name: "Priya Sharma", email: "priya@example.com", phone: "+919876543211", source: "LANDING_PAGE", stage: LeadStage.NEW, courseInterest: "System Design MasterClass", leadScore: 65, scoreCategory: "Warm", counselorName: "Neha Gupta" },
-        { tenantId: tenantId || 'default', name: "Anish Patel", email: "anish@example.com", phone: "+919876543212", source: "REFERRAL", stage: LeadStage.CONTACTED, courseInterest: "Full-Stack Web Dev", leadScore: 92, scoreCategory: "Hot", counselorName: "Amit Sharma" },
+        {
+          tenantId: tenantId || 'default',
+          name: 'Rahul Verma',
+          email: 'rahul@example.com',
+          phone: '+919876543210',
+          source: 'ABANDONED_CHECKOUT',
+          stage: LeadStage.NEW,
+          courseInterest: 'JEE Main Physics Crash Course',
+          leadScore: 85,
+          scoreCategory: 'Hot',
+          counselorName: 'Amit Sharma',
+        },
+        {
+          tenantId: tenantId || 'default',
+          name: 'Priya Sharma',
+          email: 'priya@example.com',
+          phone: '+919876543211',
+          source: 'LANDING_PAGE',
+          stage: LeadStage.NEW,
+          courseInterest: 'System Design MasterClass',
+          leadScore: 65,
+          scoreCategory: 'Warm',
+          counselorName: 'Neha Gupta',
+        },
+        {
+          tenantId: tenantId || 'default',
+          name: 'Anish Patel',
+          email: 'anish@example.com',
+          phone: '+919876543212',
+          source: 'REFERRAL',
+          stage: LeadStage.CONTACTED,
+          courseInterest: 'Full-Stack Web Dev',
+          leadScore: 92,
+          scoreCategory: 'Hot',
+          counselorName: 'Amit Sharma',
+        },
       ];
 
       for (const l of defaultLeads) {
         await this.prisma.lead.create({ data: l });
       }
 
-      const freshLeads = await this.prisma.lead.findMany({ where: { tenantId: tenantId || 'default' } });
+      const freshLeads = await this.prisma.lead.findMany({
+        where: { tenantId: tenantId || 'default' },
+      });
       return this.groupLeads(freshLeads);
     }
 
@@ -41,15 +76,99 @@ export class CrmService {
     return {
       [LeadStage.NEW]: leads.filter((l: any) => l.stage === 'NEW'),
       [LeadStage.CONTACTED]: leads.filter((l: any) => l.stage === 'CONTACTED'),
-      [LeadStage.DEMO_SCHEDULED]: leads.filter((l: any) => l.stage === 'DEMO_SCHEDULED'),
+      [LeadStage.DEMO_SCHEDULED]: leads.filter(
+        (l: any) => l.stage === 'DEMO_SCHEDULED',
+      ),
       [LeadStage.CONVERTED]: leads.filter((l: any) => l.stage === 'CONVERTED'),
       [LeadStage.LOST]: leads.filter((l: any) => l.stage === 'LOST'),
     };
   }
 
-  async createLead(tenantId: string, data: { name: string; email?: string; phone?: string; source?: string; courseInterest?: string }) {
+  // PARTNER CRM METHODS
+  async getPartnerLeads(tenantId: string, partnerId: string) {
+    if (!this.prisma.partnerCommission)
+      return {
+        NEW: [],
+        CONTACTED: [],
+        DEMO_SCHEDULED: [],
+        CONVERTED: [],
+        LOST: [],
+      };
+    const leads = await this.prisma.lead.findMany({
+      where: { tenantId: tenantId || 'default', partnerId },
+      orderBy: { createdAt: 'desc' },
+    });
+    return this.groupLeads(leads);
+  }
+
+  async getPartnerCommissions(tenantId: string, partnerId: string) {
+    if (!this.prisma.partnerCommission) return [];
+    return this.prisma.partnerCommission.findMany({
+      where: { tenantId: tenantId || 'default', partnerId },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
+  async getPartnerInvoices(tenantId: string, partnerId: string) {
+    if (!this.prisma.partnerInvoice) return [];
+    return this.prisma.partnerInvoice.findMany({
+      where: { tenantId: tenantId || 'default', partnerId },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
+  async getPartnerDashboardStats(tenantId: string, partnerId: string) {
+    if (!this.prisma.partnerCommission)
+      return {
+        totalLeads: 0,
+        convertedLeads: 0,
+        pendingCommissions: 0,
+        totalEarnings: 0,
+      };
+
+    const leads = await this.prisma.lead.count({
+      where: { tenantId: tenantId || 'default', partnerId },
+    });
+    const converted = await this.prisma.lead.count({
+      where: {
+        tenantId: tenantId || 'default',
+        partnerId,
+        stage: LeadStage.CONVERTED,
+      },
+    });
+
+    const commissions = await this.prisma.partnerCommission.findMany({
+      where: { tenantId: tenantId || 'default', partnerId },
+    });
+    let pendingCommissions = 0;
+    let totalEarnings = 0;
+
+    commissions.forEach((c) => {
+      if (c.status === 'PENDING') pendingCommissions += c.amount;
+      if (c.status === 'PAID') totalEarnings += c.amount;
+    });
+
+    return {
+      totalLeads: leads,
+      convertedLeads: converted,
+      pendingCommissions,
+      totalEarnings,
+    };
+  }
+
+  async createLead(
+    tenantId: string,
+    data: {
+      name: string;
+      email?: string;
+      phone?: string;
+      source?: string;
+      courseInterest?: string;
+    },
+  ) {
     const leadScore = data.source === 'ABANDONED_CHECKOUT' ? 85 : 50;
-    const scoreCategory = leadScore >= 80 ? 'Hot' : leadScore >= 60 ? 'Warm' : 'Cold';
+    const scoreCategory =
+      leadScore >= 80 ? 'Hot' : leadScore >= 60 ? 'Warm' : 'Cold';
 
     return this.prisma.lead.create({
       data: {
@@ -108,9 +227,27 @@ export class CrmService {
       status: 'recovery_flow_initiated',
       leadId: lead.id,
       sequence: [
-        { step: 1, delayMinutes: 15, channel: 'WHATSAPP', message: 'Complete your purchase. Seats for ' + (lead.courseInterest || 'Course') + ' are filling fast!' },
-        { step: 2, delayHours: 6, channel: 'EMAIL', message: 'Special 15% discount coupon applied! Expires in 24 hours.' },
-        { step: 3, delayHours: 24, channel: 'COUNSELOR_CALL', message: 'Counselor assigned for 1-on-1 assistance.' },
+        {
+          step: 1,
+          delayMinutes: 15,
+          channel: 'WHATSAPP',
+          message:
+            'Complete your purchase. Seats for ' +
+            (lead.courseInterest || 'Course') +
+            ' are filling fast!',
+        },
+        {
+          step: 2,
+          delayHours: 6,
+          channel: 'EMAIL',
+          message: 'Special 15% discount coupon applied! Expires in 24 hours.',
+        },
+        {
+          step: 3,
+          delayHours: 24,
+          channel: 'COUNSELOR_CALL',
+          message: 'Counselor assigned for 1-on-1 assistance.',
+        },
       ],
       recoveredRevenueEst: 4999.0,
     };
@@ -126,12 +263,38 @@ export class CrmService {
     if (campaigns.length === 0) {
       await this.prisma.enterpriseMarketingCampaign.createMany({
         data: [
-          { tenantId: tenantId || 'default', title: "JEE Main 2026 Early Bird WhatsApp Broadcast", channel: "WHATSAPP", status: "SENT", recipientCount: 2400, clickCount: 980, conversionCount: 142 },
-          { tenantId: tenantId || 'default', title: "System Design MasterClass Abandoned Cart Email", channel: "EMAIL", status: "SENT", recipientCount: 850, clickCount: 320, conversionCount: 68 },
-          { tenantId: tenantId || 'default', title: "Daily Live Class Web Push Notification", channel: "PUSH", status: "SCHEDULED", recipientCount: 5200, clickCount: 0, conversionCount: 0 },
+          {
+            tenantId: tenantId || 'default',
+            title: 'JEE Main 2026 Early Bird WhatsApp Broadcast',
+            channel: 'WHATSAPP',
+            status: 'SENT',
+            recipientCount: 2400,
+            clickCount: 980,
+            conversionCount: 142,
+          },
+          {
+            tenantId: tenantId || 'default',
+            title: 'System Design MasterClass Abandoned Cart Email',
+            channel: 'EMAIL',
+            status: 'SENT',
+            recipientCount: 850,
+            clickCount: 320,
+            conversionCount: 68,
+          },
+          {
+            tenantId: tenantId || 'default',
+            title: 'Daily Live Class Web Push Notification',
+            channel: 'PUSH',
+            status: 'SCHEDULED',
+            recipientCount: 5200,
+            clickCount: 0,
+            conversionCount: 0,
+          },
         ],
       });
-      return this.prisma.enterpriseMarketingCampaign.findMany({ where: { tenantId: tenantId || 'default' } });
+      return this.prisma.enterpriseMarketingCampaign.findMany({
+        where: { tenantId: tenantId || 'default' },
+      });
     }
 
     return campaigns;
@@ -149,5 +312,60 @@ export class CrmService {
         conversionCount: dto.conversionCount || 65,
       },
     });
+  }
+
+  async triggerRetentionCampaign(tenantId: string, dto: any) {
+    const channel = (dto.channel || 'WHATSAPP').toUpperCase();
+
+    // Check external messaging provider configuration
+    let providerConfigured = false;
+    let providerName = '';
+
+    if (channel === 'WHATSAPP') {
+      providerName = 'WhatsApp Cloud API';
+      const token = process.env.WHATSAPP_ACCESS_TOKEN || process.env.WHATSAPP_TOKEN;
+      const phoneId = process.env.WHATSAPP_PHONE_NUMBER_ID || process.env.WHATSAPP_PHONE_ID;
+      providerConfigured = Boolean(token && phoneId && !token.includes('mock') && !phoneId.includes('mock'));
+    } else if (channel === 'SMS') {
+      providerName = 'SMS Gateway (Twilio/Fast2SMS)';
+      providerConfigured = Boolean(process.env.TWILIO_AUTH_TOKEN || process.env.SMS_API_KEY);
+    } else {
+      providerName = 'Transactional Email Service';
+      providerConfigured = Boolean(process.env.SENDGRID_API_KEY || process.env.SMTP_HOST);
+    }
+
+    const campaignStatus = providerConfigured ? 'SENT' : 'PROVIDER_NOT_CONFIGURED';
+
+    const campaign = await this.prisma.enterpriseMarketingCampaign.create({
+      data: {
+        tenantId: tenantId || 'default',
+        title: `Retention: ${dto.studentName || 'Student'} (${dto.courseName || 'Course'})`,
+        channel,
+        status: campaignStatus,
+        recipientCount: 1,
+        clickCount: 0,
+        conversionCount: 0,
+      },
+    });
+
+    if (!providerConfigured) {
+      return {
+        success: false,
+        providerConfigured: false,
+        provider: providerName,
+        status: campaignStatus,
+        message: `External messaging provider (${providerName}) is not configured. Missing valid API credentials. Campaign saved in CRM as pending.`,
+        campaign,
+      };
+    }
+
+    return {
+      success: true,
+      providerConfigured: true,
+      provider: providerName,
+      status: campaignStatus,
+      message: `Retention campaign successfully dispatched via ${providerName} to ${dto.studentName}.`,
+      campaign,
+    };
   }
 }

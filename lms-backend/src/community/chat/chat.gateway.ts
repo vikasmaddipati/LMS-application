@@ -22,7 +22,10 @@ export class ChatGateway implements OnGatewayConnection {
 
   private readonly logger = new Logger(ChatGateway.name);
 
-  constructor(private readonly communityService: CommunityService, private readonly notificationService: NotificationService) {}
+  constructor(
+    private readonly communityService: CommunityService,
+    private readonly notificationService: NotificationService,
+  ) {}
 
   handleConnection(client: Socket) {
     this.logger.log(`Client connected: ${client.id}`);
@@ -32,7 +35,7 @@ export class ChatGateway implements OnGatewayConnection {
   @SubscribeMessage('joinRoom')
   handleJoinRoom(
     @ConnectedSocket() client: Socket,
-    @MessageBody() payload: { tenantId: string; groupId: string }
+    @MessageBody() payload: { tenantId: string; groupId: string },
   ) {
     // Strict isolation: Room names are prefixed by tenantId to prevent cross-tenant message leaks
     const roomName = `tenant_${payload.tenantId}_group_${payload.groupId}`;
@@ -43,7 +46,13 @@ export class ChatGateway implements OnGatewayConnection {
   @SubscribeMessage('sendMessage')
   async handleMessage(
     @ConnectedSocket() client: Socket,
-    @MessageBody() payload: { tenantId: string; senderId: string; groupId: string; content: string }
+    @MessageBody()
+    payload: {
+      tenantId: string;
+      senderId: string;
+      groupId: string;
+      content: string;
+    },
   ) {
     try {
       // 1. Save to MySQL via Prisma
@@ -57,13 +66,9 @@ export class ChatGateway implements OnGatewayConnection {
       // 2. Broadcast to everyone in that specific tenant's group
       const roomName = `tenant_${payload.tenantId}_group_${payload.groupId}`;
       this.server.to(roomName).emit('newMessage', savedMessage);
-        // Trigger push notification (mock token) for demonstration
-        const mockToken = savedMessage.sender?.email || '';
-        this.notificationService.sendPushNotification(mockToken, 'New Message', savedMessage.content);
     } catch (error) {
       this.logger.error('Failed to process message', error);
       client.emit('error', 'Failed to send message.');
     }
   }
 }
-
