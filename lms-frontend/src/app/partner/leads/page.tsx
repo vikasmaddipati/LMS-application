@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import axios from 'axios';
+import api from '@/lib/api';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { useAuth } from '@/hooks/useAuth';
 import { Phone, Mail, Clock, MoreVertical, Plus } from 'lucide-react';
@@ -20,9 +20,7 @@ export default function PartnerLeads() {
   const fetchLeads = async () => {
     if (!token) return;
     try {
-      const res = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/crm/partner/leads`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      const res = await api.get('/crm/partner/leads');
       setLeadGroups(res.data);
     } catch (error) {
       console.error('Failed to fetch leads', error);

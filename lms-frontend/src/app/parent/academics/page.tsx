@@ -12,25 +12,34 @@ import {
   CheckCircle2, Clock, Award, CheckCircle
 } from "lucide-react";
 
+import { useActiveChild } from "@/hooks/useActiveChild";
+
 export default function AcademicProgressPage() {
+  const activeChildId = useActiveChild();
   const [activeTab, setActiveTab] = useState("overview");
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [downloadSuccess, setDownloadSuccess] = useState(false);
 
   useEffect(() => {
+    let isMounted = true;
     const fetchAcademics = async () => {
+      setLoading(true);
       try {
-        const res = await api.get("/users/parent/academics");
-        setData(res.data);
+        const url = activeChildId
+          ? `/users/parent/academics?childId=${encodeURIComponent(activeChildId)}`
+          : "/users/parent/academics";
+        const res = await api.get(url);
+        if (isMounted) setData(res.data);
       } catch (err: any) {
         console.error("Failed to load academic data", err);
       } finally {
-        setLoading(false);
+        if (isMounted) setLoading(false);
       }
     };
     fetchAcademics();
-  }, []);
+    return () => { isMounted = false; };
+  }, [activeChildId]);
 
   const handleDownloadTranscript = () => {
     if (!data) return;

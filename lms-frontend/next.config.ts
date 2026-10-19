@@ -3,9 +3,11 @@ import type { NextConfig } from "next";
 const API_URL =
   process.env.INTERNAL_API_URL ||
   process.env.API_URL ||
-  (process.env.NODE_ENV === "production" ? "http://api:5000" : (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"));
+  process.env.NEXT_PUBLIC_API_URL ||
+  (process.env.NODE_ENV === "production" ? "https://api.lms.zerosyntax.in" : "http://localhost:5000");
 
 const nextConfig: NextConfig = {
+  output: "standalone",
   // Allow cross-origin requests from backend for images/media
   images: {
     remotePatterns: [

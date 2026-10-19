@@ -89,7 +89,7 @@ export default function InstructorExaminationsPage() {
     try {
       setLoading(true);
       const token = localStorage.getItem("access_token") || localStorage.getItem("token");
-      const res = await fetch("http://localhost:3000/api/v1/exams", {
+      const res = await fetch("/api/v1/exams", {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -126,7 +126,7 @@ export default function InstructorExaminationsPage() {
     try {
       setLoadingViolations(true);
       const token = localStorage.getItem("access_token") || localStorage.getItem("token");
-      const res = await fetch("http://localhost:3000/api/v1/proctoring/all-violations", {
+      const res = await fetch("/api/v1/proctoring/all-violations", {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -169,7 +169,7 @@ export default function InstructorExaminationsPage() {
         questions: newQuestions,
       };
 
-      const res = await fetch("http://localhost:3000/api/v1/exams", {
+      const res = await fetch("/api/v1/exams", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -223,7 +223,7 @@ export default function InstructorExaminationsPage() {
     setAiError("");
     try {
       const token = localStorage.getItem("access_token") || localStorage.getItem("token");
-      const res = await fetch("http://localhost:3000/api/v1/ai/lesson-plan", {
+      const res = await fetch("/api/v1/ai/lesson-plan", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

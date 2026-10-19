@@ -55,3 +55,9 @@ check_db.js
 seed_docker_db.js
 lms-backend/check_db.js
 lms-backend/seed_docker_db.js
+
+# Temporary deployment archives, cookies & staging
+*.tar.gz
+*.zip
+cookies.txt
+staging_*/

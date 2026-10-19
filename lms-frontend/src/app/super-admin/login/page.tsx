@@ -1,17 +1,25 @@
 "use client";
 
 import React, { useState } from "react";
+import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
 import { Server, ShieldCheck, Lock, Mail, Key, ArrowRight, Sparkles } from "lucide-react";
 import { motion } from "framer-motion";
 
 export default function SuperAdminLoginPage() {
-  const { login } = useAuth();
+  const router = useRouter();
+  const { login, user, isLoading } = useAuth();
   const [email, setEmail] = useState("superadmin@lms.com");
   const [password, setPassword] = useState("password123");
   const [securityCode, setSecurityCode] = useState("884920");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  React.useEffect(() => {
+    if (!isLoading && user && (user.role === 'SUPER_ADMIN' || user.userRole === 'SUPER_ADMIN')) {
+      router.replace("/super-admin");
+    }
+  }, [user, isLoading, router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -20,8 +28,8 @@ export default function SuperAdminLoginPage() {
 
     try {
       // Execute Super Admin login
-      const res = await login({ email, password });
-      window.location.href = "/super-admin";
+      await login({ email, password });
+      router.replace("/super-admin");
     } catch (err: any) {
       setError(err?.response?.data?.message || err?.message || "Invalid Super Admin credentials.");
     } finally {
@@ -58,7 +66,7 @@ export default function SuperAdminLoginPage() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form action="#" method="POST" onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">
               Super Admin Email

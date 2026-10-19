@@ -6,14 +6,14 @@ export default function QuickActionsBar() {
   return (
     <div className="flex flex-wrap gap-4 items-center">
       <Link
-        href="/admin/organizations/create"
+        href="/admin/tenants"
         className="inline-flex items-center bg-primary-600 text-white px-4 py-2 rounded-md hover:bg-primary-700 transition"
       >
         <FaPlus className="mr-2" />
-        Create Organization
+        Manage Organizations
       </Link>
       <Link
-        href="/admin/organizations/invite"
+        href="/admin/tenants"
         className="inline-flex items-center bg-primary-600 text-white px-4 py-2 rounded-md hover:bg-primary-700 transition"
       >
         <FaUserPlus className="mr-2" />

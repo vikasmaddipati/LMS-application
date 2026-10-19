@@ -19,7 +19,7 @@ import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import type { Response as Res } from 'express';
 
 @ApiTags('Certificates')
-@Controller('certificate')
+@Controller(['certificates', 'certificate'])
 export class CertificateController {
   constructor(private readonly certificateService: CertificateService) {}
 

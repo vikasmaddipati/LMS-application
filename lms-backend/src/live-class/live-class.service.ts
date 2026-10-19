@@ -329,7 +329,7 @@ export class LiveClassService implements OnModuleInit, OnModuleDestroy {
 
     const apiKey = process.env.LIVEKIT_API_KEY || 'API8KjZFqdXZAny';
     const apiSecret = process.env.LIVEKIT_API_SECRET || 'ix0TsjkeB3nFun5yGjF48ByMDnY300xx7ieTH7Qskqq';
-    const rawServerUrl = process.env.LIVEKIT_URL || 'ws://localhost:7880';
+    const rawServerUrl = process.env.LIVEKIT_URL || (process.env.NODE_ENV === 'production' ? 'wss://livekit.lms.zerosyntax.in' : 'ws://localhost:7880');
     const serverUrl = rawServerUrl.replace(/\/+$/, '').replace(/\/rtc$/, '');
 
     let displayName = userName;
@@ -739,6 +739,17 @@ export class LiveClassService implements OnModuleInit, OnModuleDestroy {
 
     const tokenPayload = await this.generateRoomToken(roomName, instructorId, 'INSTRUCTOR', teacherName);
 
+    let courseTitle = 'Web Development';
+    if (effectiveCourseId && effectiveCourseId !== 'c1' && effectiveCourseId !== 'ALL') {
+      try {
+        const courseRecord = await this.prisma.course.findUnique({
+          where: { id: effectiveCourseId },
+          select: { title: true },
+        });
+        if (courseRecord?.title) courseTitle = courseRecord.title;
+      } catch (_) {}
+    }
+
     let enrolledStudentIds: string[] = [];
     if (effectiveCourseId && effectiveCourseId !== 'c1' && effectiveCourseId !== 'ALL') {
       try {
@@ -750,14 +761,31 @@ export class LiveClassService implements OnModuleInit, OnModuleDestroy {
       } catch (_) {}
     }
 
-    // Fix: If it's an instant class or no enrolled students found, broadcast to all students globally
+    // If instant class or no specific enrollments, broadcast to students in this tenant
     if (enrolledStudentIds.length === 0) {
       try {
-        const allStudents = await this.prisma.user.findMany({
-          where: { role: 'STUDENT' },
+        const tenantStudents = await this.prisma.user.findMany({
+          where: { role: 'STUDENT', tenantId: tenant },
           select: { id: true },
         });
-        enrolledStudentIds = allStudents.map((u: any) => u.id).filter(Boolean);
+        enrolledStudentIds = tenantStudents.map((u: any) => u.id).filter(Boolean);
+      } catch (_) {}
+    }
+
+    // Persist in-app notification records in DB so offline students receive alerts upon login
+    for (const studentId of enrolledStudentIds) {
+      try {
+        await this.prisma.notification.create({
+          data: {
+            tenantId: tenant,
+            userId: studentId,
+            title: 'Your teacher has started a live class. Join now.',
+            message: `${teacherName} has started a live interactive session for "${courseTitle}". Join now to participate!`,
+            type: 'LIVE_CLASS',
+            courseId: effectiveCourseId,
+            liveClassId: sessionId,
+          },
+        });
       } catch (_) {}
     }
 
@@ -766,6 +794,7 @@ export class LiveClassService implements OnModuleInit, OnModuleDestroy {
         this.broadcastGateway.broadcastLiveClassStarted({
           liveClassId: sessionId,
           courseId: effectiveCourseId,
+          courseName: courseTitle,
           title: effectiveTitle,
           teacher: teacherName,
           roomName: roomName,
@@ -876,7 +905,7 @@ export class LiveClassService implements OnModuleInit, OnModuleDestroy {
     try {
       const apiKey = process.env.LIVEKIT_API_KEY || 'API8KjZFqdXZAny';
       const apiSecret = process.env.LIVEKIT_API_SECRET || 'ix0TsjkeB3nFun5yGjF48ByMDnY300xx7ieTH7Qskqq';
-      const rawServerUrl = process.env.LIVEKIT_URL || 'wss://webrtc.hacksinfo.org:15001';
+      const rawServerUrl = process.env.LIVEKIT_URL || (process.env.NODE_ENV === 'production' ? 'wss://livekit.lms.zerosyntax.in' : 'ws://localhost:7880');
       const httpUrl = rawServerUrl.replace(/^wss:\/\//, 'https://').replace(/^ws:\/\//, 'http://').replace(/\/+$/, '').replace(/\/rtc$/, '');
       const roomService = new RoomServiceClient(httpUrl, apiKey, apiSecret);
       

@@ -30,12 +30,12 @@ export default function PushNotificationInitializer() {
 
     // 2. Firebase Cloud Messaging (FCM) Initialization
     try {
-      if ("Notification" in window && Notification.permission !== "granted") {
+      if ("Notification" in window && Notification.permission === "default") {
         Notification.requestPermission().then((permission) => {
           if (permission === "granted") {
             console.log("✅ Firebase & OneSignal Live Class Push Notifications Enabled.");
           }
-        });
+        }).catch(() => {});
       }
     } catch (_) {}
   }, [user?.id]);

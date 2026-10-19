@@ -204,6 +204,83 @@ export class DashboardService {
       maxScore: a.maxScore,
     }));
 
+    const profilePct = user?.studentProfile?.completionPct || 0;
+    const personalInfoDone = !!(user?.firstName && user?.lastName);
+    const hasPhoto = !!(user?.avatarUrl && !user.avatarUrl.includes('unsplash'));
+    const isEnrolled = hasPurchasedCourses;
+    const hasCompletedLesson = totalLessonsCompleted > 0;
+    const hasSubmittedAssignment = totalAssignmentsSubmitted > 0;
+    const hasCompletedTest = totalTestsCompleted > 0;
+    const onboardingDone = !!user?.studentProfile?.isOnboardingDone;
+
+    const onboardingTasks = [
+      {
+        id: 'account_onboarding',
+        title: 'Platform Introduction & Onboarding',
+        description: 'Complete the student walkthrough slides and configure your learning preferences.',
+        status: onboardingDone ? 'COMPLETED' : 'IN_PROGRESS',
+        link: '/onboarding',
+        actionLabel: onboardingDone ? 'Review' : 'Complete Onboarding',
+      },
+      {
+        id: 'profile_setup',
+        title: 'Personal Information & Bio',
+        description: 'Set up your legal name, grade level, institution, and learning goals.',
+        status: personalInfoDone && profilePct >= 80 ? 'COMPLETED' : profilePct > 0 ? 'IN_PROGRESS' : 'NOT_STARTED',
+        link: '/profile-completion',
+        actionLabel: profilePct >= 80 ? 'Edit Profile' : 'Complete Profile',
+      },
+      {
+        id: 'profile_photo',
+        title: 'Profile Picture / Avatar',
+        description: 'Upload a clear profile photo for verification and classroom attendance.',
+        status: hasPhoto ? 'COMPLETED' : 'NOT_STARTED',
+        link: '/profile-completion',
+        actionLabel: hasPhoto ? 'Change Photo' : 'Upload Photo',
+      },
+      {
+        id: 'course_enrollment',
+        title: 'Course Enrollment',
+        description: 'Enroll in your required syllabus or elective training courses.',
+        status: isEnrolled ? 'COMPLETED' : 'NOT_STARTED',
+        link: '/student/marketplace',
+        actionLabel: isEnrolled ? 'View Courses' : 'Browse Catalogue',
+      },
+      {
+        id: 'first_lesson',
+        title: 'First Lesson Completion',
+        description: 'Watch video modules and interact with course materials.',
+        status: hasCompletedLesson ? 'COMPLETED' : isEnrolled ? 'IN_PROGRESS' : 'NOT_STARTED',
+        link: isEnrolled ? `/student/courses/${enrollments[0]?.courseId || 'c1'}/play` : '/student/marketplace',
+        actionLabel: hasCompletedLesson ? 'Continue' : 'Start Learning',
+      },
+      {
+        id: 'first_assignment',
+        title: 'Assignment Submission',
+        description: 'Submit your homework and review instructor feedback and grades.',
+        status: hasSubmittedAssignment ? 'COMPLETED' : 'NOT_STARTED',
+        link: '/student/assignments',
+        actionLabel: hasSubmittedAssignment ? 'View Feedback' : 'View Assignments',
+      },
+      {
+        id: 'assessment',
+        title: 'Online Examination / Quiz',
+        description: 'Attempt your mock tests and proctored examinations.',
+        status: hasCompletedTest ? 'COMPLETED' : 'NOT_STARTED',
+        link: '/student/exams',
+        actionLabel: hasCompletedTest ? 'View Results' : 'Take Exam',
+      },
+    ];
+
+    const completedTasksCount = onboardingTasks.filter((t) => t.status === 'COMPLETED').length;
+    const overallOnboardingPct = Math.round((completedTasksCount / onboardingTasks.length) * 100);
+    const onboardingStatus = {
+      percentage: overallOnboardingPct,
+      completedCount: completedTasksCount,
+      totalCount: onboardingTasks.length,
+      tasks: onboardingTasks,
+    };
+
     // If Student HAS Enrolled Courses -> Return Fully Personalised Purchased Dashboard
     if (hasPurchasedCourses) {
       const activeCourse = enrollments[0]?.course;
@@ -216,6 +293,7 @@ export class DashboardService {
 
       return {
         hasPurchasedCourses: true,
+        onboardingStatus,
         welcomeHeader: {
           greeting: `${greeting}, ${studentName}! 👋`,
           studentName,
@@ -326,6 +404,7 @@ export class DashboardService {
 
     return {
       hasPurchasedCourses: false,
+      onboardingStatus,
       welcomeHeader: {
         greeting: `${greeting}, ${studentName}! 👋`,
         studentName,

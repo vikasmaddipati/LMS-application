@@ -111,6 +111,7 @@ interface LiveKitRoomProps {
   className?: string;
   children?: React.ReactNode;
   inline?: boolean;
+  skipLobby?: boolean;
 }
 
 const formatLiveKitUrl = (url?: string) => {
@@ -123,7 +124,11 @@ const formatLiveKitUrl = (url?: string) => {
     if (base.includes("livekit:7880")) {
       base = base.replace(/livekit:7880/g, `${hostname}:7880`);
     } else if (hostname && hostname !== "localhost" && hostname !== "127.0.0.1" && base.includes("localhost:7880")) {
-      base = base.replace(/localhost:7880/g, `${hostname}:7880`);
+      if (process.env.NEXT_PUBLIC_LIVEKIT_URL && !process.env.NEXT_PUBLIC_LIVEKIT_URL.includes("localhost")) {
+        base = process.env.NEXT_PUBLIC_LIVEKIT_URL;
+      } else {
+        base = `wss://livekit.lms.zerosyntax.in`;
+      }
     }
 
     // Match WebSocket protocol to page security context
@@ -144,6 +149,7 @@ export default function LiveKitRoom({
   serverUrl: serverUrlProp,
   userName: userNameProp,
   inline = false,
+  skipLobby = false,
 }: LiveKitRoomProps) {
   const { user } = useAuth();
   const [token, setToken] = useState<string>(tokenProp || "");
@@ -177,8 +183,8 @@ export default function LiveKitRoom({
     }
   }, [isHostProp, user?.role, user?.userRole]);
 
-  // Pre-join lobby state
-  const [hasCompletedLobby, setHasCompletedLobby] = useState(false);
+  // Pre-join lobby state: if skipLobby or inline is true, bypass lobby immediately
+  const [hasCompletedLobby, setHasCompletedLobby] = useState(skipLobby || inline);
   const [lobbySettings, setLobbySettings] = useState<{
     userName: string;
     micEnabled: boolean;
@@ -291,10 +297,11 @@ export default function LiveKitRoom({
           if (!isSubscribed) return;
           const io = mod?.io || mod?.default || mod;
           if (typeof io === "function") {
-            activeSocket = io(
-              process.env.NEXT_PUBLIC_SOCKET_URL || "http://localhost:5000/live-broadcast",
-              { transports: ["websocket"] }
-            );
+            const rawSocketUrl = process.env.NEXT_PUBLIC_SOCKET_URL || (typeof window !== "undefined" && window.location.hostname.endsWith("zerosyntax.in") ? "https://api.lms.zerosyntax.in" : "http://localhost:5000");
+            const cleanSocketUrl = rawSocketUrl.replace(/\/+$/, "").replace(/\/live-broadcast$/, "");
+            activeSocket = io(`${cleanSocketUrl}/live-broadcast`, {
+              transports: ["websocket"],
+            });
 
             const forceEndHandler = (data: any) => {
               if (!data || data.roomName === roomName || data.liveClassId === roomName) {
@@ -391,8 +398,8 @@ export default function LiveKitRoom({
       serverUrl={serverUrl}
       token={token}
       connect={Boolean(token)}
-      audio={lobbySettings.micEnabled}
-      video={lobbySettings.camEnabled}
+      audio={false}
+      video={false}
       options={{
         adaptiveStream: true,
         dynacast: true,
@@ -404,9 +411,7 @@ export default function LiveKitRoom({
         if (isExplicitLeavingRef.current) {
           handleUserLeave();
         } else {
-          hasFetchedTokenRef.current = false;
-          setToken("");
-          setConnectionError("Session disconnected. Click reconnect to re-enter.");
+          console.warn("[LiveKit Room] Disconnected from signaling bridge:", reason);
         }
       }}
       onError={(err: any) => {
@@ -423,7 +428,7 @@ export default function LiveKitRoom({
         }
         console.warn("LiveKit Room Notice:", msg);
       }}
-      className={`${inline ? 'w-full h-full relative rounded-2xl overflow-hidden min-h-[500px]' : 'fixed inset-0 z-50'} bg-gray-950 text-white flex flex-col font-sans`}
+      className={`${inline ? 'w-full h-full relative rounded-2xl overflow-hidden' : 'fixed inset-0 z-50'} bg-gray-950 text-white flex flex-col font-sans`}
     >
       <RoomAudioRenderer />
       <TrackPublisher
@@ -438,6 +443,7 @@ export default function LiveKitRoom({
         isHost={isHost}
         userName={formatUserName()}
         onClose={handleUserLeave}
+        inline={inline}
       />
     </LiveKitContainer>
   );

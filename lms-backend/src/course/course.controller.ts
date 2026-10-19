@@ -36,7 +36,14 @@ export class CourseController {
   async listCourses(@Req() req: any, @Query() query: any) {
     const tenantId = req.user.tenantId;
     const result = await this.courseService.listCourses(tenantId, query);
-    return { status: 'success', data: result };
+    return {
+      status: 'success',
+      data: result?.data || result || [],
+      total: result?.total,
+      page: result?.page,
+      limit: result?.limit,
+      totalPages: result?.totalPages,
+    };
   }
 
   @Get('instructor-courses')

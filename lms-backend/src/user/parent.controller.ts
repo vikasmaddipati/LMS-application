@@ -91,6 +91,20 @@ export class ParentController {
     );
   }
 
+  @Get('assignments')
+  @Roles(Role.PARENT, Role.ADMIN, Role.SUPER_ADMIN)
+  @ApiOperation({ summary: 'Get child homework assignments and submission status' })
+  async getAssignments(
+    @Request() req: any,
+    @Query('childId') childId?: string,
+  ) {
+    return this.parentService.getParentAssignments(
+      req.user.tenantId,
+      req.user.sub || req.user.userId,
+      childId,
+    );
+  }
+
   @Get('fees')
   @Roles(Role.PARENT, Role.ADMIN, Role.SUPER_ADMIN)
   @ApiOperation({ summary: 'Get child tuition fee ledger and invoices' })

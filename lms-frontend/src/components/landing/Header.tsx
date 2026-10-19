@@ -21,7 +21,19 @@ export default function Header() {
             <>
               <li>
                 <Link 
-                  href={user.role === 'SUPERADMIN' ? '/tenant-management' : user.role === 'ADMIN' ? '/admin' : (user.role === 'INSTRUCTOR' || user.role === 'TEACHER') ? '/instructor' : '/student'} 
+                  href={
+                    (user.role || '').toUpperCase() === 'SUPER_ADMIN' || (user.role || '').toUpperCase() === 'SUPERADMIN'
+                      ? '/super-admin'
+                      : (user.role || '').toUpperCase() === 'ADMIN'
+                      ? '/admin'
+                      : (user.role || '').toUpperCase() === 'INSTRUCTOR' || (user.role || '').toUpperCase() === 'TEACHER'
+                      ? '/instructor'
+                      : (user.role || '').toUpperCase() === 'PARENT'
+                      ? '/parent'
+                      : (user.role || '').toUpperCase() === 'PARTNER'
+                      ? '/partner/dashboard'
+                      : '/student'
+                  } 
                   className="font-semibold hover:text-primary-600 ml-4"
                 >
                   Dashboard
@@ -29,7 +41,7 @@ export default function Header() {
               </li>
               <li>
                 <button 
-                  onClick={logout}
+                  onClick={() => logout()}
                   className="bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 px-4 py-2 rounded-md font-semibold transition-colors"
                 >
                   Log out

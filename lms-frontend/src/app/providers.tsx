@@ -16,6 +16,19 @@ export default function Providers({ children }: { children: React.ReactNode }) {
     },
   }));
 
+  React.useEffect(() => {
+    if (typeof window !== "undefined" && "serviceWorker" in navigator) {
+      navigator.serviceWorker.getRegistrations().then((registrations) => {
+        for (const reg of registrations) {
+          const scriptUrl = reg.active?.scriptURL || "";
+          if (!scriptUrl.includes("OneSignal")) {
+            reg.unregister().catch(() => {});
+          }
+        }
+      }).catch(() => {});
+    }
+  }, []);
+
   return (
     <QueryClientProvider client={queryClient}>
       <CustomThemeProvider>

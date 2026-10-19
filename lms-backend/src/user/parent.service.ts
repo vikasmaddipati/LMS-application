@@ -486,6 +486,100 @@ export class ParentService {
     };
   }
 
+  // 5B. GET REAL ASSIGNMENTS & HOMEWORK FOR CHILD
+  async getParentAssignments(
+    tenantId: string,
+    parentUserId: string,
+    childId?: string,
+  ) {
+    const child = await this.verifyChildAccess(tenantId, parentUserId, childId);
+
+    const enrollments = await this.prisma.enrollment.findMany({
+      where: { userId: child.id },
+      select: { courseId: true },
+    });
+    const courseIds = enrollments.map((e) => e.courseId);
+
+    const [courses, assignments] = await Promise.all([
+      this.prisma.course.findMany({
+        where: { id: { in: courseIds } },
+        select: { id: true, title: true },
+      }),
+      this.prisma.assignment.findMany({
+        where: {
+          tenantId,
+          ...(courseIds.length > 0 ? { courseId: { in: courseIds } } : {}),
+        },
+        include: {
+          submissions: {
+            where: { studentId: child.id },
+            take: 1,
+          },
+        },
+        orderBy: { dueDate: 'asc' },
+      }),
+    ]);
+
+    const courseMap = new Map<string, string>(courses.map((c) => [c.id, c.title]));
+
+    const mappedAssignments = assignments.map((a, idx) => {
+      const submission = a.submissions && a.submissions.length > 0 ? a.submissions[0] : null;
+      const isGraded = submission && submission.gradedScore !== null && submission.gradedScore !== undefined;
+      const isSubmitted = !!submission;
+      const isOverdue = !submission && new Date(a.dueDate) < new Date();
+
+      const status = isGraded
+        ? 'graded'
+        : isSubmitted
+        ? 'submitted'
+        : isOverdue
+        ? 'late'
+        : 'pending';
+
+      const grade = isGraded
+        ? `${submission.gradedScore}/${a.maxScore}`
+        : isSubmitted
+        ? 'Pending Grading'
+        : null;
+
+      const priority =
+        new Date(a.dueDate).getTime() - Date.now() < 86400000 * 2
+          ? 'high'
+          : 'medium';
+
+      return {
+        id: a.id,
+        title: a.title,
+        subject: courseMap.get(a.courseId) || `Course Module #${idx + 1}`,
+        due: new Date(a.dueDate).toLocaleDateString([], { month: 'short', day: 'numeric' }),
+        status,
+        grade,
+        priority,
+        estTime: '1-2 hours',
+        feedback: submission?.teacherNote || null,
+        maxScore: a.maxScore,
+        rawScore: submission?.gradedScore ?? null,
+      };
+    });
+
+    const pendingCount = mappedAssignments.filter((a) => a.status === 'pending' || a.status === 'late').length;
+    const submittedCount = mappedAssignments.filter((a) => a.status === 'submitted').length;
+    const gradedCount = mappedAssignments.filter((a) => a.status === 'graded').length;
+    const totalCount = mappedAssignments.length;
+    const completionRate = totalCount > 0 ? Math.round(((submittedCount + gradedCount) / totalCount) * 100) : 100;
+
+    return {
+      childId: child.id,
+      childName: child.name,
+      totalCount,
+      pendingCount,
+      submittedCount,
+      gradedCount,
+      completionRate,
+      assignments: mappedAssignments,
+    };
+  }
+
   // 6. GET REAL FEE LEDGER & INVOICES
   async getParentFees(
     tenantId: string,

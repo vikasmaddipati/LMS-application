@@ -69,19 +69,30 @@ export default function InstructorSideNav() {
       <div className="flex-1 overflow-y-auto py-4 scrollbar-thin scrollbar-thumb-gray-200 dark:scrollbar-thumb-gray-700">
         <ul className="space-y-1 px-2">
           {navItems.map((item) => {
-            const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
+            const isDashboard = item.href === "/instructor";
+            const isActive = isDashboard
+              ? (pathname === "/instructor" || pathname === "/instructor/")
+              : (pathname === item.href || pathname.startsWith(`${item.href}/`));
+
             return (
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors group ${
+                  className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 group ${
                     isActive 
-                      ? "bg-primary-50 text-primary-700 dark:bg-primary-900/20 dark:text-primary-400 font-bold" 
-                      : "text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800"
+                      ? "bg-primary-600 text-white dark:bg-primary-600 dark:text-white font-semibold shadow-sm" 
+                      : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 hover:text-gray-900 dark:hover:bg-gray-800 dark:hover:text-white font-medium"
                   }`}
                   title={collapsed ? item.label : ""}
                 >
-                  <item.icon size={20} className={`shrink-0 ${isActive ? "text-primary-600 dark:text-primary-400" : "text-gray-500 group-hover:text-primary-600 dark:group-hover:text-primary-400"}`} />
+                  <item.icon
+                    size={20}
+                    className={`shrink-0 transition-colors ${
+                      isActive
+                        ? "text-white"
+                        : "text-gray-500 group-hover:text-primary-600 dark:text-gray-400 dark:group-hover:text-white"
+                    }`}
+                  />
                   {!collapsed && <span className="text-sm">{item.label}</span>}
                 </Link>
               </li>

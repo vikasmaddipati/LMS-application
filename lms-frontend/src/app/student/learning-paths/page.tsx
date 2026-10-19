@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import axios from 'axios';
+import api from '@/lib/api';
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
@@ -24,12 +24,8 @@ export default function StudentLearningPaths() {
     if (!token) return;
     try {
       const [pathsRes, enrollmentsRes] = await Promise.all([
-        axios.get(`${process.env.NEXT_PUBLIC_API_URL}/learning-paths`, {
-          headers: { Authorization: `Bearer ${token}` }
-        }),
-        axios.get(`${process.env.NEXT_PUBLIC_API_URL}/learning-paths/my-enrollments`, {
-          headers: { Authorization: `Bearer ${token}` }
-        })
+        api.get('/learning-paths'),
+        api.get('/learning-paths/my-enrollments')
       ]);
       setPaths(pathsRes.data);
       setMyEnrollments(enrollmentsRes.data);
@@ -42,9 +38,7 @@ export default function StudentLearningPaths() {
 
   const handleEnroll = async (pathId: string) => {
     try {
-      await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/learning-paths/${pathId}/enroll`, {}, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      await api.post(`/learning-paths/${pathId}/enroll`, {});
       fetchData(); // Refresh data
     } catch (error) {
       console.error('Failed to enroll', error);

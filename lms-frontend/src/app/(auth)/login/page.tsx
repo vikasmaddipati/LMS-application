@@ -35,7 +35,13 @@ export default function LoginPage() {
   const [otpSuccessMsg, setOtpSuccessMsg] = useState('');
   const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
 
-  const { login } = useAuth();
+  const { login, user, isLoading } = useAuth();
+
+  useEffect(() => {
+    if (!isLoading && user && (user.role || user.userRole)) {
+      checkProfileAndRedirect(user.userRole || user.role);
+    }
+  }, [user, isLoading]);
 
   const {
     register,
@@ -46,25 +52,14 @@ export default function LoginPage() {
     resolver: zodResolver(loginSchema),
   });
 
-  const checkProfileAndRedirect = async (roleRaw?: string) => {
+  const checkProfileAndRedirect = (roleRaw?: string) => {
     const role = (roleRaw || '').toUpperCase();
-    if (role === 'SUPER_ADMIN') router.push('/super-admin');
-    else if (role === 'ADMIN') router.push('/admin');
-    else if (role === 'INSTRUCTOR' || role === 'TEACHER') router.push('/instructor');
-    else if (role === 'PARENT') router.push('/parent');
-    else if (role === 'PARTNER') router.push('/partner/dashboard');
-    else {
-      try {
-        const res = await api.get('/profile/status');
-        if (res.data?.completionPct < 100) {
-          router.push('/profile-completion');
-        } else {
-          router.push('/student');
-        }
-      } catch {
-        router.push('/student');
-      }
-    }
+    if (role === 'SUPER_ADMIN') router.replace('/super-admin');
+    else if (role === 'ADMIN') router.replace('/admin');
+    else if (role === 'INSTRUCTOR' || role === 'TEACHER') router.replace('/instructor');
+    else if (role === 'PARENT') router.replace('/parent');
+    else if (role === 'PARTNER') router.replace('/partner/dashboard');
+    else if (role === 'STUDENT') router.replace('/student');
   };
 
   const onSubmit = async (data: LoginFormValues, forceLogoutOthers = false) => {
@@ -80,14 +75,13 @@ export default function LoginPage() {
         forceLogoutOthers,
       } as any);
       
-      await checkProfileAndRedirect(userData?.userRole || userData?.role);
+      checkProfileAndRedirect(userData?.userRole || userData?.role);
     } catch (err: any) {
       const errMsg = err.response?.data?.message || err.message || 'Login failed. Please check your credentials.';
       setError(errMsg);
       if (errMsg.toLowerCase().includes('device limit')) {
         setIsDeviceLimitError(true);
       }
-    } finally {
       setLoading(false);
     }
   };
@@ -452,7 +446,15 @@ export default function LoginPage() {
               <div className="flex-1 h-px bg-slate-800" />
             </div>
 
-            <form onSubmit={handleSubmit((data) => onSubmit(data, false))} className="space-y-4">
+            <form
+              action="#"
+              method="POST"
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleSubmit((data) => onSubmit(data, false))(e);
+              }}
+              className="space-y-4"
+            >
               <div>
                 <label className="block text-xs font-bold text-slate-400 uppercase mb-1.5">Email Address</label>
                 <div className="relative">

@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
+import RoleGuard from "@/components/auth/RoleGuard";
 
 import { 
   LayoutDashboard, Users, GraduationCap, CalendarCheck, FileText, 
@@ -26,6 +27,14 @@ export default function ParentLayout({ children }: { children: React.ReactNode }
         .then((res: any) => {
           if (isMounted && res.data && Array.isArray(res.data) && res.data.length > 0) {
             setChildrenList(res.data);
+            const savedChildId = typeof window !== 'undefined' ? localStorage.getItem('lms_active_child_id') : null;
+            const foundIdx = res.data.findIndex((c: any) => c.id === savedChildId);
+            const initIdx = foundIdx >= 0 ? foundIdx : 0;
+            setActiveChildIndex(initIdx);
+            if (typeof window !== 'undefined') {
+              localStorage.setItem('lms_active_child_id', res.data[initIdx].id);
+              window.dispatchEvent(new CustomEvent('active-child-changed', { detail: res.data[initIdx] }));
+            }
           }
         })
         .catch(() => {});
@@ -59,7 +68,8 @@ export default function ParentLayout({ children }: { children: React.ReactNode }
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex">
+    <RoleGuard allowedRoles={["PARENT", "ADMIN", "SUPER_ADMIN"]}>
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex">
       {/* Mobile Sidebar Overlay */}
       {sidebarOpen && (
         <div 
@@ -111,6 +121,10 @@ export default function ParentLayout({ children }: { children: React.ReactNode }
                     onClick={() => {
                       setActiveChildIndex(idx);
                       setChildDropdownOpen(false);
+                      if (typeof window !== 'undefined') {
+                        localStorage.setItem('lms_active_child_id', ch.id);
+                        window.dispatchEvent(new CustomEvent('active-child-changed', { detail: ch }));
+                      }
                     }}
                     className={`w-full flex items-center gap-3 p-3 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors text-left border-b border-gray-100 dark:border-gray-700/50 ${activeChildIndex === idx ? 'bg-blue-50/50 dark:bg-blue-900/20' : ''}`}
                   >
@@ -133,23 +147,27 @@ export default function ParentLayout({ children }: { children: React.ReactNode }
 
         <nav className="flex-1 overflow-y-auto p-4 space-y-1">
           {navItems.map((item) => {
-            const isActive = pathname === item.href;
+            const isDashboard = item.href === "/parent";
+            const isActive = isDashboard
+              ? (pathname === "/parent" || pathname === "/parent/")
+              : (pathname === item.href || pathname.startsWith(`${item.href}/`));
+
             return (
               <Link
                 key={item.name}
                 href={item.href}
-                className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-bold transition-colors ${
+                className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all duration-200 ${
                   isActive 
-                    ? 'bg-blue-50 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400' 
-                    : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-900'
+                    ? 'bg-blue-600 text-white dark:bg-blue-600 dark:text-white font-semibold shadow-sm' 
+                    : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 hover:text-gray-900 dark:hover:bg-gray-800 dark:hover:text-white font-medium'
                 }`}
               >
-                <div className={`${isActive ? 'text-blue-600 dark:text-blue-400' : 'text-gray-400'}`}>
+                <div className={`transition-colors ${isActive ? 'text-white' : 'text-gray-500 dark:text-gray-400'}`}>
                   {item.icon}
                 </div>
                 {item.name}
               </Link>
-            )
+            );
           })}
         </nav>
 
@@ -178,5 +196,6 @@ export default function ParentLayout({ children }: { children: React.ReactNode }
         </div>
       </main>
     </div>
-  );
+  </RoleGuard>
+);
 }

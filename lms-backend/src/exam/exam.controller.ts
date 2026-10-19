@@ -16,7 +16,7 @@ import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 @ApiTags('Enterprise Assessment Test Engine')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
-@Controller('exams')
+@Controller(['exams', 'exam'])
 export class ExamController {
   constructor(private readonly examService: ExamService) {}
 

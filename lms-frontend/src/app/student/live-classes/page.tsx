@@ -1,11 +1,12 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import {
   Video, Calendar, Clock, CheckCircle2, Radio, Play, BookOpen,
   UserCheck, Download, Award, FileText, Sparkles, AlertCircle, RefreshCw, History
 } from "lucide-react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import api from "@/lib/api";
 import LiveKitRoom from "@/components/livekit/LiveKitRoom";
 type DatePeriod = any;
@@ -13,7 +14,24 @@ type DatePeriod = any;
 
 
 export default function StudentLiveClassesPage() {
-  const [activeRoom, setActiveRoom] = useState<string | null>(null);
+  const searchParams = useSearchParams();
+  const roomFromQuery = searchParams ? searchParams.get("room") : null;
+  const [activeRoom, setActiveRoom] = useState<string | null>(roomFromQuery || null);
+  const embeddedRoomRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (roomFromQuery && roomFromQuery !== activeRoom) {
+      setActiveRoom(roomFromQuery);
+    }
+  }, [roomFromQuery]);
+
+  useEffect(() => {
+    if (activeRoom) {
+      setTimeout(() => {
+        embeddedRoomRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 250);
+    }
+  }, [activeRoom]);
   const [loading, setLoading] = useState(true);
   const [upcoming, setUpcoming] = useState<any[]>([]);
   const [liveNow, setLiveNow] = useState<any[]>([]);
@@ -97,7 +115,9 @@ export default function StudentLiveClassesPage() {
         .then((mod: any) => {
           const io = mod?.io || mod?.default || mod;
           if (typeof io === "function") {
-            const socket = io(process.env.NEXT_PUBLIC_SOCKET_URL || "http://localhost:5000/live-broadcast", {
+            const rawSocketUrl = process.env.NEXT_PUBLIC_SOCKET_URL || (typeof window !== "undefined" && window.location.hostname.endsWith("zerosyntax.in") ? "https://api.lms.zerosyntax.in" : "http://localhost:5000");
+            const cleanSocketUrl = rawSocketUrl.replace(/\/+$/, "").replace(/\/live-broadcast$/, "");
+            const socket = io(`${cleanSocketUrl}/live-broadcast`, {
               transports: ["websocket"],
             });
             socket.on("live-class-created", () => {
@@ -304,7 +324,7 @@ export default function StudentLiveClassesPage() {
           </a>
 
           <a
-            href="/student/exams"
+            href="/student/examinations"
             className="p-3 bg-white/10 hover:bg-white/20 rounded-2xl text-center space-y-1 transition-all cursor-pointer border border-white/10 block"
           >
             <Award size={18} className="mx-auto text-yellow-300" />
@@ -526,8 +546,50 @@ export default function StudentLiveClassesPage() {
         </div>
       </div>
 
-      {/* LiveKit Virtual Classroom */}
-      {activeRoom && <LiveKitRoom roomName={activeRoom} onClose={() => setActiveRoom(null)} isHost={false} />}
+      {/* Embedded LiveKit Virtual Classroom at Bottom of Page */}
+      {activeRoom && (
+        <div ref={embeddedRoomRef} className="pt-4 scroll-mt-2">
+          <div className="bg-gray-950 border-2 border-indigo-500/50 rounded-2xl p-3 sm:p-4 shadow-2xl space-y-2.5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-2.5 border-b border-gray-800">
+              <div className="flex items-center gap-2">
+                <span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-ping" />
+                <div>
+                  <h3 className="text-sm sm:text-base font-black text-white flex items-center gap-2">
+                    <Radio size={16} className="text-red-500 animate-pulse" /> Live Classroom (Student View)
+                  </h3>
+                  <p className="text-[11px] text-gray-400">You are in the live classroom. Use the controls below to participate.</p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <span className="px-2.5 py-1 bg-indigo-950 border border-indigo-500/40 text-indigo-300 text-xs font-mono font-bold rounded-lg">
+                  Room: {activeRoom}
+                </span>
+                <button
+                  onClick={() => setActiveRoom(null)}
+                  className="px-3 py-1.5 bg-gray-800 hover:bg-gray-700 text-gray-300 hover:text-white text-xs font-bold rounded-lg transition-all cursor-pointer"
+                >
+                  Leave / Hide View
+                </button>
+              </div>
+            </div>
+
+            <div className="rounded-xl overflow-hidden h-[380px] sm:h-[400px] bg-black border border-gray-800">
+              <LiveKitRoom
+                roomName={activeRoom}
+                onClose={() => {
+                  setActiveRoom(null);
+                  fetchStudentClasses();
+                  fetchAnalytics();
+                }}
+                isHost={false}
+                inline={true}
+                skipLobby={true}
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

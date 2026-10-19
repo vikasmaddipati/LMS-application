@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import axios from 'axios';
+import api from '@/lib/api';
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -26,11 +26,9 @@ export default function AICoach() {
     setLoading(true);
 
     try {
-      const res = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/ai/business-coach`, {
+      const res = await api.post('/ai/business-coach', {
         query: userMessage,
         language: 'English' // Could add a language selector later
-      }, {
-        headers: { Authorization: `Bearer ${token}` }
       });
       
       setMessages(prev => [...prev, { role: 'assistant', content: res.data.message }]);

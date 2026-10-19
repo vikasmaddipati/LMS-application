@@ -46,9 +46,16 @@ export default function SuperAdminPlatformOwnerConsole() {
 
       const statsData = statsRes.data?.data || statsRes.data;
       setStats(statsData);
-      const tenantList = tenantsRes.data?.data || tenantsRes.data || [];
-      setTenants(Array.isArray(tenantList) ? tenantList : []);
-      setFlags(flagsRes.data || []);
+      const rawTenants = tenantsRes.data?.data;
+      const tenantList = Array.isArray(rawTenants)
+        ? rawTenants
+        : Array.isArray(rawTenants?.data)
+        ? rawTenants.data
+        : Array.isArray(tenantsRes.data)
+        ? tenantsRes.data
+        : [];
+      setTenants(tenantList);
+      setFlags(Array.isArray(flagsRes.data) ? flagsRes.data : flagsRes.data?.data || []);
     } catch {
       // Live fallback state
       setStats({

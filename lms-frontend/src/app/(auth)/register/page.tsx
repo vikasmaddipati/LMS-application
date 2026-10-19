@@ -42,11 +42,14 @@ export default function RegisterPage() {
       
       const role = userData?.userRole || userData?.role || activeTab.toUpperCase();
 
-      if (role === 'SUPER_ADMIN') router.push('/super-admin');
-      else if (role === 'ADMIN') router.push('/admin');
-      else if (role === 'INSTRUCTOR' || role === 'TEACHER') router.push('/instructor');
-      else if (role === 'PARENT') router.push('/parent');
-      else router.push('/student');
+      let targetPath = '/student';
+      if (role === 'SUPER_ADMIN') targetPath = '/super-admin';
+      else if (role === 'ADMIN') targetPath = '/admin';
+      else if (role === 'INSTRUCTOR' || role === 'TEACHER') targetPath = '/instructor';
+      else if (role === 'PARENT') targetPath = '/parent';
+      else if (role === 'PARTNER') targetPath = '/partner/dashboard';
+
+      router.replace(targetPath);
     } catch (err: any) {
       setErrorMsg(err.response?.data?.message || err.message || 'Registration failed. Please try again.');
     } finally {

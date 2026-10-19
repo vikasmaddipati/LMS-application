@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import axios from 'axios';
+import api from '@/lib/api';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { useAuth } from '@/hooks/useAuth';
 import { DollarSign, FileText, CheckCircle2, Clock } from 'lucide-react';
@@ -27,9 +27,7 @@ export default function PartnerEarnings() {
   const fetchCommissions = async () => {
     if (!token) return;
     try {
-      const res = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/crm/partner/commissions`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      const res = await api.get('/crm/partner/commissions');
       setCommissions(res.data);
     } catch (error) {
       console.error('Failed to fetch commissions', error);

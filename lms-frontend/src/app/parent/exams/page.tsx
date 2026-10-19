@@ -11,22 +11,30 @@ import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer 
 } from "recharts";
 
+import { useActiveChild } from "@/hooks/useActiveChild";
+
 export default function ExamsPage() {
+  const activeChildId = useActiveChild();
   const [data, setData] = useState<any>(null);
   const [downloadSuccess, setDownloadSuccess] = useState(false);
   const [ticketDownloaded, setTicketDownloaded] = useState<number | null>(null);
 
   useEffect(() => {
+    let isMounted = true;
     const fetchExamData = async () => {
       try {
-        const res = await api.get("/users/parent/academics");
-        setData(res.data);
+        const url = activeChildId
+          ? `/users/parent/academics?childId=${encodeURIComponent(activeChildId)}`
+          : "/users/parent/academics";
+        const res = await api.get(url);
+        if (isMounted) setData(res.data);
       } catch (err) {
         console.error("Failed to load academic and exam metrics", err);
       }
     };
     fetchExamData();
-  }, []);
+    return () => { isMounted = false; };
+  }, [activeChildId]);
 
   const childName = data?.childName || "Student";
   const recentGrades = data?.recentGrades || [];

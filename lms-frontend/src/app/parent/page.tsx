@@ -4,24 +4,33 @@ import { useRouter } from "next/navigation";
 import api from "@/lib/api";
 import { TrendingUp, Clock, AlertTriangle, CheckCircle2, ChevronRight, BrainCircuit, Calendar, FileText, Bell } from "lucide-react";
 
+import { useActiveChild } from "@/hooks/useActiveChild";
+
 export default function ParentDashboard() {
   const router = useRouter();
+  const activeChildId = useActiveChild();
   const [data, setData] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
+    let isMounted = true;
     const fetchInsights = async () => {
+      setIsLoading(true);
       try {
-        const res = await api.get('/users/parent/insights');
-        setData(res.data);
+        const url = activeChildId
+          ? `/users/parent/insights?childId=${encodeURIComponent(activeChildId)}`
+          : '/users/parent/insights';
+        const res = await api.get(url);
+        if (isMounted) setData(res.data);
       } catch (err) {
         console.error("Failed to load parent insights", err);
       } finally {
-        setIsLoading(false);
+        if (isMounted) setIsLoading(false);
       }
     };
     fetchInsights();
-  }, []);
+    return () => { isMounted = false; };
+  }, [activeChildId]);
 
   if (isLoading) {
     return <div className="max-w-7xl mx-auto py-12 text-center text-gray-500">Loading your command center...</div>;

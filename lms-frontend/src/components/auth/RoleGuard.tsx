@@ -11,7 +11,7 @@ interface RoleGuardProps {
 }
 
 export default function RoleGuard({ allowedRoles, fallbackPath, children }: RoleGuardProps) {
-  const { user, isLoading } = useAuth();
+  const { user, isLoading, logout } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
   // Prevent multiple redirects from firing during the same mount cycle
@@ -31,7 +31,11 @@ export default function RoleGuard({ allowedRoles, fallbackPath, children }: Role
     if (!user) {
       if (typeof window !== "undefined") {
         hasRedirected.current = true;
-        router.replace("/login");
+        if (pathname?.startsWith("/super-admin")) {
+          router.replace("/super-admin/login");
+        } else {
+          router.replace("/login");
+        }
       }
       return;
     }
@@ -44,7 +48,7 @@ export default function RoleGuard({ allowedRoles, fallbackPath, children }: Role
 
       if (!targetPrefix) {
         hasRedirected.current = true;
-        router.replace("/login");
+        logout("/login");
         return;
       }
 
@@ -54,13 +58,12 @@ export default function RoleGuard({ allowedRoles, fallbackPath, children }: Role
       const currentPathPrefix = pathname?.split("/")[1] || "";
       if (currentPathPrefix === targetPrefix) {
         // User is already on the correct domain for their role — don't redirect.
-        // This can happen when the RoleGuard on a nested layout re-evaluates
-        // after a token refresh changes the user object reference.
         return;
       }
 
       hasRedirected.current = true;
-      router.replace(fallbackPath || `/${targetPrefix}`);
+      const destination = fallbackPath || (targetPrefix === "partner" ? "/partner/dashboard" : `/${targetPrefix}`);
+      router.replace(destination);
     }
   }, [user, isLoading, allowedRoles, fallbackPath, router, pathname]);
 

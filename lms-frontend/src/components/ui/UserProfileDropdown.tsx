@@ -40,25 +40,68 @@ export default function UserProfileDropdown({ size = "sm" }: UserProfileDropdown
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, []);
 
+  const displayRole = (user?.role || user?.userRole || "STUDENT").toUpperCase();
+  const isSuperAdmin = pathname.startsWith("/super-admin") || displayRole === "SUPER_ADMIN" || displayRole === "SUPERADMIN";
+
   const handleLogout = () => {
     setIsOpen(false);
-    logout();
-    router.push("/login");
+    logout(isSuperAdmin ? "/super-admin/login" : "/login");
   };
+  const isAdmin = !isSuperAdmin && (pathname.startsWith("/admin") || displayRole === "ADMIN");
+  const isInstructor = !isSuperAdmin && !isAdmin && (pathname.startsWith("/instructor") || displayRole === "INSTRUCTOR" || displayRole === "TEACHER");
+  const isParent = !isSuperAdmin && !isAdmin && !isInstructor && (pathname.startsWith("/parent") || displayRole === "PARENT");
+  const isPartner = !isSuperAdmin && !isAdmin && !isInstructor && !isParent && (pathname.startsWith("/partner") || displayRole === "PARTNER");
 
-  const displayRole = (user?.role || user?.userRole || "STUDENT").toUpperCase();
-  const isAdmin = pathname.startsWith("/admin") || pathname.startsWith("/super-admin") || displayRole === "ADMIN" || displayRole === "SUPER_ADMIN";
-  const isInstructor = !isAdmin && (pathname.startsWith("/instructor") || displayRole === "INSTRUCTOR" || displayRole === "TEACHER");
+  const defaultName = isSuperAdmin
+    ? "Super Admin"
+    : isAdmin
+    ? "Admin User"
+    : isInstructor
+    ? "Instructor User"
+    : isParent
+    ? "Parent User"
+    : isPartner
+    ? "Partner User"
+    : "Student User";
 
-  const defaultName = isAdmin ? "Admin User" : isInstructor ? "Instructor User" : "Student User";
   const displayName = user
     ? `${user.firstName || ""} ${user.lastName || ""}`.trim() || user.name || defaultName
     : "Guest User";
   
-  const displayEmail = user?.email || (isAdmin ? "admin@lms.com" : isInstructor ? "instructor@lms.com" : "student@lms.com");
-  const profilePath = isAdmin ? "/admin/profile" : isInstructor ? "/instructor/profile" : "/student/profile";
-  const settingsPath = isAdmin ? "/admin/settings" : isInstructor ? "/instructor/settings" : "/student/settings";
-  const notificationsPath = isAdmin ? "/admin/settings?tab=notifications" : isInstructor ? "/instructor/settings?tab=notifications" : "/student/notifications";
+  const displayEmail = user?.email || (
+    isSuperAdmin ? "superadmin@lms.com" :
+    isAdmin ? "admin@lms.com" :
+    isInstructor ? "instructor@lms.com" :
+    isParent ? "parent@lms.com" :
+    isPartner ? "partner@lms.com" :
+    "student@lms.com"
+  );
+
+  let profilePath = "/student/profile";
+  let settingsPath = "/student/settings";
+  let notificationsPath = "/student/notifications";
+
+  if (isSuperAdmin) {
+    profilePath = "/super-admin/profile";
+    settingsPath = "/super-admin/settings";
+    notificationsPath = "/super-admin/settings";
+  } else if (isAdmin) {
+    profilePath = "/admin/profile";
+    settingsPath = "/admin/settings";
+    notificationsPath = "/admin/settings?tab=notifications";
+  } else if (isInstructor) {
+    profilePath = "/instructor/profile";
+    settingsPath = "/instructor/settings";
+    notificationsPath = "/instructor/settings?tab=notifications";
+  } else if (isParent) {
+    profilePath = "/parent/profile";
+    settingsPath = "/parent/settings";
+    notificationsPath = "/parent/notifications";
+  } else if (isPartner) {
+    profilePath = "/partner/profile";
+    settingsPath = "/partner/dashboard";
+    notificationsPath = "/partner/dashboard";
+  }
 
   return (
     <div className="relative inline-block text-left" ref={dropdownRef}>

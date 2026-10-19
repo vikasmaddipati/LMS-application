@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import axios from 'axios';
+import api from '@/lib/api';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
@@ -29,9 +29,7 @@ export default function AdminLearningPaths() {
   const fetchPaths = async () => {
     if (!token) return;
     try {
-      const res = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/learning-paths`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      const res = await api.get('/learning-paths');
       setPaths(res.data);
     } catch (error) {
       console.error('Failed to fetch learning paths', error);
@@ -43,9 +41,7 @@ export default function AdminLearningPaths() {
   const seedDemoPath = async () => {
     setSeeding(true);
     try {
-      await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/learning-paths/seed-demo`, {}, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      await api.post('/learning-paths/seed-demo', {});
       fetchPaths();
     } catch (error) {
       console.error('Failed to seed demo path', error);

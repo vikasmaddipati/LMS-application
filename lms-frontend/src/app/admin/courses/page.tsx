@@ -19,8 +19,9 @@ export default function AdminCoursesPage() {
     setLoading(true);
     try {
       const res = await api.get('/courses');
-      const list = res.data?.data || res.data || [];
-      setCourses(Array.isArray(list) ? list : []);
+      const raw = res.data?.data;
+      const list = Array.isArray(raw) ? raw : Array.isArray(raw?.data) ? raw.data : Array.isArray(res.data) ? res.data : [];
+      setCourses(list);
     } catch (err) {
       console.error("Failed to load courses", err);
     } finally {
@@ -28,13 +29,7 @@ export default function AdminCoursesPage() {
     }
   };
 
-  const displayCourses = courses.length > 0 ? courses : [
-    { id: "1", title: "Advanced React & Next.js Architecture", status: "PUBLISHED", price: "₹4,999", _count: { enrollments: 45 } },
-    { id: "2", title: "System Design for Software Engineers", status: "PUBLISHED", price: "₹5,999", _count: { enrollments: 28 } },
-    { id: "3", title: "Machine Learning Fundamentals with Python", status: "PUBLISHED", price: "₹3,999", _count: { enrollments: 19 } },
-  ];
-
-  const filtered = displayCourses.filter(c => c.title?.toLowerCase().includes(search.toLowerCase()));
+  const filtered = (Array.isArray(courses) ? courses : []).filter(c => String(c?.title || "").toLowerCase().includes(search.toLowerCase()));
 
   return (
     <div className="space-y-8">

@@ -91,6 +91,7 @@ export class LiveClassBroadcastGateway
   broadcastLiveClassStarted(payload: {
     liveClassId: string;
     courseId: string;
+    courseName?: string;
     title: string;
     teacher: string;
     roomName: string;
@@ -103,12 +104,16 @@ export class LiveClassBroadcastGateway
       .to(`course:${payload.courseId}`)
       .emit('live-class-started', payload);
 
-    // Broadcast to individual student sockets
+    // Global namespace broadcast so active student tabs receive instant alert
+    this.server.emit('live-class-started', payload);
+
+    // Broadcast to individual student sockets with rich notification
     for (const studentId of payload.enrolledStudentIds) {
       this.server.to(`user:${studentId}`).emit('live-class-started', payload);
       this.server.to(`user:${studentId}`).emit('notification-received', {
-        title: `🔴 LIVE NOW: ${payload.title}`,
-        message: `${payload.teacher} has started a live session. Join now.`,
+        title: 'Your teacher has started a live class. Join now.',
+        message: `${payload.teacher} has started a live session for ${payload.courseName || payload.title}. Join now to participate!`,
+        courseName: payload.courseName,
         type: 'LIVE_CLASS',
         liveClassId: payload.liveClassId,
         courseId: payload.courseId,
@@ -118,7 +123,7 @@ export class LiveClassBroadcastGateway
     }
 
     this.logger.log(
-      `Broadcasted live-class-started event to ${payload.enrolledStudentIds.length} enrolled students.`,
+      `Broadcasted live-class-started event for "${payload.courseName || payload.title}" to ${payload.enrolledStudentIds.length} enrolled students.`,
     );
   }
 
@@ -168,5 +173,115 @@ export class LiveClassBroadcastGateway
     };
     this.server.emit('room-chat-message', chatPayload);
     this.server.emit('live-chat-message', chatPayload);
+  }
+
+  // WebRTC Peer-to-Peer Signaling Bridge
+  @SubscribeMessage('webrtc-join-room')
+  handleWebRtcJoinRoom(
+    @ConnectedSocket() client: Socket,
+    @MessageBody()
+    data: { roomName: string; identity: string; name?: string; role?: string },
+  ) {
+    if (!data?.roomName) return;
+    const channel = `webrtc:${data.roomName}`;
+    client.join(channel);
+    this.logger.log(`[WebRTC Signaling] Socket ${client.id} (${data.identity || 'peer'}, role: ${data.role || 'user'}) joined ${channel}`);
+    // Announce to other peers in room that a new participant joined
+    client.to(channel).emit('webrtc-peer-joined', {
+      socketId: client.id,
+      identity: data.identity,
+      name: data.name,
+      role: data.role,
+    });
+  }
+
+  @SubscribeMessage('webrtc-signal')
+  handleWebRtcSignal(
+    @ConnectedSocket() client: Socket,
+    @MessageBody()
+    data: {
+      roomName: string;
+      targetSocketId?: string;
+      senderIdentity?: string;
+      senderName?: string;
+      senderRole?: string;
+      signal: any;
+    },
+  ) {
+    if (!data?.roomName) return;
+    const payload = {
+      senderSocketId: client.id,
+      senderIdentity: data.senderIdentity,
+      senderName: data.senderName,
+      senderRole: data.senderRole,
+      signal: data.signal,
+    };
+
+    if (data.targetSocketId) {
+      this.server.to(data.targetSocketId).emit('webrtc-signal', payload);
+    } else {
+      client.to(`webrtc:${data.roomName}`).emit('webrtc-signal', payload);
+    }
+  }
+
+  @SubscribeMessage('webrtc-track-state')
+  handleWebRtcTrackState(
+    @ConnectedSocket() client: Socket,
+    @MessageBody()
+    data: {
+      roomName: string;
+      identity: string;
+      isCameraEnabled: boolean;
+      isMicrophoneEnabled: boolean;
+    },
+  ) {
+    if (!data?.roomName) return;
+    client.to(`webrtc:${data.roomName}`).emit('webrtc-track-state', data);
+  }
+
+  @SubscribeMessage('webrtc-reaction')
+  handleWebRtcReaction(
+    @ConnectedSocket() client: Socket,
+    @MessageBody()
+    data: { roomName: string; senderName: string; emoji: string },
+  ) {
+    if (!data?.roomName) return;
+    client.to(`webrtc:${data.roomName}`).emit('webrtc-reaction', data);
+  }
+
+  @SubscribeMessage('webrtc-hand-raise')
+  handleWebRtcHandRaise(
+    @ConnectedSocket() client: Socket,
+    @MessageBody()
+    data: { roomName: string; identity: string; name: string; role: string; handRaised: boolean },
+  ) {
+    if (!data?.roomName) return;
+    client.to(`webrtc:${data.roomName}`).emit('webrtc-hand-raise', data);
+  }
+
+  @SubscribeMessage('webrtc-screen-state')
+  handleWebRtcScreenState(
+    @ConnectedSocket() client: Socket,
+    @MessageBody()
+    data: { roomName: string; identity: string; isSharing: boolean },
+  ) {
+    if (!data?.roomName) return;
+    client.to(`webrtc:${data.roomName}`).emit('webrtc-screen-state', data);
+  }
+
+  @SubscribeMessage('webrtc-leave-room')
+  handleWebRtcLeaveRoom(
+    @ConnectedSocket() client: Socket,
+    @MessageBody()
+    data: { roomName: string; identity: string },
+  ) {
+    if (!data?.roomName) return;
+    const channel = `webrtc:${data.roomName}`;
+    client.leave(channel);
+    client.to(channel).emit('webrtc-peer-left', {
+      socketId: client.id,
+      identity: data.identity,
+    });
+    this.logger.log(`[WebRTC Signaling] Socket ${client.id} (${data.identity}) left ${channel}`);
   }
 }

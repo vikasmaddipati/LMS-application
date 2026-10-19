@@ -76,7 +76,7 @@ export default function InstructorGradebookPage() {
     const fetchCourses = async () => {
       try {
         const token = localStorage.getItem("access_token") || localStorage.getItem("token");
-        const res = await fetch("http://localhost:3000/api/v1/courses", {
+        const res = await fetch("/api/v1/courses", {
           headers: { Authorization: `Bearer ${token}` },
         });
         if (res.ok) {
@@ -112,7 +112,7 @@ export default function InstructorGradebookPage() {
       setLoading(true);
       try {
         const token = localStorage.getItem("access_token") || localStorage.getItem("token");
-        const res = await fetch(`http://localhost:3000/api/v1/attendance/students?courseId=${selectedCourseId}`, {
+        const res = await fetch(`/api/v1/attendance/students?courseId=${selectedCourseId}`, {
           headers: { Authorization: `Bearer ${token}` },
         });
         if (res.ok) {

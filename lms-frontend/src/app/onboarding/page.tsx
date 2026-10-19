@@ -77,13 +77,31 @@ export default function OnboardingPage() {
       } catch {
         // Fallback if offline or unauthenticated
       }
-      const token = localStorage.getItem("lms_access_token");
+      const token = sessionStorage.getItem("lms_access_token") || 
+                    sessionStorage.getItem("lms_token") || 
+                    localStorage.getItem("lms_access_token") || 
+                    localStorage.getItem("lms_token");
+
+      const userStr = sessionStorage.getItem("lms_user") || localStorage.getItem("lms_user");
+      let targetDashboard = "/student";
+      if (userStr) {
+        try {
+          const userObj = JSON.parse(userStr);
+          const role = (userObj.role || userObj.userRole || '').toUpperCase();
+          if (role === 'SUPER_ADMIN') targetDashboard = '/super-admin';
+          else if (role === 'ADMIN') targetDashboard = '/admin';
+          else if (role === 'INSTRUCTOR' || role === 'TEACHER') targetDashboard = '/instructor';
+          else if (role === 'PARENT') targetDashboard = '/parent';
+          else if (role === 'PARTNER') targetDashboard = '/partner';
+        } catch {}
+      }
+
       if (token) {
-        router.push("/student");
+        window.location.href = targetDashboard;
         return;
       }
     }
-    router.push("/login");
+    window.location.href = "/student";
   };
 
   const nextSlide = () => {
@@ -113,12 +131,20 @@ export default function OnboardingPage() {
           </div>
           <span className="font-bold text-lg tracking-tight">LMS Ecosystem</span>
         </div>
-        <button
-          onClick={handleFinish}
-          className="text-xs font-bold uppercase tracking-wider text-slate-400 hover:text-white px-4 py-2 rounded-lg border border-slate-800 hover:bg-slate-900 transition-colors cursor-pointer"
-        >
-          Skip
-        </button>
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => { window.location.href = "/student"; }}
+            className="text-xs font-bold uppercase tracking-wider text-indigo-400 hover:text-indigo-300 px-3 py-2 rounded-lg border border-indigo-900/50 hover:bg-indigo-950/40 transition-colors cursor-pointer"
+          >
+            ← Back to Portal
+          </button>
+          <button
+            onClick={handleFinish}
+            className="text-xs font-bold uppercase tracking-wider text-slate-400 hover:text-white px-4 py-2 rounded-lg border border-slate-800 hover:bg-slate-900 transition-colors cursor-pointer"
+          >
+            Skip
+          </button>
+        </div>
       </div>
 
       {/* Main PageView Content */}

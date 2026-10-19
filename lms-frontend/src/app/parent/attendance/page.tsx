@@ -11,6 +11,8 @@ import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer 
 } from "recharts";
 
+import { useActiveChild } from "@/hooks/useActiveChild";
+
 interface AttendanceRecord {
   id: string;
   sessionTitle: string;
@@ -20,6 +22,7 @@ interface AttendanceRecord {
 }
 
 export default function AttendancePage() {
+  const activeChildId = useActiveChild();
   const [activeTab, setActiveTab] = useState("overview");
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -45,8 +48,12 @@ export default function AttendancePage() {
   });
 
   const fetchAttendance = async () => {
+    setLoading(true);
     try {
-      const res = await api.get("/users/parent/attendance");
+      const url = activeChildId
+        ? `/users/parent/attendance?childId=${encodeURIComponent(activeChildId)}`
+        : "/users/parent/attendance";
+      const res = await api.get(url);
       setData(res.data);
     } catch (err: any) {
       console.error("Failed to load attendance records", err);
@@ -57,7 +64,7 @@ export default function AttendancePage() {
 
   useEffect(() => {
     fetchAttendance();
-  }, []);
+  }, [activeChildId]);
 
   const handleExportReport = () => {
     if (!data) return;

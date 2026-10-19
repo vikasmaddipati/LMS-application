@@ -16,7 +16,7 @@ import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 @ApiTags('Student Notifications & Preferences')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
-@Controller('notifications')
+@Controller(['notifications', 'notification'])
 export class NotificationController {
   constructor(
     private readonly notificationService: NotificationService,

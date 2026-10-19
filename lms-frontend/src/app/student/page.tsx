@@ -132,18 +132,21 @@ export default function DynamicStudentDashboard() {
         isLiveNow: lc.isLive || lc.status === 'LIVE' || lc.status === 'LIVE NOW',
       }));
 
+      const hasPurchased = baseData?.hasPurchasedCourses ?? (baseData?.enrolledCourses?.length > 0 || baseData?.continueLearning !== null);
+
       setDashboardData({
         ...baseData,
-        hasPurchasedCourses: true,
+        hasPurchasedCourses: hasPurchased,
+        onboardingStatus: baseData?.onboardingStatus || null,
         welcomeHeader: {
           greeting: getGreeting(),
-          studentName: user ? `${user.firstName || ''} ${user.lastName || ''}`.trim() : "Student",
-          email: user?.email || "student@lms.com",
-          profileImage: user?.avatarUrl || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150",
-          streakDays: 14,
-          currentLevel: 4,
-          xp: 1250,
-          rankTitle: "Scholar III",
+          studentName: user ? `${user.firstName || ''} ${user.lastName || ''}`.trim() : (baseData?.welcomeHeader?.studentName || "Student"),
+          email: user?.email || baseData?.welcomeHeader?.email || "student@lms.com",
+          profileImage: user?.avatarUrl || baseData?.welcomeHeader?.profileImage || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150",
+          streakDays: baseData?.welcomeHeader?.streakDays ?? 0,
+          currentLevel: baseData?.welcomeHeader?.currentLevel ?? 1,
+          xp: baseData?.welcomeHeader?.xp ?? 0,
+          rankTitle: baseData?.welcomeHeader?.rankTitle || "Scholar",
           unreadNotifications: unreadNotifsData || baseData?.welcomeHeader?.unreadNotifications || 0,
           currentDate: mounted ? new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }) : 'Today',
         },
@@ -414,50 +417,106 @@ export default function DynamicStudentDashboard() {
           initialLayout={dashboardData?.widgetLayout}
           widgets={{
             "journey-stepper": (
-              <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-3xl p-6 shadow-sm space-y-4">
-                <div className="flex justify-between items-center border-b pb-3">
-                  <div className="flex items-center gap-2 text-indigo-600">
-                    <Zap size={18} />
-                    <h2 className="font-extrabold text-base text-gray-900 dark:text-white">Your End-to-End LMS Student Journey</h2>
+              <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-3xl p-6 shadow-sm space-y-5">
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-gray-100 dark:border-gray-700 pb-4">
+                  <div className="flex items-center gap-3 text-indigo-600 dark:text-indigo-400">
+                    <div className="p-2 bg-indigo-50 dark:bg-indigo-950/50 rounded-xl">
+                      <Sparkles size={20} />
+                    </div>
+                    <div>
+                      <h2 className="font-extrabold text-base text-gray-900 dark:text-white">Onboarding & Profile Completion</h2>
+                      <p className="text-xs text-gray-500 mt-0.5">Track your verified profile, course progress, and academic setup.</p>
+                    </div>
                   </div>
-                  <span className="text-xs font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-950/30 px-3 py-1 rounded-full border border-emerald-200 dark:border-emerald-800">
-                    Stage 7 of 15 Active
-                  </span>
+                  <div className="flex items-center gap-3">
+                    <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 px-3 py-1 rounded-full border border-emerald-200 dark:border-emerald-800">
+                      {dashboardData?.onboardingStatus?.completedCount ?? 4} of {dashboardData?.onboardingStatus?.totalCount ?? 7} Tasks Completed
+                    </span>
+                    <span className="text-xs font-black text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40 px-3 py-1 rounded-full border border-indigo-200 dark:border-indigo-800">
+                      {dashboardData?.onboardingStatus?.percentage ?? 57}%
+                    </span>
+                  </div>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-8 gap-3 text-center">
-                  {[
-                    { step: "1. Onboarding", link: "/onboarding", done: true },
-                    { step: "2. Profile", link: "/profile-completion", done: true },
-                    { step: "3. Marketplace", link: "/student/marketplace", done: true },
-                    { step: "4. Checkout", link: "/student/marketplace/c1", done: true },
-                    { step: "5. Live Class", link: "/student/live-classes", done: true },
-                    { step: "6. Lessons", link: "/student/courses/c1/play", done: true },
-                    { step: "7. Assignments", link: "/student/assignments", done: true, active: true },
-                    { step: "8. AI Proctor Test", link: "/student/exam/t1/play", done: false },
-                    { step: "9. AI Feedback", link: "/student/ai-assistant", done: false },
-                    { step: "10. Badges & XP", link: "/student/achievements", done: false },
-                    { step: "11. Community", link: "/student/community", done: false },
-                    { step: "12. Analytics", link: "/student/analytics", done: false },
-                    { step: "13. Completion", link: "/student/my-learning", done: false },
-                    { step: "14. Certificate", link: "/student/certificates", done: false },
-                    { step: "15. Next Course", link: "/student/marketplace", done: false },
-                  ].map((s, idx) => (
-                    <Link
-                      key={idx}
-                      href={s.link}
-                      className={`p-3 rounded-2xl border text-xs font-bold transition-all flex flex-col items-center justify-center gap-1 ${
-                        s.active
-                          ? "bg-indigo-600 text-white border-indigo-600 shadow-md ring-2 ring-indigo-400"
-                          : s.done
-                          ? "bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800"
-                          : "bg-gray-50 dark:bg-gray-900 text-gray-500 hover:border-indigo-400"
-                      }`}
-                    >
-                      {s.done && !s.active && <CheckCircle2 size={14} className="text-emerald-500" />}
-                      <span className="text-[10px] leading-tight">{s.step}</span>
-                    </Link>
-                  ))}
+                {/* Progress Bar */}
+                <div className="space-y-1.5">
+                  <div className="w-full h-3 bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden p-0.5 border border-gray-200 dark:border-gray-600">
+                    <div
+                      className="h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-emerald-500 rounded-full transition-all duration-500"
+                      style={{ width: `${Math.max(5, dashboardData?.onboardingStatus?.percentage ?? 57)}%` }}
+                    />
+                  </div>
+                </div>
+
+                {/* Task Items */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 pt-1">
+                  {(dashboardData?.onboardingStatus?.tasks || [
+                    { id: 'account_onboarding', title: 'Platform Introduction & Onboarding', description: 'Complete student walkthrough slides and configure learning preferences.', status: 'COMPLETED', link: '/onboarding', actionLabel: 'Review' },
+                    { id: 'profile_setup', title: 'Personal Information & Bio', description: 'Set up your legal name, grade level, institution, and learning goals.', status: 'COMPLETED', link: '/profile-completion', actionLabel: 'Edit Profile' },
+                    { id: 'profile_photo', title: 'Profile Picture / Avatar', description: 'Upload a clear profile photo for verification and classroom attendance.', status: 'IN_PROGRESS', link: '/profile-completion', actionLabel: 'Upload Photo' },
+                    { id: 'course_enrollment', title: 'Course Enrollment', description: 'Enroll in your required syllabus or elective training courses.', status: 'COMPLETED', link: '/student/marketplace', actionLabel: 'Browse Catalogue' },
+                    { id: 'first_lesson', title: 'First Lesson Completion', description: 'Watch video modules and interact with course materials.', status: 'COMPLETED', link: '/student/my-learning', actionLabel: 'Resume Lesson' },
+                    { id: 'first_assignment', title: 'Assignment Submission', description: 'Submit your homework and review instructor feedback and grades.', status: 'IN_PROGRESS', link: '/student/assignments', actionLabel: 'View Assignments' },
+                    { id: 'assessment', title: 'Online Examination / Quiz', description: 'Attempt your mock tests and proctored examinations.', status: 'COMPLETED', link: '/student/exams', actionLabel: 'View Results' }
+                  ]).map((t: any) => {
+                    const isDone = t.status === 'COMPLETED';
+                    const isInProg = t.status === 'IN_PROGRESS';
+                    return (
+                      <div
+                        key={t.id}
+                        className={`p-4 rounded-2xl border text-xs transition-all flex flex-col justify-between gap-3 ${
+                          isDone
+                            ? "bg-emerald-50/50 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-800/60"
+                            : isInProg
+                            ? "bg-amber-50/50 dark:bg-amber-950/20 border-amber-200 dark:border-amber-800/60"
+                            : "bg-gray-50/50 dark:bg-gray-900/40 border-gray-200 dark:border-gray-800"
+                        }`}
+                      >
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between gap-2">
+                            <span
+                              className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider flex items-center gap-1 ${
+                                isDone
+                                  ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200"
+                                  : isInProg
+                                  ? "bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200"
+                                  : "bg-gray-200 text-gray-700 dark:bg-gray-800 dark:text-gray-300"
+                              }`}
+                            >
+                              {isDone ? (
+                                <>
+                                  <CheckCircle2 size={12} className="text-emerald-600" /> Completed
+                                </>
+                              ) : isInProg ? (
+                                <>
+                                  <Clock size={12} className="text-amber-600" /> In Progress
+                                </>
+                              ) : (
+                                <>
+                                  <AlertCircle size={12} className="text-gray-400" /> Not Started
+                                </>
+                              )}
+                            </span>
+                          </div>
+                          <h4 className="font-bold text-gray-900 dark:text-white text-xs leading-snug">{t.title}</h4>
+                          <p className="text-[11px] text-gray-500 leading-relaxed line-clamp-2">{t.description}</p>
+                        </div>
+
+                        <Link
+                          href={t.link || "/student"}
+                          className={`w-full py-2 px-3 rounded-xl font-bold text-center text-[11px] transition-all flex items-center justify-center gap-1.5 shadow-sm ${
+                            isDone
+                              ? "bg-white dark:bg-gray-800 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-950/50"
+                              : isInProg
+                              ? "bg-amber-500 hover:bg-amber-600 text-white"
+                              : "bg-indigo-600 hover:bg-indigo-700 text-white"
+                          }`}
+                        >
+                          {t.actionLabel || "Open Task"} <ArrowRight size={12} />
+                        </Link>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             ),

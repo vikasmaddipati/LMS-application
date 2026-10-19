@@ -2,6 +2,7 @@
 // src/components/layout/SideNav.tsx
 import React, { useState } from "react";
 import Link from "next/link";
+import { useAuth } from "@/context/AuthContext";
 import {
   Home,
   Briefcase,
@@ -26,6 +27,7 @@ const navItems = [
 
 export default function SideNav() {
   const [collapsed, setCollapsed] = useState(false);
+  const { logout } = useAuth();
   return (
     <nav
       className={`bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 transition-all duration-300 ${
@@ -53,7 +55,10 @@ export default function SideNav() {
           </li>
         ))}
         <li className="mt-8">
-          <button className="flex items-center gap-3 px-4 py-2 w-full text-left text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 rounded">
+          <button
+            onClick={() => logout()}
+            className="flex items-center gap-3 px-4 py-2 w-full text-left text-gray-700 dark:text-gray-200 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/20 rounded cursor-pointer"
+          >
             <LogOut size={20} />
             {!collapsed && <span>Sign out</span>}
           </button>

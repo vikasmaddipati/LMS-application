@@ -6,35 +6,35 @@ export default function QuickActionsBar() {
   return (
     <div className="flex flex-wrap gap-4">
       <Link
-        href="/catalog"
+        href="/student/courses"
         className="inline-flex items-center bg-primary-600 text-white px-4 py-2 rounded-md hover:bg-primary-700 transition"
       >
         <FaBookOpen className="mr-2" />
         Browse Catalog
       </Link>
       <Link
-        href="/my-courses"
+        href="/student/courses"
         className="inline-flex items-center bg-primary-600 text-white px-4 py-2 rounded-md hover:bg-primary-700 transition"
       >
         <FaPlayCircle className="mr-2" />
         My Courses
       </Link>
       <Link
-        href="/live"
+        href="/student/live-classes"
         className="inline-flex items-center bg-primary-600 text-white px-4 py-2 rounded-md hover:bg-primary-700 transition"
       >
         <FaVideo className="mr-2" />
         Live Classes
       </Link>
       <Link
-        href="/community"
+        href="/student/community"
         className="inline-flex items-center bg-primary-600 text-white px-4 py-2 rounded-md hover:bg-primary-700 transition"
       >
         <FaComments className="mr-2" />
         Community
       </Link>
       <Link
-        href="/assignments"
+        href="/student/assignments"
         className="inline-flex items-center bg-primary-600 text-white px-4 py-2 rounded-md hover:bg-primary-700 transition"
       >
         <FaUserGraduate className="mr-2" />

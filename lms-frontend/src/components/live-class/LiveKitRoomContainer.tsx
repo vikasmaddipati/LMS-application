@@ -38,7 +38,11 @@ const formatLiveKitUrl = (url?: string) => {
     if (base.includes("livekit:7880")) {
       base = base.replace(/livekit:7880/g, `${hostname}:7880`);
     } else if (hostname && hostname !== "localhost" && hostname !== "127.0.0.1" && base.includes("localhost:7880")) {
-      base = base.replace(/localhost:7880/g, `${hostname}:7880`);
+      if (process.env.NEXT_PUBLIC_LIVEKIT_URL && !process.env.NEXT_PUBLIC_LIVEKIT_URL.includes("localhost")) {
+        base = process.env.NEXT_PUBLIC_LIVEKIT_URL;
+      } else {
+        base = `wss://livekit.lms.zerosyntax.in`;
+      }
     }
 
     // Match WebSocket protocol to page security context

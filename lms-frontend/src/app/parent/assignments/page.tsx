@@ -1,26 +1,59 @@
 "use client";
-import React, { useState } from "react";
+
+import React, { useState, useEffect } from "react";
 import { BookOpen, Clock, CheckCircle2, AlertTriangle, FileText, Download, MessageSquare, BrainCircuit, Calendar } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, RadialBarChart, RadialBar, Legend } from 'recharts';
+import api from "@/lib/api";
+import { useActiveChild } from "@/hooks/useActiveChild";
 
 import BackButton from "@/components/ui/BackButton";
 
 export default function AssignmentsPage() {
+  const activeChildId = useActiveChild();
   const [activeTab, setActiveTab] = useState("pending");
+  const [assignments, setAssignments] = useState<any[]>([]);
+  const [stats, setStats] = useState({
+    pendingCount: 0,
+    submittedCount: 0,
+    gradedCount: 0,
+    totalCount: 0,
+    completionRate: 100,
+  });
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let isMounted = true;
+    const fetchAssignments = async () => {
+      setLoading(true);
+      try {
+        const url = activeChildId
+          ? `/users/parent/assignments?childId=${encodeURIComponent(activeChildId)}`
+          : "/users/parent/assignments";
+        const res = await api.get(url);
+        if (isMounted && res.data) {
+          setAssignments(res.data.assignments || []);
+          setStats({
+            pendingCount: res.data.pendingCount || 0,
+            submittedCount: res.data.submittedCount || 0,
+            gradedCount: res.data.gradedCount || 0,
+            totalCount: res.data.totalCount || 0,
+            completionRate: res.data.completionRate ?? 100,
+          });
+        }
+      } catch (err) {
+        console.error("Failed to load parent assignments", err);
+      } finally {
+        if (isMounted) setLoading(false);
+      }
+    };
+    fetchAssignments();
+    return () => { isMounted = false; };
+  }, [activeChildId]);
 
   const workloadData = [
-    { name: 'Math', workload: 8, fill: '#3b82f6' },
-    { name: 'Science', workload: 6, fill: '#8b5cf6' },
-    { name: 'History', workload: 4, fill: '#10b981' },
-    { name: 'English', workload: 5, fill: '#f59e0b' },
-  ];
-
-  const assignments = [
-    { id: 1, title: "Calculus Problem Set 4", subject: "Math", due: "Today, 11:59 PM", status: "pending", priority: "high", estTime: "2 hours" },
-    { id: 2, title: "Physics Lab Report", subject: "Science", due: "Tomorrow, 5:00 PM", status: "pending", priority: "medium", estTime: "1.5 hours" },
-    { id: 3, title: "WWII Essay Draft", subject: "History", due: "Oct 15", status: "submitted", grade: "Pending Grading" },
-    { id: 4, title: "Literature Review", subject: "English", due: "Oct 10", status: "graded", grade: "92/100", feedback: "Excellent analysis of the core themes." },
-    { id: 5, title: "Chemistry Worksheet", subject: "Science", due: "Yesterday", status: "late", priority: "high" },
+    { name: 'Pending', workload: stats.pendingCount, fill: '#f59e0b' },
+    { name: 'Submitted', workload: stats.submittedCount, fill: '#3b82f6' },
+    { name: 'Graded', workload: stats.gradedCount, fill: '#10b981' },
   ];
 
   return (
@@ -45,7 +78,7 @@ export default function AssignmentsPage() {
             <span className="text-orange-600 text-xs font-bold px-2 py-1 bg-orange-50 rounded">Action Needed</span>
           </div>
           <p className="text-sm font-bold text-gray-500 uppercase">Pending Tasks</p>
-          <p className="text-2xl font-bold text-gray-900 dark:text-white">4</p>
+          <p className="text-2xl font-bold text-gray-900 dark:text-white">{stats.pendingCount}</p>
         </div>
         
         <div className="bg-white dark:bg-gray-900 p-6 rounded-xl border border-gray-200 dark:border-gray-800 shadow-sm">
@@ -55,7 +88,7 @@ export default function AssignmentsPage() {
             </div>
           </div>
           <p className="text-sm font-bold text-gray-500 uppercase">Completion Rate</p>
-          <p className="text-2xl font-bold text-gray-900 dark:text-white">92%</p>
+          <p className="text-2xl font-bold text-gray-900 dark:text-white">{stats.completionRate}%</p>
         </div>
 
         <div className="bg-white dark:bg-gray-900 p-6 rounded-xl border border-gray-200 dark:border-gray-800 shadow-sm">
@@ -65,7 +98,7 @@ export default function AssignmentsPage() {
             </div>
           </div>
           <p className="text-sm font-bold text-gray-500 uppercase">Late / Overdue</p>
-          <p className="text-2xl font-bold text-gray-900 dark:text-white">1</p>
+          <p className="text-2xl font-bold text-gray-900 dark:text-white">{assignments.filter((a) => a.status === 'late').length}</p>
         </div>
 
         <div className="bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 p-6 rounded-xl border border-blue-100 dark:border-blue-900/30 shadow-sm">
@@ -75,7 +108,7 @@ export default function AssignmentsPage() {
             </div>
           </div>
           <p className="text-sm font-bold text-blue-800 dark:text-blue-300 uppercase">Est. Workload Today</p>
-          <p className="text-2xl font-bold text-gray-900 dark:text-white">3.5 hrs</p>
+          <p className="text-2xl font-bold text-gray-900 dark:text-white">{stats.pendingCount > 0 ? `${(stats.pendingCount * 1.5).toFixed(1)} hrs` : '0 hrs'}</p>
         </div>
       </div>
 

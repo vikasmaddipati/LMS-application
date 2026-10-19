@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import {
   Video, Plus, Search, Calendar, MoreVertical, Users, Clock,
   Mic, MonitorUp, BrainCircuit, MessageSquare, Sparkles, X, Check,
@@ -8,7 +8,7 @@ import {
   Edit, Trash2, Download, FileText, Settings, BookOpen, UserCheck, RefreshCw, Award, History
 } from "lucide-react";
 import Link from "next/link";
-import api from "@/lib/api";
+import api, { API_BASE } from "@/lib/api";
 import LiveKitRoom from "@/components/livekit/LiveKitRoom";
 import AiInstructorPanel from "@/components/instructor/AiInstructorPanel";
 type DatePeriod = any;
@@ -18,7 +18,16 @@ import { motion, AnimatePresence } from "framer-motion";
 import BackButton from "@/components/BackButton";
 
 export default function InstructorLiveClassesPage({ defaultRoomName }: { defaultRoomName?: string }) {
-  const [activeRoom, setActiveRoom] = useState<string | null>(null);
+  const [activeRoom, setActiveRoom] = useState<string | null>(defaultRoomName || null);
+  const embeddedRoomRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (activeRoom) {
+      setTimeout(() => {
+        embeddedRoomRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 250);
+    }
+  }, [activeRoom]);
   const [showAiPanel, setShowAiPanel] = useState(false);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
@@ -187,7 +196,9 @@ export default function InstructorLiveClassesPage({ defaultRoomName }: { default
         .then((mod: any) => {
           const io = mod?.io || mod?.default || mod;
           if (typeof io === "function") {
-            const socket = io(process.env.NEXT_PUBLIC_SOCKET_URL || "http://localhost:5000/live-broadcast", {
+            const rawSocketUrl = process.env.NEXT_PUBLIC_SOCKET_URL || (typeof window !== "undefined" && window.location.hostname.endsWith("zerosyntax.in") ? "https://api.lms.zerosyntax.in" : "http://localhost:5000");
+            const cleanSocketUrl = rawSocketUrl.replace(/\/+$/, "").replace(/\/live-broadcast$/, "");
+            const socket = io(`${cleanSocketUrl}/live-broadcast`, {
               transports: ["websocket"],
             });
             socket.on("live-class-ended", (payload: any) => {
@@ -251,7 +262,17 @@ export default function InstructorLiveClassesPage({ defaultRoomName }: { default
       fetchAnalytics();
     } catch (err: any) {
       if (err?.response?.status === 409 || err?.response?.data?.message?.includes("already have an active")) {
-        alert("You already have an active live classroom. End the current class before starting another.");
+        try {
+          const liveRes = await api.get('/live-class/my');
+          const activeList = liveRes.data?.live || [];
+          if (activeList.length > 0 && activeList[0].roomName) {
+            setActiveRoom(activeList[0].roomName);
+          } else {
+            setActiveRoom(`room-${Date.now()}`);
+          }
+        } catch (_) {
+          setActiveRoom(`room-${Date.now()}`);
+        }
         setShowQuickStartModal(false);
         fetchLiveClasses();
       } else {
@@ -377,11 +398,16 @@ export default function InstructorLiveClassesPage({ defaultRoomName }: { default
     }
   };
 
-  const handleEndClass = async (id: string) => {
+  const handleEndClass = async (id?: string) => {
     try {
-      await api.patch(`/live-class/${id}/end`);
+      if (id) {
+        await api.post(`/live-class/${id}/end`);
+      }
     } catch (_) {}
-    setSessions((prev) => prev.map((s) => (s.id === id ? { ...s, status: "COMPLETED", isLive: false } : s)));
+    try {
+      await api.post('/live-class/end-room', { roomName: activeRoom || id });
+    } catch (_) {}
+    setSessions((prev) => prev.map((s) => (s.id === id || s.roomName === activeRoom ? { ...s, status: "COMPLETED", isLive: false } : s)));
     setActiveRoom(null);
     fetchLiveClasses();
     fetchAnalytics();
@@ -514,7 +540,7 @@ export default function InstructorLiveClassesPage({ defaultRoomName }: { default
           </button>
 
           <button
-            onClick={() => window.open(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/live-class/analytics`)}
+            onClick={() => window.open(`${API_BASE}/live-class/analytics`)}
             className="p-3 bg-white/10 hover:bg-white/20 rounded-2xl text-center space-y-1 transition-all cursor-pointer border border-white/10"
           >
             <UserCheck size={18} className="mx-auto text-amber-300" />
@@ -522,7 +548,7 @@ export default function InstructorLiveClassesPage({ defaultRoomName }: { default
           </button>
 
           <button
-            onClick={() => window.open(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/live-class/reports/export`)}
+            onClick={() => window.open(`${API_BASE}/live-class/reports/export`)}
             className="p-3 bg-white/10 hover:bg-white/20 rounded-2xl text-center space-y-1 transition-all cursor-pointer border border-white/10"
           >
             <Download size={18} className="mx-auto text-purple-300" />
@@ -660,7 +686,7 @@ export default function InstructorLiveClassesPage({ defaultRoomName }: { default
                           <CheckCircle2 size={16} /> Session Completed
                         </span>
                         <a
-                          href={`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/live-class/${s.id}/attendance/export`}
+                          href={`${API_BASE}/live-class/${s.id}/attendance/export`}
                           target="_blank"
                           rel="noreferrer"
                           className="px-3.5 py-2.5 bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 font-bold text-xs rounded-2xl hover:bg-gray-300 transition-colors cursor-pointer flex items-center gap-1.5"
@@ -1024,8 +1050,57 @@ export default function InstructorLiveClassesPage({ defaultRoomName }: { default
         )}
       </AnimatePresence>
 
-      {/* LiveKit Virtual Classroom & AI Side Panel */}
-      {activeRoom && <LiveKitRoom roomName={activeRoom} onClose={() => setActiveRoom(null)} isHost={true} />}
+      {/* Embedded LiveKit Virtual Classroom at Bottom of Page */}
+      {activeRoom && (
+        <div ref={embeddedRoomRef} className="pt-4 scroll-mt-2">
+          <div className="bg-gray-950 border-2 border-emerald-500/50 rounded-2xl p-3 sm:p-4 shadow-2xl space-y-2.5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-2.5 border-b border-gray-800">
+              <div className="flex items-center gap-2">
+                <span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-ping" />
+                <div>
+                  <h3 className="text-sm sm:text-base font-black text-white flex items-center gap-2">
+                    <Radio size={16} className="text-red-500 animate-pulse" /> Live Classroom (Active Stream)
+                  </h3>
+                  <p className="text-[11px] text-gray-400">Stream is active on this page. Camera, mic, speaker, and controls are embedded below.</p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <span className="px-2.5 py-1 bg-emerald-950 border border-emerald-500/40 text-emerald-300 text-xs font-mono font-bold rounded-lg">
+                  Room: {activeRoom}
+                </span>
+                <button
+                  onClick={() => handleEndClass()}
+                  className="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-lg shadow transition-all cursor-pointer"
+                >
+                  End Class for All
+                </button>
+                <button
+                  onClick={() => setActiveRoom(null)}
+                  className="px-3 py-1.5 bg-gray-800 hover:bg-gray-700 text-gray-300 hover:text-white text-xs font-bold rounded-lg transition-all cursor-pointer"
+                >
+                  Hide Classroom
+                </button>
+              </div>
+            </div>
+
+            <div className="rounded-xl overflow-hidden h-[380px] sm:h-[400px] bg-black border border-gray-800">
+              <LiveKitRoom
+                roomName={activeRoom}
+                onClose={() => {
+                  setActiveRoom(null);
+                  fetchLiveClasses();
+                  fetchAnalytics();
+                }}
+                isHost={true}
+                inline={true}
+                skipLobby={true}
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
       <AiInstructorPanel isOpen={showAiPanel} onClose={() => setShowAiPanel(false)} />
     </div>
   );

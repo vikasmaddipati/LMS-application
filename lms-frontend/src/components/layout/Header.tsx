@@ -18,12 +18,37 @@ export default function Header() {
   useEffect(() => setMounted(true), []);
 
   const displayRole = (user?.role || user?.userRole || "STUDENT").toUpperCase();
-  const isAdmin = pathname.startsWith("/admin") || pathname.startsWith("/super-admin") || displayRole === "ADMIN" || displayRole === "SUPER_ADMIN";
-  const isInstructor = !isAdmin && (pathname.startsWith("/instructor") || displayRole === "INSTRUCTOR" || displayRole === "TEACHER");
+  const isSuperAdmin = pathname.startsWith("/super-admin") || displayRole === "SUPER_ADMIN" || displayRole === "SUPERADMIN";
+  const isAdmin = !isSuperAdmin && (pathname.startsWith("/admin") || displayRole === "ADMIN");
+  const isInstructor = !isSuperAdmin && !isAdmin && (pathname.startsWith("/instructor") || displayRole === "INSTRUCTOR" || displayRole === "TEACHER");
+  const isParent = !isSuperAdmin && !isAdmin && !isInstructor && (pathname.startsWith("/parent") || displayRole === "PARENT");
+  const isPartner = !isSuperAdmin && !isAdmin && !isInstructor && !isParent && (pathname.startsWith("/partner") || displayRole === "PARTNER");
 
-  const homeHref = isAdmin ? "/admin" : isInstructor ? "/instructor" : "/student";
-  const defaultLabel = isAdmin ? "Admin Console" : isInstructor ? "Instructor Hub" : "Student Portal";
-  const headerTitle = mounted && user ? `${user.firstName || (isAdmin ? 'Admin' : isInstructor ? 'Instructor' : 'Student')}'s ${defaultLabel}` : "Enterprise LMS";
+  const homeHref = isSuperAdmin
+    ? "/super-admin"
+    : isAdmin
+    ? "/admin"
+    : isInstructor
+    ? "/instructor"
+    : isParent
+    ? "/parent"
+    : isPartner
+    ? "/partner/dashboard"
+    : "/student";
+
+  const defaultLabel = isSuperAdmin
+    ? "Super Admin Console"
+    : isAdmin
+    ? "Admin Console"
+    : isInstructor
+    ? "Instructor Hub"
+    : isParent
+    ? "Parent Portal"
+    : isPartner
+    ? "Partner Portal"
+    : "Student Portal";
+
+  const headerTitle = mounted && user ? `${user.firstName || 'User'}'s ${defaultLabel}` : "Enterprise LMS";
 
   const rolePrefix = getRolePrefix(user?.role);
 

@@ -18,7 +18,7 @@ import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 @ApiTags('Assignments & Homework Modules')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
-@Controller('assignment')
+@Controller(['assignment', 'assignments'])
 export class AssignmentController {
   constructor(private readonly assignmentService: AssignmentService) {}
 
@@ -116,35 +116,5 @@ export class AssignmentController {
   }
 }
 
-// Alias Controller mapping plural route `/assignments`
-@ApiTags('Assignments & Homework Modules')
-@ApiBearerAuth()
-@UseGuards(JwtAuthGuard)
-@Controller('assignments')
-export class AssignmentsPluralController {
-  constructor(private readonly assignmentService: AssignmentService) {}
-
-  @Get()
-  async getAllAssignments(@Request() req: any) {
-    return this.assignmentService.getAllAssignments(req.user.tenantId);
-  }
-
-  @Get('instructor')
-  async getInstructorSubmissions(@Request() req: any) {
-    return this.assignmentService.getInstructorSubmissions(req.user.tenantId);
-  }
-
-  @Put('submissions/:id/grade')
-  async gradeSubmission(
-    @Request() req: any,
-    @Param('id') id: string,
-    @Body() dto: { gradedScore: number; teacherNote?: string },
-  ) {
-    return this.assignmentService.gradeSubmission(
-      req.user.tenantId,
-      id,
-      dto.gradedScore,
-      dto.teacherNote,
-    );
-  }
-}
+// Alias for backward compatibility
+export class AssignmentsPluralController extends AssignmentController {}

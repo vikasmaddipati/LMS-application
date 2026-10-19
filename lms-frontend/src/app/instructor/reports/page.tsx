@@ -60,10 +60,10 @@ export default function InstructorReportsPage() {
     try {
       const token = localStorage.getItem("access_token") || localStorage.getItem("token");
       const [analyticsRes, coursesRes] = await Promise.all([
-        fetch("http://localhost:3000/api/v1/analytics/instructor", {
+        fetch("/api/v1/analytics/instructor", {
           headers: { Authorization: `Bearer ${token}` },
         }).catch(() => null),
-        fetch("http://localhost:3000/api/v1/courses", {
+        fetch("/api/v1/courses", {
           headers: { Authorization: `Bearer ${token}` },
         }).catch(() => null),
       ]);

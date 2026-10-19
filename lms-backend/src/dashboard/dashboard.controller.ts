@@ -28,6 +28,17 @@ export class DashboardController {
     );
   }
 
+  @Get('student')
+  @ApiOperation({
+    summary: 'Student dashboard alias endpoint',
+  })
+  async getStudentDashboard(@Request() req: any) {
+    return this.dashboardService.getAggregatedStudentDashboard(
+      req.user.tenantId,
+      req.user.sub,
+    );
+  }
+
   @Get('continue-learning')
   @ApiOperation({ summary: 'Get continue learning card' })
   async getContinueLearning(@Request() req: any) {

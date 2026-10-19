@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import axios from 'axios';
+import api from '@/lib/api';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/context/AuthContext';
@@ -24,9 +24,7 @@ export default function ResourceToolkits() {
   const fetchCategories = async () => {
     if (!token) return;
     try {
-      const res = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/resources/toolkits/categories`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      const res = await api.get('/resources/toolkits/categories');
       setCategories(res.data);
     } catch (error) {
       console.error('Failed to fetch categories', error);
@@ -36,12 +34,10 @@ export default function ResourceToolkits() {
   const fetchToolkits = async () => {
     if (!token) return;
     try {
-      let url = `${process.env.NEXT_PUBLIC_API_URL}/resources/toolkits`;
+      let url = '/resources/toolkits';
       if (selectedCategory) url += `?category=${selectedCategory}`;
       
-      const res = await axios.get(url, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      const res = await api.get(url);
       setToolkits(res.data);
     } catch (error) {
       console.error('Failed to fetch toolkits', error);
@@ -52,9 +48,7 @@ export default function ResourceToolkits() {
 
   const handleDownload = async (id: string, fileUrl: string) => {
     try {
-      await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/resources/toolkits/${id}/download`, {}, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      await api.post(`/resources/toolkits/${id}/download`, {});
       window.open(fileUrl, '_blank');
     } catch (error) {
       console.error('Failed to register download', error);

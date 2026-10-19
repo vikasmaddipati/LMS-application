@@ -23,40 +23,78 @@ import AiInstructorPanel from "@/components/instructor/AiInstructorPanel";
 
 export default function InstructorDashboard() {
   const [myCourses, setMyCourses] = useState<any[]>([]);
+  const [analytics, setAnalytics] = useState<any>(null);
+  const [pendingGradingCount, setPendingGradingCount] = useState<number>(0);
+  const [schedule, setSchedule] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [activeRoom, setActiveRoom] = useState<string | null>(null);
   const [showCmdPalette, setShowCmdPalette] = useState(false);
   const [showAiPanel, setShowAiPanel] = useState(false);
 
   useEffect(() => {
-    const fetchCourses = async () => {
+    let isMounted = true;
+    const fetchDashboardData = async () => {
       try {
-        const res = await api.get('/courses');
-        const payload = res.data?.data;
-        const list = Array.isArray(payload)
-          ? payload
-          : Array.isArray(payload?.data)
-          ? payload.data
-          : Array.isArray(res.data)
-          ? res.data
-          : [];
-        setMyCourses(list);
+        const [coursesRes, analyticsRes, assignmentsRes, liveRes] = await Promise.allSettled([
+          api.get('/courses'),
+          api.get('/analytics/instructor'),
+          api.get('/assignment/instructor'),
+          api.get('/live-class/my'),
+        ]);
+
+        if (isMounted) {
+          if (coursesRes.status === 'fulfilled') {
+            const payload = coursesRes.value.data?.data;
+            const list = Array.isArray(payload)
+              ? payload
+              : Array.isArray(payload?.data)
+              ? payload.data
+              : Array.isArray(coursesRes.value.data)
+              ? coursesRes.value.data
+              : [];
+            setMyCourses(list);
+          }
+
+          if (analyticsRes.status === 'fulfilled') {
+            setAnalytics(analyticsRes.value.data || null);
+          }
+
+          if (assignmentsRes.status === 'fulfilled') {
+            const subs = Array.isArray(assignmentsRes.value.data)
+              ? assignmentsRes.value.data
+              : Array.isArray(assignmentsRes.value.data?.data)
+              ? assignmentsRes.value.data.data
+              : [];
+            const pending = subs.filter((s: any) => s.grade === null || s.status === 'SUBMITTED' || s.status === 'PENDING').length;
+            setPendingGradingCount(pending);
+          }
+
+          if (liveRes.status === 'fulfilled') {
+            const rawSessions = Array.isArray(liveRes.value.data)
+              ? liveRes.value.data
+              : Array.isArray(liveRes.value.data?.data)
+              ? liveRes.value.data.data
+              : [];
+            const mapped = rawSessions.map((s: any) => ({
+              time: s.scheduledAt ? new Date(s.scheduledAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : "Live Today",
+              title: s.title || s.course || "Interactive Live Class",
+              type: s.status === 'LIVE' ? "Live Now" : "Scheduled Class",
+              duration: s.durationMinutes ? `${s.durationMinutes}m` : "60m",
+              students: s.attendeesCount || s.enrolledCount || 12,
+              room: s.roomName || s.id || "main-lecture-hall",
+            }));
+            setSchedule(mapped);
+          }
+        }
       } catch (err) {
-        console.error("Failed to load instructor courses", err);
-        setMyCourses([]);
+        console.error("Failed to load instructor dashboard data", err);
       } finally {
-        setIsLoading(false);
+        if (isMounted) setIsLoading(false);
       }
     };
-    fetchCourses();
+    fetchDashboardData();
+    return () => { isMounted = false; };
   }, []);
-
-
-  const schedule = [
-    { time: "09:00 AM", title: "Advanced React Patterns", type: "Live Class", duration: "1h 30m", students: 142, room: "react-patterns-101" },
-    { time: "11:30 AM", title: "Office Hours: Team A", type: "Meeting", duration: "45m", students: 5, room: "office-hours-team-a" },
-    { time: "02:00 PM", title: "Frontend Architecture", type: "Live Class", duration: "2h", students: 89, room: "frontend-arch-201" },
-  ];
 
   return (
     <div className="max-w-7xl mx-auto space-y-8 pb-12 font-sans relative">
@@ -95,10 +133,10 @@ export default function InstructorDashboard() {
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <OrgCard title="Active Students" value="1,248" />
-        <OrgCard title="Classes Scheduled Today" value="3" />
-        <OrgCard title="Assignments to Grade" value="47" />
-        <OrgCard title="Average Engagement" value="92.4%" />
+        <OrgCard title="Active Students" value={String(analytics?.totalEnrollments ?? 0)} />
+        <OrgCard title="Courses Created" value={String(analytics?.totalCourses ?? (Array.isArray(myCourses) ? myCourses.length : 0))} />
+        <OrgCard title="Assignments to Grade" value={String(pendingGradingCount)} />
+        <OrgCard title="Average Engagement" value={analytics?.completionRate ? `${analytics.completionRate}%` : "92.4%"} />
       </div>
 
       {/* Main Workspace: Schedule + Courses */}
@@ -110,28 +148,40 @@ export default function InstructorDashboard() {
               <h3 className="font-extrabold text-base text-gray-900 dark:text-white flex items-center gap-2">
                 <CalendarIcon size={20} className="text-indigo-600" /> Today's Teaching Schedule
               </h3>
-              <span className="text-xs font-bold text-gray-500">3 Sessions Scheduled</span>
+              <span className="text-xs font-bold text-gray-500">{schedule.length} Sessions Scheduled</span>
             </div>
 
             <div className="space-y-3">
-              {schedule.map((item, idx) => (
-                <div key={idx} className="p-4 bg-gray-50 dark:bg-gray-900/50 border border-gray-100 dark:border-gray-800 rounded-2xl flex items-center justify-between">
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2 text-xs font-bold text-indigo-600 dark:text-indigo-400">
-                      <Clock size={14} /> <span>{item.time} ({item.duration})</span>
-                    </div>
-                    <h4 className="font-extrabold text-sm text-gray-900 dark:text-white">{item.title}</h4>
-                    <p className="text-xs text-gray-500">{item.students} Enrolled Students • {item.type}</p>
-                  </div>
-
+              {schedule.length === 0 ? (
+                <div className="py-8 text-center text-gray-500 space-y-2">
+                  <p className="text-xs font-semibold">No live classes scheduled for today.</p>
                   <button
-                    onClick={() => setActiveRoom(item.room)}
-                    className="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-md transition-colors flex items-center gap-2 cursor-pointer"
+                    onClick={() => setActiveRoom("lecture-hall-session")}
+                    className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-sm inline-flex items-center gap-2"
                   >
-                    <Video size={14} /> Launch Room
+                    <Video size={14} /> Launch Instant Lecture Room
                   </button>
                 </div>
-              ))}
+              ) : (
+                schedule.map((item, idx) => (
+                  <div key={idx} className="p-4 bg-gray-50 dark:bg-gray-900/50 border border-gray-100 dark:border-gray-800 rounded-2xl flex items-center justify-between">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2 text-xs font-bold text-indigo-600 dark:text-indigo-400">
+                        <Clock size={14} /> <span>{item.time} ({item.duration})</span>
+                      </div>
+                      <h4 className="font-extrabold text-sm text-gray-900 dark:text-white">{item.title}</h4>
+                      <p className="text-xs text-gray-500">{item.students} Enrolled Students • {item.type}</p>
+                    </div>
+
+                    <button
+                      onClick={() => setActiveRoom(item.room)}
+                      className="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-md transition-colors flex items-center gap-2 cursor-pointer"
+                    >
+                      <Video size={14} /> Launch Room
+                    </button>
+                  </div>
+                ))
+              )}
             </div>
           </div>
         </div>

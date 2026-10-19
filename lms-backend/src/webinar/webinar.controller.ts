@@ -19,7 +19,7 @@ import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 @ApiTags('Webinars')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
-@Controller('webinars')
+@Controller(['webinars', 'webinar'])
 export class WebinarController {
   constructor(private readonly webinarService: WebinarService) {}
 

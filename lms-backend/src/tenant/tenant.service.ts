@@ -91,7 +91,7 @@ export class TenantService {
         take: limit,
         include: {
           _count: {
-            select: { users: true },
+            select: { users: true, courses: true },
           },
         },
         orderBy: { createdAt: 'desc' },
@@ -99,15 +99,20 @@ export class TenantService {
       this.prisma.tenant.count({ where }),
     ]);
 
+    const activeTenants = tenants.filter((t: any) => !t.settings?.deletedAt);
     return {
-      data: tenants.map((t: any) => ({
-        ...t,
-        userCount: t._count.users,
-      })),
-      total,
+      data: activeTenants.map((t: any) => {
+        const isSuspended = t.settings?.isSuspended === true;
+        return {
+          ...t,
+          status: isSuspended ? 'SUSPENDED' : 'ACTIVE',
+          userCount: t._count?.users || 0,
+        };
+      }),
+      total: activeTenants.length,
       page,
       limit,
-      totalPages: Math.ceil(total / limit),
+      totalPages: Math.ceil(activeTenants.length / limit),
     };
   }
 
@@ -256,14 +261,33 @@ export class TenantService {
   }
 
   async getWhiteLabel(tenantId: string) {
+    let targetTenantId = tenantId;
+    let tenant = await this.prisma.tenant.findUnique({ where: { id: targetTenantId } }).catch(() => null);
+    if (!tenant) {
+      tenant = await this.prisma.tenant.findFirst().catch(() => null);
+      if (tenant) {
+        targetTenantId = tenant.id;
+      } else {
+        return {
+          id: 'default',
+          tenantId: 'default',
+          logoUrl: 'https://via.placeholder.com/150x50?text=Your+Logo',
+          faviconUrl: 'https://via.placeholder.com/32x32?text=ICO',
+          primaryHex: '#1E88E5',
+          secondaryHex: '#FFC107',
+          emailSenderName: 'LMS Admin',
+        };
+      }
+    }
+
     const config = await this.prisma.tenantWhiteLabelConfig.findUnique({
-      where: { tenantId },
+      where: { tenantId: targetTenantId },
     });
 
     if (!config) {
       return this.prisma.tenantWhiteLabelConfig.create({
         data: {
-          tenantId,
+          tenantId: targetTenantId,
           logoUrl: 'https://via.placeholder.com/150x50?text=Your+Logo',
           faviconUrl: 'https://via.placeholder.com/32x32?text=ICO',
           primaryHex: '#1E88E5',
@@ -277,11 +301,22 @@ export class TenantService {
   }
 
   async updateWhiteLabel(tenantId: string, dto: WhiteLabelDto) {
+    let targetTenantId = tenantId;
+    let tenant = await this.prisma.tenant.findUnique({ where: { id: targetTenantId } }).catch(() => null);
+    if (!tenant) {
+      tenant = await this.prisma.tenant.findFirst().catch(() => null);
+      if (tenant) {
+        targetTenantId = tenant.id;
+      } else {
+        throw new NotFoundException('No active tenant found to configure whitelabel settings.');
+      }
+    }
+
     if (dto.customDomain) {
       const exists = await this.prisma.tenantWhiteLabelConfig.findUnique({
         where: { customDomain: dto.customDomain },
       });
-      if (exists && exists.tenantId !== tenantId) {
+      if (exists && exists.tenantId !== targetTenantId) {
         throw new ConflictException(
           'Custom domain already in use in whitelabel config.',
         );
@@ -289,13 +324,13 @@ export class TenantService {
 
       // Update tenant domain as well
       await this.prisma.tenant.update({
-        where: { id: tenantId },
+        where: { id: targetTenantId },
         data: { customDomain: dto.customDomain },
       });
     }
 
     return this.prisma.tenantWhiteLabelConfig.upsert({
-      where: { tenantId },
+      where: { tenantId: targetTenantId },
       update: {
         logoUrl: dto.logoUrl,
         faviconUrl: dto.faviconUrl,

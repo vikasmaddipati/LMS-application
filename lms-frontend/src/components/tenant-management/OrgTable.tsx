@@ -15,15 +15,28 @@ interface Org {
 
 // Real fetch function targeting our new API
 const fetchOrgs = async (): Promise<Org[]> => {
-  const response = await api.get('/tenants');
-  return response.data.data.map((t: any) => ({
-    id: t.id,
-    name: t.name,
-    domain: t.customDomain || 'N/A',
-    plan: t.settings?.isPremium ? "Premium" : "Free",
-    status: "Active", // For now, all are active
-    createdAt: t.createdAt
-  }));
+  try {
+    const response = await api.get('/tenants');
+    const raw = response.data?.data;
+    const list = Array.isArray(raw)
+      ? raw
+      : Array.isArray(raw?.data)
+      ? raw.data
+      : Array.isArray(response.data)
+      ? response.data
+      : [];
+    return list.map((t: any) => ({
+      id: t.id,
+      name: t.name || 'Unnamed Institution',
+      domain: t.customDomain || 'N/A',
+      plan: t.settings?.isPremium ? "Premium" : "Free",
+      status: t.settings?.isSuspended ? "Disabled" : "Active",
+      createdAt: t.createdAt ? new Date(t.createdAt).toLocaleDateString() : "Recent",
+    }));
+  } catch (err) {
+    console.error("fetchOrgs error:", err);
+    return [];
+  }
 };
 
 export default function OrgTable() {

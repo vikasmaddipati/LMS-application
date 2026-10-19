@@ -1,7 +1,6 @@
 'use client';
-
 import { useState } from 'react';
-import axios from 'axios';
+import api from '@/lib/api';
 import { Card, CardHeader, CardTitle, CardContent, CardFooter, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -27,11 +26,9 @@ export default function MarketingTools() {
     setCopied(false);
 
     try {
-      const res = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/ai/marketing-content`, {
+      const res = await api.post('/ai/marketing-content', {
         toolType,
         context: { brandName, focusArea }
-      }, {
-        headers: { Authorization: `Bearer ${token}` }
       });
       setResult(res.data.output);
     } catch (error: any) {

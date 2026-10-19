@@ -24,6 +24,7 @@ const navItems = [
 export default function PartnerSideNav() {
   const [collapsed, setCollapsed] = useState(false);
   const { logout } = useAuth();
+  const pathname = usePathname();
   
   return (
     <nav
@@ -43,21 +44,27 @@ export default function PartnerSideNav() {
 
       <div className="flex-1 overflow-y-auto py-4 space-y-1">
         {navItems.map((item) => {
-          const isActive = false; // We can use usePathname() if we want it to be active
+          const isDashboard = item.href === "/partner" || item.href === "/partner/dashboard";
+          const isActive = isDashboard
+            ? (pathname === "/partner" || pathname === "/partner/" || pathname === "/partner/dashboard" || pathname === "/partner/dashboard/")
+            : (pathname === item.href || pathname.startsWith(`${item.href}/`));
+
           return (
             <Link
               key={item.href}
               href={item.href}
-              className={`flex items-center px-4 py-3 mx-2 rounded-lg transition-colors group ${
+              className={`flex items-center px-4 py-3 mx-2 rounded-lg transition-all duration-200 group ${
                 isActive
-                  ? "bg-primary text-primary-foreground font-medium"
-                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                  ? "bg-primary-600 text-white dark:bg-primary-600 dark:text-white font-semibold shadow-sm"
+                  : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 hover:text-gray-900 dark:hover:bg-gray-800 dark:hover:text-white font-medium"
               }`}
               title={collapsed ? item.label : ""}
             >
               <item.icon
                 size={20}
-                className={`min-w-[20px] ${isActive ? "text-primary-foreground" : "text-muted-foreground group-hover:text-foreground"}`}
+                className={`min-w-[20px] transition-colors ${
+                  isActive ? "text-white" : "text-gray-500 group-hover:text-primary-600 dark:text-gray-400 dark:group-hover:text-white"
+                }`}
               />
               {!collapsed && <span className="ml-3 truncate">{item.label}</span>}
             </Link>
